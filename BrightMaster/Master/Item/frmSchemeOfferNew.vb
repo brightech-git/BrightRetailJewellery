@@ -26,7 +26,6 @@ Public Class frmSchemeOfferNew
         InitializeComponent()
 
         ' Add any initialization after the InitializeComponent() call.
-        'CmbItem.Text = "ALL"
         strSql = " SELECT NAME FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE='C' ORDER BY NAME"
         objGPack.FillCombo(strSql, cmbScheme_MAN)
         objGPack.FillCombo(strSql, cmbFromScheme_MAN)
@@ -46,6 +45,7 @@ Public Class frmSchemeOfferNew
     End Sub
 
     Private Sub frmSchemeOffer_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
+        LoadMetalFilter()
         funcNew()
         cmbScheme_MAN.Select()
         Dim uprefix As String = Mid(cnAdminDb, 1, 3)
@@ -78,12 +78,65 @@ Public Class frmSchemeOfferNew
         cmbVbc.Items.Add("NO")
         cmbVbc.Items.Add("RANGE")
         cmbVbc.Text = ""
+        If cmbMetal.SelectedIndex > 0 Then
+            cmbMetal.SelectedIndex = 0
+            LoadItemFilter()
+        ElseIf cmbItem.Items.Count > 0 Then
+            cmbItem.SelectedIndex = 0
+        End If
         Return 0
     End Function
+
+    Private Sub LoadMetalFilter()
+        Dim metals As New DataTable
+        Dim sql As String = "SELECT METALID,METALNAME FROM " & cnAdminDb & "..METALMAST ORDER BY METALNAME"
+        Using selectCommand As OleDbCommand = Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn)
+            Using adapter As New OleDbDataAdapter(selectCommand)
+                adapter.Fill(metals)
+            End Using
+        End Using
+        Dim allMetals As DataRow = metals.NewRow()
+        allMetals("METALID") = ""
+        allMetals("METALNAME") = "ALL"
+        metals.Rows.InsertAt(allMetals, 0)
+        cmbMetal.DisplayMember = "METALNAME"
+        cmbMetal.ValueMember = "METALID"
+        cmbMetal.DataSource = metals
+        cmbMetal.SelectedIndex = 0
+        LoadItemFilter()
+    End Sub
+
+    Private Sub LoadItemFilter()
+        Dim items As New DataTable
+        Dim filterByMetal As Boolean = cmbMetal.SelectedIndex > 0
+        Dim sql As String = "SELECT ITEMID,ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(ACTIVE,'Y')='Y'"
+        If filterByMetal Then sql &= " AND METALID = ?"
+        sql &= " ORDER BY ITEMNAME"
+        Using selectCommand As OleDbCommand = Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn)
+            If filterByMetal Then selectCommand.Parameters.Add("MetalId", OleDbType.VarChar, 1).Value = cmbMetal.SelectedValue
+            Using adapter As New OleDbDataAdapter(selectCommand)
+                adapter.Fill(items)
+            End Using
+        End Using
+        Dim allItems As DataRow = items.NewRow()
+        allItems("ITEMID") = 0
+        allItems("ITEMNAME") = "ALL"
+        items.Rows.InsertAt(allItems, 0)
+        cmbItem.DisplayMember = "ITEMNAME"
+        cmbItem.ValueMember = "ITEMID"
+        cmbItem.DataSource = items
+        cmbItem.SelectedIndex = 0
+    End Sub
+
+    Private Sub cmbMetal_SelectionChangeCommitted(ByVal sender As Object, ByVal e As EventArgs) Handles cmbMetal.SelectionChangeCommitted
+        LoadItemFilter()
+    End Sub
 
     Private Sub btnSearch_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSearch.Click
         Dim SchemeName As String = cmbScheme_MAN.Text
         If SchemeName = "" Then MsgBox("Scheme Should not Empty", MsgBoxStyle.Information) : cmbScheme_MAN.Focus() : Exit Sub
+        Dim filterByMetal As Boolean = cmbMetal.SelectedIndex > 0
+        Dim filterByItem As Boolean = cmbItem.SelectedIndex > 0
         strSql = vbCrLf + "DECLARE @SCHMID AS INTEGER "
         strSql += vbCrLf + "DECLARE @COSTID AS VARCHAR(10) "
         strSql += vbCrLf + " SELECT @SCHMID=(SELECT DISTINCT(SCHEMEID) FROM " & cnAdminDb & "..SCHEMEOFFERMAST AS S, " & cnAdminDb & "..CREDITCARD AS C "
@@ -142,6 +195,11 @@ Public Class frmSchemeOfferNew
             strSql += vbCrLf + " WHERE C.CARDCODE=S.SCHEMEID AND C.NAME IN('" & SchemeName & "')) OR ISNULL(SS.SCHEMEID,0)=0) "
         End If
         strSql += vbCrLf + " WHERE ISNULL(S.ACTIVE,'Y')='Y' )X"
+        strSql += vbCrLf + " WHERE 1=1"
+        If filterByMetal Then
+            strSql += vbCrLf + " AND EXISTS (SELECT 1 FROM " & cnAdminDb & "..ITEMMAST AS FI WHERE FI.ITEMID = X.ITEMID AND FI.METALID = ?)"
+        End If
+        If filterByItem Then strSql += vbCrLf + " AND X.ITEMID = ?"
         strSql += vbCrLf + "  ORDER BY ITEMNAME,COLHEAD DESC"
 
         Dim dtGrid As New DataTable
@@ -149,9 +207,15 @@ Public Class frmSchemeOfferNew
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
-        da.Fill(dtGrid)
+        Using selectCommand As OleDbCommand = Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn)
+            If filterByMetal Then selectCommand.Parameters.Add("MetalId", OleDbType.VarChar, 1).Value = cmbMetal.SelectedValue
+            If filterByItem Then selectCommand.Parameters.Add("ItemId", OleDbType.Integer).Value = cmbItem.SelectedValue
+            Using adapter As New OleDbDataAdapter(selectCommand)
+                adapter.Fill(dtGrid)
+            End Using
+        End Using
         If Not dtGrid.Rows.Count > 0 Then
+            gridView.DataSource = Nothing
             MsgBox("Record not found", MsgBoxStyle.Information)
             Exit Sub
         End If

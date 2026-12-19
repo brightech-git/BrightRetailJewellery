@@ -28,6 +28,10 @@ Partial Class frmSchemeOfferNew
         Me.cmbScheme_MAN = New System.Windows.Forms.ComboBox()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.cmbCostcentre_MAN = New System.Windows.Forms.ComboBox()
+        Me.lblMetal = New System.Windows.Forms.Label()
+        Me.cmbMetal = New System.Windows.Forms.ComboBox()
+        Me.lblItem = New System.Windows.Forms.Label()
+        Me.cmbItem = New System.Windows.Forms.ComboBox()
         Me.ContextMenuStrip1 = New System.Windows.Forms.ContextMenuStrip(Me.components)
         Me.NewToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
         Me.ExitToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
@@ -58,35 +62,35 @@ Partial Class frmSchemeOfferNew
         Me.gridView.AllowUserToAddRows = False
         Me.gridView.AllowUserToDeleteRows = False
         Me.gridView.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        Me.gridView.Location = New System.Drawing.Point(2, 113)
+        Me.gridView.Location = New System.Drawing.Point(2, 140)
         Me.gridView.Name = "gridView"
         Me.gridView.Size = New System.Drawing.Size(859, 405)
-        Me.gridView.TabIndex = 8
+        Me.gridView.TabIndex = 12
         '
         'btnExit
         '
-        Me.btnExit.Location = New System.Drawing.Point(324, 76)
+        Me.btnExit.Location = New System.Drawing.Point(324, 103)
         Me.btnExit.Name = "btnExit"
         Me.btnExit.Size = New System.Drawing.Size(100, 30)
-        Me.btnExit.TabIndex = 6
+        Me.btnExit.TabIndex = 10
         Me.btnExit.Text = "Exit [F12]"
         Me.btnExit.UseVisualStyleBackColor = True
         '
         'btnNew
         '
-        Me.btnNew.Location = New System.Drawing.Point(218, 76)
+        Me.btnNew.Location = New System.Drawing.Point(218, 103)
         Me.btnNew.Name = "btnNew"
         Me.btnNew.Size = New System.Drawing.Size(100, 30)
-        Me.btnNew.TabIndex = 5
+        Me.btnNew.TabIndex = 9
         Me.btnNew.Text = "New [F3]"
         Me.btnNew.UseVisualStyleBackColor = True
         '
         'btnSearch
         '
-        Me.btnSearch.Location = New System.Drawing.Point(112, 76)
+        Me.btnSearch.Location = New System.Drawing.Point(112, 103)
         Me.btnSearch.Name = "btnSearch"
         Me.btnSearch.Size = New System.Drawing.Size(100, 30)
-        Me.btnSearch.TabIndex = 4
+        Me.btnSearch.TabIndex = 8
         Me.btnSearch.Text = "Search"
         Me.btnSearch.UseVisualStyleBackColor = True
         '
@@ -114,6 +118,41 @@ Partial Class frmSchemeOfferNew
         Me.cmbCostcentre_MAN.Name = "cmbCostcentre_MAN"
         Me.cmbCostcentre_MAN.Size = New System.Drawing.Size(312, 21)
         Me.cmbCostcentre_MAN.TabIndex = 3
+        '
+        'lblMetal
+        '
+        Me.lblMetal.AutoSize = True
+        Me.lblMetal.Location = New System.Drawing.Point(25, 74)
+        Me.lblMetal.Name = "lblMetal"
+        Me.lblMetal.TabIndex = 4
+        Me.lblMetal.Text = "Metal"
+        '
+        'cmbMetal
+        '
+        Me.cmbMetal.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbMetal.FormattingEnabled = True
+        Me.cmbMetal.Location = New System.Drawing.Point(112, 71)
+        Me.cmbMetal.Name = "cmbMetal"
+        Me.cmbMetal.Size = New System.Drawing.Size(124, 21)
+        Me.cmbMetal.TabIndex = 5
+        '
+        'lblItem
+        '
+        Me.lblItem.AutoSize = True
+        Me.lblItem.Location = New System.Drawing.Point(245, 74)
+        Me.lblItem.Name = "lblItem"
+        Me.lblItem.TabIndex = 6
+        Me.lblItem.Text = "Item"
+        '
+        'cmbItem
+        '
+        Me.cmbItem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cmbItem.DropDownWidth = 240
+        Me.cmbItem.FormattingEnabled = True
+        Me.cmbItem.Location = New System.Drawing.Point(282, 71)
+        Me.cmbItem.Name = "cmbItem"
+        Me.cmbItem.Size = New System.Drawing.Size(142, 21)
+        Me.cmbItem.TabIndex = 7
         '
         'ContextMenuStrip1
         '
@@ -199,16 +238,20 @@ Partial Class frmSchemeOfferNew
         Me.Panel1.Location = New System.Drawing.Point(456, 6)
         Me.Panel1.Name = "Panel1"
         Me.Panel1.Size = New System.Drawing.Size(405, 98)
-        Me.Panel1.TabIndex = 7
+        Me.Panel1.TabIndex = 11
         '
         'frmSchemeOfferNew
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(895, 526)
+        Me.ClientSize = New System.Drawing.Size(895, 553)
         Me.ContextMenuStrip = Me.ContextMenuStrip1
         Me.ControlBox = False
         Me.Controls.Add(Me.cmbVbc)
+        Me.Controls.Add(Me.cmbItem)
+        Me.Controls.Add(Me.lblItem)
+        Me.Controls.Add(Me.cmbMetal)
+        Me.Controls.Add(Me.lblMetal)
         Me.Controls.Add(Me.cmbCostcentre_MAN)
         Me.Controls.Add(Me.Label11)
         Me.Controls.Add(Me.btnExit)
@@ -242,6 +285,10 @@ Partial Class frmSchemeOfferNew
     Friend WithEvents cmbScheme_MAN As System.Windows.Forms.ComboBox
     Friend WithEvents Label4 As System.Windows.Forms.Label
     Friend WithEvents cmbCostcentre_MAN As System.Windows.Forms.ComboBox
+    Friend WithEvents lblMetal As System.Windows.Forms.Label
+    Friend WithEvents cmbMetal As System.Windows.Forms.ComboBox
+    Friend WithEvents lblItem As System.Windows.Forms.Label
+    Friend WithEvents cmbItem As System.Windows.Forms.ComboBox
     Friend WithEvents ContextMenuStrip1 As System.Windows.Forms.ContextMenuStrip
     Friend WithEvents NewToolStripMenuItem As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents ExitToolStripMenuItem As System.Windows.Forms.ToolStripMenuItem
