@@ -19,40 +19,41 @@ Partial Class frmDiscountReport
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Me.components = New System.ComponentModel.Container
-        Me.btnExport = New System.Windows.Forms.Button
-        Me.btnPrint = New System.Windows.Forms.Button
-        Me.Label3 = New System.Windows.Forms.Label
-        Me.chkCompanySelectAll = New System.Windows.Forms.CheckBox
-        Me.chkLstCompany = New System.Windows.Forms.CheckedListBox
-        Me.Label1 = New System.Windows.Forms.Label
-        Me.Label2 = New System.Windows.Forms.Label
-        Me.btnView_Search = New System.Windows.Forms.Button
-        Me.btnExit = New System.Windows.Forms.Button
-        Me.btnNew = New System.Windows.Forms.Button
+        Me.components = New System.ComponentModel.Container()
+        Me.btnExport = New System.Windows.Forms.Button()
+        Me.btnPrint = New System.Windows.Forms.Button()
+        Me.Label3 = New System.Windows.Forms.Label()
+        Me.chkCompanySelectAll = New System.Windows.Forms.CheckBox()
+        Me.chkLstCompany = New System.Windows.Forms.CheckedListBox()
+        Me.Label1 = New System.Windows.Forms.Label()
+        Me.Label2 = New System.Windows.Forms.Label()
+        Me.btnView_Search = New System.Windows.Forms.Button()
+        Me.btnExit = New System.Windows.Forms.Button()
+        Me.btnNew = New System.Windows.Forms.Button()
         Me.ContextMenuStrip1 = New System.Windows.Forms.ContextMenuStrip(Me.components)
-        Me.NewToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem
-        Me.ExitToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem
-        Me.Panel2 = New System.Windows.Forms.Panel
-        Me.Panel1 = New System.Windows.Forms.Panel
-        Me.gridView = New System.Windows.Forms.DataGridView
-        Me.pnlHeading = New System.Windows.Forms.Panel
-        Me.lblTitle = New System.Windows.Forms.Label
-        Me.Panel3 = New System.Windows.Forms.Panel
-        Me.grpSpecific2 = New System.Windows.Forms.GroupBox
-        Me.txttopDisc = New System.Windows.Forms.TextBox
-        Me.Label6 = New System.Windows.Forms.Label
-        Me.Label5 = New System.Windows.Forms.Label
-        Me.cmbOrderBy = New System.Windows.Forms.ComboBox
-        Me.chkCmbMetal = New BrighttechPack.CheckedComboBox
-        Me.Label4 = New System.Windows.Forms.Label
-        Me.chkSpecificFormat2 = New System.Windows.Forms.CheckBox
-        Me.chkSpecificFormat = New System.Windows.Forms.CheckBox
-        Me.ChkGrpBillWise = New System.Windows.Forms.CheckBox
-        Me.chkCmbCostCentre = New BrighttechPack.CheckedComboBox
+        Me.NewToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
+        Me.ExitToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
+        Me.Panel2 = New System.Windows.Forms.Panel()
+        Me.Panel1 = New System.Windows.Forms.Panel()
+        Me.gridView = New System.Windows.Forms.DataGridView()
+        Me.pnlHeading = New System.Windows.Forms.Panel()
+        Me.lblTitle = New System.Windows.Forms.Label()
+        Me.Panel3 = New System.Windows.Forms.Panel()
+        Me.chkSpecificFormat3 = New System.Windows.Forms.CheckBox()
+        Me.grpSpecific2 = New System.Windows.Forms.GroupBox()
+        Me.txttopDisc = New System.Windows.Forms.TextBox()
+        Me.Label6 = New System.Windows.Forms.Label()
+        Me.Label5 = New System.Windows.Forms.Label()
+        Me.cmbOrderBy = New System.Windows.Forms.ComboBox()
+        Me.chkCmbMetal = New BrighttechPack.CheckedComboBox()
+        Me.Label4 = New System.Windows.Forms.Label()
+        Me.chkSpecificFormat2 = New System.Windows.Forms.CheckBox()
+        Me.chkSpecificFormat = New System.Windows.Forms.CheckBox()
+        Me.ChkGrpBillWise = New System.Windows.Forms.CheckBox()
+        Me.chkCmbCostCentre = New BrighttechPack.CheckedComboBox()
         Me.dtpFrom = New BrighttechPack.DatePicker(Me.components)
         Me.dtpTo = New BrighttechPack.DatePicker(Me.components)
-        Me.chkSpecificFormat3 = New System.Windows.Forms.CheckBox
+        Me.chkSpecificFormat4 = New System.Windows.Forms.CheckBox()
         Me.ContextMenuStrip1.SuspendLayout()
         Me.Panel2.SuspendLayout()
         Me.Panel1.SuspendLayout()
@@ -121,7 +122,7 @@ Partial Class frmDiscountReport
         Me.Label2.AutoSize = True
         Me.Label2.Location = New System.Drawing.Point(221, 22)
         Me.Label2.Name = "Label2"
-        Me.Label2.Size = New System.Drawing.Size(21, 13)
+        Me.Label2.Size = New System.Drawing.Size(20, 13)
         Me.Label2.TabIndex = 2
         Me.Label2.Text = "To"
         '
@@ -237,6 +238,7 @@ Partial Class frmDiscountReport
         Me.Panel3.Controls.Add(Me.grpSpecific2)
         Me.Panel3.Controls.Add(Me.chkCmbMetal)
         Me.Panel3.Controls.Add(Me.Label4)
+        Me.Panel3.Controls.Add(Me.chkSpecificFormat4)
         Me.Panel3.Controls.Add(Me.chkSpecificFormat2)
         Me.Panel3.Controls.Add(Me.chkSpecificFormat)
         Me.Panel3.Controls.Add(Me.ChkGrpBillWise)
@@ -258,6 +260,16 @@ Partial Class frmDiscountReport
         Me.Panel3.Name = "Panel3"
         Me.Panel3.Size = New System.Drawing.Size(1028, 133)
         Me.Panel3.TabIndex = 0
+        '
+        'chkSpecificFormat3
+        '
+        Me.chkSpecificFormat3.AutoSize = True
+        Me.chkSpecificFormat3.Location = New System.Drawing.Point(755, 77)
+        Me.chkSpecificFormat3.Name = "chkSpecificFormat3"
+        Me.chkSpecificFormat3.Size = New System.Drawing.Size(125, 17)
+        Me.chkSpecificFormat3.TabIndex = 19
+        Me.chkSpecificFormat3.Text = "Specific Format 3"
+        Me.chkSpecificFormat3.UseVisualStyleBackColor = True
         '
         'grpSpecific2
         '
@@ -283,7 +295,7 @@ Partial Class frmDiscountReport
         Me.Label6.AutoSize = True
         Me.Label6.Location = New System.Drawing.Point(11, 18)
         Me.Label6.Name = "Label6"
-        Me.Label6.Size = New System.Drawing.Size(28, 13)
+        Me.Label6.Size = New System.Drawing.Size(27, 13)
         Me.Label6.TabIndex = 0
         Me.Label6.Text = "Top"
         Me.Label6.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -396,15 +408,15 @@ Partial Class frmDiscountReport
         Me.dtpTo.Text = "07/03/9998"
         Me.dtpTo.Value = New Date(9998, 3, 7, 0, 0, 0, 0)
         '
-        'chkSpecificFormat3
+        'chkSpecificFormat4
         '
-        Me.chkSpecificFormat3.AutoSize = True
-        Me.chkSpecificFormat3.Location = New System.Drawing.Point(755, 77)
-        Me.chkSpecificFormat3.Name = "chkSpecificFormat3"
-        Me.chkSpecificFormat3.Size = New System.Drawing.Size(125, 17)
-        Me.chkSpecificFormat3.TabIndex = 19
-        Me.chkSpecificFormat3.Text = "Specific Format 3"
-        Me.chkSpecificFormat3.UseVisualStyleBackColor = True
+        Me.chkSpecificFormat4.AutoSize = True
+        Me.chkSpecificFormat4.Location = New System.Drawing.Point(886, 78)
+        Me.chkSpecificFormat4.Name = "chkSpecificFormat4"
+        Me.chkSpecificFormat4.Size = New System.Drawing.Size(125, 17)
+        Me.chkSpecificFormat4.TabIndex = 12
+        Me.chkSpecificFormat4.Text = "Specific Format 4"
+        Me.chkSpecificFormat4.UseVisualStyleBackColor = True
         '
         'frmDiscountReport
         '
@@ -466,4 +478,5 @@ Partial Class frmDiscountReport
     Friend WithEvents txttopDisc As System.Windows.Forms.TextBox
     Friend WithEvents Label6 As System.Windows.Forms.Label
     Friend WithEvents chkSpecificFormat3 As System.Windows.Forms.CheckBox
+    Friend WithEvents chkSpecificFormat4 As CheckBox
 End Class

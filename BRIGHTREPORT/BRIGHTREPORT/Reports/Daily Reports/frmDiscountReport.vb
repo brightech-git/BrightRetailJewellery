@@ -124,6 +124,26 @@ Public Class frmDiscountReport
             End If
             strSql += vbCrLf + " ,@TOP='" & Val(txttopDisc.Text.ToString & "") & "'"
             strSql += vbCrLf + " ,@WITHEX = '" & IIf(chkSpecificFormat.Checked, "Y", "N") & "'"
+        ElseIf chkSpecificFormat4.Checked Then
+            strSql = " EXEC " & cnStockDb & "..PROC_DISCOUNT_FORMAT4"
+            strSql += vbCrLf + " @ADMINDB='" & cnAdminDb & "'"
+            strSql += vbCrLf + " ,@DBNAME='" & cnStockDb & "'"
+            strSql += vbCrLf + " ,@TEMPTABLE='TEMP" & systemId & "DISCOUNT4'"
+            strSql += vbCrLf + " ,@FROMDATE = '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "'"
+            strSql += vbCrLf + " ,@TODATE = '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
+            strSql += vbCrLf + " ,@COMPANYID = '" & SelectedCompanyId & "'"
+            strSql += vbCrLf + " ,@COSTID = '" & IIf(SelectedCosts = "", "ALL", SelectedCosts) & "'"
+            strSql += vbCrLf + " ,@METALID = '" & IIf(MetalId = "", "ALL", MetalId) & "'"
+            strSql += vbCrLf + " ,@GROUPBY = '" & IIf(ChkGrpBillWise.Checked, "Y", "N") & "'"
+            If cmbOrderBy.Text.Trim() = "DISC HIGH TO LOW" Then
+                strSql += vbCrLf + " ,@DISCORDER='H'"
+            ElseIf cmbOrderBy.Text.Trim() = "DISC LOW TO HIGH" Then
+                strSql += vbCrLf + " ,@DISCORDER='L'"
+            Else
+                strSql += vbCrLf + " ,@DISCORDER='N'"
+            End If
+            strSql += vbCrLf + " ,@TOP='" & Val(txttopDisc.Text) & "'"
+            strSql += vbCrLf + " ,@WITHEX = 'N'"
         ElseIf chkSpecificFormat.Checked Then
             strSql = " EXEC " & cnStockDb & "..PROC_DISCOUNT"
             strSql += vbCrLf + " @ADMINDB='" & cnAdminDb & "'"
@@ -146,7 +166,7 @@ Public Class frmDiscountReport
             strSql += vbCrLf + " ,@COMPANYID = '" & SelectedCompanyId & "'"
             strSql += vbCrLf + " ,@COSTID = '" & IIf(SelectedCosts = "", "ALL", SelectedCosts) & "'"
             strSql += vbCrLf + " ,@METALID = '" & IIf(MetalId = "", "ALL", MetalId) & "'"
-            strSql += vbCrLf + " ,@GROUPBY = '" & IIf(ChkGrpBillWise.Checked, "Y", "N") & "'"            
+            strSql += vbCrLf + " ,@GROUPBY = '" & IIf(ChkGrpBillWise.Checked, "Y", "N") & "'"
         End If
         cmd = New OleDbCommand(strSql, cn)
         cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
@@ -198,7 +218,7 @@ Public Class frmDiscountReport
         End With
         Prop_Sets()
     End Sub
- 
+
     Public Function funcGridViewStyle() As Integer
         With gridview
             For cnt As Integer = 0 To gridview.ColumnCount - 1
@@ -224,6 +244,15 @@ Public Class frmDiscountReport
                 .DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
                 .SortMode = DataGridViewColumnSortMode.NotSortable
             End With
+            If .Columns.Contains("PURWT") Then
+                .Columns("PURWT").DefaultCellStyle.Format = "0.000"
+            End If
+            If .Columns.Contains("PURRATE") Then
+                .Columns("PURRATE").DefaultCellStyle.Format = "0.00"
+            End If
+            If .Columns.Contains("SALRATE") Then
+                .Columns("SALRATE").DefaultCellStyle.Format = "0.00"
+            End If
             If .Columns.Contains("METAL") Then
                 With .Columns("METAL")
                     .Width = 100
@@ -351,6 +380,7 @@ Public Class frmDiscountReport
             ChkGrpBillWise.Enabled = False
             chkSpecificFormat3.Checked = False
             chkSpecificFormat2.Checked = False
+            chkSpecificFormat4.Checked = False
         Else
             ChkGrpBillWise.Enabled = True
         End If
@@ -364,14 +394,18 @@ Public Class frmDiscountReport
         End If
     End Sub
 
-    Private Sub chkSpecificFormat2_CheckedChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles chkSpecificFormat2.CheckedChanged
-        If chkSpecificFormat2.Checked Then
-            grpSpecific2.Visible = True
+    Private Sub DiscountOptionsFormat_CheckedChanged(ByVal sender As Object, ByVal e As EventArgs) Handles chkSpecificFormat2.CheckedChanged, chkSpecificFormat4.CheckedChanged
+        Dim selectedFormat As CheckBox = DirectCast(sender, CheckBox)
+        If selectedFormat.Checked Then
             chkSpecificFormat3.Checked = False
             chkSpecificFormat.Checked = False
-        Else
-            grpSpecific2.Visible = False
+            If selectedFormat Is chkSpecificFormat2 Then
+                chkSpecificFormat4.Checked = False
+            Else
+                chkSpecificFormat2.Checked = False
+            End If
         End If
+        grpSpecific2.Visible = chkSpecificFormat2.Checked OrElse chkSpecificFormat4.Checked
     End Sub
 
     Private Sub cmbOrderBy_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles cmbOrderBy.SelectedIndexChanged
@@ -386,6 +420,7 @@ Public Class frmDiscountReport
         If chkSpecificFormat3.Checked = True Then
             chkSpecificFormat.Checked = False
             chkSpecificFormat2.Checked = False
+            chkSpecificFormat4.Checked = False
         End If
     End Sub
 End Class
