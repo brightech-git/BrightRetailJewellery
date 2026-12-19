@@ -9,6 +9,7 @@ Public Class frmSchOffer
     Public dtChitAdj As New DataTable
     Public dtBookedSchView As New DataTable
     Public dtReservedItem As New DataTable
+    Friend Property ShowEstimationOfferNotice As Boolean
     Public dtchitadjdet As New DataTable
     Dim chitEdit As Boolean = False
     Dim autoPost As Boolean = True
@@ -859,6 +860,7 @@ Public Class frmSchOffer
         Dim mSchrow As DataRow
         mSchrow = GetSqlRow("SELECT SCHEMEID,SNO FROM " & chitMainDb & "..SCHEMEMAST WHERE GROUPCODE = '" & txtCHITCardGrpCode.Text & "' AND REGNO = " & Val(txtCHITCardRegNo_NUM.Text) & "", cn)
         Dim Mschid As Integer = Val(mSchrow(0).ToString)
+        ShowEstimationOfferInformation(Mschid)
 
         ''Otp Prompt when Duplicate Card Issued
         strSql = "SELECT OPTIONID FROM " & cnAdminDb & "..PRJPWDOPTION WHERE OPTIONNAME ='CHITDUPCARD' AND ACTIVE = 'Y'"
@@ -1642,32 +1644,67 @@ Public Class frmSchOffer
             End If
         End If
     End Function
-    Private Function CheckNoOffer() As Boolean
-        Dim itemids As String = ""
-        If dtReservedItem.Rows.Count > 0 Then
-            itemids = ""
-            For cntt As Integer = 0 To dtReservedItem.Rows.Count - 1
-                If dtReservedItem.Rows(cntt).Item("TRANTYPE").ToString <> "SA" Then Continue For
-                If dtReservedItem.Rows(cntt).Item("ENTFLAG").ToString = "" Then Exit For
-                itemids += dtReservedItem.Rows(cntt).Item("ITEMID").ToString & ","
-            Next
-            If itemids <> "" Then
-                Dim mSchrow As DataRow
-                mSchrow = GetSqlRow("SELECT SCHEMEID,SNO FROM " & chitMainDb & "..SCHEMEMAST WHERE GROUPCODE = '" & txtCHITCardGrpCode.Text & "' AND REGNO = " & Val(txtCHITCardRegNo_NUM.Text) & "", cn)
-                Dim Mschid As Integer = Val(mSchrow(0).ToString)
-                itemids = itemids.Substring(0, itemids.Length - 1)
-                Dim ccode As String = ""
-                ccode = Val(GetSqlValue(cn, "SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE='C' AND SCHEMECODE = '" & Mschid & "'").ToString)
-                strSql = "SELECT 'CHECK' FROM " & cnAdminDb & "..SCHEMENOOFFER WHERE SCHEMEID = '" & ccode & "' AND ITEMID IN (" & itemids & ")  AND ISNULL(ACTIVE,'')='Y' "
-                If objGPack.GetSqlValue(strSql).Length > 0 Then
-                    Return True
-                Else
-                    Return False
-                End If
-            Else
-                Return False
-            End If
+    Private Sub ShowEstimationOfferInformation(ByVal schemeId As Integer)
+        If Not ShowEstimationOfferNotice OrElse dtReservedItem.Rows.Count = 0 Then Return
+        Dim saleItems As DataRow() = dtReservedItem.Select("TRANTYPE = 'SA' AND ISNULL(ENTFLAG,'') <> '' AND ITEMID > 0")
+        If saleItems.Length = 0 Then Return
+
+        Dim offerSql As String = "SELECT O.ITEMID,ISNULL(O.SUBITEMID,0) AS SUBITEMID" &
+            " FROM " & cnAdminDb & "..SCHEMEOFFERMAST AS O" &
+            " INNER JOIN " & cnAdminDb & "..CREDITCARD AS C ON C.CARDCODE = O.SCHEMEID" &
+            " WHERE C.SCHEMECODE = ? AND C.CARDTYPE = 'C' AND ISNULL(O.ACTIVE,'Y') <> 'N'"
+        Dim offers As New DataTable
+        Try
+            Using selectCommand As OleDbCommand = Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(offerSql, cn)
+                selectCommand.Parameters.Add("SchemeCode", OleDbType.VarChar, 12).Value = schemeId.ToString(Globalization.CultureInfo.InvariantCulture)
+                Using adapter As New OleDbDataAdapter(selectCommand)
+                    adapter.Fill(offers)
+                End Using
+            End Using
+        Catch ex As OleDbException
+            MsgBox("Scheme offers could not be checked. You can continue with the entry.", MsgBoxStyle.Information, "Scheme Offer")
+            Return
+        End Try
+
+        Dim configuredItems As New HashSet(Of Tuple(Of Integer, Integer))
+        For Each offer As DataRow In offers.Rows
+            If Not offer.IsNull("ITEMID") Then configuredItems.Add(Tuple.Create(CInt(offer("ITEMID")), CInt(offer("SUBITEMID"))))
+        Next
+        Dim missingItems As New List(Of String)
+        Dim checkedItems As New HashSet(Of Tuple(Of Integer, Integer))
+        For Each saleItem As DataRow In saleItems
+            Dim itemId As Integer = CInt(saleItem("ITEMID"))
+            Dim subItemId As Integer = CInt(Val(saleItem("SUBITEMID").ToString()))
+            Dim itemKey = Tuple.Create(itemId, subItemId)
+            If Not checkedItems.Add(itemKey) Then Continue For
+            If configuredItems.Contains(itemKey) OrElse configuredItems.Contains(Tuple.Create(itemId, 0)) Then Continue For
+
+            Dim itemName As String = saleItem("ITEMNAME").ToString().Trim()
+            If itemName = "" Then itemName = "Item " & itemId.ToString()
+            If subItemId <> 0 Then itemName &= " (subitem " & subItemId.ToString() & ")"
+            missingItems.Add(itemName)
+        Next
+
+        If missingItems.Count > 0 Then
+            MsgBox("No item offer is configured under this scheme for:" & vbCrLf & String.Join(vbCrLf, missingItems),
+                   MsgBoxStyle.Information, "Scheme Offer")
         End If
+    End Sub
+
+    Private Function GetOfferInstallmentCount() As Integer
+        Dim membershipFilter As String = " WHERE GROUPCODE = '" & txtCHITCardGrpCode.Text & "' AND REGNO = " & Val(txtCHITCardRegNo_NUM.Text)
+        Dim transactions As String = " FROM " & chitTrandb & "..SCHEMETRAN" & membershipFilter
+        If GetAdmindbSoftValuefromDt(dtsoftkeyss, "CHITMONTHASINSNO", "N") = "Y" Then
+            Dim monthQuery As String = "SELECT COUNT(*) FROM (SELECT MONTH(RDATE) AS PaidMonth,YEAR(RDATE) AS PaidYear" & transactions &
+                " AND ISNULL(CANCEL,'') = '' AND CHEQUERETDATE IS NULL GROUP BY MONTH(RDATE),YEAR(RDATE)) AS PaidMonths"
+            Return CInt(Val(objGPack.GetSqlValue(monthQuery)))
+        End If
+        Dim paymentCount As Integer = CInt(Val(objGPack.GetSqlValue("SELECT COUNT(*)" & transactions &
+            " AND ISNULL(CANCEL,'') <> 'Y' AND ISNULL(CHEQUERETDATE,'') = ''")))
+        Dim totalInstallments As Integer = CInt(Val(objGPack.GetSqlValue("SELECT ISNULL(TOTALINS,0)" & transactions &
+            " AND ISNULL(CANCEL,'') = '' AND CHEQUERETDATE IS NULL AND ISNULL(TOTALINS,0) <> 0")))
+        If totalInstallments > 0 Then totalInstallments -= 1
+        Return paymentCount + totalInstallments
     End Function
 
 
@@ -1685,19 +1722,17 @@ Public Class frmSchOffer
             _ChitTotWt = 0
             If CheckRegNo() Then Exit Sub
             If CheckClose(True) Then Exit Sub
-            ''If CheckNoOffer() = True Then MsgBox("No Offer Item available in sales", MsgBoxStyle.Information) : Exit Sub
 
-            Dim Optionid As Integer = 0
-                strSql = "SELECT OPTIONID FROM " & cnAdminDb & "..PRJPWDOPTION WHERE OPTIONNAME ='CHITMDATE_PRECLOSE' AND ACTIVE = 'Y'"
-                Optionid = Val("" & objGPack.GetSqlValue(strSql, , , tran))
-                If Optionid <> 0 Then
-                    Dim tempmaturedate As Date = funcMatureDate(txtCHITCardGrpCode.Text, Val(txtCHITCardRegNo_NUM.Text))
-                    Dim maturedate As Date
-                    If Val(chitClose_mdateDays.ToString) <> 0 Then
-                        maturedate = tempmaturedate.AddDays(Val(chitClose_mdateDays.ToString) * -1)
-                    Else
-                        maturedate = tempmaturedate
-                    End If
+            strSql = "SELECT OPTIONID FROM " & cnAdminDb & "..PRJPWDOPTION WHERE OPTIONNAME ='CHITMDATE_PRECLOSE' AND ACTIVE = 'Y'"
+            Dim Optionid As Integer = Val("" & objGPack.GetSqlValue(strSql, , , tran))
+            If Optionid <> 0 Then
+                Dim tempmaturedate As Date = funcMatureDate(txtCHITCardGrpCode.Text, Val(txtCHITCardRegNo_NUM.Text))
+                Dim maturedate As Date
+                If Val(chitClose_mdateDays.ToString) <> 0 Then
+                    maturedate = tempmaturedate.AddDays(Val(chitClose_mdateDays.ToString) * -1)
+                Else
+                    maturedate = tempmaturedate
+                End If
                 If BillDate < maturedate Then
                     strSql = "SELECT PWDTYPE FROM " & cnAdminDb & "..PRJPWDOPTION WHERE OPTIONNAME ='CHITMDATE_PRECLOSE' AND ACTIVE = 'Y'"
                     Dim PwdType As String = objGPack.GetSqlValue(strSql, , , tran)
@@ -1712,13 +1747,13 @@ Public Class frmSchOffer
                 End If
             End If
 
-                If autoPost = True Then GetChitDetails()
-                If mPartweightadj = True And Val(txtCHITCardWT_WET.Text) > 0 Then
-                    txtCHITCardWT_WET.ReadOnly = False
-                Else
-                    txtCHITCardWT_WET.ReadOnly = True
-                End If
+            If autoPost = True Then GetChitDetails()
+            If mPartweightadj = True And Val(txtCHITCardWT_WET.Text) > 0 Then
+                txtCHITCardWT_WET.ReadOnly = False
+            Else
+                txtCHITCardWT_WET.ReadOnly = True
             End If
+        End If
     End Sub
 #Region "User Defined Events"
     Private Sub chitDetail_Gotfocus(ByVal sender As Object, ByVal e As EventArgs) Handles _
@@ -1980,7 +2015,6 @@ Public Class frmSchOffer
             If CheckGroupCode() Then Exit Sub
             If CheckRegNo() Then Exit Sub
             If CheckClose() Then Exit Sub
-            ''If CheckNoOffer() = True Then MsgBox("No Offer Item available in sales", MsgBoxStyle.Information) : Exit Sub
             If Val(txtCHITCardAmount_AMT.Text) = 0 Then
                 Exit Sub
             End If
@@ -1992,23 +2026,7 @@ Public Class frmSchOffer
 
 
 
-            Dim MONTHASINSNO As String = GetAdmindbSoftValuefromDt(dtsoftkeyss, "CHITMONTHASINSNO", "N")
-            Dim NOINS As Integer
-            If MONTHASINSNO = "Y" Then
-
-                strSql = " SELECT COUNT(*) FROM (SELECT CONVERT(VARCHAR(2),MONTH(RDATE))+CONVERT(VARCHAR(5),YEAR(RDATE)) NOMONTH  FROM " & chitTrandb & "..SCHEMETRAN WHERE GROUPCODE = '" & txtCHITCardGrpCode.Text & "' AND REGNO =  " & Val(txtCHITCardRegNo_NUM.Text) & " AND ISNULL(CANCEL,'') = '' AND CHEQUERETDATE IS NULL GROUP BY CONVERT(VARCHAR(2),MONTH(RDATE))+CONVERT(VARCHAR(5),YEAR(RDATE))) XX"
-                NOINS = Val(objGPack.GetSqlValue(strSql))
-            Else
-                strSql = " SELECT COUNT(*) FROM " & chitTrandb & "..SCHEMETRAN WHERE GROUPCODE = '" & txtCHITCardGrpCode.Text & "' AND REGNO = " & Val(txtCHITCardRegNo_NUM.Text) & " AND ISNULL(CANCEL,'') <> 'Y' AND ISNULL(CHEQUERETDATE,'') = ''"
-                NOINS = Val(objGPack.GetSqlValue(strSql))
-                strSql = " SELECT ISNULL(TOTALINS,0) NOOFINS FROM " & chitTrandb & "..SCHEMETRAN "
-                strSql += " WHERE GROUPCODE='" & txtCHITCardGrpCode.Text & "' AND REGNO='" & Val(txtCHITCardRegNo_NUM.Text) & "' "
-                strSql += " AND ISNULL(CANCEL,'')='' AND CHEQUERETDATE IS NULL AND ISNULL(TOTALINS,0)<>0"
-                Dim TotInst As Integer = 0
-                TotInst = Val(objGPack.GetSqlValue(strSql))
-                If TotInst > 0 Then TotInst -= 1
-                NOINS += TotInst
-            End If
+            Dim NOINS As Integer = GetOfferInstallmentCount()
             Dim cardid As Integer = Val(objGPack.GetSqlValue("select cardcode from " & cnAdminDb & "..creditcard where schemecode = '" & mSchid & "'"))
             If cardid = 0 Then MsgBox("Scheme Card not configured") : Exit Sub
             Dim Offerper As Decimal = Val(objGPack.GetSqlValue("SELECT OFFERPER FROM " & cnAdminDb & "..SCHEMEOFFERRANGE WHERE SCHEMEID = " & cardid & " AND " & NOINS & " BETWEEN INSFROM AND INSTO  AND ISNULL(ACTIVE,'') <> 'N'").ToString)
