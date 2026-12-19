@@ -35,7 +35,7 @@ Public Class frmOrderDetailedReport
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
 
@@ -44,7 +44,7 @@ Public Class frmOrderDetailedReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -67,7 +67,7 @@ Public Class frmOrderDetailedReport
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -102,7 +102,7 @@ Public Class frmOrderDetailedReport
         strSql += vbCrLf + "  ,@TODATE='" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
         strSql += vbCrLf + "  ,@BASEDON='" + IIf(rbtOrdate.Checked, "O", "D") + "'"
         strSql += vbCrLf + "  ,@STATUS=''"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPORIRDET AS T"
@@ -111,7 +111,7 @@ Public Class frmOrderDetailedReport
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 1
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         'dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -200,14 +200,14 @@ Public Class frmOrderDetailedReport
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPORDETAILEDTITLE')> 0"
         strSql += vbCrLf + "     DROP TABLE TEMPORDETAILEDTITLE"
         strSql += vbCrLf + " SELECT 'ORDER DETAILED VIEW FROM " & dtpFrom.Text & " TO " & dtpTo.Text & "' AS TITLE INTO TEMPORDETAILEDTITLE "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPORDETAILED' AND XTYPE = 'U') > 0 DROP TABLE TEMPORDETAILED"
         strSql += " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPORDETAILED' AND XTYPE = 'V') > 0 DROP VIEW TEMPORDETAILED"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT DISTINCT SUBSTRING(O.ORNO,6,20)ORNO,CONVERT(VARCHAR,O.ORDATE,105) ORDATE"
@@ -270,17 +270,17 @@ Public Class frmOrderDetailedReport
             strSql += vbCrLf + "  AND O.ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & GetQryString(chkCmbItem.Text) & "))"
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMPORDETAILED ADD TAGIMAGE IMAGE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
         Dim dtImage As New DataTable
         strSql = " SELECT SNO,PICTFILE FROM TEMPORDETAILED"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtImage)
         If Not dtImage.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -325,7 +325,7 @@ Public Class frmOrderDetailedReport
                     fileStr.Read(result, 0, result.Length)
                     fileStr.Close()
                     strSql = " UPDATE TEMPORDETAILED SET TAGIMAGE = ? WHERE SNO = '" & ro!SNO.ToString & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.Parameters.AddWithValue("@image", result)
                     cmd.ExecuteNonQuery()
                 End If

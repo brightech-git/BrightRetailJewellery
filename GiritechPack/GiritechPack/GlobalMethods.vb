@@ -9,10 +9,10 @@ Public Module GlobalMethods
     Public Function GetSqlValue(ByVal cn As OleDbConnection, ByVal qry As String, Optional ByVal field As String = Nothing, Optional ByVal defValue As String = "", Optional ByRef tran As OleDbTransaction = Nothing) As String
         G_DTable = New DataTable
         If tran Is Nothing Then
-            G_DAdapter = New OleDbDataAdapter(qry, cn)
+            G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
             G_DAdapter.Fill(G_DTable)
         Else
-            G_Cmd = New OleDbCommand(qry, cn, tran)
+            G_Cmd = New OleDbCommand(qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(G_Cmd)
             G_DAdapter.Fill(G_DTable)
         End If
@@ -45,7 +45,7 @@ Public Module GlobalMethods
         strSql += " CLOSE CUR"
         strSql += " DEALLOCATE CUR"
         Dim cmd As OleDbCommand
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub ComboScript(ByRef cmb As ComboBox, ByVal e As System.Windows.Forms.KeyEventArgs)
@@ -219,7 +219,7 @@ Public Module GlobalMethods
         Dim DtReturn As New DataTable
         DtReturn.TableName = DbName & ".." & TableName
         Dim Cmd As OleDbCommand
-        Cmd = New OleDbCommand("SELECT * FROM " & DbName & ".." & TableName & " WHERE 1<>1", Con)
+        Cmd = New OleDbCommand("SELECT * FROM " & DbName & ".." & TableName & " WHERE 1<>1", Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If Not Tran Is Nothing Then Cmd.Transaction = Tran
         G_DAdapter = New OleDbDataAdapter(Cmd)
         G_DAdapter.Fill(DtReturn)
@@ -284,7 +284,7 @@ Public Module GlobalMethods
                 _Column = _Column.Substring(1)
                 _Values = _Values.Substring(1)
                 Qry = (Qry + _Column & " VALUES (") + _Values & ")"
-                G_Cmd = New OleDbCommand(Qry, Con, Tran)
+                G_Cmd = New OleDbCommand(Qry, Con, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 G_Cmd.ExecuteNonQuery()
             Next
             Return True

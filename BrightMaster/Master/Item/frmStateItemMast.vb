@@ -109,7 +109,7 @@ Public Class frmStateItemMast
             strSql += " WHERE STATEID = (SELECT STATEID FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME = '" & cmbOpenState.Text & "')"
         End If
         dtGrid = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         gridView.Columns("STATEID").Visible = False
@@ -138,7 +138,7 @@ Public Class frmStateItemMast
             strSql += " WHERE STATEID = (SELECT STATEID FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME = '" & cmbState_MAN.Text & "')"
             strSql += " AND ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem_MAN.Text & "')"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 cmbCategory_MAN.Text = dt.Rows(0).Item("CATEGORY").ToString

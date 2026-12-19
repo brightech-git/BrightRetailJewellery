@@ -97,7 +97,7 @@ Public Class frmCustomerDashboardDetail
             If txtCusMobileNo.Text.Trim <> "" Then
                 Dim ds As New DataSet
                 strsql = " EXEC " & cnAdminDb & "..[WEB_CUST_MOBILEWISE] @MOBILENO = '" & txtCusMobileNo.Text.Trim & "' "
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(ds)
                 dt = New DataTable

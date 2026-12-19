@@ -46,9 +46,9 @@ Public Class ItemWiseProfit
         StrSql += " ,@METAL = '" & cmbMetal.Text & "'"
         StrSql += " ,@OPTTAG = '" & tp & "'"
         Cmd = New OleDbCommand(StrSql, cn)
-        Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 2000
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("KEYNO", GetType(Integer))
         dtGrid.Columns("KEYNO").AutoIncrement = True

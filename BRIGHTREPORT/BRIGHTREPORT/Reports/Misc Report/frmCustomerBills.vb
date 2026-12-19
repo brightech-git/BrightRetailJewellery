@@ -18,7 +18,7 @@ Public Class frmCustomerBills
             Dim datatable As New DataTable
             Dim SqlAd As New OleDbDataAdapter
             Dim i As Integer
-            SqlAd = New OleDbDataAdapter("SELECT NAME FROM " & cnAdminDb & "..SYSCOLUMNS WHERE ID=(SELECT ID FROM " & cnAdminDb & "..SYSOBJECTS WHERE XTYPE ='U' AND NAME='PERSONALINFO')", cn)
+            SqlAd = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand("SELECT NAME FROM " & cnAdminDb & "..SYSCOLUMNS WHERE ID=(SELECT ID FROM " & cnAdminDb & "..SYSOBJECTS WHERE XTYPE ='U' AND NAME='PERSONALINFO')", cn))
             SqlAd.Fill(datatable)
             For i = 0 To datatable.Rows.Count - 1
                 cmbSearchKey.Items.Add(datatable.Rows(i).Item(0).ToString)
@@ -30,7 +30,7 @@ Public Class frmCustomerBills
             strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(cmbCostCenter, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -40,7 +40,7 @@ Public Class frmCustomerBills
             strSql += " SELECT COMPANYNAME,CONVERT(vARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY"
             strSql += " ORDER BY RESULT,COMPANYNAME"
             dtCostCentre1 = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre1)
             BrighttechPack.GlobalMethods.FillCombo(Chkcombocompany, dtCostCentre1, "COMPANYNAME", , "ALL")
 
@@ -93,7 +93,7 @@ Public Class frmCustomerBills
             'Else
             '    strSql += vbCrLf + "  ,@SUBTOTAL ='N'"
             'End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If RbtnSummary.Checked Then
                 strSql = "SELECT PARTICULAR,NOOFBILLS,AMOUNT,COLHEAD,RESULT FROM TEMPTABLEDB..TEMP" & systemId & "TOTALCUSTOMER  ORDER BY " & cmbSearchKey.Text & ",RESULT"
@@ -104,7 +104,7 @@ Public Class frmCustomerBills
                 strSql = "SELECT PARTICULAR,BILLDATE,NAME,AMOUNT,ADDRESS1,ADDRESS2,ADDRESS3,CITY,STATE,COUNTRY,PINCODE,COLHEAD,RESULT FROM TEMPTABLEDB..TEMP" & systemId & "TOTALCUSTOMER  ORDER BY  " & cmbSearchKey.Text & ", RESULT"
             End If
             Dim dtGrid As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtGrid.Columns.Add("KEYNO", GetType(Integer))
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0

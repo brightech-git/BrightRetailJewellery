@@ -704,7 +704,7 @@ Public Class frmOpenBrs
             strSql += " ISNULL(ADDRESS3,'') + ' ' + ISNULL(AREA,'') + ' ' + ISNULL(CITY,'') AS ADDRESS2 "
             strSql += " FROM " & cnAdminDb & "..ACHEAD"
             strSql += " WHERE ACNAME = '" & CmbAccName.SelectedItem & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAddDet)
             ''For Each ro As DataRow In dtAddDet.Rows
             ''    txtAccName_MAN.Text = ro!ACNAME.ToString
@@ -977,7 +977,7 @@ Public Class frmOpenBrs
         strSql += vbCrLf + ",AMOUNT,CHQCARDNO AS CHEQUENO,CHQDATE "
         strSql += vbCrLf + ",(CASE WHEN BRSFLAG='Y' THEN 'YES' ELSE 'NO' END)BRSFLAG"
         strSql += vbCrLf + ",RELIASEDATE,CHQCARDREF AS REMARK FROM " & cnStockDb & "..BRS_ACCTRAN "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtView As New DataTable
         da.Fill(dtView)
         If Not dtView.Rows.Count > 0 Then
@@ -1025,7 +1025,7 @@ Public Class frmOpenBrs
         ElseIf chkOpenDate.Checked Then
             strSql += vbCrLf + " WHERE TRANDATE BETWEEN '" & Format(dtpOpenFrom.Value, "yyyy-MM-dd") & "'AND '" & Format(dtpOpenTo.Value, "yyyy-MM-dd") & "'"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtView As New DataTable
         da.Fill(dtView)
         If Not dtView.Rows.Count > 0 Then
@@ -1142,7 +1142,7 @@ Public Class frmOpenBrs
     Function GetAccName(ByVal accode As String)
         strSql = "SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD "
         strSql += vbCrLf + " WHERE LTRIM(ACCODE) = '" & AcName & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtView As New DataTable
         da.Fill(dtView)
         Return dtView

@@ -213,7 +213,7 @@ Public Class frmTagType
         ds.Clear()
         If cmbRateGet.Text = "YES" Then
             strSql = " Select PurityId from " & cnAdminDb & "..PurityMast where PurityName = '" & cmbPurityName_Man.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "PurityId")
             If ds.Tables("PurityId").Rows.Count > 0 Then
                 PurityId = ds.Tables("PurityId").Rows(0).Item("PurityId")
@@ -308,7 +308,7 @@ Public Class frmTagType
         strSql += " ,OTHPURDIALESSPER,OTHPURDIALESSAMT,OTHEXDIALESSPER,OTHEXDIALESSAMT "
         strSql += " FROM " & cnAdminDb & "..ITEMTYPE AS I"
         strSql += " WHERE ITEMTYPEID = '" & tempItemTypeId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -494,7 +494,7 @@ Public Class frmTagType
 
         strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME IN(SELECT NAME FROM MASTER..SYSDATABASES)"
         Dim dtDb As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         If dtDb.Rows.Count > 0 Then
             chkQry = " SELECT TOP 1 ITEMTYPE FROM " & cnAdminDb & "..WMCTABLE WHERE ITEMTYPE = '" & delKey & "'"

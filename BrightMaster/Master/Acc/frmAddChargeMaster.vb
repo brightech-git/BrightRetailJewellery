@@ -44,7 +44,7 @@ Public Class frmAddChargeMaster
         dtAcHead.Clear()
         CmbAccountHead.Items.Clear()
         strSql = "select ACNAME from " & cnAdminDb & "..ACHEAD order by ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcHead)
         If dtAcHead.Rows.Count > 0 Then
             For cnt = 0 To dtAcHead.Rows.Count - 1
@@ -86,13 +86,13 @@ Public Class frmAddChargeMaster
         End If
 
         strSql = " SELECT * FROM  " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & CmbAccountHead.Text & "' "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtchk As New DataTable
         da.Fill(dtchk)
 
         If dtchk.Rows.Count = 0 Then
             strSql = " SELECT CONVERT(INT,MAX(CTLTEXT))AS ACCODE FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'ACCODE'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "AcCode")
             tempAcCode = ds.Tables("AcCode").Rows(0).Item("AcCode").ToString
@@ -106,7 +106,7 @@ ACCODE_GEN: tempAcCode += 1
             strSql = " Update " & cnAdminDb & "..SoftControl "
             strSql += " Set CtlText = '" & tempAcCode & "' "
             strSql += " where CtlId = 'ACCODE' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " INSERT INTO " & cnAdminDb & "..ACHEAD("
@@ -123,7 +123,7 @@ ACCODE_GEN: tempAcCode += 1
         dt1.Clear()
         strSql = " Select ACCODE from " & cnAdminDb & "..ACHEAD "
         strSql += " Where ACNAME = '" & CmbAccountHead.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         If dt1.Rows.Count > 0 Then
             AcCode = dt1.Rows(0).Item("ACCODE").ToString
@@ -176,13 +176,13 @@ ACCODE_GEN: tempAcCode += 1
         Dim tran As OleDbTransaction = Nothing
 
         strSql = " SELECT * FROM  " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & CmbAccountHead.Text & "' "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtchk As New DataTable
         da.Fill(dtchk)
 
         If dtchk.Rows.Count = 0 Then
             strSql = " SELECT CONVERT(INT,MAX(CTLTEXT))AS ACCODE FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'ACCODE'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "AcCode")
             tempAcCode = ds.Tables("AcCode").Rows(0).Item("AcCode").ToString
@@ -196,7 +196,7 @@ ACCODE_GEN: tempAcCode += 1
             strSql = " Update " & cnAdminDb & "..SoftControl "
             strSql += " Set CtlText = '" & tempAcCode & "' "
             strSql += " where CtlId = 'ACCODE' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " INSERT INTO " & cnAdminDb & "..ACHEAD("
@@ -214,7 +214,7 @@ ACCODE_GEN: tempAcCode += 1
         dt1.Clear()
         strSql = " Select ACCODE from " & cnAdminDb & "..ACHEAD "
         strSql += " Where ACNAME = '" & CmbAccountHead.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         If dt1.Rows.Count > 0 Then
             UpAcCode = dt1.Rows(0).Item("ACCODE").ToString
@@ -334,7 +334,7 @@ ACCODE_GEN: tempAcCode += 1
         'strSql = " SELECT CHARGEID,CHARGENAME,DISPLAYORDER,CHARGEMODULE,ACCODE,CASE WHEN ACTIVE = 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE"
         'strSql += " FROM " & cnAdminDb & "..ADDCHARGE"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         'gridView.Columns("AUTOGENERATOR").Visible = False

@@ -42,7 +42,7 @@ Public Class frmGlobalEntryDate
         End If
         strSql = " SELECT TOP 1 SNO FROM " & cnAdminDb & "..TITEMTAG"
         Dim DtTransitCheck As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTransitCheck)
         If DtTransitCheck.Rows.Count > 0 Then
             If MessageBox.Show("Stock Pending in Transit" + vbCrLf + "Sure you want to change date?", "Date Change Alert", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) <> Windows.Forms.DialogResult.Yes Then
@@ -51,13 +51,13 @@ Public Class frmGlobalEntryDate
         End If
         strSql = "UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & dtpEntryDate.Value.Date.ToString("yyyy-MM-dd") & "'"
         strSql += " WHERE CTLID = 'GLOBALDATEVAL'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         dtpEntryDate.Focus()
         If CHIT_GBDate = "Y" Then
             strSql = "UPDATE " & cnChitCompanyid & "SAVINGS..SOFTCONTROL SET CTLTEXT = '" & dtpEntryDate.Value.Date.ToString("yyyy-MM-dd") & "',UPDATED='" & GetServerDate() & "'"
             strSql += " WHERE CTLID = 'GLOBALDATEVAL'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         BillNoRegenerator()
@@ -69,7 +69,7 @@ Public Class frmGlobalEntryDate
         strSql += "  FROM " & cnAdminDb & "..RATEMAST WHERE RDATE = (SELECT MAX(RDATE) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE <= '" & GetEntryDate(GetServerDate).ToString("yyyy-MM-dd") & "' AND  RDATE BETWEEN '" & cnTranFromDate.ToString("yyyy-MM-dd") & "' AND '" & cnTranToDate.ToString("yyyy-MM-dd") & "')"
         strSql += "  AND RATEGROUP = (SELECT MAX(RATEGROUP) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE = (SELECT MAX(RDATE) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE <= '" & GetEntryDate(GetServerDate).ToString("yyyy-MM-dd") & "' AND RDATE BETWEEN '" & cnTranFromDate.ToString("yyyy-MM-dd") & "' AND '" & cnTranToDate.ToString("yyyy-MM-dd") & "'))"
         strSql += "  END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If RptMail Then
             'objSendMail.rptDate = dtpEntryDate.Value.AddDays(-1).Date

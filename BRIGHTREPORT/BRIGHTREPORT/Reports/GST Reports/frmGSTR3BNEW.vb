@@ -126,7 +126,7 @@ Public Class frmGSTR3BNEW
                 strSql += vbCrLf + " ,@ONLYCANCEL = 'N'"
             End If
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If Selectedfilter = "CC" Then
                 strSql = "SELECT  ROW_NUMBER() OVER (PARTITION BY TRANNO ORDER BY TRANNO)SNO,[MON] MONTH,[COSTCODE]COSTID,[HSNCODE]HSN,[INVDATE],[TRANNO],[REFNO]REFNO,[REFDATE]REFDATE,[PNAME],[PLACE][PALCE OF SUPPLY],CNAME[NATURE OF EXPENSES],NULL [TYPE],NULL OTHERS,"
@@ -146,7 +146,7 @@ Public Class frmGSTR3BNEW
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -393,7 +393,7 @@ Public Class frmGSTR3BNEW
             strSql += " SELECT 'ORDER & ADVANCE RECEIVED' TITLE,'ORAR' ENTRYTYPE "
         End If
         Dim dtFilter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFilter)
         BrighttechPack.GlobalMethods.FillCombo(ChkcmbFilter, dtFilter, "TITLE", , "")
         cmbFilter.Items.Clear()
@@ -430,7 +430,7 @@ Public Class frmGSTR3BNEW
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE "
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -483,7 +483,7 @@ Public Class frmGSTR3BNEW
         strSql += " SELECT 'ORDER & ADVANCE RECEIVED' TITLE,'ORAR' ENTRYTYPE "
         strSql += " ORDER BY TITLE"
         Dim dtFilter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFilter)
         BrighttechPack.GlobalMethods.FillCombo(ChkcmbFilter, dtFilter, "TITLE", , "")
         cmbFilter.DataSource = dtFilter

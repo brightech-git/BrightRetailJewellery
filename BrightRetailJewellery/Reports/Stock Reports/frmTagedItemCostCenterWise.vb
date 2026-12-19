@@ -48,7 +48,7 @@ Public Class frmTagedITemCostCenterWise
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -79,7 +79,7 @@ Public Class frmTagedITemCostCenterWise
         strSql += vbCrLf + " ,@SYSTEMID = '" & systemId & "'"
         strSql += vbCrLf + " ,@METALID = '" & metal & "'"
         strSql += vbCrLf + " ,@LOTNO = '" & Val(txtlotno.Text.ToString) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         DS = New DataSet()
         DT = New DataTable()
         da.Fill(DS)
@@ -89,7 +89,7 @@ Public Class frmTagedITemCostCenterWise
             gridView.DataSource = DT
             strSql = "(SELECT COSTNAME ,COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID IN "
             strSql += vbCrLf + "(SELECT DISTINCT TCOSTID  FROM TEMPTABLEDB..TEMPCOSTCENTREWISERECEIPT))"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtCounter = New DataTable
             da.Fill(dtCounter)
             GRIDFORMATSTYLE()

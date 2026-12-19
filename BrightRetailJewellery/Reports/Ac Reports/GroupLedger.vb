@@ -44,7 +44,7 @@ Public Class GroupLedger
             StrSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             StrSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
             If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -146,8 +146,8 @@ Public Class GroupLedger
         End If
         Dim Remark2 As String = IIf(GetAdmindbSoftValue("CFORMLETTER-REMARK2", "N") = "Y", "Y", "N")
         StrSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..GROUPLEDGER_RES''" & systemId & "''') IS NOT NULL DROP TABLE TEMPTABLEDB..GROUPLEDGER_RES" & systemId & ""
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " EXEC " & cnStockDb & "..SP_RPT_GROUPLEDGER"
@@ -162,15 +162,15 @@ Public Class GroupLedger
         StrSql += vbCrLf + " ,@SYSID='" & systemId & "'"
         StrSql += vbCrLf + " ,@CRDR='" & crdr & "' "
         StrSql += vbCrLf + " ,@FORMAT='" & Remark2 & "' "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
         If RptType = "A" Or RptType = "L" Or RptType = "W" Then
             Cmd.ExecuteNonQuery()
             StrSql = vbCrLf + " IF OBJECT_ID('" & cnStockDb & "..GROUPLEDGER_RES') IS NOT NULL DROP TABLE " & cnStockDb & "..GROUPLEDGER_RES"
             StrSql += vbCrLf + " SELECT * INTO   " & cnStockDb & "..GROUPLEDGER_RES FROM TEMPTABLEDB..GROUPLEDGER_RES" & systemId & " ORDER BY ACNAME1,CONVERT(DATETIME,ISNULL(TRANDATE,''),103),TRANNO"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             Dim objReport As New GiritechReport
@@ -178,7 +178,7 @@ Public Class GroupLedger
             StrSql = "SELECT COMPANYNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREACODE,CASE WHEN ISNULL(PHONE,'') <> '' THEN 'PH : ' + PHONE ELSE '' END PHONE,CASE WHEN ISNULL(EMAIL,'') <> '' THEN 'EMAIL : ' + EMAIL ELSE '' END EMAIL,PANNO,LOCALTAXNO AS TINNO,CSTNO,GSTNO "
             StrSql = StrSql & " from " & cnAdminDb & "..company where companyid='" & strCompanyId & "'"
             Dim tdt As New DataTable
-            Dim tda As New OleDbDataAdapter(StrSql, cn)
+            Dim tda As New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             tda.Fill(tdt)
             Dim objrepcompany As New CrystalDecisions.Shared.ParameterValues
             Dim objrepcompany1 As New CrystalDecisions.Shared.ParameterDiscreteValue
@@ -284,7 +284,7 @@ Public Class GroupLedger
 
             StrSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPSIGNATURE')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSIGNATURE "
             StrSql += vbCrLf + " CREATE TABLE TEMPTABLEDB..TEMPSIGNATURE(SIGN IMAGE)"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             Dim fileDestPath As String = Application.StartupPath & "\SIGN.bmp"
@@ -324,7 +324,7 @@ Public Class GroupLedger
                     fileStr.Read(result, 0, result.Length)
                     fileStr.Close()
                     StrSql = " INSERT INTO MASTER..TEMPSIGNATURE(SIGN)VALUES (?)"
-                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     Cmd.Parameters.AddWithValue("@image", result)
                     Cmd.ExecuteNonQuery()
                 End If
@@ -455,8 +455,8 @@ Public Class GroupLedger
         FillGridGroupStyle_KeyNoWise(objGridShower.gridView)
         objGridShower.gridView_ColumnWidthChanged(Me, New DataGridViewColumnEventArgs(objGridShower.gridView.Columns("PARTICULAR")))
         StrSql = vbCrLf + " IF OBJECT_ID('" & cnStockDb & "..GROUPLEDGER_RES') IS NOT NULL DROP TABLE " & cnStockDb & "..GROUPLEDGER_RES"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
     Private Sub DataGridView_Formatting(ByVal Dgv As DataGridView)
@@ -515,7 +515,7 @@ Public Class GroupLedger
             StrSql += " ,''[MOBILE]"
         End If
         StrSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR").HeaderText = ""

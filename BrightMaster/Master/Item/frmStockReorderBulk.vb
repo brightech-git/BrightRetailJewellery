@@ -23,7 +23,7 @@ Public Class frmStockReorderBulk
         strsql += " select DESIGNERID,DESIGNERNAME from " & cnAdminDb & "..DESIGNER WHERE ISNULL(ACTIVE , '') ='Y'  "
         strsql += " order by DESIGNERID"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         cmbDesignerName_OWN.DataSource = Nothing
         cmbDesignerName_OWN.DataSource = dt
@@ -36,7 +36,7 @@ Public Class frmStockReorderBulk
         strsql += " select SIZEID,SIZENAME from " & cnAdminDb & "..ITEMSIZE "
         strsql += " order by sizeid"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         cmbItemSize_OWN.DataSource = Nothing
         cmbItemSize_OWN.DataSource = dt
@@ -48,7 +48,7 @@ Public Class frmStockReorderBulk
         If MetalId <> "" And MetalId <> "System.Data.DataRowView" Then strsql += " AND METALID = '" & MetalId & "'"
         strsql += " order by ITEMNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
 
 
         da.Fill(dt)
@@ -64,7 +64,7 @@ Public Class frmStockReorderBulk
         If ItemId <> "" And ItemId <> "System.Data.DataRowView" Then strsql += " AND ITEMID in ( " & ItemId & ")"
         strsql += " ORDER BY SUBITEMNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbsubitem, dt, "SUBITEMNAME", , "")
         chkcmbsubitem.Text = "ALL"
@@ -72,7 +72,7 @@ Public Class frmStockReorderBulk
     Function funcLoadMetal() As Integer
         strsql = " select METALNAME,METALID from " & cnAdminDb & "..METALMAST  WHERE ISNULL(ACTIVE , '') ='Y' order by DISPLAYORDER"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         txtItemId.Text = ""
         If cmbMetal_Own.Items.Count = 0 Then
@@ -94,7 +94,7 @@ Public Class frmStockReorderBulk
             strsql = " select '' COSTID,'ALL' CostName "
         End If
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
 
         da.Fill(dt)
         cmbCostCentre_own.DataSource = Nothing
@@ -156,7 +156,7 @@ Public Class frmStockReorderBulk
                     strsql += " UNION ALL "
                     strsql += " SELECT SIZEID,SIZENAME FROM " & cnAdminDb & "..ITEMSIZE WHERE ITEMID = " & Val(txtItemId.Text) & " "
                     strsql += " ORDER BY SIZEID"
-                    da = New OleDbDataAdapter(strsql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                     da.Fill(dtItemsize)
                     If dtItemsize.Rows.Count > 0 Then
                         cmbItemSize_OWN.DataSource = Nothing
@@ -179,7 +179,7 @@ Public Class frmStockReorderBulk
         If chkcmbsubitem.Text <> "ALL" And chkcmbsubitem.Text <> "" Then
             Dim sql As String = "SELECT SUBITEMID,SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & GetQryString(chkcmbsubitem.Text) & ") And ISNULL(ACTIVE,'')= 'Y'   ORDER BY SUBITEMID"
             Dim dtsub As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtsub)
             If dtsub.Rows.Count > 0 Then
                 For i As Integer = 0 To dtsub.Rows.Count - 1
@@ -192,7 +192,7 @@ Public Class frmStockReorderBulk
         ElseIf chkcmbsubitem.Text = "ALL" Then
             Dim sql As String = "SELECT SUBITEMID,SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID = '" & txtItemId.Text & "' And ISNULL(ACTIVE,'')= 'Y'   ORDER BY SUBITEMID"
             Dim dtsub As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtsub)
             If dtsub.Rows.Count > 0 Then
                 For i As Integer = 0 To dtsub.Rows.Count - 1
@@ -214,7 +214,7 @@ Public Class frmStockReorderBulk
         ElseIf cmbItemSize_OWN.Text = "ALL" Then
             Dim sql As String = "SELECT SIZEID,SIZENAME FROM " & cnAdminDb & "..ITEMSIZE WHERE ITEMID = '" & txtItemId.Text & "' ORDER BY SIZENAME"
             Dim dtsub As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtsub)
             If dtsub.Rows.Count > 0 Then
                 For i As Integer = 0 To dtsub.Rows.Count - 1
@@ -265,7 +265,7 @@ Public Class frmStockReorderBulk
         Dim tableInsert As String = "" & tempdbname & "..STKRANGEMAST"
         strsql = vbCrLf + "IF  OBJECT_ID('" & tableInsert & "','U') IS NOT NULL DROP TABLE " & tableInsert & ""
         strsql += vbCrLf + "CREATE TABLE " & tableInsert & "(ITEMID INT,SUBITEMID INT,SUBITEMNAME VARCHAR(50),COSTID VARCHAR(2),SIZEID INT,SIZENAME VARCHAR(50))"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If flagupdate = True Then
             If subitemid_code <> "0" Then
@@ -296,7 +296,7 @@ Public Class frmStockReorderBulk
             strsql += vbCrLf + "END;"
             strsql += vbCrLf + "CLOSE db_cursor;"
             strsql += vbCrLf + "DEALLOCATE db_cursor;"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strsql = vbCrLf + "INSERT INTO " & tableInsert & "(ITEMID,SUBITEMID,SUBITEMNAME,COSTID,SIZEID,SIZENAME)"
@@ -351,11 +351,11 @@ Public Class frmStockReorderBulk
                 End If
             End If
 
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If chkwithoutsize.Checked = False Then
                 strsql = vbCrLf + "UPDATE  A SET A.SIZENAME = B.SIZENAME FROM " & tableInsert & " A INNER JOIN " & cnAdminDb & ".. ITEMSIZE B ON A.ITEMID =B.ITEMID AND  A.SIZEID =B.SIZEID"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -389,7 +389,7 @@ Public Class frmStockReorderBulk
             strsql += vbCrLf + "END;"
             strsql += vbCrLf + "CLOSE DB_CURSOR;"
             strsql += vbCrLf + "DEALLOCATE DB_CURSOR;"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             'strsql = vbCrLf + "INSERT INTO " & tableInsert & "(ITEMID,SUBITEMID,SUBITEMNAME,COSTID)"
@@ -432,11 +432,11 @@ Public Class frmStockReorderBulk
                 End If
             End If
 
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If chkwithoutsize.Checked = False Then
                 strsql = vbCrLf + "UPDATE  A SET A.SIZENAME = B.SIZENAME FROM " & tableInsert & " A INNER JOIN " & cnAdminDb & ".. ITEMSIZE B ON A.ITEMID =B.ITEMID And  A.SIZEID =B.SIZEID"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -457,7 +457,7 @@ Public Class frmStockReorderBulk
             End If
             strsql += vbCrLf + " ORDER BY ITEMID,SUBITEMID"
             dt = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 For i As Integer = 0 To dt.Rows.Count - 1
@@ -470,7 +470,7 @@ Public Class frmStockReorderBulk
                     If chkwithoutsize.Checked = False Then
                         strsql += " AND SIZEID= '" & dt.Rows(i).Item("SIZEID").ToString & "' "
                     End If
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
             End If
@@ -511,7 +511,7 @@ Public Class frmStockReorderBulk
         End If
 
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridView_OWN
@@ -626,7 +626,7 @@ Public Class frmStockReorderBulk
                             strsql += vbCrLf + " AND SIZEID in (" & sizeid_code & ")"
                         End If
                     End If
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     For r As Integer = 0 To dtUpdate.Rows.Count - 1
@@ -660,7 +660,7 @@ Public Class frmStockReorderBulk
 
                             Dim dtSizeName As DataTable
                             strsql = " SELECT SIZEID FROM " & cnAdminDb & "..ITEMSIZE WHERE ITEMID = " & dtUpdate.Rows(r).Item("ITEMID").ToString & " "
-                            da = New OleDbDataAdapter(strsql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                             dtSizeName = New DataTable
                             da.Fill(dtSizeName)
 
@@ -738,7 +738,7 @@ Public Class frmStockReorderBulk
         Qry += vbCrLf + " , '" & _rangeCaption & "'"
         Qry += vbCrLf + " , '" & _displayorder & "'"
         Qry += vbCrLf + " )"
-        cmd = New OleDbCommand(Qry, cn)
+        cmd = New OleDbCommand(Qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub btnDelete_Click(sender As Object, e As EventArgs) Handles btnDelete.Click
@@ -751,7 +751,7 @@ Public Class frmStockReorderBulk
                 strsql = " DELETE FROM " & cnAdminDb & "..STKREORDER "
                 strsql += vbCrLf + " WHERE ITEMID = " & gridView_OWN.Rows(gridView_OWN.CurrentRow.Index).Cells("ITEMID").Value.ToString & " "
                 strsql += vbCrLf + " "
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 _tran.Commit()
                 _tran = Nothing
@@ -780,7 +780,7 @@ Public Class frmStockReorderBulk
             strsql += " UNION ALL "
             strsql += " SELECT SIZEID,SIZENAME FROM " & cnAdminDb & "..ITEMSIZE WHERE ITEMID = " & Val(txtItemId.Text) & " "
             strsql += " ORDER BY SIZEID"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtItemsize)
             If dtItemsize.Rows.Count > 0 Then
                 cmbItemSize_OWN.DataSource = Nothing
@@ -828,7 +828,7 @@ Public Class frmStockReorderBulk
                         If Val(gridView_OWN.Rows(gridView_OWN.CurrentRow.Index).Cells("SIZEID").Value.ToString) > 0 Then
                             strsql += vbCrLf + "  And SIZEID = '" & gridView_OWN.Rows(gridView_OWN.CurrentRow.Index).Cells("SIZEID").Value.ToString & "' "
                         End If
-                        cmd = New OleDbCommand(strsql, cn, _tran)
+                        cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         _tran.Commit()
                         _tran = Nothing

@@ -52,7 +52,7 @@ Public Class frmBagNoGeneration
         strSql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
         cmbItemType.Text = "ALL"        
@@ -176,7 +176,7 @@ Public Class frmBagNoGeneration
             strSql += vbCrLf + "  GROUP BY SNO,CATCODE "
         End If
         dtGrid = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
         dtCol.DefaultValue = True

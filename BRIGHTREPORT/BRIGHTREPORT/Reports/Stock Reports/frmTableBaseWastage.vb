@@ -2,7 +2,7 @@ Imports System.Data.OleDb
 Public Class frmTableBaseWastage
     Dim strsql, Type As String
     Dim da As New OleDbDataAdapter
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim dtmetal, dtitem, dtsubitem, dttabcode, dt, dtcostname, dtCounter As New DataTable
 
     Private Sub frmTableBaseWastage_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
@@ -103,7 +103,7 @@ Public Class frmTableBaseWastage
         Dim Selectedtabcode As String = ""
         Selectedtabcode = GetChecked_CheckedList(chklsttablecode, True) 'GetSelecteditemidD(chklsttablecode, True, "TABLECODE", "ITEMTAG", "ITEMNAME", cnStockDb)
         strsql = "IF EXISTS(SELECT * FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME='TEMPTAGITEM')  DROP TABLE TEMPTABLEDB..TEMPTAGITEM"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If rbtSummary.Checked Then
             strsql = "SELECT * INTO TEMPTABLEDB..TEMPTAGITEM FROM("
@@ -124,17 +124,17 @@ Public Class frmTableBaseWastage
             'If chkcmbitemname.Text <> "ALL" And chkcmbitemname.Text <> "" Then strsql += vbCrLf + " AND T.ITEMID IN (" & Selecteditems & ")"
             strsql += vbCrLf + " GROUP BY T.ITEMID,I.ITEMNAME,T.MAXWASTPER,T.MAXMCGRM"
             strsql += vbCrLf + ")X"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strsql = "INSERT INTO TEMPTABLEDB..TEMPTAGITEM(PARTICULAR,ITEM,RECDATE,PCS,GRSWT,NETWT,MAXWAST,MAXMC,COLHEAD,RESULT)"
             strsql += vbCrLf + " SELECT 'SUBTOTAL'PARTICULAR,ITEM,NULL RECDATE,SUM(PCS),SUM(GRSWT),SUM(NETWT) ,SUM(MAXWAST),SUM(MAXMC),'S',3 "
             strsql += vbCrLf + "  FROM TEMPTABLEDB..TEMPTAGITEM WHERE RESULT=1 GROUP BY ITEM"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strsql = "INSERT INTO TEMPTABLEDB..TEMPTAGITEM(PARTICULAR,ITEM,RECDATE,PCS,GRSWT,NETWT,MAXWAST,MAXMCGRM,COLHEAD,RESULT)"
             strsql += vbCrLf + " SELECT 'GRANDTOTAL'PARTICULAR,'ZZZ',NULL,SUM(PCS), SUM(GRSWT),SUM(NETWT),SUM(MAXWAST),SUM(MAXMC),'Z',4 "
             strsql += vbCrLf + "  FROM TEMPTABLEDB..TEMPTAGITEM WHERE RESULT=1"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Else
             strsql = "SELECT * INTO TEMPTABLEDB..TEMPTAGITEM FROM("
@@ -152,28 +152,28 @@ Public Class frmTableBaseWastage
             If Not cnCentStock Then strsql += " AND T.COMPANYID = '" & GetStockCompId() & "'"
             'If chkcmbitemname.Text <> "ALL" And chkcmbitemname.Text <> "" Then strsql += vbCrLf + " AND T.ITEMID IN (" & Selecteditems & ")"
             strsql += vbCrLf + ")X"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strsql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPTAGITEM(PARTICULAR,RECDATE,COLHEAD,RESULT)"
             strsql += vbCrLf + "SELECT DISTINCT CONVERT(VARCHAR(13),RECDATE, 103)PARTICULAR,RECDATE,'T',0 FROM"
             strsql += vbCrLf + "TEMPTABLEDB..TEMPTAGITEM"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strsql = "INSERT INTO TEMPTABLEDB..TEMPTAGITEM(PARTICULAR,RECDATE,GRSWT,NETWT,MAXWAST,MAXMCGRM,MAXMC,COLHEAD,RESULT)"
             strsql += vbCrLf + " SELECT 'SUBTOTAL'PARTICULAR, RECDATE,SUM(GRSWT),SUM(NETWT) ,SUM(MAXWAST),SUM(MAXMCGRM),SUM(MAXMC),'S',3 "
             strsql += vbCrLf + "  FROM TEMPTABLEDB..TEMPTAGITEM WHERE RESULT=1 GROUP BY RECDATE "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strsql = "INSERT INTO TEMPTABLEDB..TEMPTAGITEM(PARTICULAR,RECDATE,GRSWT,NETWT,MAXWAST,MAXMCGRM,MAXMC,COLHEAD,RESULT)"
             strsql += vbCrLf + " SELECT 'GRANDTOTAL'PARTICULAR,'9-12-31', SUM(GRSWT),SUM(NETWT),SUM(MAXWAST),SUM(MAXMCGRM),SUM(MAXMC),'Z',4 "
             strsql += vbCrLf + "  FROM TEMPTABLEDB..TEMPTAGITEM WHERE RESULT=1"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
         strsql = "SELECT * FROM TEMPTABLEDB..TEMPTAGITEM ORDER BY RECDATE,ITEM,RESULT,COLHEAD,PARTICULAR,MAXWASTPER,MAXMCGRM"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtGrid)
         If dtGrid.Rows.Count > 0 Then
             gridFlag.DataSource = dtGrid
@@ -240,7 +240,7 @@ Public Class frmTableBaseWastage
             If filt1 <> "" And filt1 <> "''" Then strsql += vbCrLf + " AND METALID IN (" & filt1 & ")"
             strsql += " ORDER BY RESULT,ITEMNAME"
             dtitem = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtitem)
             BrighttechPack.GlobalMethods.FillCombo(chkLst, dtitem, "ITEMNAME", True, "ALL")
         ElseIf flag = 2 Then
@@ -250,7 +250,7 @@ Public Class frmTableBaseWastage
             If typ <> "''" And typ <> "" Then strsql += vbCrLf + " AND ITEMID IN(" & typ & ")"
             strsql += " ORDER BY RESULT,SUBITEMNAME"
             dtsubitem = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtsubitem)
             BrighttechPack.GlobalMethods.FillCombo(chkLst, dtsubitem, "SUBITEMNAME", , "ALL")
         ElseIf flag = 3 Then
@@ -259,7 +259,7 @@ Public Class frmTableBaseWastage
             strsql += " SELECT DISTINCT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
             strsql += " ORDER BY RESULT,METALNAME"
             dtmetal = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtmetal)
             BrighttechPack.GlobalMethods.FillCombo(chkLst, dtmetal, "METALNAME", , "ALL")
         ElseIf flag = 4 Then
@@ -268,7 +268,7 @@ Public Class frmTableBaseWastage
             strsql += " SELECT DISTINCT COSTNAME,COSTID,2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strsql += " ORDER BY RESULT,COSTNAME"
             dtcostname = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtcostname)
             BrighttechPack.GlobalMethods.FillCombo(chkLst, dtcostname, "COSTNAME", True, IIf(cnDefaultCostId, "ALL", cnCostName))
         ElseIf flag = 5 Then
@@ -277,7 +277,7 @@ Public Class frmTableBaseWastage
             strsql += " SELECT DISTINCT ITEMCTRNAME,CONVERT(VARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER WHERE 1=1"
             strsql += " ORDER BY RESULT,ITEMCTRNAME"
             dtCounter = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtCounter)
             BrighttechPack.GlobalMethods.FillCombo(chkLst, dtCounter, "ITEMCTRNAME", , "ALL")
         Else
@@ -287,7 +287,7 @@ Public Class frmTableBaseWastage
             If typ <> "" And typ <> "''" Then strsql += vbCrLf + " AND ITEMID IN(" & typ & ")"
             strsql += " ORDER BY RESULT,TABLECODE"
             dttabcode = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dttabcode)
             BrighttechPack.GlobalMethods.FillCombo(chkLst, dttabcode, "TABLECODE", , "ALL")
         End If

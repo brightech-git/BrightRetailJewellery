@@ -48,7 +48,7 @@ Public Class AgeWiseOutstanding
         If Val(txtFromDay4.Text) <> 0 And Val(txtToDay4.Text) <> 0 Then
             strSql += vbCrLf + " INSERT INTO TEMPTABLEDB.." & Sysid & "TEMP_DUE_AGEANALYSIS_DAYS(FROMDAYS,TODAYS)VALUES(" & Val(txtFromDay4.Text) & "," & Val(txtToDay4.Text) & ")"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " EXEC " & cnStockDb & "..SP_RPT_AGEWISE_OUTSTANDING"
         strSql += vbCrLf + " @ASONDATE = '" & dtpAsONDate.Value.ToString("yyyy-MM-dd") & "'"
@@ -57,8 +57,8 @@ Public Class AgeWiseOutstanding
         strSql += vbCrLf + " ,@ONLYGIVENRANGE = '" & IIf(chkOnlyGivenRange.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " ,@ADMINDB = '" & cnAdminDb & "'"
         strSql += vbCrLf + " ,@SYSTEMID = '" & Sysid & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 2000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim ds As DataSet
         ds = New DataSet

@@ -59,7 +59,7 @@ GETNSNO:
         ''TAGNO INTO SOFTCONTROL
         strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
         strSql += " WHERE CTLID = 'PERSONALINFOCODE' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-        cmd = New OleDbCommand(strSql, cn, tran1)
+        cmd = New OleDbCommand(strSql, cn, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If cmd.ExecuteNonQuery() = 0 Then
             GoTo GETNSNO
         End If
@@ -75,7 +75,7 @@ GETNSNO:
         strSql = " SELECT ACCODE,TITLE,INITIAL,ACNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY"
         strSql += vbCrLf + "  ,STATE,COUNTRY,PINCODE,PHONENO,MOBILE,EMAILID,FAX,PREVILEGEID,COMPANYID,COSTID,PAN"
         strSql += vbCrLf + "  FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE='" & AcCode & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         dtAcc = New DataTable
         da.Fill(dtAcc)
@@ -401,7 +401,7 @@ GETNSNO:
             strSql = vbCrLf + " SELECT TRANDATE,DUEDATE,TRANTYPE,RUNNO,AMOUNT,RECPAY,BATCHNO FROM " & cnAdminDb & "..OUTSTANDING WHERE REMARK1='" & txtGroupCode_MAN.Text.ToString & txtRegNo_MAN.Text.ToString & "' AND ISNULL(CANCEL,'')='' AND FLAG='S' "
             strSql += vbCrLf + " ORDER BY RUNNO"
             dtGv = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGv)
             gridView.DataSource = Nothing
             gridView.DataSource = dtGv

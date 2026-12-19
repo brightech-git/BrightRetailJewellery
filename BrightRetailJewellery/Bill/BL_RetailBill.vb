@@ -54,7 +54,7 @@ Public Class BL_RetailBill
                 strsql += vbCrLf + "  AND PV.ITEMID='" & _dtgrid.Rows(pt)("ITEMID").ToString & "' "
                 strsql += vbCrLf + "  AND ISNULL(PV.SUBITEMID,0)IN(" & Val(_dtgrid.Rows(pt)("SUBITEMID").ToString) & ")"
                 Dim dtptHd As New DataTable
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtptHd)
                 If dtptHd.Rows.Count > 0 Then
@@ -70,7 +70,7 @@ Public Class BL_RetailBill
                     strsql += vbCrLf + "  AND PV.METALID IN (SELECT TOP 1 METALID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID='" & _dtgrid.Rows(pt)("ITEMID").ToString & "')"
                     strsql += vbCrLf + "  AND PV.ITEMID='" & _dtgrid.Rows(pt)("ITEMID").ToString & "' "
                     dtptHd = New DataTable
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtptHd)
                     If dtptHd.Rows.Count > 0 Then
@@ -91,7 +91,7 @@ Public Class BL_RetailBill
                 strsql += vbCrLf + " AND '" & _dtgrid.Rows(pt)("NETWT").ToString & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                 strsql += vbCrLf + " AND '" & pr_Based & "' ='W'  AND '" & pr_FixedRange & "'<>'Y' AND ISNULL(PV.POINTMUL,'')<>'Y'"
                 Dim dtptBd1 As New DataTable
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtptBd1)
                 If dtptBd1.Rows.Count > 0 Then
@@ -108,7 +108,7 @@ Public Class BL_RetailBill
                     strsql += vbCrLf + " AND '" & _dtgrid.Rows(pt)("NETWT").ToString & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                     strsql += vbCrLf + " AND '" & pr_Based & "' ='W'  AND '" & pr_FixedRange & "'<>'Y' AND ISNULL(PV.POINTMUL,'')<>'Y'"
                     dtptBd1 = New DataTable
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtptBd1)
                     If dtptBd1.Rows.Count > 0 Then
@@ -128,7 +128,7 @@ Public Class BL_RetailBill
                 strsql += vbCrLf + " AND '" & Val(_dtgrid.Rows(pt)("GROSSAMT").ToString) & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                 strsql += vbCrLf + " AND '" & pr_Based & "' ='A'  AND '" & pr_FixedRange & "'<>'Y' AND ISNULL(PV.POINTMUL,'')<>'Y'"
                 Dim dtptBd2 As New DataTable
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtptBd2)
                 If dtptBd2.Rows.Count > 0 Then
@@ -145,7 +145,7 @@ Public Class BL_RetailBill
                     strsql += vbCrLf + " AND '" & Val(_dtgrid.Rows(pt)("GROSSAMT").ToString) & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                     strsql += vbCrLf + " AND '" & pr_Based & "' ='A'  AND '" & pr_FixedRange & "'<>'Y' AND ISNULL(PV.POINTMUL,'')<>'Y'"
                     dtptBd2 = New DataTable
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtptBd2)
                     If dtptBd2.Rows.Count > 0 Then
@@ -167,7 +167,7 @@ Public Class BL_RetailBill
                 strsql += vbCrLf + " AND '" & Val(_dtgrid.Rows(pt)("NETWT").ToString) & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                 strsql += vbCrLf + " AND '" & pr_Based & "' ='W' AND '" & pr_FixedRange & "' <> 'Y' AND ISNULL(PV.POINTMUL,'')='Y'"
                 Dim dtptBd3 As New DataTable
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtptBd3)
                 If dtptBd3.Rows.Count > 0 Then
@@ -186,7 +186,7 @@ Public Class BL_RetailBill
                     strsql += vbCrLf + " AND '" & Val(_dtgrid.Rows(pt)("NETWT").ToString) & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                     strsql += vbCrLf + " AND '" & pr_Based & "' ='W' AND '" & pr_FixedRange & "' <> 'Y' AND ISNULL(PV.POINTMUL,'')='Y'"
                     dtptBd3 = New DataTable
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtptBd3)
                     If dtptBd3.Rows.Count > 0 Then
@@ -206,7 +206,7 @@ Public Class BL_RetailBill
                 strsql += vbCrLf + " AND '" & Val(_dtgrid.Rows(pt)("GROSSAMT").ToString) & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                 strsql += vbCrLf + " AND '" & pr_Based & "' ='A'  AND '" & pr_FixedRange & "'<>'Y' AND ISNULL(PV.POINTMUL,'')='Y' "
                 Dim dtptBd4 As New DataTable
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtptBd4)
                 If dtptBd4.Rows.Count > 0 Then
@@ -224,7 +224,7 @@ Public Class BL_RetailBill
                     strsql += vbCrLf + " AND '" & Val(_dtgrid.Rows(pt)("GROSSAMT").ToString) & "' BETWEEN PV.FROMRANGE AND PV.TORANGE "
                     strsql += vbCrLf + " AND '" & pr_Based & "' ='A'  AND '" & pr_FixedRange & "'<>'Y' AND ISNULL(PV.POINTMUL,'')='Y' "
                     dtptBd4 = New DataTable
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtptBd4)
                     If dtptBd4.Rows.Count > 0 Then
@@ -245,7 +245,7 @@ Public Class BL_RetailBill
                 strsql += vbCrLf + " AND ISNULL(PV.SUBITEMID,0) = '" & _dtgrid.Rows(pt)("SUBITEMID").ToString & "'"
                 strsql += vbCrLf + " AND '" & pr_Based & "' ='W' AND '" & pr_FixedRange & "' = 'Y' AND (ISNULL(PV.FROMRANGE,0) <> 0 OR ISNULL(PV.FROMRANGE,0) <> 0)"
                 Dim dtptBd5 As New DataTable
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtptBd5)
                 If dtptBd5.Rows.Count > 0 Then
@@ -263,7 +263,7 @@ Public Class BL_RetailBill
                     strsql += vbCrLf + " AND PV.ITEMID = '" & _dtgrid.Rows(pt)("ITEMID").ToString & "'"
                     strsql += vbCrLf + " AND '" & pr_Based & "' ='W' AND '" & pr_FixedRange & "' = 'Y' AND (ISNULL(PV.FROMRANGE,0) <> 0 OR ISNULL(PV.FROMRANGE,0) <> 0)"
                     dtptBd5 = New DataTable
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtptBd5)
                     If dtptBd5.Rows.Count > 0 Then
@@ -284,7 +284,7 @@ Public Class BL_RetailBill
                 strsql += vbCrLf + " AND ISNULL(PV.SUBITEMID,0) = '" & _dtgrid.Rows(pt)("SUBITEMID").ToString & "'"
                 strsql += vbCrLf + " AND '" & pr_Based & "'  ='A'  AND '" & pr_FixedRange & "'='Y' AND (ISNULL(PV.FROMRANGE,0) <> 0 OR ISNULL(PV.FROMRANGE,0) <> 0)"
                 Dim dtptBd6 As New DataTable
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtptBd6)
                 If dtptBd6.Rows.Count > 0 Then
@@ -302,7 +302,7 @@ Public Class BL_RetailBill
                     strsql += vbCrLf + " AND PV.ITEMID = '" & _dtgrid.Rows(pt)("ITEMID").ToString & "'"
                     strsql += vbCrLf + " AND '" & pr_Based & "'  ='A'  AND '" & pr_FixedRange & "'='Y' AND (ISNULL(PV.FROMRANGE,0) <> 0 OR ISNULL(PV.FROMRANGE,0) <> 0)"
                     dtptBd6 = New DataTable
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtptBd6)
                     If dtptBd6.Rows.Count > 0 Then
@@ -694,7 +694,7 @@ Public Class BL_RetailBill
         strsql += vbCrLf + " , @TDSAMOUNT=" & TDSAMOUNT ' TDSPER
         strsql += vbCrLf + " , @FLAG='" & FLAG & "'" ' FLAG
         strsql += vbCrLf + " , @PCODE='" & PCODE & "'" ' PCODE for  VBJ
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strsql = ""
         cmd = Nothing
@@ -944,7 +944,7 @@ Public Class BL_RetailBill
         strsql += ", @CESSSNO='" & CESSSNO & "'" 'CESSSNO
         strsql += ", @HSNCODE='" & HSN & "'" 'HSNCODE
         strsql += ", @FIN_PURDISCOUNT='" & FIN_PURDISCOUNT & "'" 'FIN_PURDISCOUNT
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function UpdateSASRDetails(
@@ -1132,7 +1132,7 @@ Public Class BL_RetailBill
         strsql += ", @CESSSNO='" & CESSSNO & "'" 'CESSSNO
         strsql += ", @HSNCODE='" & HSN & "'" 'HSNCODE
         strsql += ", @ISSNO='" & issNo & "'"
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function InsertPURDetails(
@@ -1266,7 +1266,7 @@ Public Class BL_RetailBill
         strsql += ", @CESSSNO=''" 'IGSTSNO
         strsql += ", @HSNCODE=''" 'HSNCODE
         strsql += ", @FIN_PURDISCOUNT='0'" 'FIN_PURDISCOUNT
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function UpdatePURDetails(
@@ -1400,7 +1400,7 @@ Public Class BL_RetailBill
         strsql += ", @CESSSNO=''" 'IGSTSNO
         strsql += ", @HSNCODE=''" 'HSNCODE
         strsql += ", @WT_ENTORDER=" & WT_ENTORDER 'HSNCODE
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -1500,7 +1500,7 @@ Public Class BL_RetailBill
         strsql += ", @CESSPER='" & IGSTPER & "'" 'IGSTPER
         strsql += ", @CESSSNO='" & IGSTSNO & "'" 'IGSTSNO
         strsql += ", @ISMSNO='" & ISMSNO & "'" 'MultimetalSno
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function InsertIssueReceiptStone(
@@ -1598,7 +1598,7 @@ Public Class BL_RetailBill
         strsql += ", @CESSPER='" & CESSPER & "'" 'CESSPER
         strsql += ", @CESSSNO='" & CESSSNO & "'" 'CESSSNO
         strsql += ", @ISMSNO='" & ISMSNO & "'" 'MULTIMETAL SNO
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function UpdateIssueReceiptStone(
@@ -1698,7 +1698,7 @@ Public Class BL_RetailBill
         strsql += ", @CESSSNO='" & CESSSNO & "'" 'CESSSNO
         strsql += ", @ISMSNO='" & ISMSNO & "'" 'MULTIMETAL SNO
         strsql += " ,@ISSSTNSNO='" & ISSSTNSNO & "'"
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function InsertAdjTran(
@@ -1723,7 +1723,7 @@ Public Class BL_RetailBill
         strsql += ", @COSTID='" & CostId & "'" 'COSTID
         strsql += ", @COMPANYID='" & strCompanyId & "'" 'COMPANYID
         strsql += ", @BATCHNO='" & BatchNo & "'" 'BATCHNO
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function UpdateAdjTran(
@@ -1748,7 +1748,7 @@ Public Class BL_RetailBill
         strsql += ", @COSTID='" & CostId & "'" 'COSTID
         strsql += ", @COMPANYID='" & strCompanyId & "'" 'COMPANYID
         strsql += ", @BATCHNO='" & BatchNo & "'" 'BATCHNO
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -1909,7 +1909,7 @@ Public Class BL_RetailBill
         strsql += ", @FLAG='" & Flag & "'" 'FLAG FOR ORDER ADVANCE REPAY
         strsql += ", @PAYMODE='" & Paymode & "'"
 
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -1969,7 +1969,7 @@ Public Class BL_RetailBill
         strsql += ", @FLAG='" & FLAG & "'" 'FLAG 'COUNTER/BACKOFFICE
         strsql += ", @RECSNO='" & RECSNO & "'" 'RECSNO
         strsql += ", @TCOSTID='" & TCostid & "'" 'TCOSTID
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
     End Function
@@ -2016,7 +2016,7 @@ Public Class BL_RetailBill
         strsql += ", @SYSTEMID='" & systemId & "'" 'SYSTEMID
         strsql += ", @APPVER='" & VERSION & "'" 'APPVER
 
-        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
     End Function

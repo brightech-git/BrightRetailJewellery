@@ -204,7 +204,7 @@ Public Class frmApprovalSummary
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
@@ -348,7 +348,7 @@ Public Class frmApprovalSummary
             Dim dtHead As New DataTable
             If chkWithDia.Checked Then
                 strSql = "SELECT ''[PARTICULAR],''[OPCS~OGRSWT~ODIAPCS~ODIAWT~OAMOUNT],''[IPCS~IGRSWT~IDIAPCS~IDIAWT~IAMOUNT],''[RPCS~RGRSWT~RDIAPCS~RDIAWT~RAMOUNT],''[CPCS~CGRSWT~CDIAPCS~CDIAWT~CAMOUNT],''SCROLL"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtHead)
                 objGridShower.gridViewHeader.Visible = True
                 objGridShower.gridViewHeader.DataSource = dtHead
@@ -362,7 +362,7 @@ Public Class frmApprovalSummary
                 SetGridHeadColWid(objGridShower.gridViewHeader)
             Else
                 strSql = "SELECT ''[PARTICULAR],''[OPCS~OGRSWT~OAMOUNT],''[IPCS~IGRSWT~IAMOUNT],''[RPCS~RGRSWT~RAMOUNT],''[CPCS~CGRSWT~CAMOUNT],''SCROLL"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtHead)
                 objGridShower.gridViewHeader.Visible = True
                 objGridShower.gridViewHeader.DataSource = dtHead
@@ -480,7 +480,7 @@ Public Class frmApprovalSummary
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -526,7 +526,7 @@ Public Class frmApprovalSummary
         strSql = " SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID IN "
         strSql += " (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST where ItemName='" & cmbProduct.Text & "') Order by SUBITEMNAME "
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         cmbSubProduct.Items.Clear()
         For Each ro As DataRow In dt.Rows

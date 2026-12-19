@@ -28,7 +28,7 @@ Public Class frmSubItemGroup
         strSql += " FROM " & cnAdminDb & "..SUBITEMGROUP"
         strSql += " WHERE SGROUPID = " & sgroupId & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtGroupId.Text = dt.Rows(0).Item("SGROUPID").ToString
@@ -48,7 +48,7 @@ Public Class frmSubItemGroup
     Function funcCallGrid() As Integer
         strSql = " SELECT SGROUPID,SGROUPNAME,case ACTIVE WHEN 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE FROM " & cnAdminDb & "..SUBITEMGROUP ORDER BY SGROUPNAME"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("Sgroupid").Visible = False

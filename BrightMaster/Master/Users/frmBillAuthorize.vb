@@ -51,7 +51,7 @@ Public Class frmBillAuthorize
             strSql += " WHERE USERID = (SELECT USERID FROM " & cnAdminDb & "..USERMASTER WHERE USERNAME = '" & CmbUserName_MAN.Text & "')"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 MsgBox(E0002, MsgBoxStyle.Information)
@@ -69,7 +69,7 @@ Public Class frmBillAuthorize
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " SELECT USERID FROM " & cnAdminDb & "..USERMASTER WHERE USERNAME = '" & CmbUserName_MAN.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "USERId")
         If ds.Tables("USERId").Rows.Count > 0 Then
             Userid = ds.Tables("USERId").Rows(0).Item("USERId")
@@ -113,7 +113,7 @@ Public Class frmBillAuthorize
         strSql += " WHERE USERID = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

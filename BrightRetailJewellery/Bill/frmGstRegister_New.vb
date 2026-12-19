@@ -208,7 +208,7 @@ Public Class frmGstRegister_New
     Public Function funcTranno() As Integer
         Dim Trano_inc As Integer = 0
         Dim Trano As String
-        cmd = New OleDbCommand("SELECT TOP 1 TRANNO FROM " & cnStockDb & "..GSTREGISTER ORDER BY TRANNO DESC", cn)
+        cmd = New OleDbCommand("SELECT TOP 1 TRANNO FROM " & cnStockDb & "..GSTREGISTER ORDER BY TRANNO DESC", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         dt = New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
@@ -1141,7 +1141,7 @@ Public Class frmGstRegister_New
         strSql += vbCrLf + "NULL AS TDS_IGST_RATE,NULL AS TDS_IGST_AMOUNT,NULL AS CUSTOM_FIELD_1,NULL AS CUSTOM_FIELD_2,NULL AS CUSTOM_FIELD_3,"
         strSql += vbCrLf + "NULL AS CUSTOM_FIELD_4,NULL AS CUSTOM_FIELD_5" ',TDSPER,TDS"
         strSql += vbCrLf + " FROM " & cnStockDb & "..GSTREGISTER WHERE ISNULL(CANCEL,'')='' ORDER BY TRANDATE "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         dt = New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
@@ -2121,7 +2121,7 @@ Public Class frmGstRegister_New
                 strSql += vbCrLf + " WHERE T.BATCHNO = '" & Gridview.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
                 ' strSql += vbCrLf + " AND T.TRANDATE = '" & Format(Gridview.CurrentRow.Cells("TRANDATE").Value, "yyyy-MM-dd") & "'"
                 Dim dtChequeCheck As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtChequeCheck)
                 If dtChequeCheck.Rows.Count > 0 Then
                     'If Val(dtChequeCheck.Rows(0).Item(0).ToString) > 0 Then
@@ -2156,7 +2156,7 @@ Public Class frmGstRegister_New
         strSql += vbCrLf + "  FROM " & cnStockDb & "..GSTREGISTER AS T"
         strSql += vbCrLf + " WHERE T.BATCHNO = '" & Gridview.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
 
         da.Fill(dtAcc)
         If Not dtAcc.Rows.Count > 0 Then
@@ -2329,7 +2329,7 @@ RECORD_NotFound:
             strSql += vbCrLf + " FROM " & cnStockDb & "..GSTREGISTER G WHERE ISNULL(CANCEL,'')='' and TRANDATE BETWEEN '" & dtpfinddate.Value.ToString("yyyy-MM-dd") & "'  and '" & dtpFinddate2.Value.ToString("yyyy-MM-dd") & "' ORDER BY TRANDATE "
 
         End If
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         dt = New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)

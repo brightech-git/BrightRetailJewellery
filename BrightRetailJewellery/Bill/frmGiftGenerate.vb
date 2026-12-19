@@ -123,7 +123,7 @@ Public Class frmGiftGenerate
         strSql += " AND PAYMODE IN ("
         strSql += " 'SS','CG','CB','CZ','CD'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
         Dim amt As Double = Nothing
@@ -138,7 +138,7 @@ Public Class frmGiftGenerate
         strSql += " ,'DU'"
         strSql += " ,'GV'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
 
@@ -167,7 +167,7 @@ Public Class frmGiftGenerate
         strSql += " ,AMOUNT"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN T"
         strSql += " WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'DI' AND ACCODE <> 'DISC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objMultiDiscount.dtGridDisc)
         objMultiDiscount.CalcGridDiscTotal()
         Dim discAmt As Double = Val(objMultiDiscount.gridDiscTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -183,7 +183,7 @@ Public Class frmGiftGenerate
         strSql += vbCrLf + "  ,AMOUNT"
         strSql += vbCrLf + "  FROM MASTER..TEMP" & RndId & "OUTSTANDING AS O"
         strSql += vbCrLf + "  WHERE BATCHNO = '" & batchNo & "' AND TRANTYPE = 'A' AND PAYMODE = 'AA'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objAdvance.dtGridAdvance)
         objAdvance.CalcGridAdvanceTotal()
         Dim advAmt As Double = Val(objAdvance.gridAdvanceTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -198,7 +198,7 @@ Public Class frmGiftGenerate
         strSql += " ,CONVERT(VARCHAR,'')APPNO"
         strSql += " ,(SELECT COMMISSION FROM " & cnAdminDb & "..CREDITCARD WHERE CARDCODE = T.CARDID)COMMISION"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCreditCard.dtGridCreditCard)
         objCreditCard.CalcGridCreditCardTotal()
         Dim cardAmt As Double = Val(objCreditCard.gridCreditCardTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -208,7 +208,7 @@ Public Class frmGiftGenerate
         strSql = " SELECT CHQCARDREF BANKNAME,CHQDATE DATE,CHQCARDNO CHEQUENO,AMOUNT"
         strSql += " ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = T.ACCODE)aS DEFAULTBANK"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CH'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCheaque.dtGridCheque)
         objCheaque.CalcGridChequeTotal()
         Dim chqAmt As Double = Val(objCheaque.gridChequeTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -236,7 +236,7 @@ Public Class frmGiftGenerate
             strSql += vbCrLf + "  @TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "'"
             strSql += vbCrLf + "  ,@TRANNO = " & Val(txtBillNo_NUM.Text) & ""
             Dim dtBillInfo As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtBillInfo)
             If Not dtBillInfo.Rows.Count > 0 Then
                 MsgBox("Invalid BillNo", MsgBoxStyle.Information)
@@ -262,7 +262,7 @@ Public Class frmGiftGenerate
             strSql = " EXEC " & cnStockDb & "..SP_CASHPOINT_RECPAY"
             strSql += vbCrLf + "  @BATCHNO = '" & batchNo & "'"
             Dim dtRecPay As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtRecPay)
             Dim RecAmt As Decimal = Nothing
             For cnt As Integer = 0 To dtRecPay.Rows.Count - 1
@@ -278,14 +278,14 @@ Public Class frmGiftGenerate
                 strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "RECEIPT') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "RECEIPT"
                 strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "ACCTRAN') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "ACCTRAN"
                 strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "OUTSTANDING') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "OUTSTANDING"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT * INTO MASTER..TEMP" & RndId & "ISSUE FROM " & cnStockDb & "..ISSUE WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
                 strSql += " SELECT * INTO MASTER..TEMP" & RndId & "RECEIPT FROM " & cnStockDb & "..RECEIPT WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
                 strSql += " SELECT * INTO MASTER..TEMP" & RndId & "ACCTRAN FROM " & cnStockDb & "..ACCTRAN WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
                 strSql += " SELECT * INTO MASTER..TEMP" & RndId & "OUTSTANDING FROM " & cnAdminDb & "..OUTSTANDING WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 CalcReceive()
                 CalcRoundOff()
@@ -332,7 +332,7 @@ Public Class frmGiftGenerate
                 strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "RECEIPT') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "RECEIPT"
                 strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "ACCTRAN') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "ACCTRAN"
                 strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "OUTSTANDING') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "OUTSTANDING"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 ClearVal()

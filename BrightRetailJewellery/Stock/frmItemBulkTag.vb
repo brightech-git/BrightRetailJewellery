@@ -45,7 +45,7 @@ Public Class frmitemBulkTag
         Dim dt As New DataTable
         ''CostCentre Checking..
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             cmbCostCentre.Items.Clear()
@@ -367,7 +367,7 @@ Public Class frmitemBulkTag
                     strSql += " ,'" & VERSION & "'" 'APPVER
                     strSql += " ,'" & GetStockCompId() & "'" 'COMPANYID
                     strSql += " )"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                     If PURTABBULKTAG = "N" Then
                         If Val(purFineRate) <> 0 Then
@@ -389,7 +389,7 @@ Public Class frmitemBulkTag
                             strSql += vbCrLf + " ,'" & IIf(COSTCENTRE_SINGLE = False, cnCostId, costid) & "'"
                             strSql += vbCrLf + " ,'" & miscSno & "'" 'STNSNO
                             strSql += vbCrLf + " )"
-                            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                         End If
                     End If
                 End With
@@ -590,7 +590,7 @@ Public Class frmitemBulkTag
             strSql = " SELECT PIECERATE,PIECERATE_PUR,CALTYPE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = " & itemId & ""
         End If
         Dim dtGetRate As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGetRate)
 
         If dtGetRate.Rows.Count = 0 Then
@@ -691,10 +691,10 @@ Public Class frmitemBulkTag
                 dtTagPrint.Rows.Add(rowTag)
                 strSql = funcGenItemTagStrSql(TagSno, COSTID, itemId, subitemId, sizeId, itemCtrId, designerId, TagNo,
                 pcs, pcswt, tagVal, saleMode, itemTypeId, tranInvNo, supBillno, _Rate)
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 If purFineRate <> 0 Then
                     strSql = funcGenPurItemTagStrSql(TagSno, itemId, TagNo, purFineRate, pcs, COSTID, purFineRate)
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 End If
                 funcMiscDetailsAdd(itemId, TagNo, COSTID, TagSno)
                 UpdateTagNo(TagNo, COSTID)
@@ -708,11 +708,11 @@ Public Class frmitemBulkTag
                     bulkPcs = cnt
                     strSql = funcGenItemTagStrSql(TagSno, COSTID, itemId, subitemId, sizeId, itemCtrId, designerId, TagNo,
                     1, pcswt, tagVal, saleMode, itemTypeId, tranInvNo, supBillno, _Rate)
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID)
                     If purFineRate <> 0 Then
                         strSql = funcGenPurItemTagStrSql(TagSno, itemId, TagNo, purFineRate, 1, COSTID, purFineRate)
-                        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     End If
                     UpdateTagNo(TagNo, COSTID)
                     If cnt <> pcs Then
@@ -880,7 +880,7 @@ Public Class frmitemBulkTag
         strSql += " WHERE IT.SNO = '" & Sno & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -1056,7 +1056,7 @@ Public Class frmitemBulkTag
             strSql += " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE STOCKTYPE = 'T')"
             strSql += " ORDER BY ITEMNAME "
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 If dt.Rows.Count = 1 Then
@@ -1137,7 +1137,7 @@ Public Class frmitemBulkTag
                 strSql += " AND ISNULL(COSTID,'') = ISNULL((SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre.Text & "'),'')"
         End Select
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With dt.Rows(0)

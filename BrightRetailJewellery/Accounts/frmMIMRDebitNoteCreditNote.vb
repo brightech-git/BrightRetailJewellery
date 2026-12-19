@@ -22,7 +22,7 @@ Public Class frmMIMRDebitNoteCreditNote
         strsql += vbCrLf + " UNION ALL "
         strsql += vbCrLf + " SELECT ACCODE,ACNAME,1 RESULT FROM " & cnAdminDb & "..ACHEAD "
         strsql += vbCrLf + " )X ORDER BY RESULT,ACNAME "
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbAcname_OWN.DataSource = Nothing
@@ -420,7 +420,7 @@ Public Class frmMIMRDebitNoteCreditNote
             strsql += vbCrLf + " And A.TRANDATE ='" & Format(dtpTrandate.Value.Date, "yyyy-MM-dd") & "'  "
             strsql += vbCrLf + " AND A.TRANNO ='" & Val(txtInvoiceNo.Text) & "' "
             strsql += vbCrLf + " AND A.TRANTYPE = 'RPU'"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then

@@ -43,7 +43,7 @@ Public Class frmCounterSize
             strSql += " Where SizeStock = 'Y'"
             strSql += " Order by ItemName"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -72,7 +72,7 @@ Public Class frmCounterSize
         If ITEMSIZE_GRPBASE Then
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMGROUP"
             strSql += " IN (SELECT GROUPID FROM  " & cnAdminDb & "..ITEMGROUPMAST WHERE GROUPNAME='" & cmbItemName_Man.Text & "')"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -104,7 +104,7 @@ Public Class frmCounterSize
             strSql += " AND SIZEID <> '" & txtSizeId_Num_Man.Text & "'"
             If objGPack.DupChecker(txtSizeName__Man, strSql) Then Exit Function
             strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemName_Man.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -183,7 +183,7 @@ Public Class frmCounterSize
         strSql += " WHERE SIZEID = '" & tempSizeId & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

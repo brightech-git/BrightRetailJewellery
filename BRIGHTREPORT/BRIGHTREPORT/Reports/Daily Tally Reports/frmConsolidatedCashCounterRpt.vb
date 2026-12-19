@@ -267,7 +267,7 @@ Public Class frmConsolidatedCashCounterRpt
         strsql += vbCrLf + "AND ISNULL(CANCEL,'') <> 'Y'"
         strsql += vbCrLf + "GROUP BY COSTID"
 
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

@@ -34,7 +34,7 @@ Public Class frmOrderDeliveredReport
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
 
@@ -44,7 +44,7 @@ Public Class frmOrderDeliveredReport
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
 
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkcountercmb, dtCounter, "ITEMCTRNAME", , "ALL")
 
@@ -53,7 +53,7 @@ Public Class frmOrderDeliveredReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -62,7 +62,7 @@ Public Class frmOrderDeliveredReport
         strSql += " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
         Dim dthead As DataTable
@@ -71,7 +71,7 @@ Public Class frmOrderDeliveredReport
         strSql += " SELECT ACNAME SMITHNAME,ACCODE,2 RESULT FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE IN ('G','D')"
         strSql += " ORDER BY RESULT,SMITHNAME"
         dthead = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dthead)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDealer, dthead, "SMITHNAME", , "ALL")
 
@@ -109,7 +109,7 @@ Public Class frmOrderDeliveredReport
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -144,7 +144,7 @@ Public Class frmOrderDeliveredReport
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'U') > 0 DROP TABLE TEMPTABLEDB..TEMPORSTATUS"
         strSql += " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'V') > 0 DROP VIEW TEMPORSTATUS"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT  TRANNO"
@@ -176,7 +176,7 @@ Public Class frmOrderDeliveredReport
         strSql += vbCrLf + " )"
         strSql += vbCrLf + " GROUP BY TRANNO,BATCHNO"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPORSTATUS)>0"
@@ -184,7 +184,7 @@ Public Class frmOrderDeliveredReport
         strSql += vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPORSTATUS(ORDWT,ADVWT,SALESWT,ORNO,RESULT,COLHEAD)"
         strSql += vbCrLf + " SELECT SUM(ORDWT),SUM(ADVWT),SUM(SALESWT) ,'TOTAL',2,'G' FROM TEMPTABLEDB..TEMPORSTATUS"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -196,7 +196,7 @@ Public Class frmOrderDeliveredReport
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -260,7 +260,7 @@ Public Class frmOrderDeliveredReport
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'U') > 0 DROP TABLE TEMPTABLEDB..TEMPORSTATUS"
         strSql += " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'V') > 0 DROP VIEW TEMPORSTATUS"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT DISTINCT CONVERT(VARCHAR(500),NULL)PARTICULAR,O.STYLENO,SUBSTRING(O.ORNO,6,20)ORNO,CONVERT(VARCHAR(15),ORDATE,103)ORDATE,REMDATE,O.DUEDATE"
@@ -367,12 +367,12 @@ Public Class frmOrderDeliveredReport
             strSql += vbCrLf + " AND O.ORRATE = 'D'"
         End If
         'strSql += vbCrLf + "  AND ISNULL(T.ORDREPNO,'') != '' AND ISNULL(T.ORSNO,'') != ''"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         If chkCmbDesigner.Text <> "ALL" And chkCmbDesigner.Text <> "" Then
             strSql = " DELETE FROM TEMPTABLEDB..TEMPORSTATUS WHERE"
             strSql += vbCrLf + " isnull(DESIGNER,'') NOT IN (" & GetQryString(chkCmbDesigner.Text) & ")"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         'If ChkCmbStatus.Text <> "ALL" And ChkCmbStatus.Text <> "" Then
         'strSql = " DELETE FROM TEMPTABLEDB..TEMPORSTATUS WHERE"
@@ -382,14 +382,14 @@ Public Class frmOrderDeliveredReport
         If chkCmbDealer.Text <> "ALL" And chkCmbDealer.Text <> "" Then
             strSql = " DELETE FROM TEMPTABLEDB..TEMPORSTATUS WHERE"
             strSql += vbCrLf + "  ACCODE NOT IN (" & GetQryString(chkCmbDealer.Text) & ")"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
 
         strSql = " UPDATE TEMPTABLEDB..TEMPORSTATUS SET ADV_WT = NULL,ADV_AMT = NULL"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPORSTATUS AS T"
         strSql += vbCrLf + " WHERE ROWID NOT IN (SELECT MIN(ROWID) FROM TEMPTABLEDB..TEMPORSTATUS GROUP BY ORNO)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " IF (sELECT COUNT(*) FROM TEMPTABLEDB..TEMPORSTATUS)>0"
         strSql += vbCrLf + " BEGIN"
@@ -460,7 +460,7 @@ Public Class frmOrderDeliveredReport
         End If
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtformat.Checked = True Then
             If rbtCounter.Checked Then
@@ -481,7 +481,7 @@ Public Class frmOrderDeliveredReport
             End If
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -516,7 +516,7 @@ Public Class frmOrderDeliveredReport
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

@@ -23,7 +23,7 @@ Public Class COMPANY
         StrSql += " FROM " & CnStockDb & "..SYSCOLUMNS C WHERE NAME = 'COMPANYID'"
         StrSql += " ORDER BY TBLNAME"
         Dim dtTranTableName As New DataTable
-        Da = New OleDbDataAdapter(StrSql, lCn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, lCn))
         Da.Fill(dtTranTableName)
 
         Try
@@ -37,11 +37,11 @@ Public Class COMPANY
                 End Select
                 StrSql = " DELETE FROM " & CnStockDb & ".." & Ro.Item("TBLNAME").ToString
                 StrSql += " WHERE ISNULL(COMPANYID,'') = '" & RCompanyId & "'"
-                Cmd = New OleDbCommand(StrSql, lCn, Tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, lCn, Tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             Next
             StrSql = " INSERT INTO " & CnAdmindb & "..RINFO(USERID,UPDATED,UPTIME)"
             StrSql += " SELECT " & CnUserId & ",'" & Today.Date.ToString("yyyy-MM-dd") & "','" & Date.Now.ToShortTimeString & "'"
-            Cmd = New OleDbCommand(StrSql, lCn, Tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, lCn, Tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             Tran.Commit()
             Tran = Nothing
         Catch ex As Exception

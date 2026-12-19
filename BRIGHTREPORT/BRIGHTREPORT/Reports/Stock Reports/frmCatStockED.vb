@@ -24,7 +24,7 @@ Public Class frmCatStockED
         gridView.DataSource = Nothing
         
         strSql = " IF OBJECT_ID('ED') IS NOT NULL DROP TABLE ED"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " SELECT '" & cnTranFromDate.Date.AddDays(-1) & "' AS TRANDATE"
         strSql += vbCrLf + " ,STKTYPE,RTRIM(REMARK1) AS RMETAL,CATCODE,GRSWT AS OGRSWT"
@@ -163,17 +163,17 @@ Public Class frmCatStockED
         'strSql += vbCrLf + " FROM " & cnStockDb & "..ISSUE AS R WHERE CATCODE IN('00067') AND ISNULL(CANCEL,'') <> 'Y' AND "
         'strSql += vbCrLf + " ISNULL(TRANTYPE,'') NOT IN('MI') AND TRANDATE BETWEEN '" & cnTranFromDate & "' AND '" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
         'strSql += vbCrLf + " AND SNO NOT IN(SELECT ISSSNO FROM " & cnStockDb & "..ISSSTONE WHERE STNITEMID IN(108))"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE ED SET STKTYPE='T' WHERE ISNULL(STKTYPE,'')=''"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = vbCrLf + " /*REPORT*/"
         strSql += vbCrLf + " IF OBJECT_ID('EDFINAL" & systemId & "') IS NOT NULL DROP TABLE EDFINAL" & systemId & ""
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT "
@@ -210,7 +210,7 @@ Public Class frmCatStockED
         strSql += vbCrLf + "  /*WHERE MONTH(TRANDATE) = 1 */"
         strSql += vbCrLf + " GROUP BY MONTH(TRANDATE),YEAR(TRANDATE),STKTYPE,RMETAL,DATENAME(MONTH,TRANDATE)"
         strSql += vbCrLf + " ORDER BY YEAR(TRANDATE),MONTH(TRANDATE),RMETAL,STKTYPE"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " DECLARE @OGRSWT AS NUMERIC(15,3),@ODIAWT AS NUMERIC(15,3),@OGEMWT AS NUMERIC(15,3)"
@@ -299,20 +299,20 @@ Public Class frmCatStockED
         strSql += vbCrLf + " END"
         strSql += vbCrLf + " CLOSE CUR"
         strSql += vbCrLf + " DEALLOCATE CUR"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = vbCrLf + " UPDATE EDFINAL" & systemId & " SET PARTICULAR='OPENING' WHERE ISNULL(PARTICULAR,'')='March'"
         strSql += vbCrLf + " AND TRANDATE NOT BETWEEN '" & cnTranFromDate & "' AND '" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " ALTER TABLE EDFINAL" & systemId & " ADD RESULT INT"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " UPDATE EDFINAL" & systemId & " SET RESULT=3"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " INSERT INTO EDFINAL" & systemId & " (PARTICULAR,RESULT,STKTYPE,RMETAL)"
@@ -339,7 +339,7 @@ Public Class frmCatStockED
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT TOP 1 'GOLD STUDDED GEMS MANUFACTURING',0,'M','GGEM'"
         strSql += vbCrLf + " FROM EDFINAL" & systemId & " WHERE RMETAL='GGEM' AND STKTYPE='M'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -361,7 +361,7 @@ Public Class frmCatStockED
         strSql += vbCrLf + " UPDATE EDFINAL" & systemId & " SET SALEDIAVAT=NULL WHERE SALEDIAVAT=0"
         strSql += vbCrLf + " UPDATE EDFINAL" & systemId & " SET SALEGEMAMT=NULL WHERE SALEGEMAMT=0"
         strSql += vbCrLf + " UPDATE EDFINAL" & systemId & " SET SALEGEMVAT=NULL WHERE SALEGEMVAT=0"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT * FROM ( SELECT * FROM EDFINAL" & systemId & " "
@@ -383,7 +383,7 @@ Public Class frmCatStockED
         dsGridView = New DataSet
         gridView.DataSource = Nothing
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 2000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsGridView)
         dtGridView = dsGridView.Tables(0)
@@ -707,7 +707,7 @@ Public Class frmCatStockED
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

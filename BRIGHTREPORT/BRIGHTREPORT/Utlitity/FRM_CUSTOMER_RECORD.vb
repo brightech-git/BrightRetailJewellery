@@ -36,7 +36,7 @@ Public Class FRM_CUSTOMER_RECORD
         btnNew_Click(Me, New EventArgs)
         StrSql = " SELECT DBNAME from " & cnAdminDb & "..DBMASTER WHERE DBNAME<>'" & cnStockDb & "' ORDER BY STARTDATE DESC"
         Dim dtName As New DataTable()
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtName)
         If dtName.Rows.Count > 0 Then
             For i As Integer = 0 To dtName.Rows.Count - 1
@@ -60,7 +60,7 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         StrSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         StrSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -68,7 +68,7 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         StrSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
         dtpFrom.Value = cnTranFromDate.Date.ToString("yyyy-MM-dd")
@@ -88,7 +88,7 @@ Public Class FRM_CUSTOMER_RECORD
         Dim temptable As String = "TEMPTABLEDB..TEMP" & systemId & "CUSTOMERINFO"
 
         StrSql = vbCrLf + "  IF OBJECT_ID('" & temptable & "') IS NOT NULL DROP TABLE " & temptable & ""
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         'StrSql = " SELECT DISTINCT C.BATCHNO,CONVERT(SMALLDATETIME,NULL)TRANDATE,CONVERT(INTEGER ,NULL)TRANNO,SNO,TITLE,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX "
         'StrSql += " INTO TEMPTABLEDB..TEMPCUSTOMERINFO FROM " & cnAdminDb & "..PERSONALINFO P"
@@ -134,7 +134,7 @@ Public Class FRM_CUSTOMER_RECORD
         If costid.Trim <> "''" And costid.Trim <> "ALL" Then StrSql += " AND I.COSTID IN(" & costid & ")"
         If Trantype.Trim <> "" And Trantype.Trim <> "ALL" Then StrSql += " AND I.TRANTYPE IN ('SA','RD','OD')"
         If Trantype.Trim <> "" And Trantype.Trim <> "ALL" And Trantype.Trim = "RECEIPT" Then StrSql += " AND 1<>1 "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = "  INSERT INTO " & temptable & " "
         StrSql += vbCrLf + "  SELECT DISTINCT C.BATCHNO,I.TRANDATE,I.TRANNO,P.SNO,P.TITLE,I.TRANTYPE "
@@ -149,7 +149,7 @@ Public Class FRM_CUSTOMER_RECORD
         If costid.Trim <> "''" And costid.Trim <> "ALL" Then StrSql += " AND I.COSTID IN(" & costid & ")"
         If Trantype.Trim <> "" And Trantype.Trim <> "ALL" And Trantype.Trim = "RECEIPT" Then StrSql += " AND I.TRANTYPE IN ('SR','PU')"
         If Trantype.Trim <> "" And Trantype.Trim <> "ALL" And Trantype.Trim = "SALES" Then StrSql += " AND 1<>1 "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         If commonTranDb.Count > 0 Then
             For i As Integer = 0 To commonTranDb.Count - 1
                 StrSql = "  INSERT INTO " & temptable & " "
@@ -164,7 +164,7 @@ Public Class FRM_CUSTOMER_RECORD
                 If costid.Trim <> "''" And costid.Trim <> "ALL" Then StrSql += " AND I.COSTID IN(" & costid & ")"
                 If Trantype.Trim <> "" And Trantype.Trim <> "ALL" Then StrSql += " AND I.TRANTYPE IN ('SA','RD','OD')"
                 If Trantype.Trim <> "" And Trantype.Trim <> "ALL" And Trantype.Trim = "RECEIPT" Then StrSql += " AND 1<>1 "
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = "  INSERT INTO " & temptable & " "
                 StrSql += vbCrLf + "  SELECT DISTINCT C.BATCHNO,I.TRANDATE,I.TRANNO,P.SNO,P.TITLE,I.TRANTYPE "
                 StrSql += vbCrLf + "  ,P.PNAME,P.DOORNO,P.ADDRESS1,P.ADDRESS2,P.ADDRESS3,AC.DOBIRTH,AC.ANNIVERSARY,P.AREA,P.CITY,P.STATE,P.COUNTRY,P.PINCODE,P.PHONERES,P.MOBILE,P.EMAIL,P.FAX,P.PAN,P.GSTNO "
@@ -178,7 +178,7 @@ Public Class FRM_CUSTOMER_RECORD
                 If costid.Trim <> "''" And costid.Trim <> "ALL" Then StrSql += " AND I.COSTID IN(" & costid & ")"
                 If Trantype.Trim <> "" And Trantype.Trim <> "ALL" And Trantype.Trim = "RECEIPT" Then StrSql += " AND I.TRANTYPE IN ('SR','PU')"
                 If Trantype.Trim <> "" And Trantype.Trim <> "ALL" And Trantype.Trim = "SALES" Then StrSql += " AND 1<>1 "
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             Next
         End If
         'If Trantype.Trim <> "" And Trantype.Trim <> "ALL" Then StrSql += " AND I.TRANTYPE IN ('SA','RD','OD')"
@@ -210,7 +210,7 @@ Public Class FRM_CUSTOMER_RECORD
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("CHECK", GetType(Boolean))
         dtGrid.Columns("CHECK").DefaultValue = False
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -334,12 +334,12 @@ Public Class FRM_CUSTOMER_RECORD
 
     Private Sub GetSnoInfo(ByVal Sno As String)
         StrSql = vbCrLf + "  IF OBJECT_ID('TEMPTABLEDB..TEMPCUSTOMERINFO') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPCUSTOMERINFO"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "  SELECT DISTINCT BATCHNO,CONVERT(SMALLDATETIME,NULL)TRANDATE "
         StrSql += vbCrLf + "  INTO TEMPTABLEDB..TEMPCUSTOMERINFO"
         StrSql += vbCrLf + "  FROM " & cnAdminDb & "..CUSTOMERINFO"
         StrSql += vbCrLf + "  WHERE PSNO = '" & Sno & "'"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + "  IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPCUSTOMERINFO WHERE TRANDATE IS NULL)>0"
         StrSql += vbCrLf + "  BEGIN"
@@ -365,10 +365,10 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += vbCrLf + "  FROM TEMPTABLEDB..TEMPCUSTOMERINFO AS T INNER JOIN " & cnAdminDb & "..ORMAST AS I ON I.BATCHNO = T.BATCHNO"
         StrSql += vbCrLf + "  WHERE T.TRANDATE IS NULL"
         StrSql += vbCrLf + "  END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "  SELECT * FROM TEMPTABLEDB..TEMPCUSTOMERINFO"
         Dim DtTemp As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtTemp)
         If Not DtTemp.Rows.Count > 0 Then Exit Sub
         Dim vDt As New BrightPosting.GDatatable
@@ -453,7 +453,7 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += vbCrLf + "  	)X"
         StrSql += vbCrLf + "  GROUP BY DESCRIPTION"
         Dim DtCollection As New BrightPosting.GDatatable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtCollection)
         If DtCollection.Rows.Count > 0 Then
             AddHeadTable("COLLECTION", Color.Gainsboro)
@@ -479,7 +479,7 @@ Public Class FRM_CUSTOMER_RECORD
         If chkWithTagImage.Checked Then
             DtOrderBook.Columns.Add("TAGIMAGE", GetType(PictureBox))
         End If
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtOrderBook)
         Dim picBox As New PictureBox
         If DtOrderBook.Rows.Count > 0 Then
@@ -559,7 +559,7 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += vbCrLf + "  AND FROMFLAG = 'P'"
         StrSql += vbCrLf + "  AND BATCHNO = '" & Batchno & "'"
         Dim DtPayment As New BrightPosting.GDatatable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtPayment)
         If DtPayment.Rows.Count > 0 Then
             AddHeadTable("PAYMENT", Color.Gainsboro)
@@ -586,7 +586,7 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += vbCrLf + "  AND FROMFLAG = 'P'"
         StrSql += vbCrLf + "  AND BATCHNO = '" & Batchno & "'"
         Dim DtReceipt As New BrightPosting.GDatatable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtReceipt)
         If DtReceipt.Rows.Count > 0 Then
             AddHeadTable("RECEIPT", Color.Gainsboro)
@@ -622,7 +622,7 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += vbCrLf + " AND I.BATCHNO NOT IN (SELECT BATCHNO FROM " & cnAdminDb & "..ORMAST WHERE BATCHNO = '" & Batchno & "')"
         StrSql += vbCrLf + " order by TRANNO desc"
         Dim DtPurchase As New BrightPosting.GDatatable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtPurchase)
         If DtPurchase.Rows.Count > 0 AndAlso DtPurchase.Rows(0)(2).ToString() <> "TOTAL" Then
             AddHeadTable("PURCHASE", Color.Gainsboro)
@@ -656,7 +656,7 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += vbCrLf + " AND I.BATCHNO NOT IN (SELECT BATCHNO FROM " & cnAdminDb & "..ORMAST WHERE BATCHNO = '" & Batchno & "')"
         StrSql += vbCrLf + " order by TRANNO desc"
         Dim DtReturn As New BrightPosting.GDatatable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtReturn)
         If DtReturn.Rows.Count > 0 AndAlso DtReturn.Rows(0)(2).ToString() <> "TOTAL" Then
             AddHeadTable("RETURN", Color.Gainsboro)
@@ -694,7 +694,7 @@ Public Class FRM_CUSTOMER_RECORD
         If chkWithTagImage.Checked Then
             DtSales.Columns.Add("TAGIMAGE", GetType(PictureBox))
         End If
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtSales)
         Dim picBox As New PictureBox
         If DtSales.Rows.Count > 0 AndAlso DtSales.Rows(0)(2).ToString() <> "TOTAL" Then
@@ -741,7 +741,7 @@ Public Class FRM_CUSTOMER_RECORD
         Dim temptable As String = "TEMPTABLEDB..TEMP" & systemId & "CUSTOMERINFO1"
 
         StrSql = vbCrLf + "  IF OBJECT_ID('" & temptable & "') IS NOT NULL DROP TABLE " & temptable & ""
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = " ;with cte1 as("
         StrSql += vbCrLf + "  SELECT  C.BATCHNO,I.TRANNO,I.TRANDATE,M.ITEMNAME ,S.SUBITEMNAME "
@@ -813,8 +813,8 @@ Public Class FRM_CUSTOMER_RECORD
         StrSql += vbCrLf + " union "
         StrSql += vbCrLf + " select null,null,null,CASE WHEN RESULT=1 THEN 'TOTAL SALES' WHEN RESULT =3 THEN 'TOTAL ORDER DELIVERY' WHEN RESULT =5 THEN 'TOTAL REPAIR DELIVERY' WHEN RESULT=7 THEN 'TOTAL SALES RETURN' WHEN RESULT = 9 THEN 'TOTAL PURCHASE' end BATCHNO,'',sum(PCS)PCS, sum(GRSWT)GRSWT, sum(NETWT)NETWT, sum(AMOUNT)AMOUNT, sum(GST)GST,  sum(TOTALAMOUNT)TOTALAMOUNT, '', '', '', '', CASE WHEN RESULT=1 THEN 2 WHEN RESULT =3 THEN 4 WHEN RESULT =5 THEN 6 WHEN RESULT=7 THEN 8 WHEN RESULT =9 THEN 10 END RESULT from cte2 group by RESULT order by RESULT "
 
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dttGrid)
         dgv2.DataSource = dttGrid
         dgv2.Columns("BATCHNO").Visible = False

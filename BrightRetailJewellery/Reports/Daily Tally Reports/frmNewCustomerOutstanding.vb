@@ -125,8 +125,8 @@ Public Class frmNewCustomerOutstanding
         strSql += vbCrLf + ",@TYPEID='" & TranId & "'"
         strSql += vbCrLf + ",@SystemId='" & systemId & "'"
         strSql += vbCrLf + ",@COMPANYID='" & SelectedCompany & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rbtDetailWise.Checked = True Then
@@ -149,7 +149,7 @@ Public Class frmNewCustomerOutstanding
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
             Dim da1 As New OleDbDataAdapter
-            da1 = New OleDbDataAdapter(strSql, cn)
+            da1 = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da1.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
             If Not dtGrid.Rows.Count > 0 Then
@@ -165,7 +165,7 @@ Public Class frmNewCustomerOutstanding
         ElseIf rbtSummaryWise.Checked = True Then
             strSql = "SELECT RUNNO PARTICULAR,CUSTNAME"
             strSql += ",DEBIT,CREDIT,BALANCE,PHONE,MOBILE,SALESPERSON,COSTNAME  FROM MASTER..TEMP" & systemId & "SUMFINAL "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCusDetail)
             gridView.DataSource = dtCusDetail
         End If
@@ -251,7 +251,7 @@ Public Class frmNewCustomerOutstanding
         SelectedCompany = GetSelectedCompanyId(chkLstCompany, False)
         strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP_OUTSTANDING') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_OUTSTANDING          "
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TEMP_CROUTSTANDING') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_CROUTSTANDING          "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Me.Refresh()
         Dim Display As String
@@ -342,15 +342,15 @@ Public Class frmNewCustomerOutstanding
                 strSql += vbCrLf + " ,@ORDERSUMMARY = 'N'"
             End If
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkBasedOnAccode.Checked = False Then SysId = ""
         If flagHighlight And rbtSummaryWise.Checked And chkBasedOnAccode.Checked = False Then
             strSql = "ALTER TABLE TEMPTABLEDB..TEMP_OUTSTANDING" & SysId & " ADD DIFF INT"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE TEMPTABLEDB..TEMP_OUTSTANDING" & SysId & " SET DIFF=DATEDIFF(DD,TRANDATE,'" & Format(dtpFrom.Value, "yyyy-MM-dd") & "') WHERE COLHEAD IS NULL"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         If chkBasedOnAccode.Checked = False And chkGroupByArea.Checked Then
@@ -377,7 +377,7 @@ Public Class frmNewCustomerOutstanding
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         Dim da1 As New OleDbDataAdapter
-        da1 = New OleDbDataAdapter(strSql, cn)
+        da1 = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da1.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -542,7 +542,7 @@ Public Class frmNewCustomerOutstanding
         strSql += " UNION ALL"
         strSql += " SELECT DISTINCT ACGRPNAME FROM " & cnAdminDb & "..ACGROUP order by ACGRPNAME"
         dtItemType = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemType)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcGrp, dtItemType, "ACGRPNAME", , "ALL")
     End Function
@@ -557,7 +557,7 @@ Public Class frmNewCustomerOutstanding
             strSql += " SELECT DISTINCT ACNAME FROM " & cnAdminDb & "..ACHEAD  order by ACNAME"
             cmbAcName.Text = "ALL"
             dtItemType = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemType)
             objGPack.FillCombo(strSql, cmbAcName, True, False)
             cmbAcName.Text = "ALL"
@@ -569,7 +569,7 @@ Public Class frmNewCustomerOutstanding
             strSql += " SELECT DISTINCT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACGRPCODE IN ( SELECT ACGRPCODE FROM " & cnAdminDb & "..ACGROUP WHERE ACGRPNAME IN (" & GetSelectedAcGroup(chkCmbAcGrp, True) & ") ) order by ACNAME"
 
             dtItemType = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemType)
             objGPack.FillCombo(strSql, cmbAcName, True, False)
             cmbAcName.Text = "ALL"
@@ -808,7 +808,7 @@ Public Class frmNewCustomerOutstanding
                     dtRunNo.Clear()
                     gridRunNoFocus.DataSource = Nothing
                     strSql = "select TRANNO,TRANDATE,NAME,DEBIT,CREDIT from TEMP" & systemId & "FINAL where RUNNO='" & gridView.CurrentRow.Cells("RUNNO").Value & "' ORDER BY TRANNO"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtRunNo)
                     gridRunNoFocus.DataSource = dtRunNo
                     grbRunNoFocus.Text = gridView.CurrentRow.Cells(0).Value & " " & "DETAILS"

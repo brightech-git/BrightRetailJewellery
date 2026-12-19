@@ -22,7 +22,7 @@ Public Class FRM_ORDERADVANCE
         StrSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         StrSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        DA = New OleDbDataAdapter(StrSql, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         DA.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -36,7 +36,7 @@ Public Class FRM_ORDERADVANCE
         StrSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         StrSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        DA = New OleDbDataAdapter(StrSql, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         DA.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -48,7 +48,7 @@ Public Class FRM_ORDERADVANCE
         Dim dtGrid As New DataTable
         If Not CheckBckDays(userId, Me.Name, dtpFrom.Value) Then dtpFrom.Focus() : Exit Sub
         StrSql = " IF OBJECT_ID('TEMPDB..#OR_ADVANCE') IS NOT NULL DROP TABLE #OR_ADVANCE"
-        CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = 1000 : CMD.ExecuteNonQuery()
+        CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : CMD.ExecuteNonQuery()
         StrSql = vbCrLf + "  SELECT DISTINCT RTRIM(SUBSTRING(ORNO,6,3) + ' ' + SUBSTRING(ORNO,9,LEN(ORNO)))AS ORNO"
         StrSql += vbCrLf + "  ,CONVERT(VARCHAR,ORDATE,103)ORDATE,CONVERT(VARCHAR,O.DUEDATE,103)DUEDATE"
         StrSql += vbCrLf + "  ,PE.ACCODE AS PARTYCODE,PE.PNAME AS CUSTOMER"
@@ -103,7 +103,7 @@ Public Class FRM_ORDERADVANCE
             StrSql += vbCrLf + " (select CostId from " & cnAdminDb & "..CostCentre where CostName in (" & GetQryString(chkCmbCostCentre.Text) & "))"
         End If
         StrSql += vbCrLf + "  AND ISNULL(O.CANCEL,'') = ''"
-        CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = 1000 : CMD.ExecuteNonQuery()
+        CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : CMD.ExecuteNonQuery()
 
         If (chkPendingOnly.Checked) Then
             StrSql = " IF (SELECT COUNT(*) FROM #OR_ADVANCE)>0"
@@ -117,7 +117,7 @@ Public Class FRM_ORDERADVANCE
             StrSql += " ,SUM([ADVAMT REC]),SUM([ADVAMT PAY]),SUM([ADVAMT BAL])"
             StrSql += " FROM #OR_aDVANCE WHERE ISNULL([ADVAMT BAL],0) <> 0"
             StrSql += " END"
-            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = 1000 : CMD.ExecuteNonQuery()
+            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : CMD.ExecuteNonQuery()
 
             StrSql = " UPDATE #OR_ADVANCE SET "
             StrSql += vbCrLf + " [ADVWT REC] = CASE WHEN ISNULL([ADVWT REC],0) <> 0 THEN [ADVWT REC] ELSE NULL END"
@@ -126,7 +126,7 @@ Public Class FRM_ORDERADVANCE
             StrSql += vbCrLf + " ,[ADVAMT REC] = CASE WHEN ISNULL([ADVAMT REC],0) <> 0 THEN [ADVAMT REC] ELSE NULL END"
             StrSql += vbCrLf + " ,[ADVAMT PAY] = CASE WHEN ISNULL([ADVAMT PAY],0) <> 0 THEN [ADVAMT PAY] ELSE NULL END"
             StrSql += vbCrLf + " ,[ADVAMT BAL] = CASE WHEN ISNULL([ADVAMT BAL],0) <> 0 THEN [ADVAMT BAL] ELSE NULL END"
-            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = 1000 : CMD.ExecuteNonQuery()
+            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : CMD.ExecuteNonQuery()
 
             StrSql = "  SELECT * FROM #OR_ADVANCE WHERE NOT (ISNULL([ADVAMT BAL],0) = 0 )"
             StrSql += vbCrLf + "  ORDER BY RESULT,ORDATE,ORNO"
@@ -148,7 +148,7 @@ Public Class FRM_ORDERADVANCE
             StrSql += " FROM #OR_aDVANCE"
             StrSql += " END"
 
-            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = 1000 : CMD.ExecuteNonQuery()
+            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : CMD.ExecuteNonQuery()
             StrSql = " UPDATE #OR_ADVANCE SET "
             StrSql += vbCrLf + " [ADVWT REC] = CASE WHEN ISNULL([ADVWT REC],0) <> 0 THEN [ADVWT REC] ELSE NULL END"
             StrSql += vbCrLf + " ,[ADVWT PAY] = CASE WHEN ISNULL([ADVWT PAY],0) <> 0 THEN [ADVWT PAY] ELSE NULL END"
@@ -156,7 +156,7 @@ Public Class FRM_ORDERADVANCE
             StrSql += vbCrLf + " ,[ADVAMT REC] = CASE WHEN ISNULL([ADVAMT REC],0) <> 0 THEN [ADVAMT REC] ELSE NULL END"
             StrSql += vbCrLf + " ,[ADVAMT PAY] = CASE WHEN ISNULL([ADVAMT PAY],0) <> 0 THEN [ADVAMT PAY] ELSE NULL END"
             StrSql += vbCrLf + " ,[ADVAMT BAL] = CASE WHEN ISNULL([ADVAMT BAL],0) <> 0 THEN [ADVAMT BAL] ELSE NULL END"
-            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = 1000 : CMD.ExecuteNonQuery()
+            CMD = New OleDbCommand(StrSql, cn) : CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : CMD.ExecuteNonQuery()
 
             StrSql = " SELECT * FROM #OR_ADVANCE"
             StrSql += " WHERE "
@@ -169,7 +169,7 @@ Public Class FRM_ORDERADVANCE
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         End If
 
-        DA = New OleDbDataAdapter(StrSql, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         DA.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         Prop_Sets()

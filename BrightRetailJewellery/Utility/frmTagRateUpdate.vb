@@ -6,7 +6,7 @@ Public Class frmTagRateUpdate
     Dim dtItem As DataTable
     Dim dtSubItem As DataTable
     Dim tran As OleDbTransaction
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     
     Public Sub New()
@@ -22,7 +22,7 @@ Public Class frmTagRateUpdate
             strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
             chkCmbCostCentre.Enabled = True
@@ -36,7 +36,7 @@ Public Class frmTagRateUpdate
         strSql += " SELECT ITEMNAME,CONVERT(VARCHAR,ITEMID),2 RESULT FROM " & cnAdminDb & "..ITEMMAST"
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Sub
@@ -63,17 +63,17 @@ Public Class frmTagRateUpdate
                 End If
 
                 strSql = " IF OBJECT_ID('MASTER..TEMPRATEMASTUPDATE') IS NOT NULL DROP TABLE TEMPRATEMASTUPDATE"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " CREATE TABLE TEMPRATEMASTUPDATE(RATE NUMERIC(15,2),PURITY NUMERIC(15,3),METALID VARCHAR(3))"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 For cnt As Integer = 0 To gridView.Rows.Count - 1
                     With gridView.Rows(cnt)
                         strSql = " INSERT INTO TEMPRATEMASTUPDATE(RATE,PURITY,METALID)"
                         strSql += " VALUES(" & .Cells("RATE").Value.ToString() & "," & .Cells("PURITY").Value.ToString() & ",'" & .Cells("METALID").Value.ToString() & "')"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End With
                 Next
@@ -88,7 +88,7 @@ Public Class frmTagRateUpdate
                         strCost += " WHERE ISNULL(COSTNAME,'') IN (" + GetQryString(chkCmbCostCentre.Text, ",") + ")"
                     End If
                     Dim dtCostId As New DataTable
-                    cmd = New OleDbCommand(strCost, cn, tran)
+                    cmd = New OleDbCommand(strCost, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtCostId)
 
@@ -120,7 +120,7 @@ Public Class frmTagRateUpdate
                             strSql += vbCrLf + " AND ISNULL(SUBITEMID,'') IN (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & GetQryString(chkCmbSubItem.Text) & "))"
                         End If
                         Dim dtupd As New DataTable
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtupd)
                         For ii As Integer = 0 To dtupd.Rows.Count - 1
@@ -173,7 +173,7 @@ Public Class frmTagRateUpdate
                     If chkCmbSubItem.Text <> "ALL" Then
                         strSql += vbCrLf + " AND ISNULL(SUBITEMID,'') IN (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & GetQryString(chkCmbSubItem.Text) & "))"
                     End If
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     ' (WEIGHT + WASTAGE) * RATE  
@@ -188,7 +188,7 @@ Public Class frmTagRateUpdate
                     If chkCmbSubItem.Text <> "ALL" Then
                         strSql += vbCrLf + " AND ISNULL(SUBITEMID,'') IN (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & GetQryString(chkCmbSubItem.Text) & "))"
                     End If
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
 
@@ -236,7 +236,7 @@ Public Class frmTagRateUpdate
         strsql += vbcrlf + "  WHERE RATEGROUP IN (SELECT MAX(RATEGROUP) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE = R.RDATE)"
         strsql += vbcrlf + "  AND RDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "'"
         strsql += vbcrlf + "  ORDER BY METALID,PURITY DESC"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT METALID"
@@ -252,12 +252,12 @@ Public Class frmTagRateUpdate
         'strsql += vbcrlf + "  WHERE METALID NOT IN ('T')"
         strSql += vbCrLf + "  )P"
         strSql += vbCrLf + "  ORDER BY METALID,PURITY DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMPRATE')>0"
         strSql += vbCrLf + "      DROP TABLE TEMPRATE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         For cnt As Integer = 1 To dt.Rows.Count - 1
@@ -354,7 +354,7 @@ Public Class frmTagRateUpdate
         strSql += ""
         strSql += " ORDER BY RESULT,SUBITEMNAME"
         dtSubItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSubItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbSubItem, dtSubItem, "SUBITEMNAME", , "ALL")
     End Sub

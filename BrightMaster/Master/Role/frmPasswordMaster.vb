@@ -11,7 +11,7 @@ Public Class frmPasswordMaster
     Private OTPGENOPTION As String = GetAdmindbSoftValue("OTPGENOPTION", "C")
     Function fillCostids()
         strSql = "SELECT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtcostcenter = New DataTable()
         da.Fill(dtcostcenter)
         If dtcostcenter.Rows.Count > 0 Then
@@ -23,7 +23,7 @@ Public Class frmPasswordMaster
     End Function
     Function fillOptionids()
         strSql = "SELECT OPTIONID,OPTIONNAME FROM " & cnAdminDb & "..PRJPWDOPTION WHERE ACTIVE='Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtOP = New DataTable()
         da.Fill(dtOP)
         If dtOP.Rows.Count > 0 Then
@@ -186,7 +186,7 @@ Public Class frmPasswordMaster
         strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..PRJPWDOPTION AS O ON P.PWDOPTIONID=O.OPTIONID "
         strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..USERMASTER AS U ON P.PWDUSERID=U.USERID "
         strSql += vbCrLf + " WHERE 1=1 ORDER BY P.PWDID DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtgrid As New DataTable
         da.Fill(dtgrid)
         If dtgrid.Rows.Count > 0 Then
@@ -218,7 +218,7 @@ Public Class frmPasswordMaster
         strSql += " UNION ALL"
         strSql += " SELECT USERID,USERNAME  FROM " & cnAdminDb & "..USERMASTER WHERE  ISNULL(ACTIVE,'') <>'N'"
         If cmbcostcenter_OWN.Text <> "" Then strSql += " AND USERCOSTID LIKE ('%" & cmbcostcenter_OWN.SelectedValue.ToString & "%')"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtcount = New DataTable()
         da.Fill(dtcount)
         If dtcount.Rows.Count > 0 Then

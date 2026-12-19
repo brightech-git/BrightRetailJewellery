@@ -111,7 +111,7 @@ Public Class frmChitGiftVoucher
             End If
             Dim oleDb As New OleDbDataAdapter
             strSql = $"SELECT * FROM {cnAdminDb}..GIFTVOUCHER where Groupcode = '{cmbGroupCode.Text}' and regno = {txtCHITCardRegNo_NUM.Text}"
-            oleDb = New OleDbDataAdapter(strSql, cn)
+            oleDb = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             oleDb.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -129,7 +129,7 @@ Public Class frmChitGiftVoucher
             strSql += vbCrLf + $"AND SCHEME.schemeName = '{cmbCHITtCardType_MAN.Text}'"
             strSql += vbCrLf + $"AND INSAMOUNT.GROUPCODE = '{cmbGroupCode.Text}'"
             strSql += vbCrLf + $"AND SCHEMEMAST.REGNO = {txtCHITCardRegNo_NUM.Text}"
-            oleDb = New OleDbDataAdapter(strSql, cn)
+            oleDb = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             oleDb.Fill(dt)
             If dt.Rows.Count = 0 Then

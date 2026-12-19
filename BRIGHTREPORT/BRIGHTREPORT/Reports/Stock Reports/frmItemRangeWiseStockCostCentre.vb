@@ -76,7 +76,7 @@ Public Class frmItemRangeWiseStockCostCentre
         'End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -90,7 +90,7 @@ Public Class frmItemRangeWiseStockCostCentre
         End If
         strSql += " ORDER BY SUBITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkSubItem, dtItem, "SUBITEMNAME", , "ALL")
     End Function
@@ -284,7 +284,7 @@ Public Class frmItemRangeWiseStockCostCentre
             If (chkCmbCostCentre.Text <> "" AndAlso chkCmbCostCentre.Text <> "ALL") Then strSql += vbCrLf + "and COSTID = '" & chkCmbCostCentre.Text & "'"
             strSql += vbCrLf + "order by UPDATED "
             Dim dt As New DataTable
-            cmd = New OleDb.OleDbCommand(strSql, cn)
+            cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
 
@@ -305,7 +305,7 @@ Public Class frmItemRangeWiseStockCostCentre
                     strSql += vbCrLf + " BEGIN"
                     strSql += vbCrLf + $" DROP Table TEMP{sysId}{costId}"
                     strSql += vbCrLf + " End"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                     strSql = "With CTE1 As("
                     strSql += vbCrLf + " Select C.ITEMNAME, ((CASE WHEN  ISNULL(R.CAPTION,'') = '' THEN '' ELSE R.CAPTION + ' - ' END) + (CASE WHEN  ISNULL(I.SIZENAME,'') = '' THEN '' ELSE I.SIZENAME + ' - ' END) + S.SUBITEMNAME)SUBITEMNAME, A.PCS,A.TAGNO,A.GRSWT,A.NETWT FROM SFHADMINDB..ITEMTAG A"
@@ -332,7 +332,7 @@ Public Class frmItemRangeWiseStockCostCentre
                     strSql += vbCrLf + " )"
                     strSql += vbCrLf + $" Select ITEMNAME, SUBITEMNAME,COUNT(TAGNO) As {costId}_TAGS,SUM(PCS) As {costId}_PCS,SUM(GRSWT) As {costId}_GRSWT,SUM(NETWT) As {costId}_NETWT INTO {cnAdminDb}..TEMP{sysId}{costId} FROM CTE1"
                     strSql += vbCrLf + " GROUP BY ITEMNAME, SUBITEMNAME"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                     If dt.Rows.IndexOf(row) = 0 Then
                         str1 += vbCrLf + $" Select ITEMNAME, SUBITEMNAME FROM {cnAdminDb}..TEMP{sysId}{costId}"
@@ -364,7 +364,7 @@ Public Class frmItemRangeWiseStockCostCentre
                 'strSql += vbCrLf + "ORDER BY A.ITEMNAME, A.SUBITEMNAME"
 
                 Dim dtFinal As New DataTable
-                cmd = New OleDb.OleDbCommand(strSql, cn)
+                cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtFinal)
 
@@ -420,7 +420,7 @@ Public Class frmItemRangeWiseStockCostCentre
             If (chkCmbCostCentre.Text <> "" AndAlso chkCmbCostCentre.Text <> "ALL") Then strSql += vbCrLf + "And COSTID = '" & chkCmbCostCentre.Text & "'"
             strSql += vbCrLf + "order by UPDATED "
             Dim dt As New DataTable
-            cmd = New OleDb.OleDbCommand(strSql, cn)
+            cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
 
@@ -455,7 +455,7 @@ Public Class frmItemRangeWiseStockCostCentre
 
 
                     Dim dtSource As New DataTable
-                    cmd = New OleDb.OleDbCommand(strSql, cn)
+                    cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtSource)
                     DtArr(index) = New DataTable(costName)
@@ -522,12 +522,12 @@ Public Class frmItemRangeWiseStockCostCentre
             strSql += vbCrLf + " AND ITEMID IN(" & itemid & ")"
         End If
         strSql += vbCrLf + " ORDER BY RESULT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
         strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE"
         strSql += " SELECT CAPTION INTO TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE FROM " & cnAdminDb & "..RANGEMAST WHERE 1<>1 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         Dim res As String
         'If Trim(chkcmbrange.Text.ToString) = "ALL" Or Trim(chkcmbrange.Text.ToString) = "" Then
         '    For i As Integer = 1 To dtrange.Rows.Count - 1
@@ -545,7 +545,7 @@ Public Class frmItemRangeWiseStockCostCentre
     Private Sub InsertRange(ByVal Cap As String, Optional ByVal sysId As String = "")
         strSql = "INSERT INTO TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE"
         strSql += " SELECT '" & Cap & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
     End Sub
     Private Sub GridViewHeaderStyleDetail(costCentre As (costIds As String(), costName As String()))
         Dim dtMergeHeader As New DataTable("~MERGEHEADER")
@@ -869,7 +869,7 @@ Public Class frmItemRangeWiseStockCostCentre
             sql += vbCrLf + " ORDER BY CTE1.TAGNO"
 
             Dim dt As New DataTable
-            cmd = New OleDbCommand(sql, cn)
+            cmd = New OleDbCommand(sql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
 
@@ -1342,7 +1342,7 @@ Public Class frmItemRangeWiseStockCostCentre
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL' COMPANYNAME,'ALL' COMPANYID,1 RESULT"
@@ -1350,7 +1350,7 @@ Public Class frmItemRangeWiseStockCostCentre
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         'BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strSql = " SELECT 'ALL' ITEMCTRNAME,'ALL' ITEMCTRID,1 RESULT"
@@ -1358,7 +1358,7 @@ Public Class frmItemRangeWiseStockCostCentre
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         'BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
         strSql = " SELECT 'ALL' NAME,'ALL' ITEMTYPEID,1 RESULT"
@@ -1366,7 +1366,7 @@ Public Class frmItemRangeWiseStockCostCentre
         strSql += " SELECT NAME,CONVERT(vARCHAR,ITEMTYPEID),2 RESULT FROM " & cnAdminDb & "..ITEMTYPE"
         strSql += " ORDER BY RESULT,NAME"
         dtItemType = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemType)
         'BrighttechPack.GlobalMethods.FillCombo(chkCmbItemType, dtItemType, "NAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -1374,7 +1374,7 @@ Public Class frmItemRangeWiseStockCostCentre
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -1383,7 +1383,7 @@ Public Class frmItemRangeWiseStockCostCentre
         strSql += " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         'BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
 

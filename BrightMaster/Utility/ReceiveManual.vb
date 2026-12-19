@@ -132,7 +132,7 @@ Public Class ReceiveManual
                 strSql += " (?,?,?"
                 If ro!TAGIMAGE.ToString <> "" Then strSql += ",?,?"
                 strSql += " ,?)"
-                cmd = New OleDbCommand(strSql, lCn, tran)
+                cmd = New OleDbCommand(strSql, lCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.Parameters.AddWithValue("@FROMID", ro!FROMID.ToString)
                 cmd.Parameters.AddWithValue("@TOID", ro!TOID.ToString)
                 cmd.Parameters.AddWithValue("@SQLTEXT", qry)
@@ -166,8 +166,8 @@ Public Class ReceiveManual
             Dim R_fromid As String, R_toid As String
             strSql = " SELECT * FROM " & Syncdb & "..RECEIVESYNC WHERE TOID = '" & receiverCostId & "' AND STATUS = 'N' ORDER BY UID"
             Dim R_DtReceive As New DataTable
-            Dim _cmde As New OleDbCommand
-            _cmde = New OleDbCommand(strSql, lCn, tran)
+            Dim _cmde As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+            _cmde = New OleDbCommand(strSql, lCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             _Da = New OleDbDataAdapter(_cmde)
             _Da.Fill(R_DtReceive)
             If R_DtReceive.Rows.Count > 0 Then
@@ -181,10 +181,10 @@ Public Class ReceiveManual
                         If Row!SQLTEXT.ToString <> "" Then
                             'tran = Nothing
                             'tran = _CnAdmin.BeginTransaction
-                            cmd = New OleDbCommand(Row!SQLTEXT.ToString, lCn, tran)
+                            cmd = New OleDbCommand(Row!SQLTEXT.ToString, lCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             strSql = "UPDATE  " & Syncdb & "..RECEIVESYNC SET STATUS= 'Y' WHERE UID= " & Val(Uids)
-                            cmd = New OleDbCommand(strSql, lCn, tran)
+                            cmd = New OleDbCommand(strSql, lCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             'If tran.Connection IsNot Nothing Then tran.Commit()
                             R_fromid = Row!fromid
@@ -196,7 +196,7 @@ Public Class ReceiveManual
                         Dim ErrMsg As String = ex.Message
                         If ErrMsg.Contains("Violation of PRIMARY KEY constraint") Then
                             strSql = "UPDATE  " & Syncdb & "..RECEIVESYNC SET STATUS= 'Y' WHERE UID= " & Row!UID
-                            cmd = New OleDbCommand(strSql, lCn, tran)
+                            cmd = New OleDbCommand(strSql, lCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             'If tran.Connection IsNot Nothing Then tran.Commit()
                         ElseIf ErrMsg.Contains("Violation of UNIQUE KEY constraint") Then
@@ -272,7 +272,7 @@ Public Class ReceiveManual
         mqry += vbCrLf + " ,STATUS)"
         mqry += vbCrLf + " VALUES "
         mqry += vbCrLf + " (?,?,?,?)"
-        Cmd = New OleDbCommand(mqry, lCn, Tran)
+        Cmd = New OleDbCommand(mqry, lCn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.Parameters.AddWithValue("@FROMID", R_toid.ToString)
         Cmd.Parameters.AddWithValue("@TOID", R_fromid.ToString)
         Cmd.Parameters.AddWithValue("@SQLTEXT", replsql.ToString)

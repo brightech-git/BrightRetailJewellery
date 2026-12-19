@@ -84,7 +84,7 @@ Public Class frmorderpurityconversion
             strsql += vbCrLf + " AND ISNULL(O.COSTID,'') = '" & CostId & "' AND ISNULL(OU.SETTLED,'')<>'C' AND OU.RECPAY='R' AND ISNULL(O.ODBATCHNO,'')='' AND  OU.GRSWT<>0"
             strsql += vbCrLf + " AND ISNULL(O.ORNO,'')='" & GetCostId(CostId) & GetCompanyId(strCompanyId) + txtorderNo.Text.ToString & "'"
             dt = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtcategory.Text = dt.Rows(0).Item("CATEGORY").ToString
@@ -119,7 +119,7 @@ Public Class frmorderpurityconversion
     Private Sub funcnew()
         strsql = " SELECT DISTINCT PURITY FROM " & cnAdminDb & "..PURITYMAST"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbPurity_OWN.DataSource = Nothing
@@ -164,7 +164,7 @@ Public Class frmorderpurityconversion
             strsql += vbCrLf + " ,APPVER,COSTID,COMPANYID,TRANSFERED,FLAG,PAYMODE,TRANFLAG,SETTLED,SETTLEBATCHNO"
             strsql += vbCrLf + "  FROM " & cnAdminDb & "..OUTSTANDING WHERE BATCHNO IN(SELECT BATCHNO FROM " & cnadmindb & "..ORMAST  "
             strsql += vbCrLf + " WHERE ORNO='" & GetCostId(CostId) & GetCompanyId(cnCompanyId) + txtorderNo.Text.ToString & "') AND ISNULL(SETTLED,'')<>'C' "
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             dt = New DataTable()
             da.Fill(dt)
             If dt.Rows.Count > 0 Then

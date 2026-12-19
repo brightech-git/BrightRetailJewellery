@@ -35,7 +35,7 @@ Public Class frmBranchVA
         strSql += vbCrLf + " ,MAXWASTPER AS WASTPER,MAXMCGRM AS MCGRM"
         strSql += vbCrLf + " ,(SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID=D.COSTID)COSTNAME "
         strSql += vbCrLf + " FROM " & cnAdminDb & "..BRANCHVA D ORDER BY SNO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         With gridView
             .DataSource = dt
@@ -187,7 +187,7 @@ Public Class frmBranchVA
         strSql += vbCrLf + " ,(SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID=D.COSTID)COSTNAME "
         strSql += vbCrLf + " FROM " & cnAdminDb & "..BRANCHVA D "
         strSql += vbCrLf + " WHERE SNO = " & tempId
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

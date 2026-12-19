@@ -28,7 +28,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql = " SELECT MISCNAME NAME,MISCID ID,1 RESULT FROM " & cnAdminDb & "..OTHERMASTERENTRY"
         strSql += " ORDER BY MISCNAME"
         dtOtherMaster = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtOtherMaster)
     End Sub
     Private Sub DetailedReport()
@@ -36,7 +36,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGTITLE')> 0"
         strSql += "     DROP TABLE TEMPITEMTAGTITLE"
         strSql += " SELECT 'TAG RECEIPT VIEW FROM " & dtpFrom.Text & " TO " & dtpTo.Text & "' AS TITLE INTO TEMPITEMTAGTITLE "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTOCK')> 0"
@@ -67,11 +67,11 @@ Public Class frmTagedItemsStockViewReceiptView
 
             strSql += vbCrLf + " AND T.TAGNO NOT IN  (SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAG I WHERE   I.RECDATE Between '" & dtpFrom.Value.Date.ToString("yyyy-MM-dd") & "' and '" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'  AND I.TAGNO = T.TAGNO AND I.itemid = T.ITEMID And I.COMPANYID = T.COMPANYID And I.COSTID = T.COSTID)"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMPITEMTAGSTOCK ADD TAGIMAGE IMAGE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTONESTOCK')> 0"
@@ -96,12 +96,12 @@ Public Class frmTagedItemsStockViewReceiptView
             strSql += " FROM " & cnAdminDb & "..CITEMTAGSTONE AS T"
             strSql += " WHERE TAGSNO IN (SELECT SNO FROM TEMPITEMTAGSTOCK)"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtImage As New DataTable
         strSql = " SELECT SNO,PCTFILE FROM TEMPITEMTAGSTOCK"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtImage)
         If Not dtImage.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -147,7 +147,7 @@ Public Class frmTagedItemsStockViewReceiptView
                     fileStr.Read(result, 0, result.Length)
                     fileStr.Close()
                     strSql = " UPDATE TEMPITEMTAGSTOCK SET TAGIMAGE = ? WHERE SNO = '" & ro!SNO.ToString & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.Parameters.AddWithValue("@image", result)
                     cmd.ExecuteNonQuery()
                 End If
@@ -206,7 +206,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql += " )X"
         Dim dtStone As New DataTable("StoneDetails")
         dtStone.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStone)
         If Not dtStone.Rows.Count > 0 Then
             gridFullStoneDetails.DataSource = dtStoneDetails
@@ -280,7 +280,7 @@ Public Class frmTagedItemsStockViewReceiptView
         'strSql += funcFiltrationString()
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             gridGrandTotal.DataSource = dtGrandTotalDetails
@@ -482,7 +482,7 @@ Public Class frmTagedItemsStockViewReceiptView
             strSql = " SELECT DESIGNERNAME  FROM " & cnAdminDb & "..DESIGNER"
             strSql += " ORDER BY DESIGNERNAME"
             Dim dt As New DataTable()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 For i As Integer = 0 To dt.Rows.Count - 1
@@ -498,7 +498,7 @@ Public Class frmTagedItemsStockViewReceiptView
         ElseIf chkCmbDesigner.Text <> "" And chkMultiSelect.Checked Then
             Dim sql As String = "SELECT DESIGNERNAME FROM " & cnAdminDb & "..DESIGNER WHERE DESIGNERNAME IN (" & GetQryString(chkCmbDesigner.Text) & ")"
             Dim dtDesigner As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtDesigner)
             If dtDesigner.Rows.Count > 0 Then
                 For i As Integer = 0 To dtDesigner.Rows.Count - 1
@@ -569,17 +569,17 @@ Public Class frmTagedItemsStockViewReceiptView
     Private Sub frmTagedItemsStockViewReceiptView_FormClosed(ByVal sender As Object, ByVal e As System.Windows.Forms.FormClosedEventArgs) Handles Me.FormClosed
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGTITLE')> 0"
         strSql += "     DROP TABLE TEMPITEMTAGTITLE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTOCK')> 0"
         strSql += "     DROP TABLE TEMPITEMTAGSTOCK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTONESTOCK')> 0"
         strSql += "    DROP TABLE TEMPITEMTAGSTONESTOCK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -632,7 +632,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql = " select 1 from " & cnAdminDb & "..softcontrol where ctlText = 'Y' and ctlId = 'COSTCENTRE'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         'If dt.Rows.Count > 0 Then
         '    cmbCostCenter.Enabled = True
@@ -650,7 +650,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL' COMPANYNAME,'ALL' COMPANYID,1 RESULT"
@@ -658,7 +658,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -668,7 +668,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql += " SELECT DESIGNERNAME,CONVERT(VARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
         BrighttechPack.GlobalMethods.FillCombo(CmbDesigner, dtDesigner, "DESIGNERNAME", )
@@ -680,7 +680,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql += " SELECT USERNAME,USERID,2 RESULT FROM " & cnAdminDb & "..USERMASTER "
         strSql += " ORDER BY RESULT,USERNAME"
         dtUser = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtUser)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbUserName, dtUser, "USERNAME", , "ALL")
 
@@ -957,8 +957,8 @@ Public Class frmTagedItemsStockViewReceiptView
                 'strSql += vbCrLf + " And TAGNO Not IN  (SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAG i WHERE   i.RECDATE Between '" & dtpFrom.Value.Date.ToString("yyyy-MM-dd") & "' and '" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'  AND I.TAGNO = T.TAGNO AND I.itemid = T.ITEMID And I.COMPANYID = T.COMPANYID And I.COSTID = T.COSTID)"
                 strSql += vbCrLf + " AND TAGNO NOT IN  (SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAG i WHERE   i.ACTUALRECDATE Between '" & dtpFrom.Value.Date.ToString("yyyy-MM-dd") & "' and '" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'  AND I.TAGNO = T.TAGNO AND I.itemid = T.ITEMID And I.COMPANYID = T.COMPANYID And I.COSTID = T.COSTID)"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 600
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If LoosestnwtInGrswt = False Then
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "TAGRECEIPTVIEW"
@@ -966,14 +966,14 @@ Public Class frmTagedItemsStockViewReceiptView
                 strSql += vbCrLf + " ,DIAWT = L.GRSWT"
                 strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "TAGRECEIPTVIEW AS L"
                 strSql += " WHERE L.ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID = 'D')"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "TAGRECEIPTVIEW"
                 strSql += vbCrLf + " SET PCS = null,GRSWT = null,NETWT = null,STNPCS = L.PCS"
                 strSql += vbCrLf + " ,STNWT = L.GRSWT"
                 strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "TAGRECEIPTVIEW AS L"
                 strSql += " WHERE L.ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID = 'T')"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "TAGRECEIPTVIEW"
@@ -982,7 +982,7 @@ Public Class frmTagedItemsStockViewReceiptView
             dtSource.Columns("KEYNO").AutoIncrement = True
             dtSource.Columns("KEYNO").AutoIncrementSeed = 0
             dtSource.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSource)
             Dim ObjGrouper As New BrighttechPack.DataGridViewGrouper(gridTotalView, dtSource)
             For cnt As Integer = 0 To ChkLstGroupBy.CheckedItems.Count - 1
@@ -1506,7 +1506,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql += " WHERE SNO = '" & gridTotalView.Item("SNO", e.RowIndex).Value & "'"
         Dim dt As New DataTable("OtherDetails")
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         tempDt.Clear()
         If Not dt.Rows.Count > 0 Then
@@ -1606,7 +1606,7 @@ Public Class frmTagedItemsStockViewReceiptView
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & itemId & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = itemId
@@ -1640,7 +1640,7 @@ Public Class frmTagedItemsStockViewReceiptView
             End If
             Dim DT As New DataTable
             DT.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DT)
             If DT.Rows.Count > 0 Then
                 txtItemName.Text = DT.Rows(0).Item("ITEMNAME")
@@ -1672,7 +1672,7 @@ Public Class frmTagedItemsStockViewReceiptView
             End If
             Dim dtSItem As DataTable
             dtSItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSItem)
             BrighttechPack.GlobalMethods.FillCombo(cmbSubItemName, dtSItem, "SUBITEMNAME", False)
             'objGPack.FillCombo(strSql, cmbSubItemName, False)
@@ -1691,7 +1691,7 @@ Public Class frmTagedItemsStockViewReceiptView
             strSql = " Select SubItemName from " & cnAdminDb & "..SubItemMast where itemId = '" & txtItemCode_NUM.Text & "'"
             Dim dtSItem As DataTable
             dtSItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSItem)
             BrighttechPack.GlobalMethods.FillCombo(cmbSubItemName, dtSItem, "SUBITEMNAME", False)
             'objGPack.FillCombo(strSql, cmbSubItemName, False)
@@ -1880,7 +1880,7 @@ Public Class frmTagedItemsStockViewReceiptView
                 If Itemids <> "" Then strSql += vbCrLf + "   AND ITEMID IN (" & Itemids & ")"
                 strSql += vbCrLf + "   GROUP BY I.DIASTONE,T.STNRATE,T.STNITEMID,SS.SUBITEMNAME ,I.ITEMNAME"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 write.WriteLine("--------------------------------------")
@@ -2011,7 +2011,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql = " Select ItemCtrName from " & cnAdminDb & "..itemCounter order by itemCtrName"
         Dim dtCtr As DataTable
         dtCtr = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCtr)
         BrighttechPack.GlobalMethods.FillCombo(cmbCounterName, dtCtr, "ITEMCTRNAME", False)
         'objGPack.FillCombo(strSql, cmbCounterName, False)
@@ -2040,7 +2040,7 @@ Public Class frmTagedItemsStockViewReceiptView
             strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
             If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -2064,7 +2064,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql = vbCrLf + " SELECT DISTINCT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(METALID,'') IN ('T','D')"
         strSql += vbCrLf + " ORDER BY ITEMNAME"
         Dim dtItem As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         If dtItem.Rows.Count > 0 Then
             chkCmbStoneName.Items.Add("ALL", True)
@@ -2075,7 +2075,7 @@ Public Class frmTagedItemsStockViewReceiptView
         strSql += vbCrLf + " ORDER BY SGROUPNAME"
         Dim dtsubitemgrp As DataTable
         dtsubitemgrp = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsubitemgrp)
         If dtsubitemgrp.Rows.Count > 0 Then
             cmbSubItemGroup.Items.Add("ALL", True)
@@ -2262,7 +2262,7 @@ Public Class frmTagedItemsStockViewReceiptView
             strSql += vbCrLf + " )"
             strSql += vbCrLf + " ORDER BY SUBITEMNAME"
             Dim dtSubItem As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSubItem)
             If dtSubItem.Rows.Count > 0 Then
                 chkCmbStSubItemName.Items.Add("ALL", True)

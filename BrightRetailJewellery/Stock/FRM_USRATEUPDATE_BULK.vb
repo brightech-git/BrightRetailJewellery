@@ -24,7 +24,7 @@ Public Class FRM_USRATEUPDATE_BULK
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & itemId & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = itemId
@@ -39,7 +39,7 @@ Public Class FRM_USRATEUPDATE_BULK
             'StrSql += " AND (METALID IN ('T','D') AND STUDDED = 'L')"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemName.Text = dt.Rows(0).Item("itemName")
@@ -112,7 +112,7 @@ Public Class FRM_USRATEUPDATE_BULK
         Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
         dtCol.DefaultValue = False
         dt.Columns.Add(dtCol)
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         dt.AcceptChanges()
         If dt.Rows.Count > 0 Then
@@ -162,7 +162,7 @@ Public Class FRM_USRATEUPDATE_BULK
                     qry += vbCrLf + " WHERE SNO='" & ro.Item("SNO").ToString & "'"
                     qry += vbCrLf + " AND TAGNO='" & ro.Item("TAGNO").ToString & "'"
                     qry += vbCrLf + " AND ITEMID='" & ro.Item("ITEMID").ToString & "'"
-                    Cmd = New OleDbCommand(qry, cn, tran)
+                    Cmd = New OleDbCommand(qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 ElseIf RdEffectTagStn.Checked Then
                     qry = "UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET "
@@ -173,7 +173,7 @@ Public Class FRM_USRATEUPDATE_BULK
                     qry += vbCrLf + " WHERE SNO='" & ro.Item("SNO").ToString & "'"
                     qry += vbCrLf + " AND TAGNO='" & ro.Item("TAGNO").ToString & "'"
                     qry += vbCrLf + " AND STNITEMID='" & ro.Item("ITEMID").ToString & "'"
-                    Cmd = New OleDbCommand(qry, cn, tran)
+                    Cmd = New OleDbCommand(qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
             Next
@@ -273,7 +273,7 @@ Public Class FRM_USRATEUPDATE_BULK
             StrSql += vbCrLf + " AND ISNULL(IT.COMPANYID,'')='" & strCompanyId & "'"
             Da = New OleDbDataAdapter
             dt = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dt)
             dt.AcceptChanges()
             If dt.Rows.Count > 0 Then

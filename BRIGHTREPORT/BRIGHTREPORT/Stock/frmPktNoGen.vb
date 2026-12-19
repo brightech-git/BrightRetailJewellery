@@ -2,7 +2,7 @@ Imports System.Data.OleDb
 Imports System.IO
 Public Class frmPktNoGen
     Dim dtTagDet As New DataTable
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim strSql As String
     Dim dtGrid As New DataTable
     Dim cnt As New Integer
@@ -23,7 +23,7 @@ Public Class frmPktNoGen
         gridView.DataSource = Nothing
         gridView.Refresh()
         strSql = vbCrLf + "IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPPACKNOGEN')>0 DROP TABLE  TEMPTABLEDB..TEMPPACKNOGEN"
-        Cmd = New OleDbCommand(strSql, cn)
+        Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()        
     End Sub
 
@@ -69,10 +69,10 @@ Public Class frmPktNoGen
                     strSql += " AND TAGNO NOT IN(SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAGPKTNO)"
                     If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
                     If cnCostId <> "" Then strSql += " AND COSTID = '" & cnCostId & "'"
-                    Cmd = New OleDbCommand(strSql, cn)
+                    Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                     strSql = "DELETE FROM TEMPTABLEDB..TEMPPACKNOGEN WHERE ITEM='TOTAL'"
-                    Cmd = New OleDbCommand(strSql, cn)
+                    Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
             Else
@@ -83,7 +83,7 @@ Public Class frmPktNoGen
                 strSql += " AND TAGNO NOT IN(SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAGPKTNO)"
                 If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
                 If cnCostId <> "" Then strSql += " AND COSTID = '" & cnCostId & "'"
-                Cmd = New OleDbCommand(strSql, cn)
+                Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
 
@@ -92,7 +92,7 @@ Public Class frmPktNoGen
             If (cnt > 0) Then
                 strSql = " INSERT INTO TEMPTABLEDB..TEMPPACKNOGEN (ITEM,PCS,NETWT,GRSWT)"
                 strSql += "SELECT 'TOTAL'ITEM,SUM(PCS)PCS,SUM(NETWT)NETWT,SUM(GRSWT)GRSWT FROM TEMPTABLEDB..TEMPPACKNOGEN "
-                Cmd = New OleDbCommand(strSql, cn)
+                Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
             strSql = " SELECT SNO,ITEM,TAGNO,PCS,NETWT,GRSWT,ITEMID FROM TEMPTABLEDB..TEMPPACKNOGEN ORDER BY SNO"
@@ -103,7 +103,7 @@ Public Class frmPktNoGen
             'strSql += " AND TAGNO NOT IN(SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAGPKTNO)"
             'If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             'If cnCostId <> "" Then strSql += " AND COSTID = '" & cnCostId & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagDet)
             If dtGrid Is Nothing Then dtGrid = dtTagDet.Clone
             If dtTagDet.Rows.Count > 0 Then
@@ -183,7 +183,7 @@ Public Class frmPktNoGen
                     strSql += " ,'" & DateTime.Now.Date.ToString() & "'" 'UPDATED
                     strSql += " ,'" & Date.Now.ToLongTimeString & "'" 'UPTIME
                     strSql += " ) "
-                    Cmd = New OleDbCommand(strSql, cn)
+                    Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
             Next
@@ -305,7 +305,7 @@ Public Class frmPktNoGen
         strSql = " SELECT TAGNO, PACKETNO  "
         strSql += " FROM " & cnAdminDb & "..ITEMTAGPKTNO  "
         If txtpocketno.Text <> "" Then strSql += " WHERE PACKETNO = '" & txtpocketno.Text.ToString() & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridView
@@ -350,7 +350,7 @@ Public Class frmPktNoGen
             Next
             dtTagDet.Rows.Clear()
             strSql = vbCrLf + "	  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPPACKNOGEN')>0 DROP TABLE  TEMPTABLEDB..TEMPPACKNOGEN"
-            Cmd = New OleDbCommand(strSql, cn)
+            Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             strSql = " SELECT IDENTITY(int, 1,1) AS SNO, "
             strSql += " (SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = T.ITEMID)AS ITEM"
@@ -360,18 +360,18 @@ Public Class frmPktNoGen
             strSql += " AND TAGNO NOT IN(SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAGPKTNO)"
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             If cnCostId <> "" Then strSql += " AND COSTID = '" & cnCostId & "'"
-            Cmd = New OleDbCommand(strSql, cn)
+            Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             strSql = "SELECT TOP 1 1 FROM  TEMPTABLEDB..TEMPPACKNOGEN"
             cnt = Val(GetSqlValue(cn, strSql))
             If (cnt > 0) Then
                 strSql = " INSERT INTO TEMPTABLEDB..TEMPPACKNOGEN (ITEM,PCS,NETWT,GRSWT)"
                 strSql += "SELECT 'TOTAL'ITEM,SUM(PCS)PCS,SUM(NETWT)NETWT,SUM(GRSWT)GRSWT FROM TEMPTABLEDB..TEMPPACKNOGEN "
-                Cmd = New OleDbCommand(strSql, cn)
+                Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
             strSql = " SELECT SNO,ITEM,TAGNO,PCS,NETWT,GRSWT,ITEMID FROM TEMPTABLEDB..TEMPPACKNOGEN ORDER BY SNO"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagDet)
             If dtGrid Is Nothing Then dtGrid = dtTagDet.Clone
             If dtTagDet.Rows.Count > 0 Then

@@ -206,7 +206,7 @@ Public Class frmStnSize
         StrSql += " WHERE STNSIZEID = " & temp & ""
         Dim dt As New DataTable
         dt.Clear()
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

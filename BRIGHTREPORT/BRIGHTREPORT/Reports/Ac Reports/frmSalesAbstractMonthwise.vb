@@ -34,7 +34,7 @@ Public Class frmSalesAbstractMonthwise
         strsql += vbCrLf + ",@WITHTOT='N'"
         strsql += vbCrLf + ",@MONTHWISE='Y'"
         cmd = New OleDbCommand(strsql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Dim da As New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -294,14 +294,14 @@ Public Class frmSalesAbstractMonthwise
         strSql = " SELECT 'ALL'COSTNAME, 'ALL' COSTID,1 RESULT UNION ALL SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnadmindb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
 
         strSql = " SELECT 'ALL'METALNAME, 'ALL' METALID,1 RESULT UNION ALL SELECT METALNAME,CONVERT(vARCHAR,METALID),2 RESULT FROM " & cnadmindb & "..METALMAST"
         strSql += " ORDER BY RESULT,METALNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtmetal)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbmetal, dtmetal, "METALNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)

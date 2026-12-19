@@ -62,7 +62,7 @@ Public Class frmGiftVoucherReport
         strSql += vbcrlf + " END"
         strSql += vbcrlf + " CLOSE CURCAT"
         strSql += vbcrlf + " DEALLOCATE CURCAT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -123,7 +123,7 @@ Public Class frmGiftVoucherReport
         strSql += vbcrlf + " END"
         strSql += vbcrlf + " CLOSE CURCAT"
         strSql += vbcrlf + " DEALLOCATE CURCAT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -141,7 +141,7 @@ Public Class frmGiftVoucherReport
         strSql += vbcrlf + " FROM TEMP" & systemId & "CATSTOCK"
         strSql += vbCrLf + " GROUP BY METALNAME,CATNAME,CATCODE,RESULT,RATE,VALUE,FRM"
         'strSql += " HAVING SUM(OPENING) <> 0 OR  SUM(RECEIPT) <> 0 OR SUM(ISSUE) <> 0 OR SUM(CLOSING) <> 0 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -197,7 +197,7 @@ Public Class frmGiftVoucherReport
         strSql += vbcrlf + " END"
         strSql += vbcrlf + " CLOSE CURCAT"
         strSql += vbcrlf + " DEALLOCATE CURCAT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -233,12 +233,12 @@ Public Class frmGiftVoucherReport
 
         strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "GIFTVOUCHER')>0"
         strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtPend.Checked Then
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP_OUTSTANDING')>0"
             strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP_OUTSTANDING"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "SELECT RUNNO,TRANNO,CONVERT(VARCHAR,TRANDATE,105)TRANDATE1,CONVERT(VARCHAR,DUEDATE,105)DUEDATE"
             strSql += vbCrLf + ",TRANDATE,ISSUE,RECEIPT,BALANCE ,NAME,MOBILE,ADDRESS1,ADDRESS2,AREA,CITY ,COSTNAME"
@@ -286,7 +286,7 @@ Public Class frmGiftVoucherReport
             strSql += vbCrLf + ")X"
             strSql += vbCrLf + "WHERE BALANCE<>0"
             strSql += vbCrLf + "ORDER BY TRANDATE,TRANNO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP_OUTSTANDING ORDER BY KNO"
@@ -320,16 +320,16 @@ Public Class frmGiftVoucherReport
             End If
             strSql += vbCrLf + " )X"
             'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 100
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER ALTER COLUMN SNO VARCHAR(50)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             Dim dtCount As New DataTable
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCount)
 
             If dtCount.Rows.Count > 0 Then
@@ -337,28 +337,28 @@ Public Class frmGiftVoucherReport
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER (SNO, COSTNAME, RESULT, COLHEAD)"
                 strSql += vbCrLf + " SELECT DISTINCT COSTNAME, COSTNAME, 0, 'T'  FROM TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER WHERE ISNULL(COSTNAME,'') <> ''"
                 'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 100
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
 
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER (SNO, QTY, AMOUNT, COSTNAME, RESULT, COLHEAD)"
                 strSql += vbCrLf + " SELECT 'SUB TOTAL', SUM(QTY) QTY, SUM (AMOUNT) AMOUNT, COSTNAME, 2, 'S' FROM TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER WHERE ISNULL(COSTNAME,'') <> '' GROUP BY COSTNAME"
                 'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER (SNO, QTY, AMOUNT, COSTNAME, RESULT, COLHEAD)"
                 strSql += vbCrLf + " SELECT 'GRAND TOTAL', SUM(QTY) QTY, SUM (AMOUNT) AMOUNT, 'ZZZ', 3, 'G' FROM TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER WHERE ISNULL(COSTNAME,'') <> '' "
                 strSql += vbCrLf + " AND COLHEAD <> 'S'"
                 'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "GIFTVOUCHER  ORDER BY COSTNAME, RESULT, COLHEAD"
         End If
         Prop_Sets()
         dtGridView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         gridView.DataSource = Nothing
         If Not dtGridView.Rows.Count > 0 Then
@@ -693,7 +693,7 @@ Public Class frmGiftVoucherReport
         strSql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -701,7 +701,7 @@ Public Class frmGiftVoucherReport
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -739,7 +739,7 @@ Public Class frmGiftVoucherReport
         strSql = " UPDATE TEMP" & systemId & "CATSUMM SET RATE = C.RATE,VALUE = CONVERT(NUMERIC(15,2),ISNULL(C.CLOSING,0) * ISNULL(C.RATE ,0))"
         strSql += " FROM TEMP" & systemId & "CATSUMM AS T INNER JOIN " + cnStockDb + "..CLOSINGVAL AS C ON ISNULL(T.CATCODE,'') = ISNULL(C.CATCODE,'')"
         strSql += " WHERE C.COMPANYID = '" + strCompId + "' AND C.COSTID = '" + strCostId + "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -773,7 +773,7 @@ Public Class frmGiftVoucherReport
             For cnt As Integer = 0 To gridView.Rows.Count - 1
                 If gridView.Rows(cnt).Cells("CATCODE").Value.ToString().Trim <> "" Then
                     strSql = " DELETE FROM " & cnStockDb & "..CLOSINGVAL WHERE COMPANYID = '" + strCompId + "' AND COSTID = '" + strCostId + "' AND CATCODE = '" + gridView.Rows(cnt).Cells("CATCODE").Value.ToString + "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql = " INSERT INTO " & cnStockDb & "..CLOSINGVAL"
@@ -788,7 +788,7 @@ Public Class frmGiftVoucherReport
                     strSql += " ,'" + DateTime.Today.Date.ToString("yyyy-MM-dd") + "'"
                     strSql += " ,'" + DateTime.Now.ToShortTimeString + "'"
                     strSql += " )"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             Next cnt

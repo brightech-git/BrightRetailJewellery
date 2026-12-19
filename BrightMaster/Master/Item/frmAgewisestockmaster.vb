@@ -88,7 +88,7 @@ Public Class frmAgewisestockmaster
         ds.Clear()
         ''Find ItemId
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemId")
         If ds.Tables("ItemId").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -97,7 +97,7 @@ Public Class frmAgewisestockmaster
         End If
         ''Find DesignerID
         strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "Designid")
         If ds.Tables("Designid").Rows.Count > 0 Then
             DesignId = Val(ds.Tables("Designid").Rows(0).Item("DESIGNERID").ToString)
@@ -107,7 +107,7 @@ Public Class frmAgewisestockmaster
 
         ''Find SubItemId
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItem_Man.Text & "' AND ITEMID = " & ItemId & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "SubItemId")
         If ds.Tables("SubItemId").Rows.Count > 0 Then
             SubItemId = Val(ds.Tables("SubItemId").Rows(0).Item("SubItemid").ToString)
@@ -118,7 +118,7 @@ Public Class frmAgewisestockmaster
         ''Find COSTID
         If cmbCostCentre.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -168,7 +168,7 @@ Public Class frmAgewisestockmaster
         ds.Clear()
         ''Find ItemId
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemId")
         If ds.Tables("ItemId").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -178,7 +178,7 @@ Public Class frmAgewisestockmaster
 
         ''Find SubItemId
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItem_Man.Text & "' AND ITEMID = " & ItemId & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "SubItemId")
         If ds.Tables("SubItemId").Rows.Count > 0 Then
             SubItemId = Val(ds.Tables("SubItemId").Rows(0).Item("SubItemid").ToString)
@@ -186,7 +186,7 @@ Public Class frmAgewisestockmaster
             SubItemId = 0
         End If
         strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "DESIGNERID")
         If ds.Tables("DESIGNERID").Rows.Count > 0 Then
             Designid = Val(ds.Tables("DESIGNERID").Rows(0).Item("DESIGNERID").ToString)
@@ -197,7 +197,7 @@ Public Class frmAgewisestockmaster
         ''Find COSTID
         If cmbCostCentre.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -242,7 +242,7 @@ Public Class frmAgewisestockmaster
         strSql += " Where Sno = '" & temp & "' AND FROMFLAG='D'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -289,7 +289,7 @@ Public Class frmAgewisestockmaster
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True
@@ -390,7 +390,7 @@ Public Class frmAgewisestockmaster
                 Dim result = MessageBox.Show("Do you want to Delete...", "Message", MessageBoxButtons.YesNo)
                 If result = Windows.Forms.DialogResult.Yes Then
                     strSql = " Delete from " & cnAdminDb & "..STKREORDER where Sno='" & gridView("SNo", gridView.CurrentRow.Index).Value & "'"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If Not tran Is Nothing Then cmd.Transaction = tran
                     cmd.ExecuteNonQuery()
                     funcCallGrid()
@@ -468,7 +468,7 @@ Public Class frmAgewisestockmaster
     Private Function SearchItem(ByVal combo As ComboBox) As Integer
         cmbSubItemSearch_OWN.Items.Add("ALL")
         strSql = " Select ItemName from " & cnAdminDb & "..ItemMast order by ItemName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable()
         da.Fill(dt)
         cmbItemSearch_OWN.DataSource = dt

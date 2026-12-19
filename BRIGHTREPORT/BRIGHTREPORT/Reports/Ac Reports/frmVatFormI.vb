@@ -76,7 +76,7 @@ Public Class frmVatFormI
         strSql += vbCrLf + ",@FROMDATE='" & fd & "'"
         strSql += vbCrLf + ",@TODATE='" & td & "'"
         strSql += vbCrLf + ",@COMPANYIDS=""" & companylist & """"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM " & mtemptable & "1 ORDER BY TRANTYPE,CATNAME,RESULT"
@@ -86,7 +86,7 @@ Public Class frmVatFormI
         dtsales.Columns("KEYNO").AutoIncrementSeed = 0
         dtsales.Columns("KEYNO").AutoIncrementStep = 1
         Dim da As New OleDbDataAdapter(cmd)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsales)
         dtsales.Columns("KEYNO").SetOrdinal(dtsales.Columns.Count - 1)
 
@@ -103,7 +103,7 @@ Public Class frmVatFormI
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPVATFORMITITLE')> 0"
         strSql += vbCrLf + "     DROP TABLE TEMPVATFORMITITLE"
         strSql += vbCrLf + "SELECT 'VAT REPORT FOR THE MONTH OF  ( " & Convert.ToDateTime(fd).ToString("dd-MM-yyyy") & " TO " & Convert.ToDateTime(td).ToString("dd-MM-yyyy") & " )' AS FROMTODATE,'" & cmbcompany.Text.ToString() & "' AS TITTLE  INTO TEMPVATFORMITITLE "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim OpenVat As Decimal

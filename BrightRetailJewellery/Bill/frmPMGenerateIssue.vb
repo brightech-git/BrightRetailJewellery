@@ -61,7 +61,7 @@ Public Class frmPMGenerateIssue
         Strsql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..PMSUBMAST PS ON P.PMSUBID=PS.PMSUBID  AND P.PMID=PS.PMID"
         Strsql += vbCrLf + " WHERE ISNULL(I.CANCEL,'') = '' AND I.TRANNO=" & MBillno & " AND I.TRANTYPE='SA'"
         Dim Dtgrid As New DataTable
-        cmd = New OleDbCommand(Strsql, cn, _tran)
+        cmd = New OleDbCommand(Strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(Dtgrid)
         If Dtgrid.Rows.Count > 0 Then

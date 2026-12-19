@@ -96,7 +96,7 @@ Public Class frmPendingMR
         StrSql += vbCrLf + " ,SNO VARCHAR(20)"
         StrSql += vbCrLf + " ,COSTNAME VARCHAR(100)"
         StrSql += vbCrLf + " )"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP_ACC"
         StrSql += vbCrLf + " (TRANNO,TRANDATE,CATNAME,ACNAME,PCS,GRSWT"
@@ -128,7 +128,7 @@ Public Class frmPendingMR
             StrSql += vbCrLf + "(SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(ChkCmbCompany.Text) & "))"
         End If
         StrSql += vbCrLf + " GROUP BY T.TRANNO,T.TRANDATE,C.CATNAME,H.ACNAME,T.BATCHNO,T.TRANTYPE,T.COMPANYID,T.SNO,T.REMARK2,T.ACCODE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP_ACC)>0"
         StrSql += vbCrLf + " BEGIN"
@@ -143,7 +143,7 @@ Public Class frmPendingMR
         StrSql += vbCrLf + "    ,SUM(DIAWT),SUM(STNPCS),SUM(STNWT),SUM(PREPCS),SUM(PREWT),SUM(AMOUNT),NULL,1"
         StrSql += vbCrLf + "    FROM TEMPTABLEDB..TEMP_ACC GROUP BY CATNAME"
         StrSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET PCS=NULL WHERE PCS=0"
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET STNPCS=NULL WHERE STNPCS=0"
@@ -155,7 +155,7 @@ Public Class frmPendingMR
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET STNWT=NULL WHERE STNWT=0"
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET PREWT=NULL WHERE PREWT=0"
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET AMOUNT=NULL WHERE AMOUNT=0"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP_ACC"
         StrSql += vbCrLf + " ORDER BY RESULT,ISNULL(ORD,0),TRANDATE,SUBSTRING(BATCHNO,8,10),TRANNO,AMOUNT"
@@ -165,7 +165,7 @@ Public Class frmPendingMR
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -257,7 +257,7 @@ Public Class frmPendingMR
         StrSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY"
         StrSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompanyName = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtCompanyName)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbCompany, dtCompanyName, "COMPANYNAME", , IIf(strCompanyName.ToString <> "" And SPECIFICFORMAT = 1, strCompanyName.ToString, "ALL"))
         btnNew_Click(Me, New EventArgs)
@@ -410,13 +410,13 @@ Public Class frmPendingMR
                 StrSql += vbCrLf + " IF OBJECT_ID('" & cnStockDb & "..TEMP_APP_ISSUE') IS NOT NULL DROP TABLE " & cnStockDb & "..TEMP_APP_ISSUE"
                 StrSql += vbCrLf + " IF OBJECT_ID('" & cnStockDb & "..TEMP_APP_RECEIPT') IS NOT NULL DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPT"
                 StrSql += vbCrLf + " IF OBJECT_ID('" & cnStockDb & "..TEMP_APP_RECEIPTSTONE') IS NOT NULL DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 StrSql = " SELECT * INTO " & cnStockDb & "..TEMP_APP_ACCTRAN FROM " & cnStockDb & "..TACCTRAN WHERE 1<>1"
                 StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..TEMP_APP_OUTSTANDING FROM " & cnAdminDb & "..TOUTSTANDING WHERE 1<>1"
                 StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..TEMP_APP_ISSUE FROM " & cnStockDb & "..TISSUE WHERE 1<>1"
                 StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..TEMP_APP_RECEIPT FROM " & cnStockDb & "..TRECEIPT WHERE 1<>1"
                 StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..TEMP_APP_RECEIPTSTONE FROM " & cnStockDb & "..TRECEIPTSTONE WHERE 1<>1"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 Dim dtAcctran As New DataTable
                 Dim dtOutstanding As New DataTable
                 Dim dtIssue As New DataTable
@@ -481,7 +481,7 @@ Public Class frmPendingMR
                     StrSql += vbCrLf + " ,CONVERT(VARCHAR(1),METALID )METALID "
                     StrSql += vbCrLf + " ,CONVERT(NUMERIC(15,3),TOUCH)TOUCH"
                     StrSql += vbCrLf + " FROM " & cnMfgStockDb & "..ISSUE WHERE BATCHNO = '" & batchno & "'"
-                    Cmd = New OleDbCommand(StrSql, Mfg_Con)
+                    Cmd = New OleDbCommand(StrSql, Mfg_Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Da = New OleDbDataAdapter(Cmd)
                     'dtReceipt.Rows.Clear()
                     Da.Fill(dtReceipt)
@@ -492,7 +492,7 @@ Public Class frmPendingMR
                     StrSql += vbCrLf + " STNITEMID,STNSUBITEMID,CALCMODE,STONEUNIT,STONEMODE,"
                     StrSql += vbCrLf + " COSTID,COMPANYID,BATCHNO,SYSTEMID,CATCODE"
                     StrSql += vbCrLf + " FROM " & cnMfgStockDb & "..ISSSTONE WHERE BATCHNO = '" & batchno & "'"
-                    Cmd = New OleDbCommand(StrSql, Mfg_Con)
+                    Cmd = New OleDbCommand(StrSql, Mfg_Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Da = New OleDbDataAdapter(Cmd)
                     'dtReceiptStone.Rows.Clear()
                     Da.Fill(dtReceiptStone)
@@ -537,7 +537,7 @@ Public Class frmPendingMR
                     StrSql += vbCrLf + " ,CONVERT(VARCHAR(1),METALID )METALID "
                     StrSql += vbCrLf + " ,CONVERT(NUMERIC(15,3),TOUCH)TOUCH"
                     StrSql += vbCrLf + " FROM " & cnMfgStockDb & "..ISSUE WHERE BATCHNO = '" & batchno & "'"
-                    Cmd = New OleDbCommand(StrSql, Mfg_Con)
+                    Cmd = New OleDbCommand(StrSql, Mfg_Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Da = New OleDbDataAdapter(Cmd)
                     'dtReceipt.Rows.Clear()
                     Da.Fill(dtReceipt)
@@ -548,7 +548,7 @@ Public Class frmPendingMR
                     StrSql += vbCrLf + " STNITEMID,STNSUBITEMID,CALCMODE,STONEUNIT,STONEMODE,"
                     StrSql += vbCrLf + " COSTID,COMPANYID,BATCHNO,SYSTEMID,CATCODE"
                     StrSql += vbCrLf + " FROM " & cnMfgStockDb & "..ISSSTONE WHERE BATCHNO = '" & batchno & "'"
-                    Cmd = New OleDbCommand(StrSql, Mfg_Con)
+                    Cmd = New OleDbCommand(StrSql, Mfg_Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Da = New OleDbDataAdapter(Cmd)
                     'dtReceiptStone.Rows.Clear()
                     Da.Fill(dtReceiptStone)
@@ -556,19 +556,19 @@ Public Class frmPendingMR
                 End If
 
 
-                Using sqlBulkCopy As New SqlBulkCopy(cn_Sql)
+                Using sqlBulkCopy As New SqlBulkCopy(cn_Sql) With {.BulkCopyTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     'Set the database table name.
                     sqlBulkCopy.DestinationTableName = "dbo.TEMP_APP_ACCTRAN"
                     sqlBulkCopy.WriteToServer(dtAcctran)
                 End Using
 
-                Using sqlBulkCopy As New SqlBulkCopy(cn_Sql)
+                Using sqlBulkCopy As New SqlBulkCopy(cn_Sql) With {.BulkCopyTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     sqlBulkCopy.DestinationTableName = "dbo.TEMP_APP_OUTSTANDING"
                     sqlBulkCopy.WriteToServer(dtOutstanding)
                 End Using
 
                 If Not MFG_DB Then
-                    Using sqlBulkCopy As New SqlBulkCopy(cn_Sql)
+                    Using sqlBulkCopy As New SqlBulkCopy(cn_Sql) With {.BulkCopyTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         sqlBulkCopy.DestinationTableName = "dbo.TEMP_APP_ISSUE"
                         sqlBulkCopy.WriteToServer(dtIssue)
                     End Using
@@ -614,7 +614,7 @@ Public Class frmPendingMR
                         StrSql += vbCrLf + " ,'" + dr("STONEUNIT").ToString + "' STONEUNIT"
                         StrSql += vbCrLf + " ,'" + dr("METALID").ToString + "' METALID"
                         StrSql += vbCrLf + " ,'" + dr("TOUCH").ToString + "' TOUCH"
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                     Next
 
@@ -661,7 +661,7 @@ Public Class frmPendingMR
                         StrSql += vbCrLf + " ,'" + dr("BATCHNO").ToString + "' BATCHNO"
                         StrSql += vbCrLf + " ,'" + dr("SYSTEMID").ToString + "' SYSTEMID"
                         StrSql += vbCrLf + " ,'" + dr("CATCODE").ToString + "' CATCODE"
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                     Next
 
@@ -717,7 +717,7 @@ Public Class frmPendingMR
                         StrSql += vbCrLf + " ,'" + dr("STONEUNIT").ToString + "' STONEUNIT"
                         StrSql += vbCrLf + " ,'" + dr("METALID").ToString + "' METALID"
                         StrSql += vbCrLf + " ,'" + dr("TOUCH").ToString + "' TOUCH"
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                     Next
 
@@ -764,7 +764,7 @@ Public Class frmPendingMR
                         StrSql += vbCrLf + " ,'" + dr("BATCHNO").ToString + "' BATCHNO"
                         StrSql += vbCrLf + " ,'" + dr("SYSTEMID").ToString + "' SYSTEMID"
                         StrSql += vbCrLf + " ,'" + dr("CATCODE").ToString + "' CATCODE"
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                     Next
 
@@ -786,7 +786,7 @@ GenBillNo:
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TranNo + 1 & "'"
                 StrSql += vbCrLf + " WHERE CTLID = '" & CtlId & "' AND COMPANYID = '" & tCompanyId & "'"
                 StrSql += vbCrLf + " AND CONVERT(INT,CTLTEXT) = '" & TranNo & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Not Cmd.ExecuteNonQuery() > 0 Then
                     GoTo GenBillNo
                 End If
@@ -873,7 +873,7 @@ GenBillNo:
                     StrSql += vbCrLf + " UPDATE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE "
                     StrSql += vbCrLf + " SET TRANDATE = '" & TranDate.ToString("yyyy-MM-dd") & "',TRANNO = " & TranNo & ",BATCHNO='" & NewBatchNo & "',APPVER='" & VERSION & "',COSTID='" & cnCostId & "',COMPANYID='" & strCompanyId & "' WHERE  BATCHNO = '" & batchno & "'"
                 End If
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 StrSql = " SELECT COSTID FROM "
                 StrSql += vbCrLf + " ("
                 StrSql += vbCrLf + " SELECT TOP 1 COSTID FROM " & cnStockDb & "..TEMP_APP_ACCTRAN"
@@ -888,7 +888,7 @@ GenBillNo:
 
                 StrSql = " UPDATE " & cnStockDb & "..TEMP_APP_RECEIPT "
                 StrSql += vbCrLf + " SET ESTSNO=SNO"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
@@ -897,7 +897,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'ACCTRAN'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_ACCTRAN'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
                 StrSql += vbCrLf + " ,@PROCDBNAME = '" & cnStockDb & "'"
@@ -905,7 +905,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'OUTSTANDING'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_OUTSTANDING'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
                 StrSql += vbCrLf + " ,@PROCDBNAME = '" & cnStockDb & "'"
@@ -913,7 +913,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSUE'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_ISSUE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
                 StrSql += vbCrLf + " ,@PROCDBNAME = '" & cnStockDb & "'"
@@ -921,7 +921,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'RECEIPT'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_RECEIPT'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 'StrSql = vbCrLf + " UPDATE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE SET ISSSNO="
                 'StrSql += vbCrLf + " (SELECT TOP 1 SNO FROM " & cnStockDb & "..TEMP_APP_RECEIPT WHERE BATCHNO = '" & NewBatchNo & "')"
@@ -932,13 +932,13 @@ GenBillNo:
                 StrSql = vbCrLf + " UPDATE TS SET BATCHNO='" & NewBatchNo & "'"
                 StrSql += vbCrLf + " FROM " & cnStockDb & "..TEMP_APP_RECEIPTSTONE TS," & cnStockDb & "..TEMP_APP_RECEIPT T"
                 StrSql += vbCrLf + " WHERE TS.ISSSNO=T.ISSNO"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
 
                 StrSql = vbCrLf + " UPDATE TS SET ISSSNO=T.SNO"
                 StrSql += vbCrLf + " FROM " & cnStockDb & "..TEMP_APP_RECEIPTSTONE TS," & cnStockDb & "..TEMP_APP_RECEIPT T"
                 StrSql += vbCrLf + " WHERE ISSSNO=T.ESTSNO"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
@@ -947,7 +947,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'RECEIPTSTONE'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_RECEIPTSTONE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 StrSql = vbCrLf + " UPDATE " & cnStockDb & "..TEMP_ACCTRAN "
                 StrSql += vbCrLf + " SET TRANDATE = '" & TranDate.ToString("yyyy-MM-dd") & "',TRANNO = " & TranNo & ",BATCHNO='" & NewBatchNo & "',APPVER='" & VERSION & "',USERID=" & userId & ",COSTID='" & cnCostId & "' WHERE  BATCHNO = '" & batchno & "'"
@@ -963,35 +963,35 @@ GenBillNo:
                 Dim dtTemp As New DataTable
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_ACCTRAN',@MASK_TABLENAME = 'ACCTRAN'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
                 Next
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_OUTSTANDING',@MASK_TABLENAME = 'OUTSTANDING'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
                 Next
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_ISSUE',@MASK_TABLENAME = 'ISSUE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
                 Next
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_RECEIPT',@MASK_TABLENAME = 'RECEIPT'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
                 Next
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_RECEIPTSTONE',@MASK_TABLENAME = 'RECEIPTSTONE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
@@ -1013,7 +1013,7 @@ GenBillNo:
                     StrSql += vbCrLf + " UPDATE " & cnMfgStockDb & "..RECEIPT SET TRANSFERED='Y' WHERE BATCHNO = '" & batchno & "'"
                     StrSql += vbCrLf + " UPDATE " & cnMfgStockDb & "..RECEIPTSTONE SET TRANSFERED='Y' WHERE BATCHNO = '" & batchno & "'"
                     'ExecQuery(SyncMode.Transaction, StrSql, cn, tran, CostId)
-                    Cmd = New OleDbCommand(StrSql, Mfg_Con, Mfg_Tran)
+                    Cmd = New OleDbCommand(StrSql, Mfg_Con, Mfg_Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
 
@@ -1274,7 +1274,7 @@ GenBillNo:
                 StrSql += vbCrLf + " DROP TABLE " & cnStockDb & "..TEMP_APP_ISSUE"
                 StrSql += vbCrLf + " DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPT"
                 StrSql += vbCrLf + " DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 tran.Commit()
@@ -1288,7 +1288,7 @@ GenBillNo:
                     StrSql += vbCrLf + " UPDATE " & cnMfgStockDb & "..RECEIPT SET TRANSFERED='Y' WHERE BATCHNO = '" & batchno & "'"
                     StrSql += vbCrLf + " UPDATE " & cnMfgStockDb & "..RECEIPTSTONE SET TRANSFERED='Y' WHERE BATCHNO = '" & batchno & "'"
                     'ExecQuery(SyncMode.Transaction, StrSql, cn, tran, CostId)
-                    Cmd = New OleDbCommand(StrSql, Mfg_Con, Mfg_Tran)
+                    Cmd = New OleDbCommand(StrSql, Mfg_Con, Mfg_Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
 
@@ -1376,7 +1376,7 @@ GenBillNo:
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TranNo + 1 & "'"
                 StrSql += " WHERE CTLID = '" & CtlId & "' AND COMPANYID = '" & tCompanyId & "'"
                 StrSql += " AND CONVERT(INT,CTLTEXT) = '" & TranNo & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Not Cmd.ExecuteNonQuery() > 0 Then
                     GoTo GenBillNo
                 End If
@@ -1387,7 +1387,7 @@ GenBillNo:
                 StrSql += " IF OBJECT_ID('" & cnStockDb & "..TEMP_APP_ISSSTONE') IS NOT NULL DROP TABLE " & cnStockDb & "..TEMP_APP_ISSSTONE"
                 StrSql += " IF OBJECT_ID('" & cnStockDb & "..TEMP_APP_RECEIPT') IS NOT NULL DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPT"
                 StrSql += " IF OBJECT_ID('" & cnStockDb & "..TEMP_APP_RECEIPTSTONE') IS NOT NULL DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 StrSql = " SELECT * INTO " & cnStockDb & "..TEMP_APP_ACCTRAN FROM " & cnStockDb & "..TACCTRAN WHERE BATCHNO = '" & batchno & "'"
                 StrSql += " SELECT * INTO " & cnStockDb & "..TEMP_APP_OUTSTANDING FROM " & cnAdminDb & "..TOUTSTANDING WHERE BATCHNO = '" & batchno & "'"
                 StrSql += " SELECT * INTO " & cnStockDb & "..TEMP_APP_ISSUE FROM " & cnStockDb & "..TISSUE WHERE BATCHNO = '" & batchno & "'"
@@ -1428,7 +1428,7 @@ GenBillNo:
                     StrSql += " UPDATE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE "
                     StrSql += " SET TRANDATE = '" & TranDate.ToString("yyyy-MM-dd") & "',TRANNO = " & TranNo & ",BATCHNO='" & NewBatchNo & "',APPVER='" & VERSION & "',COSTID='" & cnCostId & "' WHERE  BATCHNO = '" & batchno & "'"
                 End If
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 StrSql = " SELECT COSTID FROM "
                 StrSql += " ("
                 StrSql += " SELECT TOP 1 COSTID FROM " & cnStockDb & "..TEMP_APP_ACCTRAN"
@@ -1447,7 +1447,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'ACCTRAN'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_ACCTRAN'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
                 StrSql += vbCrLf + " ,@PROCDBNAME = '" & cnStockDb & "'"
@@ -1455,7 +1455,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'OUTSTANDING'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_OUTSTANDING'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
                 StrSql += vbCrLf + " ,@PROCDBNAME = '" & cnStockDb & "'"
@@ -1463,7 +1463,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSUE'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_ISSUE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
                 StrSql += vbCrLf + " ,@PROCDBNAME = '" & cnStockDb & "'"
@@ -1471,7 +1471,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'RECEIPT'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_RECEIPT'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 'StrSql = vbCrLf + " UPDATE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE SET ISSSNO="
                 'StrSql += vbCrLf + " (SELECT TOP 1 SNO FROM " & cnStockDb & "..TEMP_APP_RECEIPT WHERE BATCHNO = '" & NewBatchNo & "')"
@@ -1482,7 +1482,7 @@ GenBillNo:
                 StrSql += vbCrLf + " WHERE T.BATCHNO='" & NewBatchNo & "'"
                 StrSql += vbCrLf + " AND TS.BATCHNO='" & NewBatchNo & "'"
                 StrSql += vbCrLf + " AND TS.ISSSNO=T.ISSNO"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 '' newly added on 18-MAY-2022 for vbj
                 StrSql = vbCrLf + " UPDATE TS SET ISSSNO=T.SNO"
@@ -1490,19 +1490,19 @@ GenBillNo:
                 StrSql += vbCrLf + " WHERE T.BATCHNO='" & NewBatchNo & "'"
                 StrSql += vbCrLf + " AND TS.BATCHNO='" & NewBatchNo & "'"
                 StrSql += vbCrLf + " AND TS.ISSSNO=T.RESNO"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 StrSql = vbCrLf + " UPDATE TS SET ISSNO=T.SNO"
                 StrSql += vbCrLf + " FROM " & cnStockDb & "..TEMP_APP_RECEIPT TS," & cnStockDb & "..TEMP_APP_ISSUE T"
                 StrSql += vbCrLf + " WHERE T.BATCHNO='" & NewBatchNo & "'"
                 StrSql += vbCrLf + " AND TS.BATCHNO='" & NewBatchNo & "'"
                 StrSql += vbCrLf + " AND TS.ISSNO=T.RESNO"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 StrSql = vbCrLf + " UPDATE T SET T.RESNO=''"
                 StrSql += vbCrLf + " FROM " & cnStockDb & "..TEMP_APP_ISSUE T"
                 StrSql += vbCrLf + " WHERE T.BATCHNO='" & NewBatchNo & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 '' END newly added on 18-MAY-2022 for vbj
 
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
@@ -1512,7 +1512,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'RECEIPTSTONE'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_RECEIPTSTONE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 '' newly added on 18-MAY-2022 for vbj
                 StrSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
                 StrSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
@@ -1521,34 +1521,34 @@ GenBillNo:
                 StrSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSSTONE'"
                 StrSql += vbCrLf + " ,@UPD_DBNAME = '" & cnStockDb & "'"
                 StrSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_APP_ISSSTONE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 '' END newly added on 18-MAY-2022 for vbj
 
 
                 Dim dtTemp1 As New DataTable
                 StrSql = " SELECT * FROM " & cnStockDb & "..TEMP_APP_ACCTRAN"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp1 = New DataTable : Da.Fill(dtTemp1)
 
 
                 Dim dtTemp As New DataTable
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_ACCTRAN',@MASK_TABLENAME = 'ACCTRAN'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
                 Next
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_OUTSTANDING',@MASK_TABLENAME = 'OUTSTANDING'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
                 Next
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_ISSUE',@MASK_TABLENAME = 'ISSUE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
@@ -1556,7 +1556,7 @@ GenBillNo:
 
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_ISSSTONE',@MASK_TABLENAME = 'ISSSTONE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
@@ -1564,14 +1564,14 @@ GenBillNo:
 
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_RECEIPT',@MASK_TABLENAME = 'RECEIPT'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
                 Next
                 StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'TEMP_APP_RECEIPTSTONE',@MASK_TABLENAME = 'RECEIPTSTONE'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd) : dtTemp = New DataTable : Da.Fill(dtTemp)
                 For Each ro As DataRow In dtTemp.Rows
                     ExecQuery(SyncMode.Transaction, ro.Item(0).ToString, cn, tran, CostId)
@@ -1582,7 +1582,7 @@ GenBillNo:
                 If GST And StateId <> CompanyStateId Then
                     Dim dttaxtran As DataTable = Nothing
                     StrSql = "SELECT * FROM " & cnStockDb & "..TEMP_APP_RECEIPT WHERE BATCHNO='" & NewBatchNo & "'"
-                    Cmd = New OleDbCommand(StrSql, cn, tran)
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Da = New OleDbDataAdapter(Cmd) : dttaxtran = New DataTable : Da.Fill(dttaxtran)
                     If dttaxtran.Rows.Count > 0 Then
                         For count As Integer = 0 To dttaxtran.Rows.Count - 1
@@ -1644,7 +1644,7 @@ GenBillNo:
                                     StrSql += " ,'" & dttaxtran.Rows(count).Item("COMPANYID").ToString & "'" 'COMPANYID
                                     StrSql += " ,'N'"  'STUDDED
                                     StrSql += " )"
-                                    Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                                    Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                                 End If
                             End If
                         Next
@@ -1668,7 +1668,7 @@ GenBillNo:
                 StrSql += " DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPT"
                 StrSql += " DROP TABLE " & cnStockDb & "..TEMP_APP_RECEIPTSTONE"
                 StrSql += " DROP TABLE " & cnStockDb & "..TEMP_APP_ISSSTONE"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             tran.Commit()
@@ -1739,7 +1739,7 @@ GenBillNo:
         StrSql += vbCrLf + " AND  ISNULL(TRFNO,'')<>'' "
         StrSql += vbCrLf + " AND ISNULL(MELT_RETAG,'')='' AND TRANTYPE<>'RIN'"
         StrSql += vbCrLf + " ) ORDER BY R.TRANDATE"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dt = New DataTable
         Da.Fill(dt)
         If dt.Rows.Count > 1 Then
@@ -1952,7 +1952,7 @@ GenBillNo:
         StrSql += vbCrLf + " ,SNO VARCHAR(20)"
         StrSql += vbCrLf + " ,COSTNAME VARCHAR(100)"
         StrSql += vbCrLf + " )"
-        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         If MFG_DB Then
             StrSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP_ACC"
@@ -2059,7 +2059,7 @@ GenBillNo:
             End If
             StrSql += vbCrLf + " GROUP BY T.TRANNO,T.TRANDATE,C.CATNAME,H.ACNAME,T.BATCHNO,T.TRANTYPE,T.COMPANYID,T.SNO,T.REMARK2,T.ACCODE"
         End If
-        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP_ACC)>0"
         StrSql += vbCrLf + " BEGIN"
@@ -2074,7 +2074,7 @@ GenBillNo:
         StrSql += vbCrLf + "    ,SUM(DIAWT),SUM(STNPCS),SUM(STNWT),SUM(PREPCS),SUM(PREWT),SUM(AMOUNT),NULL,1"
         StrSql += vbCrLf + "    FROM TEMPTABLEDB..TEMP_ACC GROUP BY CATNAME"
         StrSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET PCS=NULL WHERE PCS=0"
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET STNPCS=NULL WHERE STNPCS=0"
@@ -2086,7 +2086,7 @@ GenBillNo:
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET STNWT=NULL WHERE STNWT=0"
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET PREWT=NULL WHERE PREWT=0"
         StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP_ACC SET AMOUNT=NULL WHERE AMOUNT=0"
-        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, Mfg_Con) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP_ACC"
         StrSql += vbCrLf + " ORDER BY RESULT,ISNULL(ORD,0),TRANDATE,SUBSTRING(BATCHNO,8,10),TRANNO,AMOUNT"
@@ -2096,7 +2096,7 @@ GenBillNo:
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(StrSql, Mfg_Con)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Mfg_Con))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -2162,7 +2162,7 @@ GenBillNo:
         Dim Obj As Object = Nothing
         Dim Daa As SqlClient.SqlDataAdapter
         Dim DtTemp As New DataTable
-        Daa = New SqlClient.SqlDataAdapter(Qry, Cnn)
+        Daa = New SqlClient.SqlDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateSqlSelectCommand(Qry, Cnn))
         Daa.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             Obj = DtTemp.Rows(0).Item(0)
@@ -2171,7 +2171,7 @@ GenBillNo:
     End Function
 
     Private Function GetSqlTableSQL(ByVal StrSql As String, ByVal lCn As SqlClient.SqlConnection, Optional ByVal Tran As SqlClient.SqlTransaction = Nothing) As DataTable
-        Dim CmdSQL As New SqlCommand(StrSql, lCn)
+        Dim CmdSQL As New SqlCommand(StrSql, lCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If Tran IsNot Nothing Then CmdSQL.Transaction = Tran
         Dim Daa As New SqlDataAdapter(CmdSQL)
         Dim DtTemp As New DataTable

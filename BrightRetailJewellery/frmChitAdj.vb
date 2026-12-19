@@ -510,7 +510,7 @@ Public Class frmChitAdj
             If PARTSETTLED Then strSql += " AND RDATE >= '" & BONUSSTARTDATE & "'"
             strSql += " ORDER BY INSTALLMENT"
             Dim dtAnnInt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAnnInt)
 
 
@@ -527,7 +527,7 @@ Public Class frmChitAdj
                     If PARTSETTLED Then strSql += " AND RDATE <= '" & BONUSSTARTDATE & "'"
                     strSql += " ORDER BY INSTALLMENT"
                     Dim dtAnnIntpart As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtAnnIntpart)
 
                     For Each ro As DataRow In dtAnnIntpart.Rows
@@ -637,7 +637,7 @@ Public Class frmChitAdj
         'If PARTSETTLED Then strSql += " AND RDATE >= '" & BONUSSTARTDATE & "'"
         strSql += " ORDER BY INSTALLMENT"
         Dim dtAnnInt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAnnInt)
         Dim Rrdate As DateTime = STARTDATE
         Dim Prdate As DateTime
@@ -830,7 +830,7 @@ Public Class frmChitAdj
                 strSql += "  AND ISNULL(GIFTDEDUCT,0)>0"
                 strSql += "  AND '" & Joindate & "' BETWEEN ISNULL(DATEFROM,'" & Joindate & "') AND ISNULL(DATETO,'" & Joindate & "')"
                 Dim dtGiftRange As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGiftRange)
                 If dtGiftRange.Rows.Count > 0 Then
                     Return Val(dtGiftRange.Rows(0).Item("GIFTDEDUCT").ToString)
@@ -860,7 +860,7 @@ Public Class frmChitAdj
         'strSql += " WHERE GROUPCODE = '" & txtChitCardGrpCode.Text & "' AND REGNO = '" & Val(txtChitCardRegNo_NUM.Text) & "'"
         lblAddress.Text = ""
         Dim dtAddress As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAddress)
         If Not dtAddress.Rows.Count > 0 Then Exit Sub
         Dim str As String = Nothing
@@ -979,7 +979,7 @@ NEXT0:
         End If
         strSql = "SELECT PDCRECEIPTNO FROM " & chitMainDb & "..PDCHEAD WHERE PDCRECEIPTNO IN (SELECT PDCRECEIPTNO"
         strSql += vbCrLf + " FROM " & chitMainDb & "..PDCTRAN WHERE RECEIPTNO IS NULL AND GROUPCODE = '" & txtCHITCardGrpCode.Text & "' AND REGNO = '" & txtCHITCardRegNo_NUM.Text & "') "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable
         dt = New DataTable
         da.Fill(dt)
@@ -1320,7 +1320,7 @@ bonusover:
         strSql += " AND ISNULL(CANCEL,'')<>'Y' "
         strSql += " AND SLIPDATE='" & GetEntryDate(GetServerDate).ToString("yyyy-MM-dd") & "'"
         Dim DTEST As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DTEST)
         If DTEST.Rows.Count > 0 Then
             Bonus = Val(DTEST.Rows(0).Item("BONUS"))
@@ -1388,7 +1388,7 @@ bonusover:
         strSql += " AND  REGNO  = " & Val(txtCHITCardRegNo_NUM.Text) & ""
         strSql += " AND DOCLOSE IS NOT NULL AND DOCLOSE <> '1900-01-01 00:00:00'"
         Dim dtCloseCheck As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCloseCheck)
         If dtCloseCheck.Rows.Count > 0 Then
             With dtCloseCheck.Rows(0)
@@ -1467,7 +1467,7 @@ bonusover:
                     strSql += " ,'" & Today.Date.ToString("yyyy-MM-dd") & "'" 'Updated
                     strSql += " ,'" & GetServerDate() & "'" 'Updated
                     strSql += " )"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     MsgBox("Authorization Required from " & dr("USERNAME").ToString, MsgBoxStyle.Information)
                     Return True
@@ -1923,7 +1923,7 @@ bonusover:
         If Dttemptb = Nothing Then
             ExecQuery(SyncMode.Transaction, strSql, cn, tran, BillCostId)
         Else
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = ""
@@ -2141,7 +2141,7 @@ bonusover:
                 Dim dtPartlybons As New DataTable
                 If Partlybonusschid.ToString <> "" And Val(txtCHITCardBonus_AMT.Text) <> 0 Then
                     strSql = " SELECT * FROM " & cnChitCompanyid & "SAVINGS..SCHEME WHERE SCHEMEID IN (" & Partlybonusschid.ToString & ") "
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtPartlybons)
                     For i As Integer = 0 To dtPartlybons.Rows.Count - 1
                         If dtPartlybons.Rows(i).Item("SCHEMEID").ToString = txtCHITCardSchemeId.Text Then

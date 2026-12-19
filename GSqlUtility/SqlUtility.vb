@@ -279,7 +279,7 @@ Public Class SqlUtility
         End If
         Dim retStr As String = ""
         Dim dtSqlVal As New DataTable
-        Da = New OleDbDataAdapter(Qry, tCn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, tCn))
         Da.Fill(dtSqlVal)
         If dtSqlVal.Rows.Count > 0 Then retStr = dtSqlVal.Rows(0).Item(0).ToString
         Return retStr
@@ -392,7 +392,7 @@ Public Class SqlUtility
         ChkLstbShrinkDbName.Items.Clear()
         Dim DtDb As New DataTable
         StrSql = " SELECT NAME FROM MASTER..SYSDATABASES ORDER BY NAME"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(DtDb)
         For Each ro As DataRow In DtDb.Rows
             'cmbShrinkDbName.Items.Add(ro("NAME").ToString)
@@ -428,20 +428,20 @@ Public Class SqlUtility
                 End If
                 If sqlVERSION = "8" Or sqlVERSION = "9" Then
                     StrSql = " BACKUP LOG " & StrShrinkDbName & " WITH TRUNCATE_ONLY"
-                    Cmd = New OleDbCommand(StrSql, Cn)
+                    Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                     StrSql = " DBCC SHRINKFILE(" & LogFile & "," & dudShrink.Text & ")"
-                    Cmd = New OleDbCommand(StrSql, Cn)
+                    Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 ElseIf Val(sqlVERSION) >= 10 Then
                     StrSql = "ALTER DATABASE " & StrShrinkDbName & " SET RECOVERY SIMPLE WITH NO_WAIT"
-                    Cmd = New OleDbCommand(StrSql, Cn)
+                    Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                     StrSql = "DBCC SHRINKFILE(" & LogFile & "," & dudShrink.Text & ")"
-                    Cmd = New OleDbCommand(StrSql, Cn)
+                    Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                     StrSql = "ALTER DATABASE " & StrShrinkDbName & " SET RECOVERY FULL WITH NO_WAIT"
-                    Cmd = New OleDbCommand(StrSql, Cn)
+                    Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
             Next
@@ -609,13 +609,13 @@ Public Class SqlUtility
         _BackUpLoadStatus(DbName + " Shrink Started..", True)
         StrSql = " ALTER DATABASE " & DbName & " SET RECOVERY SIMPLE"
         _BackUpLoadStatus(DbName + " Shrinking.. SET RECOVERY SIMPLE", False)
-        Cmd = New OleDbCommand(StrSql, CnShrink) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, CnShrink) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = " ALTER DATABASE " & DbName & " SET RECOVERY FULL"
         _BackUpLoadStatus(DbName + " Shrinking.. SET RECOVERY FULL", False)
-        Cmd = New OleDbCommand(StrSql, CnShrink) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, CnShrink) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = " DBCC SHRINKFILE('" & LogFile & "',2)"
         _BackUpLoadStatus(DbName + " Shrinking..", False)
-        Cmd = New OleDbCommand(StrSql, CnShrink) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, CnShrink) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         _BackUpBarStep()
         If CnShrink.State = ConnectionState.Open Then
             CnShrink.Close()
@@ -624,14 +624,14 @@ Public Class SqlUtility
     Private Sub _BackUp(ByVal DbName As String, ByVal BackUpPath As String)
         _BackUpShrink(DbName)
         StrSql = " ALTER DATABASE " & DbName & " SET RECOVERY FULL"
-        Cmd = New OleDbCommand(StrSql, Cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, Cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         _BackUpLoadStatus(DbName + " Set Recovery Completed..", False)
         _BackUpBarStep()
 
         _BackUpLoadStatus("Backup " + DbName + "..", False)
         _BackUpBarStep()
         StrSql = " BACKUP DATABASE [" & DbName & "] TO  DISK = N'" & BackUpPath & "' WITH  INIT ,  NOUNLOAD ,  NAME = N'" & DbName & " BackUp" & "',  SKIP ,  STATS = 10,  NOFORMAT "
-        Cmd = New OleDbCommand(StrSql, Cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, Cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         _BackUpLoadStatus("Backup " + DbName + " Completed..")
         _BackUpBarStep()
     End Sub
@@ -748,7 +748,7 @@ Public Class SqlUtility
         Dim RowLdf() As DataRow = Nothing
         StrSql = " RESTORE FILELISTONLY FROM DISK = '" & Path & "'"
         DtRestoreFileList = New DataTable
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(DtRestoreFileList)
         If DtRestoreFileList.Rows.Count > 0 Then
             RowMdf = DtRestoreFileList.Select("TYPE = 'D'")
@@ -756,7 +756,7 @@ Public Class SqlUtility
             StrSql = vbCrLf + " RESTORE DATABASE " & DbName & " FROM DISK = '" & Path & "'"
             StrSql += vbCrLf + " WITH REPLACE,MOVE '" & RowMdf(0).Item("LOGICALNAME").ToString & "' TO '" & txtRestorePath.Text & "\" & DbName & ".MDF'"
             StrSql += vbCrLf + " ,MOVE '" & RowLdf(0).Item("LOGICALNAME").ToString & "' TO '" & txtRestorePath.Text & "\" & DbName & "_LOG.LDF'"
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -868,7 +868,7 @@ Public Class SqlUtility
                 If Ldf <> "" Then
                     StrSql += " ,@FILENAME2 = '" & Ldf & "'"
                 End If
-                Cmd = New OleDbCommand(StrSql, Cn)
+                Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 dgvAttach.Rows(j).Cells("Status").Value = "Attached"
             Next
@@ -897,7 +897,7 @@ Public Class SqlUtility
                     Continue For
                 End If
                 StrSql = "SP_DETACH_DB " + Dbname.ToString
-                Cmd = New OleDbCommand(StrSql, Cn)
+                Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 dgvDetach.Rows(i).Cells("Status").Value = "Detached"
                 dgvDetach.Columns("Status").DefaultCellStyle.ForeColor = Color.Red
@@ -926,7 +926,7 @@ Public Class SqlUtility
         StrSql = " SELECT NAME FROM MASTER..SYSDATABASES  "
         StrSql += " WHERE NAME NOT IN ('MASTER','TEMPDB','MODEL','MSDB')"
         StrSql += " ORDER BY NAME"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(DtDb)
         For Each ro As DataRow In DtDb.Rows
             chkLstBackUpDataBases.Items.Add(ro("NAME").ToString)
@@ -1223,7 +1223,7 @@ Public Class SqlUtility
                 If Ldf <> "" Then
                     StrSql += " ,@FILENAME2 = '" & Ldf & "'"
                 End If
-                Cmd = New OleDbCommand(StrSql, Cn)
+                Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 GridViewAttach.Rows(j).Cells("Status").Value = "Attached"
             Next
@@ -1278,7 +1278,7 @@ Public Class SqlUtility
             If txtAttachLdfLocation.Text <> "" Then ''Single File Attach
                 StrSql += " ,@FILENAME2 = '" & txtAttachLdfLocation.Text & "'"
             End If
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
 
             MsgBox("Attach Completed")
@@ -1298,7 +1298,7 @@ Public Class SqlUtility
         StrSql = " SELECT NAME FROM MASTER..SYSDATABASES "
         StrSql += " WHERE NAME NOT IN ('MASTER','TEMPDB','MODEL','MSDB')"
         StrSql += " ORDER BY NAME"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(DtDb)
         For Each ro As DataRow In DtDb.Rows
             cmbDetachDatabase.Items.Add(ro!NAME.ToString)
@@ -1320,7 +1320,7 @@ Public Class SqlUtility
             End If
             For i As Integer = 0 To chkcmbDetachDatabase.CheckedItems.Count - 1
                 StrSql = "SP_DETACH_DB " + chkcmbDetachDatabase.CheckedItems.Item(i).ToString()
-                Cmd = New OleDbCommand(StrSql, Cn)
+                Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             'StrSql = "SP_DETACH_DB " + cmbDetachDatabase.Text
@@ -1360,11 +1360,11 @@ Public Class SqlUtility
             StrSql = "SELECT MAX(UID) UID FROM " & dbname & "..SENDSYNC WHERE STATUS='M' AND SUBSTRING(UPDFILE,15,6)='" & Replace(Format(SyncDate, "dd-MM-yy"), "-", "") & "'"
             muid = Val(GetSqlValue(StrSql, , Cn))
             StrSql = "DELETE FROM " & dbname & "..SENDSYNC WHERE STATUS <> 'N' AND UID <" & muid
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             muid = Val(GetSqlValue("SELECT MAX(UID) FROM " & dbname & "..RECEIVESYNC WHERE STATUS<>'N' AND SUBSTRING(UPDFILE,15,6)='" & Replace(Format(SyncDate, "dd-MM-yy"), "-", "") & "'"))
             StrSql = "DELETE FROM " & dbname & "..RECEIVESYNC WHERE STATUS='Y' AND UID < " & muid
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Catch ex As Exception
             MsgBox(ex.Message + ex.StackTrace, MsgBoxStyle.Information)
@@ -1381,7 +1381,7 @@ Public Class SqlUtility
         StrSql += vbCrLf + "ALTER DATABASE " & dbname & " SET MULTI_USER"
         Try
             Cmd = New OleDbCommand(StrSql, Cn)
-            Cmd.CommandTimeout = 1000
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Catch ex As Exception
             MsgBox(ex.Message + ex.StackTrace, MsgBoxStyle.Information)
@@ -1413,7 +1413,7 @@ Public Class SqlUtility
             StrSql += vbCrLf + " AND O.[TYPE] = 'U'"
             StrSql += vbCrLf + " ORDER BY O.[NAME], I.[NAME], IC.IS_INCLUDED_COLUMN, IC.KEY_ORDINAL"
             Cmd = New OleDbCommand(StrSql, Cn)
-            Cmd.CommandTimeout = 1000
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = vbCrLf + " DECLARE @TBLNAME VARCHAR(50)"
@@ -1446,7 +1446,7 @@ Public Class SqlUtility
             StrSql += vbCrLf + " CLOSE CUR"
             StrSql += vbCrLf + " DEALLOCATE CUR"
             Cmd = New OleDbCommand(StrSql, Cn)
-            Cmd.CommandTimeout = 1000
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Catch ex As Exception
             MsgBox(ex.Message + ex.StackTrace, MsgBoxStyle.Information)
@@ -1489,7 +1489,7 @@ Public Class SqlUtility
             StrSql += vbCrLf + "CLOSE TABLECURSOR  "
             StrSql += vbCrLf + "DEALLOCATE TABLECURSOR  "
             Cmd = New OleDbCommand(StrSql, Cn)
-            Cmd.CommandTimeout = 1000
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Catch ex As Exception
             MsgBox(ex.Message + ex.StackTrace, MsgBoxStyle.Information)
@@ -1515,10 +1515,10 @@ Public Class SqlUtility
         StrSql += " BEGIN "
         StrSql += "  SELECT * FROM TEMPTABLEDB.SYS.DATABASE_FILES "
         StrSql += " END"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(dtdb)
         StrSql = "If EXISTS( Select * FROM MASTER..SYSDATABASES WHERE NAME='TEMPTABLEDB') DROP DATABASE TEMPTABLEDB"
-        Cmd = New OleDbCommand(StrSql, Cn)
+        Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = " CREATE DATABASE [TEMPTABLEDB] "
@@ -1534,7 +1534,7 @@ Public Class SqlUtility
                 StrSql += " ( NAME = N'TEMPTABLEDB_log', FILENAME = N'" & LdfFileName.ToString & "' , SIZE = 512KB , MAXSIZE = 2048GB , FILEGROWTH = 10%)"
             End If
         End If
-        Cmd = New OleDbCommand(StrSql, Cn)
+        Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         MsgBox("Completed", MsgBoxStyle.Information)
     End Sub
@@ -1547,7 +1547,7 @@ Public Class SqlUtility
             Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
             dtCol.DefaultValue = True
             dt.Columns.Add(dtCol)
-            Da = New OleDbDataAdapter(StrSql, Cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
             Da.Fill(dt)
             GridView.DataSource = Nothing
             If dt.Rows.Count > 0 Then
@@ -1579,7 +1579,7 @@ Public Class SqlUtility
         End If
         For Each ro As DataRow In dr
             StrSql = "DROP TABLE " & _DropDb & ".." & ro.Item("NAME").ToString
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
         MsgBox("Completed", MsgBoxStyle.Information)
@@ -1593,7 +1593,7 @@ Public Class SqlUtility
         Dim dt As New DataTable
         StrSql = "SELECT NAME FROM MASTER..SYSDATABASES "
         StrSql += vbCrLf + " WHERE NAME NOT IN ('MASTER','TEMPDB','MODEL','MSDB') ORDER BY NAME"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(dtcol)
         For Each ro As DataRow In dtcol.Rows
             Cmb.Items.Add(ro("NAME").ToString)
@@ -1624,7 +1624,7 @@ Public Class SqlUtility
         StrSql += vbCrLf + " DATABASEPROPERTY(NAME, N'ISSUSPECT') AS SUSPECT"
         StrSql += vbCrLf + " FROM SYSDATABASES"
         StrSql += vbCrLf + " WHERE (DATABASEPROPERTY(NAME, N'ISSUSPECT') = 1)"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(dtcol)
         For Each ro As DataRow In dtcol.Rows
             CmbRcDatabase.Items.Add(ro("SUSPECTDB").ToString)
@@ -1647,20 +1647,20 @@ Public Class SqlUtility
             StrSql = vbCrLf + " SP_CONFIGURE 'ALLOW UPDATES', 0"
             StrSql = vbCrLf + " GO"
             StrSql = vbCrLf + " RECONFIGURE WITH OVERRIDE"
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             StrSql = " IF EXISTS(SELECT * FROM MASTER..SYSDATABASES WHERE NAME='RECOVERDB') DROP DATABASE RECOVERDB"
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             StrSql = " CREATE DATABASE RECOVERDB"
-            Cmd = New OleDbCommand(StrSql, Cn)
+            Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             StrSql = "SELECT 'SELECT * INTO RECOVERDB..'+NAME+' FROM " & CmbRcDatabase.Text & "..'+NAME "
             StrSql += vbCrLf + " AS QUERY FROM " & CmbRcDatabase.Text & "..SYSOBJECTS WHERE XTYPE='U'"
-            Da = New OleDbDataAdapter(StrSql, Cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
             Da.Fill(dt)
             For Each ro As DataRow In dt.Rows
-                Cmd = New OleDbCommand(ro("QUERY").ToString, Cn)
+                Cmd = New OleDbCommand(ro("QUERY").ToString, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
         Catch ex As Exception
@@ -1668,7 +1668,7 @@ Public Class SqlUtility
             Exit Sub
         End Try
         StrSql = " DROP DATABASE " & CmbRcDatabase.Text
-        Cmd = New OleDbCommand(StrSql, Cn)
+        Cmd = New OleDbCommand(StrSql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         LogPath = GetSqlValue("SELECT FILENAME FROM " & CmbRcDatabase.Text & "..SYSFILES WHERE FILEID =2")
         If IO.File.Exists(LogPath) Then IO.File.Delete(LogPath)
@@ -1726,7 +1726,7 @@ Public Class SqlUtility
         Dim dtcol As New DataTable
         Dim dt As New DataTable
         StrSql = "SELECT NAME FROM MASTER..SYSDATABASES ORDER BY NAME"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         Da.Fill(dtcol)
         For Each ro As DataRow In dtcol.Rows
             CmbDataBaseName.Items.Add(ro("NAME").ToString)
@@ -1737,7 +1737,7 @@ Public Class SqlUtility
         Dim dtcol As New DataTable
         Dim dt As New DataTable
         StrSql = "select name  from ::fn_helpcollations()"
-        Da = New OleDbDataAdapter(StrSql, Cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
         dt = New DataTable
         Da.Fill(dt)
         For i = 0 To dt.Rows.Count - 1
@@ -1749,7 +1749,7 @@ Public Class SqlUtility
             Cmbcurcollation.Items.Clear()
             Dim dtcn As New DataTable
             StrSql = "SELECT COLLATION_NAME FROM " & CmbDataBaseName.Text & ".INFORMATION_SCHEMA.COLUMNS WHERE COLLATION_NAME NOT IN('NULL') GROUP BY COLLATION_NAME "
-            Da = New OleDbDataAdapter(StrSql, Cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, Cn))
             Da.Fill(dtcn)
             For Each ro As DataRow In dtcn.Rows
                 If (dtcn.Rows.Count > 0) Then
@@ -1817,12 +1817,12 @@ Public Class SqlUtility
     End Sub
     Private Sub DataBaseSetSingleUser()
         StrSql = "ALTER DATABASE  " & CmbDataBaseName.Text & " SET SINGLE_USER"
-        Cmd = New OleDbCommand(StrSql, _Con)
+        Cmd = New OleDbCommand(StrSql, _Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AlterDataBaseCollat()
         StrSql = "ALTER DATABASE " & CmbDataBaseName.Text & " COLLATE " & CmbCollationName.Text & ""
-        Cmd = New OleDbCommand(StrSql, _Con)
+        Cmd = New OleDbCommand(StrSql, _Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub DropIndex()
@@ -1833,13 +1833,13 @@ Public Class SqlUtility
         StrSql += vbCrLf + " FROM sysindexes AS I"
         StrSql += vbCrLf + " INNER JOIN sysobjects AS T ON T.id = I.id AND T.xtype = 'U'"
         StrSql += vbCrLf + " WHERE I.NAME LIKE 'IND_%' "
-        Cmd = New OleDbCommand(StrSql, _Con)
+        Cmd = New OleDbCommand(StrSql, _Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         dt = New DataTable
         Da.Fill(dt)
         For i = 0 To dt.Rows.Count - 1
             StrSql = dt.Rows(i).Item(0)
-            Cmd = New OleDbCommand(StrSql, _Con)
+            Cmd = New OleDbCommand(StrSql, _Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
     End Sub
@@ -1851,35 +1851,35 @@ Public Class SqlUtility
         StrSql += vbCrLf + "WHERE C.TABLE_NAME=T.TABLE_NAME AND C.CONSTRAINT_NAME=T.CONSTRAINT_NAME   "
         StrSql += vbCrLf + "AND CONSTRAINT_TYPE='CHECK'"
         StrSql += vbCrLf + "ORDER BY C.TABLE_NAME"
-        Da = New OleDbDataAdapter(StrSql, _Con)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, _Con))
         dt = New DataTable
         Da.Fill(dt)
         For i As Integer = 0 To dt.Rows.Count - 1
             TableName = dt.Rows(i).Item(0).ToString()
             Constraint_name = dt.Rows(i).Item(1).ToString()
             StrSql = " ALTER TABLE " & TableName & " DROP constraint " & Constraint_name & ""
-            Cmd = New OleDbCommand(StrSql, _Con)
+            Cmd = New OleDbCommand(StrSql, _Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
     End Sub
     Private Sub TempTableCreation()
         StrSql = " IF OBJECT_ID('TEMPUPLOAD') IS NOT NULL DROP TABLE TEMPUPLOAD"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         StrSql = " CREATE TABLE tempupload(TABLE_NAME VARCHAR(50),CONSTRAINT_TYPE VARCHAR(70),column_name VARCHAR(50),CONSTRAINT_NAME VARCHAR (70))"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         StrSql = " IF OBJECT_ID('tempPrimaryval') IS NOT NULL DROP TABLE tempPrimaryval"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         StrSql = "create table tempPrimaryval (TABLE_NAME VARCHAR(50),CONSTRAINT_TYPE VARCHAR(50),COLUMN_NAME VARCHAR (50),CONSTRAINT_NAME VARCHAR(50),DATA_TYPE VARCHAR(20),CHARACTER_LENGTH VARCHAR(20))"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         StrSql = " IF OBJECT_ID('TEMPDEFAULTCONST') IS NOT NULL DROP TABLE TEMPDEFAULTCONST"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         StrSql = "CREATE TABLE TEMPDEFAULTCONST(TABLE_NAME VARCHAR(50),CONSTRAINT_NAME VARCHAR(70),column_name VARCHAR(50),DEFAULT_CLAUSE VARCHAR (70))"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub LoadConstraints()
@@ -1889,7 +1889,7 @@ Public Class SqlUtility
         StrSql += " " & CmbDataBaseName.Text & ".INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE as t "
         StrSql += " where c.table_name=t.table_name and c.CONSTRAINT_name=t.CONSTRAINT_name  "
         StrSql += " order by c.table_name"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub LoadValuesPrimary()
@@ -1903,7 +1903,7 @@ Public Class SqlUtility
         StrSql += vbCrLf + "  AND t.COLUMN_NAME=D.COLUMN_NAME "
         StrSql += vbCrLf + "  AND c.CONSTRAINT_TYPE='PRIMARY KEY' AND (D.DATA_TYPE='varchar' OR D.DATA_TYPE='char') "
         StrSql += vbCrLf + "   Order by c.table_name"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SelectDefaultConst()
@@ -1922,14 +1922,14 @@ Public Class SqlUtility
         StrSql += " where"
         StrSql += " 	c_obj.uid	= user_id()"
         StrSql += " 	and c_obj.xtype	= 'D'"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub DropDefaultConst()
         Dim dt As New DataTable
         Dim i As Integer
         StrSql = "SELECT * FROM  TEMPDEFAULTCONST"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         dt = New DataTable
         Da.Fill(dt)
@@ -1937,7 +1937,7 @@ Public Class SqlUtility
             Constraint_name = dt.Rows(i).Item(1).ToString()
             TableName = dt.Rows(i).Item(0).ToString()
             StrSql = " ALTER TABLE " & TableName & " DROP constraint " & Constraint_name & ""
-            Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
     End Sub
@@ -1945,7 +1945,7 @@ Public Class SqlUtility
         Dim dt As New DataTable
         Dim i As Integer
         StrSql = "SELECT CONSTRAINT_NAME,TABLE_NAME from  tempupload "
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         dt = New DataTable
         Da.Fill(dt)
@@ -1956,7 +1956,7 @@ Public Class SqlUtility
             StrSql += " BEGIN "
             StrSql += " ALTER TABLE " & TableName & " DROP constraint " & Constraint_name & ""
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
     End Sub
@@ -1967,7 +1967,7 @@ Public Class SqlUtility
         StrSql = "SELECT * FROM " & CmbDataBaseName.Text & ".INFORMATION_SCHEMA.COLUMNS where  collation_name  not in ('NULL')  "
         StrSql += "  and table_NAME in (select name from sysobjects where xtype='U')"
         StrSql += " ORDER BY TABLE_NAME"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         dt = New DataTable
         Da.Fill(dt)
@@ -1980,7 +1980,7 @@ Public Class SqlUtility
             If (IsDBNull(Type) = False) Then
                 StrSql = "ALTER TABLE " & CmbDataBaseName.Text & ".." & TableName & " alter column  " & ColumnName & "  "
                 StrSql += "  " & Type & " ( " & LENGTH & " ) COLLATE  " & CmbCollationName.Text & "  "
-                Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+                Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         Next
@@ -1990,7 +1990,7 @@ Public Class SqlUtility
         Dim i As Integer
         Dim Type, LENGTH, ConstrainType, Column_Name As String
         StrSql = "SELECT * FROM  tempPrimaryval"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         dt = New DataTable
         Da.Fill(dt)
@@ -2001,7 +2001,7 @@ Public Class SqlUtility
             Column_Name = dt.Rows(i).Item(2).ToString()
             LENGTH = dt.Rows(i).Item(5).ToString()
             StrSql = "ALTER TABLE  " & TableName & " ALTER COLUMN  " & Column_Name & "  " & Type & "(" & LENGTH & ") NOT NULL"
-            Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
     End Sub
@@ -2013,21 +2013,21 @@ Public Class SqlUtility
         Dim ConstrainType, Column_Name As String
         Dim colname As String = Nothing
         StrSql = "select  TABLE_NAME from tempupload GROUP BY TABLE_NAME "
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         dt = New DataTable
         da.Fill(dt)
         For i = 0 To dt.Rows.Count - 1
             TableName = dt.Rows(i).Item("TABLE_NAME").ToString()
             StrSql = "select CONSTRAINT_TYPE from tempupload where TABLE_NAME='" & TableName & "' GROUP BY CONSTRAINT_TYPE"
-            Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtc.Clear()
             da.Fill(dtc)
             For k = 0 To dtc.Rows.Count - 1
                 If dtc.Rows(k).Item("CONSTRAINT_TYPE").ToString = "PRIMARY KEY" Then
                     StrSql = "select column_name,CONSTRAINT_TYPE from tempupload where TABLE_NAME='" & TableName & "' AND CONSTRAINT_TYPE='" & dtc.Rows(k).Item("CONSTRAINT_TYPE").ToString & "'"
-                    Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+                    Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     dt1 = New DataTable
                     da.Fill(dt1)
@@ -2038,18 +2038,18 @@ Public Class SqlUtility
                     Next
                     colname = Mid(colname, 1, Len(colname) - 1)
                     StrSql = "ALTER TABLE " & TableName & " ADD " & ConstrainType & " (" & colname & ")"
-                    Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+                    Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Else
                     StrSql = "select column_name,CONSTRAINT_TYPE from tempupload where TABLE_NAME='" & TableName & "' AND CONSTRAINT_TYPE='" & dtc.Rows(k).Item("CONSTRAINT_TYPE").ToString & "'"
-                    Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+                    Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     dt1 = New DataTable
                     da.Fill(dt1)
                     ConstrainType = dt1.Rows(0).Item("CONSTRAINT_TYPE").ToString()
                     Column_Name = dt1.Rows(0).Item("column_name").ToString()
                     StrSql = "ALTER TABLE  " & TableName & " ADD " & ConstrainType & " (" & Column_Name & ")"
-                    Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+                    Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             Next
@@ -2060,7 +2060,7 @@ Public Class SqlUtility
         Dim dt As New DataTable
         Dim ConstrainType, Type, Column_Name As String
         StrSql = "SELECT * FROM  TEMPDEFAULTCONST"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         dt = New DataTable
         Da.Fill(dt)
@@ -2070,24 +2070,24 @@ Public Class SqlUtility
             Type = dt.Rows(i).Item(3).ToString()
             Column_Name = dt.Rows(i).Item(2).ToString()
             StrSql = "ALTER TABLE " & TableName & " ADD CONSTRAINT " & ConstrainType & " DEFAULT  " & Type & " FOR " & Column_Name & ""
-            Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
     End Sub
     Private Sub DropTable()
         StrSql = " DROP TABLE  tempupload"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         StrSql = " DROP TABLE  tempPrimaryval"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         StrSql = " DROP TABLE  TEMPDEFAULTCONST"
-        Cmd = New OleDbCommand(StrSql, _Con, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Con, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub DataBaseSetMultiUser()
         StrSql = "ALTER DATABASE  " & CmbDataBaseName.Text & " SET MULTI_USER"
-        Cmd = New OleDbCommand(StrSql, _Con)
+        Cmd = New OleDbCommand(StrSql, _Con) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub CONN()

@@ -8,7 +8,7 @@ Imports System.Net.Mail.SmtpClient
 Public Class frmPortal
     Dim strsql As String = ""
     Dim c_cn As New SqlConnection
-    Dim cmd As New SqlCommand
+    Dim cmd As New SqlCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public CP_strKey As String = ""
     Public CP_COSTID As String = ""
     Public CP_COMPID As String = ""
@@ -42,7 +42,7 @@ Public Class frmPortal
             strsql = "SELECT 1 FROM PRJMASTER WHERE ID='" & CP_COMPID & "' AND NAME='" & CP_COMPNAME & "' AND COSTID='" & CP_COSTID.ToString & "'"
             Dim Da As SqlDataAdapter
             Dim DtTemp As New DataTable
-            Da = New SqlDataAdapter(strsql, c_cn)
+            Da = New SqlDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateSqlSelectCommand(strsql, c_cn))
             Da.Fill(DtTemp)
             If DtTemp.Rows.Count > 0 Then
                 MsgBox("Already Registered.")
@@ -69,7 +69,7 @@ Public Class frmPortal
                 strsql = "INSERT INTO PRJMASTER(ID,NAME,MOBILE,EMAIL,ACCESSKEY,COSTID)"
                 strsql += vbCrLf + "VALUES ('" & strId & "','" & strName & "','" & strMobile & "'"
                 strsql += vbCrLf + ",'" & strEmail & "','" & strKey & "','" & strBranch & "')"
-                cmd = New SqlCommand(strsql, c_cn)
+                cmd = New SqlCommand(strsql, c_cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 MsgBox("Registered.")
                 txtCompid.Text = ""
@@ -130,7 +130,7 @@ Public Class frmPortal
         strsql = "SELECT MOBILE,EMAIL,ACCESSKEY,ISNULL(ACTIVE,'')ACTIVE FROM PRJMASTER WHERE ID='" & CompId & "' AND NAME='" & CompName & "' AND COSTID='" & CostId & "'"
         Dim Da As SqlDataAdapter
         Dim DtTemp As New DataTable
-        Da = New SqlDataAdapter(strsql, c_cn)
+        Da = New SqlDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateSqlSelectCommand(strsql, c_cn))
         Da.Fill(DtTemp)
         Return DtTemp
     End Function

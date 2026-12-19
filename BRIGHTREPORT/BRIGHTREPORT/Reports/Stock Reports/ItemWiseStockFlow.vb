@@ -26,7 +26,7 @@ Public Class ItemWiseStockFlow
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItemName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemName)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemName, dtItemName, "ITEMNAME", , "ALL")
     End Sub
@@ -44,7 +44,7 @@ Public Class ItemWiseStockFlow
         strSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -52,7 +52,7 @@ Public Class ItemWiseStockFlow
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -62,7 +62,7 @@ Public Class ItemWiseStockFlow
         strSql += " SELECT ITEMCTRNAME,CONVERT(VARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtcounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         BrighttechPack.GlobalMethods.FillCombo(CHKCOUNTER, dtcounter, "ITEMCTRNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -142,7 +142,7 @@ Public Class ItemWiseStockFlow
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 2000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
@@ -218,7 +218,7 @@ Public Class ItemWiseStockFlow
         strSql += " ,''[IPCS_NTTT~IGRSWT_NTTT]"
         strSql += " ,''[CPCS~CGRSWT]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR").HeaderText = ""

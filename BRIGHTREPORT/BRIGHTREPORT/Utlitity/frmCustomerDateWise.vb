@@ -47,7 +47,7 @@ Public Class frmCustomerDateWise
         txtCustomer.Text = ""
         strsql = "SELECT COLUMN_NAME AS NAME FROM " & cnAdminDb & ".INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'PERSONALINFO' "
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbFilter.DataSource = Nothing
@@ -106,7 +106,7 @@ Public Class frmCustomerDateWise
             strsql += vbCrLf + " GROUP BY " & colheadline() & " "
             strsql += vbCrLf + " HAVING COUNT(SNO) > 1"
         End If
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

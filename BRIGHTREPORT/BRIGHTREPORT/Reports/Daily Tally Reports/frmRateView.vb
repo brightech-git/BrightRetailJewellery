@@ -51,7 +51,7 @@ Public Class frmRateView
         strSql += "  SELECT @QRY = @QRY + ' ORDER BY RDATE,RATEGROUP'" + vbCrLf
         strSql += "  EXEC SP_EXECUTESQL @QRY" + vbCrLf
         dtGrid = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

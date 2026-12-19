@@ -24,7 +24,7 @@ Public Class FRM_SALESREGISTER
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY  WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -32,7 +32,7 @@ Public Class FRM_SALESREGISTER
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -103,7 +103,7 @@ Public Class FRM_SALESREGISTER
         strSql += vbCrLf + "AND I.AMOUNT > 0"
         strSql += vbCrLf + "GROUP BY I.TRANDATE,I.TRANNO,CA.CATNAME,I.BATCHNO,CA.METALID,X.SGST,X.CGST,X.IGST,X.GST,DISPLAYORDER"
         strSql += vbCrLf + "ORDER BY CA.CATNAME,I.TRANDATE,I.TRANNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " IF OBJECT_ID('TEMPDB..#PU_REGISTER','U') IS NOT NULL DROP TABLE #PU_REGISTER"
         strSql += vbCrLf + " SELECT I.TRANDATE,I.BATCHNO,SUM(I.AMOUNT+I.TAX)AS AMOUNT,I.TRANTYPE,ME.METALNAME "
@@ -153,7 +153,7 @@ Public Class FRM_SALESREGISTER
         strSql += vbCrLf + " AND I.PAYMODE IN ('AA','CA','CC','CH','DI','HC','RO','SS','DU','CB','CG','CZ')"
         strSql += vbCrLf + " AND ISNULL(I.CANCEL,'') = ''"
         strSql += vbCrLf + " GROUP BY I.TRANDATE,I.BATCHNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = Nothing
         strSql += vbCrLf + " UPDATE SA SET "
@@ -161,7 +161,7 @@ Public Class FRM_SALESREGISTER
         strSql += vbCrLf + " ,SA.[CR CARD]= ACC.[CR CARD],SA.[DISCOUNT] = ACC.DISCOUNT  ,SA.CHEQUE = ACC.CHEQUE ,SA.SCHEME = ACC.SCHEME ,SA.SCH_BONUS = ACC.SCH_BONUS  "
         strSql += vbCrLf + " ,SA.SCH_GIFT = ACC.SCH_GIFT,SA.SCH_PRIZE = ACC.SCH_PRIZE,SA.ADVANCE = ACC.ADVANCE  ,SA.DUE = ACC.DUE ,SA.OTHERS = ACC.OTHERS    "
         strSql += vbCrLf + " FROM  #SA_REGISTER AS SA INNER JOIN #ACC_REGISTER AS ACC ON ACC.BATCHNO = SA.BATCHNO AND SA.TRANDATE = ACC.TRANDATE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = Nothing
         strSql += vbCrLf + " UPDATE #SA_REGISTER SET "
@@ -169,7 +169,7 @@ Public Class FRM_SALESREGISTER
         strSql += vbCrLf + " ,SCH_GIFT = NULL,SCH_PRIZE = NULL,ADVANCE = NULL  ,DUE = NULL ,OTHERS = NULL    "
         strSql += vbCrLf + " WHERE  METALID = 'S' AND  BATCHNO IN "
         strSql += vbCrLf + " (SELECT BATCHNO FROM #SA_REGISTER WHERE METALID = 'G')"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = Nothing
         strSql += vbCrLf + " UPDATE SA SET "
@@ -180,7 +180,7 @@ Public Class FRM_SALESREGISTER
         strSql += vbCrLf + " ,SA.[DIAMOND PUR]=	CASE WHEN PU.TRANTYPE = 'PU' AND PU.METALNAME = 'DIAMOND' THEN PU.AMOUNT ELSE NULL END"
         strSql += vbCrLf + " ,SA.[STN PUR]=		CASE WHEN PU.TRANTYPE = 'PU' AND PU.METALNAME = 'STONE' THEN PU.AMOUNT ELSE NULL END"
         strSql += vbCrLf + " FROM #SA_REGISTER AS SA INNER JOIN #PU_REGISTER AS PU ON PU.BATCHNO = SA.BATCHNO AND SA.TRANDATE = PU.TRANDATE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = Nothing
         strSql += vbCrLf + " INSERT INTO #SA_REGISTER"
@@ -194,12 +194,12 @@ Public Class FRM_SALESREGISTER
         strSql += vbCrLf + " ,SUM([STN PUR])	,[RESULT1]	,3 AS [RESULT2]	,NULL,NULL,NULL"
         strSql += vbCrLf + " FROM #SA_REGISTER WHERE RESULT2 = 2"
         strSql += vbCrLf + " GROUP BY  RESULT1,CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = Nothing
         strSql += vbCrLf + " INSERT INTO #SA_REGISTER (PARTICULAR,RESULT1,RESULT2)"
         strSql += vbCrLf + " SELECT DISTINCT CATNAME,RESULT1,1 FROM #SA_REGISTER WHERE RESULT2 = 2"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         If chkGrandTotal.Checked Then
             strSql = Nothing
@@ -213,7 +213,7 @@ Public Class FRM_SALESREGISTER
             strSql += vbCrLf + " ,SUM([SILVER PUR]),SUM([PLATINUM PUR]),SUM([DIAMOND PUR])"
             strSql += vbCrLf + " ,SUM([STN PUR])	,999 AS [RESULT1]	,999 AS [RESULT2]	,NULL,NULL,NULL"
             strSql += vbCrLf + " FROM #SA_REGISTER WHERE RESULT2 = 2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
 
@@ -252,7 +252,7 @@ Public Class FRM_SALESREGISTER
         Else
             strSql = " SELECT * FROM #SA_REGISTER ORDER BY RESULT1,RESULT2 "
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         objGridShower = New frmGridDispDia
         objGridShower.gridView.DataSource = Nothing

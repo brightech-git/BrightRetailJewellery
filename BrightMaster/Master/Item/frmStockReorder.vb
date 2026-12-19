@@ -166,7 +166,7 @@ Public Class frmStockReorder
         ds.Clear()
         ''Find ItemId
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemId")
         If ds.Tables("ItemId").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -175,7 +175,7 @@ Public Class frmStockReorder
         End If
         ''Find ItemCtrId
         strSql = " Select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbItemCounter.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemCtrId")
         If ds.Tables("ItemCtrId").Rows.Count > 0 Then
             ItemCtrId = Val(ds.Tables("ItemCtrId").Rows(0).Item("ItemCtrId").ToString)
@@ -184,7 +184,7 @@ Public Class frmStockReorder
         End If
         If designReorderFix = True Then
             strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "Designid")
             If ds.Tables("Designid").Rows.Count > 0 Then
                 DesignId = Val(ds.Tables("Designid").Rows(0).Item("DESIGNERID").ToString)
@@ -194,7 +194,7 @@ Public Class frmStockReorder
         End If
         If designReorder = True Then
             strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "Designid")
             If ds.Tables("Designid").Rows.Count > 0 Then
                 DesignId = Val(ds.Tables("Designid").Rows(0).Item("DESIGNERID").ToString)
@@ -207,7 +207,7 @@ Public Class frmStockReorder
         ''Find SubItemId
         If cmbSubItem_Man.Text <> "ALL" Then
             strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItem_Man.Text & "' AND ITEMID = " & ItemId & ""
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "SubItemId")
             If ds.Tables("SubItemId").Rows.Count > 0 Then
                 SubItemId = Val(ds.Tables("SubItemId").Rows(0).Item("SubItemid").ToString)
@@ -222,7 +222,7 @@ Public Class frmStockReorder
         '598
         If cmbCostCentre_own.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre_own.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -236,7 +236,7 @@ Public Class frmStockReorder
         If COSTID = "" Then
             strSql = "  SELECT ISNULL(MAX(CAST(SUBSTRING(SNO,6,20)AS INT)),0)+1  AS SNO FROM " & cnAdminDb & "..STKREORDER "
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             Sno = GetCostId(cnCostId) + GetCompanyId(strCompanyId) + IIf(Val(dt.Rows(0).Item("SNO").ToString) = 0, 1, Val(dt.Rows(0).Item("SNO").ToString)).ToString
         Else
@@ -302,7 +302,7 @@ Public Class frmStockReorder
         ds.Clear()
         ''Find ItemId
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemId")
         If ds.Tables("ItemId").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -312,7 +312,7 @@ Public Class frmStockReorder
 
         ''Find ItemCtrId
         strSql = " Select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbItemCounter.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemCtrId")
         If ds.Tables("ItemCtrId").Rows.Count > 0 Then
             ItemCtrId = Val(ds.Tables("ItemCtrId").Rows(0).Item("ItemCtrId").ToString)
@@ -324,7 +324,7 @@ Public Class frmStockReorder
         '598
         If cmbSubItem_Man.Text <> "ALL" Then
             strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItem_Man.Text & "' AND ITEMID = " & ItemId & ""
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "SubItemId")
             If ds.Tables("SubItemId").Rows.Count > 0 Then
                 SubItemId = Val(ds.Tables("SubItemId").Rows(0).Item("SubItemid").ToString)
@@ -336,7 +336,7 @@ Public Class frmStockReorder
         End If
         If designReorderFix = True Then
             strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "DESIGNERID")
             If ds.Tables("DESIGNERID").Rows.Count > 0 Then
                 Designid = Val(ds.Tables("DESIGNERID").Rows(0).Item("DESIGNERID").ToString)
@@ -346,7 +346,7 @@ Public Class frmStockReorder
         End If
         If designReorder = True Then
             strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "DESIGNERID")
             If ds.Tables("DESIGNERID").Rows.Count > 0 Then
                 Designid = Val(ds.Tables("DESIGNERID").Rows(0).Item("DESIGNERID").ToString)
@@ -358,7 +358,7 @@ Public Class frmStockReorder
         ''Find COSTID
         If cmbCostCentre_own.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre_own.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -434,7 +434,7 @@ Public Class frmStockReorder
         strSql += " WHERE SNO = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -510,7 +510,7 @@ Public Class frmStockReorder
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True
@@ -600,7 +600,7 @@ Public Class frmStockReorder
         Dim Sql As String = "Select RangeMode from " & cnAdminDb & "..STKREORDER where ItemId= (Select ItemId from " & cnAdminDb & "..ItemMast Where ItemName='" & cmbItem_Man.Text & "')"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(Sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Sql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             If dt.Rows(0).Item("RangeMode").ToString = "R" Then
@@ -629,7 +629,7 @@ Public Class frmStockReorder
                 sSql += " and ItemId = (select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "')"
                 Dim dts As New DataTable
                 dts.Clear()
-                da = New OleDbDataAdapter(sSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sSql, cn))
                 da.Fill(dts)
                 If dts.Rows.Count > 0 Then
                     lblWtFrom.Text = "From Rate"
@@ -647,7 +647,7 @@ Public Class frmStockReorder
                 sSql1 += " and ItemId = (select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "')"
                 Dim dts1 As New DataTable
                 dts1.Clear()
-                da = New OleDbDataAdapter(sSql1, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sSql1, cn))
                 da.Fill(dts1)
                 If dts1.Rows.Count > 0 Then
                     lblWtFrom.Text = "FromWeight"
@@ -733,7 +733,7 @@ Public Class frmStockReorder
         strSql = " Select RangeMode from " & cnAdminDb & "..STKREORDER Where ItemId=(Select ItemId from " & cnAdminDb & "..ItemMast Where ItemName='" & cmbItemSearch_OWN.Text & "')"
         Dim dta As New DataTable
         dta.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dta)
         If dta.Rows.Count > 0 Then
             If dta.Rows(0).Item("RangeMode").ToString = "R" Then
@@ -745,7 +745,7 @@ Public Class frmStockReorder
                 sSql += " and ItemId = (select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemSearch_OWN.Text & "')"
                 Dim dts As New DataTable
                 dts.Clear()
-                da = New OleDbDataAdapter(sSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sSql, cn))
                 da.Fill(dts)
                 If dts.Rows.Count > 0 Then
                     rangeMode = True
@@ -755,7 +755,7 @@ Public Class frmStockReorder
                 sSql1 += " and ItemId = (select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemSearch_OWN.Text & "')"
                 Dim dts1 As New DataTable
                 dts1.Clear()
-                da = New OleDbDataAdapter(sSql1, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sSql1, cn))
                 da.Fill(dts1)
                 If dts1.Rows.Count > 0 Then
                     rangeMode = False
@@ -856,7 +856,7 @@ Public Class frmStockReorder
     Private Function SearchItem(ByVal combo As ComboBox) As Integer
         cmbSubItemSearch_OWN.Items.Add("ALL")
         strSql = " Select ItemName from " & cnAdminDb & "..ItemMast order by ItemName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable()
         da.Fill(dt)
         cmbItemSearch_OWN.DataSource = dt
@@ -959,7 +959,7 @@ Public Class frmStockReorder
         strSql = " Select RangeMode from " & cnAdminDb & "..STKREORDER Where ItemID=(Select ItemID from " & cnAdminDb & "..ItemMast where itemName='" & cmbItem_Man.Text & "')"
         Dim dts As New DataTable
         dts.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dts)
         If dts.Rows.Count > 0 Then
             If Mid(cmbRangeMode.Text, 1, 1) <> dts.Rows(0).Item("RangeMode").ToString Then
@@ -979,7 +979,7 @@ Public Class frmStockReorder
         strSql = " Select RangeMode from " & cnAdminDb & "..STKREORDER Where ItemID=(Select ItemID from " & cnAdminDb & "..ItemMast where itemName='" & cmbItem_Man.Text & "')"
         Dim dts As New DataTable
         dts.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dts)
         If dts.Rows.Count > 0 Then
             cmbRangeMode.Text = IIf(dts.Rows(0).Item("RangeMode").ToString = "R", "Rate Range", "Weight Range")

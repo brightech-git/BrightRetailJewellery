@@ -124,7 +124,7 @@ Public Class frmOrderIssueReceipt
             strSql += " AND ORTYPE = 'R'" + vbCrLf
         End If
         strSql += " AND COMPANYID = '" & strCompanyId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -310,7 +310,7 @@ Public Class frmOrderIssueReceipt
             strSql = " SELECT 1 CNTROW FROM " & cnadmindb & "..ORIRDETAIL WHERE ISNULL(TRANNO,'') = '" & txtManualNo_NUM.Text & "'"
             strSql += " AND ISNULL(ORSTATUS,'') = '" & IIf(rbtIssue.Checked, "I", "R") & "'"
             Dim dtManualNo As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtManualNo)
             If dtManualNo.Rows.Count > 0 Then
                 If MessageBox.Show("Billno already exits, Do you want allow it?", "Message", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = Windows.Forms.DialogResult.No Then
@@ -429,7 +429,7 @@ Public Class frmOrderIssueReceipt
             ''UPDATING
             If chkManualNo.Checked = False Then
                 strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & tranNo & "' WHERE CTLID = 'ORDIRBILLNO' AND COMPANYID = '" & strCompanyId & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -477,10 +477,10 @@ Public Class frmOrderIssueReceipt
                 If Not DefaultPicPath.EndsWith("\") Then DefaultPicPath = DefaultPicPath + "\"
                 Dim Image As String = ""
                 strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPORISSUE','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPORISSUE"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = "CREATE TABLE TEMPTABLEDB..TEMPORISSUE(SNO VARCHAR(20),TRANNO VARCHAR(10),TRANDATE SMALLDATETIME,DESCRIPTION VARCHAR(100),PCS INT,GRSWT NUMERIC(15,3),NETWT NUMERIC(15,3),IMAGEPATH VARCHAR(300),TMPIMG VARBINARY(MAX),DESIGNERNAME VARCHAR(50))"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Dim rowSelect() As DataRow = Nothing
                 rowSelect = dtGridView.Select("CHKCOL = 'TRUE'")
@@ -497,12 +497,12 @@ Public Class frmOrderIssueReceipt
                     strSql += " ," & Val(ro.Item("NETWT").ToString) & "" 'NETWT
                     strSql += " ,'" & DefaultPicPath + Image & "'" 'NETWT
                     strSql += " ,'" & DesignerName & "')" 'DESIGNERNAME
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
                 Dim dtImage As New DataTable
                 strSql = " SELECT SNO,IMAGEPATH IMAGE FROM TEMPTABLEDB..TEMPORISSUE"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtImage)
                 If dtImage.Rows.Count > 0 Then
                     For Each ro As DataRow In dtImage.Rows
@@ -518,7 +518,7 @@ Public Class frmOrderIssueReceipt
                                 fileStr.Read(reslt, 0, reslt.Length)
                                 fileStr.Close()
                                 strSql = " UPDATE TEMPTABLEDB..TEMPORISSUE SET TMPIMG = ? WHERE SNO = '" & ro!SNO.ToString & "'"
-                                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                                 cmd.Parameters.AddWithValue("@image", reslt)
                                 cmd.ExecuteNonQuery()
                             End If
@@ -732,7 +732,7 @@ Public Class frmOrderIssueReceipt
         If e.KeyCode = Keys.Insert Then
             strSql = vbCrLf + " IF OBJECT_ID('TEMP" & systemId & "ORMAST','V') IS NOT NULL DROP VIEW TEMP" & systemId & "ORMAST"
             strSql += vbCrLf + " IF OBJECT_ID('TEMP" & systemId & "ORMAST','U') IS NOT NULL DROP TABLE TEMP" & systemId & "ORMAST"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             Dim ORDREP As String
             If rbtOrder.Checked Then ORDREP = "O" Else ORDREP = "R"
@@ -753,7 +753,7 @@ Public Class frmOrderIssueReceipt
             End If
             strSql += vbCrLf + " AND ISNULL(COMPANYID,'') = '" & strCompanyId & "'"
             strSql += vbCrLf + " AND ISNULL(ORDCANCEL,'') = ''"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT (SELECT PNAME FROM " & cnAdminDb & "..PERSONALINFO WHERE SNO = (SELECT TOP 1 PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = O.BATCHNO))AS NAME"

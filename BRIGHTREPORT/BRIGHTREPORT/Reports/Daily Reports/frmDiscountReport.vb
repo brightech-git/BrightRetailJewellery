@@ -28,7 +28,7 @@ Public Class frmDiscountReport
             strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
             If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -47,7 +47,7 @@ Public Class frmDiscountReport
         strSql = " SELECT 'ALL' METALNAME,1 RESULT UNION ALL SELECT METALNAME,2 RESULT FROM " & cnAdminDb & "..METALMAST"
         strSql += " ORDER BY METALNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtCostCentre, "METALNAME", , "ALL")
         chkSpecificFormat2.Checked = False
@@ -149,7 +149,7 @@ Public Class frmDiscountReport
             strSql += vbCrLf + " ,@GROUPBY = '" & IIf(ChkGrpBillWise.Checked, "Y", "N") & "'"            
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         'da = New OleDbDataAdapter(strSql, cn)
         Dim ds As New DataSet

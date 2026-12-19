@@ -9,7 +9,7 @@ Public Class MonthwiseIncentiveMaster
     Dim da As New OleDbDataAdapter
     Dim Tablename As New List(Of String)
     Private _Tran As OleDbTransaction
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim dttemp As New DataTable
     Dim dtcos, dt As New DataTable
     Dim flag As String = "M" 'FLAG="M" THEN MONTHWISE INCENTIVE ELSE BACKEND INCENTIVE
@@ -134,7 +134,7 @@ Public Class MonthwiseIncentiveMaster
                         strSql += vbCrLf + " '" & dtGrid.Rows(i).Cells("COSTID").Value.ToString & "'"
                         strSql += vbCrLf + ",'" & cmbMonth.Text.ToString & "'"
                         strSql += vbCrLf + ",'" & Val(dtGrid.Rows(i).Cells("AMOUNT").Value.ToString) & "')"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Next
                     MsgBox("Saved Sucessfully", MsgBoxStyle.Information)
@@ -147,7 +147,7 @@ Public Class MonthwiseIncentiveMaster
                         strSql += vbCrLf + " WHERE "
                         strSql += vbCrLf + " COSTID='" & dtGrid.Rows(i).Cells("COSTID").Value.ToString & "'"
                         strSql += vbCrLf + " AND MONTH='" & cmbMonth.Text & "'"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Next
                     MsgBox("Updated Sucessfully", MsgBoxStyle.Information)
@@ -173,7 +173,7 @@ Public Class MonthwiseIncentiveMaster
                             strSql += vbCrLf + ",'" & dtGrid.Rows(i).Cells("METALID").Value.ToString & "'"
                             strSql += vbCrLf + ",'" & dtGrid.Rows(i).Cells("COSTID").Value.ToString & "'"
                             strSql += vbCrLf + ",'" & Val(dtGrid.Rows(i).Cells("TARGETWEIGHT").Value.ToString) & "')"
-                            cmd = New OleDbCommand(strSql, cn)
+                            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                         MsgBox("Saved Sucessfully", MsgBoxStyle.Information)
@@ -192,7 +192,7 @@ Public Class MonthwiseIncentiveMaster
                                 strSql += vbCrLf + " AND MONTH='" & cmbMonth.Text & "'"
                                 strSql += vbCrLf + " AND METALID='" & dtGrid.Rows(i).Cells("METALID").Value.ToString & "'"
                                 strSql += vbCrLf + " AND COSTID='" & dtGrid.Rows(i).Cells("COSTID").Value.ToString & "'"
-                                cmd = New OleDbCommand(strSql, cn)
+                                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             Else
                                 strSql = " INSERT INTO " & cnAdminDb & "..EMPWISEINCENTIVE "
@@ -206,7 +206,7 @@ Public Class MonthwiseIncentiveMaster
                                 strSql += vbCrLf + " ," & Val(dtGrid.Rows(i).Cells("TARGETWEIGHT").Value.ToString) 'TARGETWEIGHT
                                 strSql += vbCrLf + " ,'" & dtGrid.Rows(i).Cells("COSTID").Value.ToString & "'" 'COSTID
                                 strSql += vbCrLf + " )"
-                                cmd = New OleDbCommand(strSql, cn)
+                                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
                         Next
@@ -228,7 +228,7 @@ Public Class MonthwiseIncentiveMaster
                             End If
                             strSql = " INSERT INTO " & cnAdminDb & "..BACKENDINCENTIVE(ITEMID,MONTH,AMOUNT) "
                             strSql += " VALUES( '" & itemid & "','" & IIf(cmbentrytypeB_OWN.Text = "INSERT", cmbMonthB_OWN.Text, cmbMonth_TarB_OWN.Text) & "','" & amount & "' )"
-                            cmd = New OleDbCommand(strSql, cn)
+                            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                         MsgBox("Saved Sucessfully", MsgBoxStyle.Information)
@@ -239,7 +239,7 @@ SKIP:
                             Dim itemid As Integer = Val(gridviewB.Rows(i).Cells("ITEMID").Value.ToString)
                             Dim amount As Double = Val(gridviewB.Rows(i).Cells("AMOUNT").Value.ToString)
                             strSql = " UPDATE " & cnAdminDb & "..BACKENDINCENTIVE SET AMOUNT=" & amount & " where ITEMID=" & itemid & " and MONTH='" & cmbMonthB_OWN.Text & "' "
-                            cmd = New OleDbCommand(strSql, cn)
+                            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                         MsgBox("Updated Sucessfully", MsgBoxStyle.Information)
@@ -325,7 +325,7 @@ SKIP:
             Dim MyConnection As System.Data.OleDb.OleDbConnection
             MyConnection = New OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source='" & Path & "';Extended Properties=""Excel 12.0 Xml;HDR=YES;""")
             strSql = "SELECT EMPID,EMPNAME,COSTID,TARGETWEIGHT,METALID  FROM [SHEET1$]"
-            Da = New OleDbDataAdapter(StrSql, MyConnection)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, MyConnection))
             Dim Dt As New DataTable
             Dt.Columns.Add("EMPID", Type.GetType("System.String"))
             Dt.Columns.Add("EMPNAME", Type.GetType("System.String"))
@@ -456,7 +456,7 @@ SKIP:
         dtGrid.DataSource = Nothing
         dtGrid.Refresh()
         strSql = "IF OBJECT_ID('" & cnAdminDb & "..FLATINCENTIVE')IS NULL CREATE TABLE " & cnAdminDb & "..FLATINCENTIVE(COSTID VARCHAR(2),MONTH VARCHAR(15),AMOUNT NUMERIC(15,3),CONSTRAINT [COSTID_MONTH] UNIQUE NONCLUSTERED(COSTID,MONTH))"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If cmbEntryType_OWN.Text.Trim <> "" Then
             If cmbEntryType_OWN.Text.Trim = "INSERT" Then
@@ -514,7 +514,7 @@ SKIP:
             strSql = " DELETE FROM " & cnAdminDb & "..FLATINCENTIVE WHERE AMOUNT= '" & Val(dtGrid.CurrentRow.Cells("AMOUNT").Value.ToString) & "' "
             strSql += vbCrLf + " AND COSTID='" & dtGrid.CurrentRow.Cells("COSTID").Value.ToString & "'"
             strSql += vbCrLf + " AND MONTH='" & cmbMonth.Text.ToString & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             MsgBox("Delete Successfully.")
         End If
@@ -643,7 +643,7 @@ SKIP:
                 strSql = " DELETE FROM " & cnAdminDb & "..FLATINCENTIVE WHERE AMOUNT= '" & Val(dtGrid.CurrentRow.Cells("AMOUNT").Value.ToString) & "' "
                 strSql += vbCrLf + " AND COSTID='" & dtGrid.CurrentRow.Cells("COSTID").Value.ToString & "'"
                 strSql += vbCrLf + " AND MONTH='" & cmbMonth.Text.ToString & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 MsgBox("Delete Successfully.")
             End If

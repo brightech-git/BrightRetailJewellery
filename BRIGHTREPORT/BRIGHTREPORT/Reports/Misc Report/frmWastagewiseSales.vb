@@ -17,7 +17,7 @@ Public Class frmWastagewiseSales
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -95,13 +95,13 @@ Public Class frmWastagewiseSales
                 strSql += vbCrLf + "  GROUP BY TABLECODE,RANGE,BOARDRATE"
                 strSql += vbCrLf + "  ORDER BY TABLECODE,RANGE,BOARDRATE"
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "WASTAGE(PCS,GRSWT,NETWT,BOARDRATE,AVGRATE,AMOUNT,TAX,DISCOUNT,NETAMT,DIFFPERC,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT SUM(PCS) PCS, SUM(GRSWT) GRSWT, SUM(NETWT) NETWT,SUM(BOARDRATE)/count(*) BOARDRATE, SUM(AVGRATE)/count(*) AVGRATE"
                 strSql += vbCrLf + ",SUM(AMOUNT) AMOUNT,SUM(TAX) TAX,SUM(DISCOUNT) DISCOUNT,SUM(NETAMT) NETAMT,SUM(DIFFPERC)DIFFPERC"
                 strSql += vbCrLf + " ,1,'T'FROM TEMPTABLEDB..TEMP" & systemId & "WASTAGE"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Else
                 
@@ -121,18 +121,18 @@ Public Class frmWastagewiseSales
                 strSql += vbCrLf + "  ) S"
                 strSql += vbCrLf + "  GROUP BY ITEMID,ITEMNAME,WASTPER,MCGRM"
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "WASTAGE(PARTICULAR,ITEM,PCS,GRSWT,NETWT,AMOUNT,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT 'SUB TOTAL' PARTICULAR,ITEM,SUM(PCS) PCS, SUM(GRSWT) GRSWT, SUM(NETWT) NETWT, SUM(AMOUNT) AMOUNT"
                 strSql += vbCrLf + " ,1,'T' FROM TEMPTABLEDB..TEMP" & systemId & "WASTAGE GROUP BY ITEM"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "WASTAGE(PARTICULAR,PCS,GRSWT,NETWT,AMOUNT,ITEM,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT 'GRAND TOTAL' PARTICULAR,SUM(PCS) PCS, SUM(GRSWT) GRSWT, SUM(NETWT) NETWT, SUM(AMOUNT) AMOUNT,'ZZZZ'"
                 strSql += vbCrLf + " ,2,'G' FROM TEMPTABLEDB..TEMP" & systemId & "WASTAGE WHERE RESULT=0"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -145,7 +145,7 @@ Public Class frmWastagewiseSales
             dtSalesPerson.Columns("KEYNO").AutoIncrement = True
             dtSalesPerson.Columns("KEYNO").AutoIncrementSeed = 0
             dtSalesPerson.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSalesPerson)
             If dtSalesPerson.Rows.Count < 1 Then
                 btnView_Search.Enabled = True

@@ -346,7 +346,7 @@ Public Class frmOrder
         If Val(subItemid) <> 0 Then strSql += " AND SUBITEMID = " & Val(subItemid)
         strSql += " AND RECDATE <= '" & dtpOrderDate.Value & "' AND ISSDATE IS NULL"
         strSql += " AND ISNULL(COSTID,'') = '" & BillCostId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(stkdt)
         If stkdt.Rows.Count > 0 Then chkstkqty = Val("" & stkdt.Rows(0).Item(0).ToString)
         Dim rstkdt As New DataTable
@@ -354,7 +354,7 @@ Public Class frmOrder
         strSql += " WHERE ITEMID = " & Val(Itemid)
         If Val(subItemid) <> 0 Then strSql += " AND SUBITEMID = " & Val(subItemid)
         strSql += " AND ISNULL(COSTID,'') = '" & BillCostId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(rstkdt)
         If rstkdt.Rows.Count > 0 Then chkmaxqty = Val("" & rstkdt.Rows(0).Item(0).ToString)
         If chkmaxqty <= chkstkqty + Val(txtOPcs_NUM.Text) Then Return False Else Return True
@@ -377,7 +377,7 @@ Public Class frmOrder
             End If
             strSql += " AND @WT BETWEEN FROMWEIGHT AND TOWEIGHT"
             strSql += " AND ISNULL(COSTID,'') = '" & BillCostId & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMctab)
 
             If dtMctab.Rows.Count > 0 Then
@@ -436,7 +436,7 @@ Public Class frmOrder
             End If
             strSql += " AND @WT BETWEEN FROMWEIGHT AND TOWEIGHT"
             strSql += " AND ISNULL(COSTID,'') = '" & BillCostId & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMctab)
 
             If dtMctab.Rows.Count > 0 Then
@@ -945,7 +945,7 @@ nextGroup:
         strSql += vbCrLf + " FROM " & cnadmindb & "..ORMAST"
         strSql += vbCrLf + " WHERE ORNO = '" & OrderNo & "' AND BATCHNO = '" & Batchno & "'"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Order info not found", MsgBoxStyle.Information)
@@ -982,7 +982,7 @@ nextGroup:
         strSql += " FROM " & cnAdminDb & "..PERSONALINFO"
         strSql += " WHERE SNO = (SELECT TOP 1 PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = '" & Batchno & "')"
         Dim dtAddress As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAddress)
         If dtAddress.Rows.Count > 0 Then
             With dtAddress.Rows(0)
@@ -1340,13 +1340,13 @@ nextGroup:
                     strSql = " UPDATE " & cnStockDb & "..ESTISSUE SET ORDERNO = '" & OrderNo & "' ,ORSNO='" & orSno & "'"
                     strSql += " WHERE TRANNO = " & .Cells("ESTNO").Value & ""
                     strSql += " AND TAGNO='" & .Cells("TAGNO").Value & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
                 If orderestimate = True Then
                     strSql = " UPDATE " & cnStockDb & "..ESTORMAST SET ODBATCHNO = '" & Batchno & "' "
                     strSql += " WHERE ORNO = '" & Val(.Cells("ESTNO").Value) & "' AND ORTYPE = 'O' "
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     orderestimate = False
                 End If
@@ -1354,7 +1354,7 @@ nextGroup:
 
             If Val(.Cells("ADDCARTID").Value.ToString) > 0 Then
                 strSql = " DELETE FROM " & cnStockDb & "..STYLECARD WHERE SID = " & Val(.Cells("ADDCARTID").Value.ToString) & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1919,7 +1919,7 @@ GETORDERNO:
                     strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TranNo + 1 & "' "
                     strSql += " WHERE CTLID = '" & ControlId & "' AND COMPANYID = '" & strCompanyId & "'"
                     strSql += " AND CONVERT(INT,CTLTEXT) = " & TranNo & ""
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If cmd.ExecuteNonQuery() = 0 Then
                         GoTo GETORDERNO
                     End If
@@ -1942,7 +1942,7 @@ GETORDERNO:
                     strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TranNo + 1 & "' "
                     strSql += " WHERE CTLID = '" & ControlId & "' AND COMPANYID = '" & strCompanyId & "'"
                     strSql += " AND CONVERT(INT,CTLTEXT) = " & TranNo & ""
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If cmd.ExecuteNonQuery() = 0 Then
                         GoTo GETORDERNO
                     End If
@@ -1965,7 +1965,7 @@ GETPURNO:
                         strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & (Ptranno + 1).ToString & "' "
                         strSql += " WHERE CTLID = 'GEN-PURBILLNO' AND COMPANYID = '" & strCompanyId & "'"
                         strSql += " AND CONVERT(INT,CTLTEXT) = " & Ptranno & ""
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         If cmd.ExecuteNonQuery() = 0 Then
                             GoTo GETPURNO
                         End If
@@ -2073,7 +2073,7 @@ GETPURNO:
         strSql = " SELECT 'CHECK' FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO'"
         strSql = " IF (SELECT 1 FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO') > 0"
         strSql += vbCrLf + "  DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         For Each ro As DataRow In objOrderAdvance.dtGridPur.Rows
@@ -2344,7 +2344,7 @@ SALESPURCHASE:
         strSql += ",PURITY,P.PURTOUCH,T.TABLECODE, GRSNET,SALEMODE,MAXWASTPER,MAXWAST,MAXMCGRM ,MAXMC,T.PCTFILE,MINMC,MINWAST"
         strSql += ",SALESTAX,MINWASTPER,MINWAST,MINMCGRM,MINMC,T.SNO,DIT.DIASTONE  "
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTagdet)
         If Not dtTagdet.Rows.Count > 0 Then
             MsgBox(E0004, MsgBoxStyle.Information)
@@ -2405,7 +2405,7 @@ SALESPURCHASE:
             strSql += " ,CUTID,COLORID,CLARITYID,SHAPEID,SETTYPEID,HEIGHT,WIDTH"
             strSql += " FROM " & cnAdminDb & "..ITEMTAGSTONE"
             strSql += " WHERE TAGSNO = '" & .Item("SNO").ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(objStone.dtGridStone)
             objStone.CalcStoneWtAmount()
 
@@ -2617,7 +2617,7 @@ SALESPURCHASE:
         End If
         strSql += " ORDER BY ST.CARTNAME,ST.SID"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If dtGrid.Rows.Count > 0 Then
             Select Case MessageBox.Show("Do you want to load Selected Catalog Info", "Catalog Cart Selection", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1)
@@ -2658,7 +2658,7 @@ SALESPURCHASE:
         strSql += vbCrLf + "  INNER JOIN " & cnAdminDb & "..ITEMMAST AS I ON I.ITEMID = T.ITEMID"
         strSql += vbCrLf + "  LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS S ON S.ITEMID = T.ITEMID AND S.SUBITEMID = T.SUBITEMID"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Function
@@ -2675,7 +2675,7 @@ LoadStyleDetail:
             strSql += " LEFT OUTER JOIN " & cnAdminDb & "..ITEMTYPE AS T ON T.ITEMTYPEID = C.ITEMTYPEID"
             strSql += " WHERE C.SNO = '" & StyleNoSno & "'"
             Dim dtTagCatalogDet As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagCatalogDet)
             If dtTagCatalogDet.Rows.Count > 0 Then
                 ClearItemDetails()
@@ -2713,24 +2713,24 @@ LoadStyleDetail:
                     strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = TS.STNITEMID"
                     strSql += vbCrLf + " LEFT OUTER JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = TS.STNITEMID AND SM.SUBITEMID = TS.STNSUBITEMID"
                     strSql += vbCrLf + " WHERE TS.TAGSNO = '" & StyleNoSno & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " UPDATE TEMPCATSTONE SET RATE = C.MAXRATE"
                     strSql += vbCrLf + " FROM TEMPCATSTONE AS T," & cnAdminDb & "..CENTRATE AS C"
                     strSql += vbCrLf + " WHERE (CASE WHEN T.PCS > 0 THEN T.WEIGHT/T.PCS ELSE T.WEIGHT END)*100 BETWEEN C.FROMCENT AND C.TOCENT"
                     strSql += vbCrLf + " AND C.ITEMID = T.ITEMID AND C.SUBITEMID = T.SUBITEMID"
                     strSql += vbCrLf + " AND ISNULL(C.ACCODE,'') = '" & objAddressDia.txtAddressPartyCode.Text & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql = " UPDATE TEMPCATSTONE SET AMOUNT = CASE WHEN CALC = 'W' THEN WEIGHT * RATE ELSE PCS * RATE END"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql = " SELECT ITEM,SUBITEM,PCS,WEIGHT,UNIT,CALC,RATE,AMOUNT,METALID"
                     strSql += vbCrLf + " FROM TEMPCATSTONE"
                     Dim dtSt As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtSt)
                     Dim RoStDia As DataRow = Nothing
                     For Each RoSt As DataRow In dtSt.Rows
@@ -2752,7 +2752,7 @@ LoadStyleDetail:
                 strSql += " AND ISNULL(ACCODE,'') = '" & objAddressDia.txtAddressPartyCode.Text & "'"
                 strSql += " AND ISNULL(COSTID,'') = '" & BillCostId & "'"
                 Dim dtWastMc As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtWastMc)
                 If dtWastMc.Rows.Count > 0 Then
                     With dtWastMc.Rows(0)
@@ -4121,7 +4121,7 @@ Optional ByVal Slcode As String = Nothing)
             strSql += " AND  TAGNO = '" & txtSamTagNo.Text & "'"
             strSql += " AND ISSDATE IS NULL"
             Dim dtTagCheck As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagCheck)
             If Not dtTagCheck.Rows.Count > 0 Then
                 MsgBox("Invalid TagNo", MsgBoxStyle.Information)
@@ -4248,7 +4248,7 @@ Optional ByVal Slcode As String = Nothing)
                         strSql += " AND S.REGNO = '" & objChitCard.gridCHITCard.Rows(0).Cells("REGNO").Value.ToString & "'"
                         strSql += " AND P.PERSONALID = S.SNO"
                         Dim dtChitInfo As New DataTable
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         da.Fill(dtChitInfo)
                         If dtChitInfo.Rows.Count > 0 Then
                             With dtChitInfo.Rows(0)
@@ -4321,7 +4321,7 @@ Optional ByVal Slcode As String = Nothing)
             strSql += " AND  TAGNO = '" & txtSamTagNo.Text & "'"
             strSql += " AND ISSDATE IS NULL"
             Dim dtTagCheck As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagCheck)
             If dtTagCheck.Rows.Count > 0 Then
                 txtSamGrsWt_WET.Text = dtTagCheck.Rows(0).Item("GRSWT").ToString
@@ -4347,7 +4347,7 @@ Optional ByVal Slcode As String = Nothing)
         End If
         strSql += " ORDER BY METALID,PURITY"
         Dim dtRate As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtRate)
         Dim gRate As Double = Nothing
@@ -4487,7 +4487,7 @@ Optional ByVal Slcode As String = Nothing)
                 strSql += " AND ISNULL(ORSNO,'')=''"
             End If
             Dim dtEstDet As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtEstDet)
             If Not dtEstDet.Rows.Count > 0 Then
                 MsgBox(Me.GetNextControl(Objestcall.txtEstNo_NUM, False).Text + E0022, MsgBoxStyle.Information)
@@ -4535,7 +4535,7 @@ Optional ByVal Slcode As String = Nothing)
             strSql += " AND ORTYPE = 'O' AND ISNULL(CANCEL,'')=''"
             strSql += " AND ORDATE = '" & BillDate.Date & "'"
             Dim dtEstDet As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtEstDet)
             If Not dtEstDet.Rows.Count > 0 Then
                 MsgBox(Me.GetNextControl(Objestcall.txtEstNo_NUM, False).Text + E0022, MsgBoxStyle.Information)
@@ -4575,7 +4575,7 @@ Optional ByVal Slcode As String = Nothing)
         strSql += " WHERE"
         strSql += " TRANNO = " & ESTNO & " AND TRANTYPE = 'SA' "
         strSql += " AND ISNULL(BATCHNO,'') = '' " 'AND TRANDATE = GETDATE()"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtEstoredt)
         Dim i As Long = 0
@@ -4635,7 +4635,7 @@ Optional ByVal Slcode As String = Nothing)
                     strSql += " ,0 IGST"
                     strSql += " FROM " & cnStockDb & "..ESTISSSTONE"
                     strSql += " WHERE ISSSNO = '" & roEst.Item("SNO").ToString & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     Dim st As New DataTable
                     da.Fill(st)
                     da.Fill(objStone.dtGridStone)
@@ -4672,7 +4672,7 @@ Optional ByVal Slcode As String = Nothing)
                         strSql += " FROM " & cnAdminDb & "..PERSONALINFO"
                         strSql += " WHERE SNO = '" & roEst.Item("PSNO").ToString & "'"
                         Dim dtAddress As New DataTable
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         da.Fill(dtAddress)
                         If dtAddress.Rows.Count > 0 Then
                             With dtAddress.Rows(0)
@@ -4732,7 +4732,7 @@ Optional ByVal Slcode As String = Nothing)
             strSql += " AND ORTYPE = 'O' AND ISNULL(CANCEL,'')=''"
             strSql += " AND ORDATE = '" & BillDate.Date & "'"
             Dim dtEstDet As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtEstDet)
             If Not dtEstDet.Rows.Count > 0 Then
                 MsgBox(Me.GetNextControl(Objestcall.txtEstNo_NUM, False).Text + E0022, MsgBoxStyle.Information)
@@ -4768,7 +4768,7 @@ Optional ByVal Slcode As String = Nothing)
         strSql += " ORNO = " & ESTNO & " AND ORTYPE = 'O' "
         'strSql += " AND ISNULL(BATCHNO,'') = '' AND TRANDATE = GETDATE()"
         strSql += " AND ISNULL(ODBATCHNO,'') = '' "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtEstoredt)
 
@@ -4836,7 +4836,7 @@ Optional ByVal Slcode As String = Nothing)
                     strSql += " ,STNPCS PCS,STNWT WEIGHT,STONEUNIT UNIT,CALCMODE CALC,STNRATE RATE,STNAMT AMOUNT,''METALID,STNPCS TAGSTNPCS,STNWT TAGSTNWT,TAGSNO"
                     strSql += " FROM " & cnStockDb & "..ESTISSSTONE"
                     strSql += " WHERE ISSSNO = '" & roEst.Item("SNO").ToString & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(objStone.dtGridStone)
                     objStone.CalcStoneWtAmount()
 
@@ -4863,7 +4863,7 @@ Optional ByVal Slcode As String = Nothing)
                         strSql += " FROM " & cnAdminDb & "..PERSONALINFO"
                         strSql += " WHERE SNO = '" & roEst.Item("PSNO").ToString & "'"
                         Dim dtAddress As New DataTable
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         da.Fill(dtAddress)
                         If dtAddress.Rows.Count > 0 Then
                             With dtAddress.Rows(0)

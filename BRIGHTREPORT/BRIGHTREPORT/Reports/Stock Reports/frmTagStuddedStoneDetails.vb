@@ -84,7 +84,7 @@ Public Class frmTagStuddedStoneDetails
         StrSql += " )S" + vbCrLf
         StrSql += " GROUP BY STNTYPE,STNITEMID,STNSUBITEMID,STONEUNIT" + vbCrLf
         Dim cmd As OleDbCommand
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = " IF (sELECT COUNT(*) FROM TEMPSTUDDET)>0"
@@ -104,7 +104,7 @@ Public Class frmTagStuddedStoneDetails
         StrSql += " ,SUM(TPCS),SUM(TWEIGHT),SUM(TAMOUNT)"
         StrSql += " FROM TEMPSTUDDET WHERE RESULT = 2"
         StrSql += " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -164,12 +164,12 @@ Public Class frmTagStuddedStoneDetails
         StrSql += " UPDATE TEMPSTUDDET SET TPCS = NULL WHERE TPCS = 0"
         StrSql += " UPDATE TEMPSTUDDET SET TWEIGHT = NULL WHERE TWEIGHT = 0"
         StrSql += " UPDATE TEMPSTUDDET SET TAMOUNT = NULL WHERE TAMOUNT = 0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim dt As New DataTable
         dt.Clear()
         StrSql = " SELECT * FROM TEMPSTUDDET ORDER BY STNTYPE,RESULT"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Function
@@ -323,7 +323,7 @@ Public Class frmTagStuddedStoneDetails
     Function funcgridHead() As Integer
         StrSql = "SELECT ''PARTICULAR,'CARAT'CARAT,'GRAM'GRAM,'TOTAL'TOTAL"
         dt = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         With gridStudDetailsHead
             .DataSource = dt

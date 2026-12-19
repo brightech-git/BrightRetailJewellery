@@ -16,7 +16,7 @@ Public Class frmAlertTran
         Dim childNode As TreeNode
         Dim dttables As New DataTable
         strSql = "select NAME from " & cnAdminDb & "..sysobjects where xtype ='U' and name not like 'Temp%' ORDER BY NAME "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dttables)
         If dttables.Rows.Count > 0 Then
             parentNode = tView.Nodes.Add("MASTER", "MASTER")
@@ -34,7 +34,7 @@ Public Class frmAlertTran
         End If
         dttables.Clear()
         strSql = "select NAME from " & cnStockDb & "..sysobjects where xtype ='U' and name not like 'Temp%' ORDER BY NAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dttables)
         If dttables.Rows.Count > 0 Then
             parentNode = tView.Nodes.Add("TRANSACTION", "TRANSACTION")
@@ -251,7 +251,7 @@ Public Class frmAlertTran
                         End If
                     Next
                     Dim strSql = "Select TableName from  " & cnAdminDb & "..ALERTTRAN where TableName='" & treeName & "'"
-                    _Cmd = New OleDbCommand(strSql, cn, tran)
+                    _Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(_Cmd)
                     Dim dt As New DataTable
                     da.Fill(dt)
@@ -271,7 +271,7 @@ Public Class frmAlertTran
                             qry = "Select TableName from  " & cnAdminDb & "..ALERTTRAN where TableName='" & childName(k) & "'"
                             Dim cmd As OleDbCommand
                             Dim dts As New DataTable
-                            cmd = New OleDbCommand(qry, cn, tran)
+                            cmd = New OleDbCommand(qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Dim dap As OleDbDataAdapter
                             dap = New OleDbDataAdapter(cmd)
                             dap.Fill(dts)
@@ -562,7 +562,7 @@ nenxt:
             _HandleFlag = True
             strSql = " SELECT * FROM " & cnAdminDb & "..ALERTTRAN WHERE GROUPID = "
             strSql += " (SELECT GROUPID FROM " & cnAdminDb & "..ALERTGROUP WHERE GROUPNAME = '" & cmbRoleName_MAN.Text & "')"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(_DtUserRightsFrms)
             If _DtUserRightsFrms.Rows.Count > 0 Then
                 SetToUserRightsItem(tView.Nodes)

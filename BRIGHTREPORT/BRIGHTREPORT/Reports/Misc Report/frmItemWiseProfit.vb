@@ -32,15 +32,15 @@ Public Class frmItemWiseProfit
     Private Sub btnSearch_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles btnSearch.Click
 
         StrSql = "IF OBJECT_ID('" & cnStockDb & "..RASTMASTPURITY') IS NOT NULL DROP TABLE " & cnStockDb & "..RASTMASTPURITY"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "SELECT MAX(SRATE) AS SRATE,RDATE,METALID "
         StrSql += "INTO " & cnStockDb & "..RASTMASTPURITY"
         StrSql += " FROM " & cnAdminDb & "..RATEMAST WHERE PURITY = '100' GROUP BY METALID,RDATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If Not chkTag.Checked And Not chkNonTag.Checked Then
@@ -59,9 +59,9 @@ Public Class frmItemWiseProfit
         StrSql += " ,@METAL = '" & cmbMetal.Text & "'"
         StrSql += " ,@OPTTAG = '" & tp & "'"
         Cmd = New OleDbCommand(StrSql, cn)
-        Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 2000
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("KEYNO", GetType(Integer))
         dtGrid.Columns("KEYNO").AutoIncrement = True

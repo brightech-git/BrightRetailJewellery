@@ -51,7 +51,7 @@ Public Class DB_Bakup
         strSql = " SELECT NAME FROM SYSDATABASES "
         strSql += "  WHERE DBID NOT IN (1,2,3,4)"
         strSql += " ORDER BY NAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDbNames)
         For Each ro As DataRow In dtDbNames.Rows
             chkLstDataBases.Items.Add(UCase(ro!NAME.ToString))
@@ -98,7 +98,7 @@ Public Class DB_Bakup
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         Dim dtCompany As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", True)
 
@@ -113,7 +113,7 @@ Public Class DB_Bakup
     Private Function GetSQl(ByVal str As String) As Object
         Dim dtVal As New DataTable
         Dim retValue As Object = Nothing
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dtVal)
         If dtVal.Rows.Count > 0 Then
             retValue = dtVal.Rows(0).Item(0)
@@ -192,7 +192,7 @@ PermissionMsg:
                 pBarStep()
                 _BackUpShrink(dbName)
                 strSql = " ALTER DATABASE " & dbName & " SET RECOVERY FULL"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 LoadStatus(dbName + " Set Recovery Completed..")
                 pBarStep()
@@ -201,7 +201,7 @@ PermissionMsg:
                 LoadStatus("Backup " + dbName + "..", True)
                 pBarStep()
                 strSql = " BACKUP DATABASE [" & dbName & "] TO  DISK = N'" & tempPath & "' WITH  NOINIT ,  NOUNLOAD ,  NAME = N'" & dbName & " BackUp" & "',  NOSKIP ,  STATS = 10,  NOFORMAT "
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 LoadStatus("Backup " + dbName + " Completed..")
                 pBarStep()
@@ -230,11 +230,11 @@ PermissionMsg:
         LogFile = LogFile.Replace(Chr(10), "")
         LogFile = LogFile.Replace(Environment.NewLine, "").Trim
         strSql = " ALTER DATABASE " & DbName & " SET RECOVERY SIMPLE"
-        cmd = New OleDbCommand(strSql, CnShrink) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, CnShrink) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = " ALTER DATABASE " & DbName & " SET RECOVERY FULL"
-        cmd = New OleDbCommand(strSql, CnShrink) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, CnShrink) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = " DBCC SHRINKFILE('" & LogFile & "',2)"
-        cmd = New OleDbCommand(strSql, CnShrink) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, CnShrink) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         If CnShrink.State = ConnectionState.Open Then
             CnShrink.Close()
         End If

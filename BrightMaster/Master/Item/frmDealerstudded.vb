@@ -1,7 +1,7 @@
 ﻿Imports System.Data.OleDb
 Public Class frmDealerstudded
 #Region "Varialbe"
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim dr As OleDbDataReader
     Dim strsql As String = ""
@@ -30,7 +30,7 @@ Public Class frmDealerstudded
         strsql += " UNION ALL"
         strsql += " SELECT '' ACNAME,'' ACCODE,0 RESULT  "
         strsql += " )X ORDER BY RESULT,ACNAME"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim dr As OleDbDataReader = cmd.ExecuteReader
         Dim dt As New DataTable
         dt.Load(dr)
@@ -52,7 +52,7 @@ Public Class frmDealerstudded
         strsql += " UNION ALL "
         strsql += " Select '' ITEMNAME,'' ITEMID,0 RESULT  "
         strsql += " )X ORDER BY RESULT,ITEMID"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim dr As OleDbDataReader = cmd.ExecuteReader
         Dim dt As New DataTable
         dt.Load(dr)
@@ -74,7 +74,7 @@ Public Class frmDealerstudded
         strsql += " UNION ALL "
         strsql += " Select '' ITEMNAME,'' ITEMID,0 RESULT  "
         strsql += " )X ORDER BY RESULT,ITEMID"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim dr As OleDbDataReader = cmd.ExecuteReader
         Dim dt As New DataTable
         dt.Load(dr)
@@ -114,7 +114,7 @@ Public Class frmDealerstudded
         If cmbobxItmNametab2_OWN.Text <> "" And cmbobxItmNametab2_OWN.Text <> "ALL" Then
             strsql += vbCrLf + " AND DS.ITEMID = '" & cmbobxItmNametab2_OWN.SelectedValue & "' "
         End If
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         gridview_detail.DataSource = Nothing
         If dt.Rows.Count > 0 Then
@@ -170,7 +170,7 @@ Public Class frmDealerstudded
         strsql += vbCrLf + ",@TO_WT ='0' "
         strsql += vbCrLf + ",@UROWID = " & flagUROWID & " "
         strsql += vbCrLf + ",@FLAG = " & flagupdate & " "
-        cmd = New OleDbCommand(strsql, cn, tran)
+        cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -267,7 +267,7 @@ Public Class frmDealerstudded
                         strsql += vbCrLf + ",@TO_WT ='0' "
                         strsql += vbCrLf + ",@UROWID = " & flagUROWID & " "
                         strsql += vbCrLf + ",@FLAG = " & flagupdate & " "
-                        cmd = New OleDbCommand(strsql, cn, tran)
+                        cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                     tran.Commit()
@@ -373,7 +373,7 @@ Public Class frmDealerstudded
             strsql += " INNER JOIN " & cnAdminDb & "..ITEMMAST AS I "
             strsql += " ON S.ITEMID = I.ITEMID "
             strsql += " WHERE I.ITEMNAME ='" & cmbobx_item_OWN.Text & "' "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dim dr As OleDbDataReader = cmd.ExecuteReader
             Dim dt As New DataTable
             dt.Load(dr)
@@ -400,7 +400,7 @@ Public Class frmDealerstudded
             strsql += " INNER JOIN " & cnAdminDb & "..ITEMMAST AS I "
             strsql += " ON S.ITEMID = I.ITEMID "
             strsql += " WHERE I.ITEMNAME ='" & cmbobx_stn_OWN.Text & "' "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dim dr As OleDbDataReader = cmd.ExecuteReader
             Dim dt As New DataTable
             dt.Load(dr)
@@ -471,7 +471,7 @@ Public Class frmDealerstudded
     Private Sub txtbx_itemid_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtbx_itemid.KeyPress
         If e.KeyChar = Chr(Keys.Enter) Then
             strsql = "SELECT ITEMNAME,ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID= '" & txtbx_itemid.Text & "' "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dim dr As OleDbDataReader = cmd.ExecuteReader
             Dim dt As New DataTable
             dt.Load(dr)
@@ -516,7 +516,7 @@ Public Class frmDealerstudded
     Private Sub txtbx_stoneid_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtbx_stoneid.KeyPress
         If e.KeyChar = Chr(Keys.Enter) Then
             strsql = "SELECT ITEMNAME,ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE  DIASTONE IN ('D','S') AND ITEMID = '" & txtbx_stoneid.Text & "' ORDER BY ITEMID "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dim dr As OleDbDataReader = cmd.ExecuteReader
             Dim dt As New DataTable
             dt.Load(dr)

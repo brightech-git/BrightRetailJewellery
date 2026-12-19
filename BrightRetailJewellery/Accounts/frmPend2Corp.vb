@@ -58,7 +58,7 @@ Public Class frmPend2Corp
         strSql += " ,CAST(NULL AS DECIMAL(15,2))STNAMT"
         strSql += " ,CAST(NULL AS DECIMAL(15,2))AMOUNT WHERE 1<>1"
         dtGridView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGridView.Columns.Add("CHECK", GetType(Boolean))
         dtGridView.Columns.Add("TRANTYPE", GetType(String))
         da.Fill(dtGridView)
@@ -340,7 +340,7 @@ Public Class frmPend2Corp
         strSql += " SELECT CATNAME,CATCODE,2 RESULT FROM " & cnAdminDb & "..CATEGORY "
         strSql += " ORDER BY RESULT,CATNAME"
         dtCategory = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCategory)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCategory, dtCategory, "CATNAME", , "ALL")
         If PENDTRF_MI = "Y" Then
@@ -436,7 +436,7 @@ Public Class frmPend2Corp
 
         strSql = " SELECT ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY ITEMCTRNAME"
         Dim dtcounter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         listCounter.Clear()
         For Each dr As DataRow In dtcounter.Rows
@@ -456,7 +456,7 @@ Public Class frmPend2Corp
 
         strSql = " SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE STOCKTYPE ='N' ORDER BY ITEMNAME"
         Dim dtitem As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         listItem.Clear()
         For Each dr As DataRow In dtitem.Rows
@@ -1018,10 +1018,10 @@ Public Class frmPend2Corp
             strSql += vbCrLf + ")X "
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP" & systemId & "PENDTRANS SET AMOUNT=(RATE*GRSWT) WHERE TRANTYPE NOT IN('PU','SR','RPU')"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         flag = False
         If ChkWithMisc.Checked Or ChKSAL.Checked Then
@@ -1273,7 +1273,7 @@ Public Class frmPend2Corp
                 End If
             End If
             strSql += vbCrLf + " )X GROUP BY SNO,BATCHNO,TRANDATE,ORNCATCODE,CATCODE,TRANNO,TRANTYPE,STNRATE,STNAMT,TYPE,COLHEAD,METALID,STNITEMID"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             flag = False
         End If
@@ -1514,17 +1514,17 @@ Public Class frmPend2Corp
                 End If
             End If
             strSql += vbCrLf + " )X GROUP BY SNO,BATCHNO,TRANDATE,CATCODE,ORNCATCODE,TRANNO,TRANTYPE,STNRATE,STNAMT,TYPE,COLHEAD,METALID,STNITEMID"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
         strSql = " UPDATE A SET STNAMT=(SELECT SUM(ISNULL(STNAMT,0)) FROM TEMPTABLEDB..TEMP" & systemId & "PENDTRANS WHERE SNO=A.SNO AND COLHEAD<>'A')"
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "PENDTRANS A WHERE COLHEAD='A' "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " UPDATE A SET AMOUNT=AMOUNT+ISNULL(STNAMT,0)"
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "PENDTRANS A WHERE COLHEAD='A' AND TRANTYPE NOT IN('PU','SR','MI','RPU')"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         If ChkWithMisc.Checked Or ChKSAL.Checked Or ChkSr.Checked Or Chkpurchase.Checked Then
@@ -1569,7 +1569,7 @@ Public Class frmPend2Corp
 
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -1716,7 +1716,7 @@ Public Class frmPend2Corp
             strSql += vbCrLf + " )X"
             strSql += vbCrLf + " ORDER BY TRANDATE DESC,TRANTYPE,TRANNO,COLHEAD"
             dtGridExcel = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridExcel)
             dgvexcel1.SelectionMode = DataGridViewSelectionMode.RowHeaderSelect
             dgvexcel1.DataSource = dtGridExcel
@@ -1988,7 +1988,7 @@ GenerateNewBillNo:
             End If
             strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
             strSql += " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GenerateNewBillNo
             End If
@@ -2106,7 +2106,7 @@ GenerateNewBillNo:
                             End If
                             strSql += " )"
                             If CENTR_DB_BR Then
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             Else
                                 ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId)
@@ -2154,7 +2154,7 @@ GenerateNewBillNo:
                         End If
                         strSql += " )"
                         If CENTR_DB_BR Then
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPT", False)
@@ -2208,7 +2208,7 @@ GenerateNewBillNo:
                                 strSql += " ,'" & Format(Val(0), "0.00") & "'"   'TAX
                                 strSql += " )"
                                 If CENTR_DB_BR Then
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TISSUE", False)
@@ -2247,7 +2247,7 @@ GenerateNewBillNo:
                                 strSql += " ,'" & Format(Val(0), "0.00") & "'"   'TAX
                                 strSql += " )"
                                 If CENTR_DB_BR Then
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPT", False)
@@ -2284,7 +2284,7 @@ GenerateNewBillNo:
                                 strSql += " ,'" & VERSION & "'" 'APPVER
                                 strSql += " )"
                                 If CENTR_DB_BR Then
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId)
@@ -2314,7 +2314,7 @@ GenerateNewBillNo:
                             strSql += " ,'" & VERSION & "'" 'APPVER
                             strSql += " )"
                             If CENTR_DB_BR Then
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             Else
                                 ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPTSTONE", False)
@@ -2361,7 +2361,7 @@ GenerateNewBillNo:
                                     strSql += " ,'" & VERSION & "'" 'APPVER
                                     strSql += " )"
                                     If CENTR_DB_BR Then
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TISSSTONE", False)
@@ -2391,7 +2391,7 @@ GenerateNewBillNo:
                                     strSql += " ,'" & VERSION & "'" 'APPVER
                                     strSql += " )"
                                     If CENTR_DB_BR Then
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPTSTONE", False)
@@ -2428,7 +2428,7 @@ GenerateNewBillNo:
                                 strSql += " ,'" & VERSION & "'" 'APPVER
                                 strSql += " )"
                                 If CENTR_DB_BR Then
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId)
@@ -2458,7 +2458,7 @@ GenerateNewBillNo:
                             strSql += " ,'" & VERSION & "'" 'APPVER
                             strSql += " )"
                             If CENTR_DB_BR Then
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             Else
                                 ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPTSTONE", False)
@@ -2505,7 +2505,7 @@ GenerateNewBillNo:
                                     strSql += " ,'" & VERSION & "'" 'APPVER
                                     strSql += " )"
                                     If CENTR_DB_BR Then
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TISSSTONE", False)
@@ -2535,7 +2535,7 @@ GenerateNewBillNo:
                                     strSql += " ,'" & VERSION & "'" 'APPVER
                                     strSql += " )"
                                     If CENTR_DB_BR Then
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPTSTONE", False)
@@ -2572,7 +2572,7 @@ GenerateNewBillNo:
                                 strSql += " ,'" & VERSION & "'" 'APPVER
                                 strSql += " )"
                                 If CENTR_DB_BR Then
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId)
@@ -2602,7 +2602,7 @@ GenerateNewBillNo:
                             strSql += " ,'" & VERSION & "'" 'APPVER
                             strSql += " )"
                             If CENTR_DB_BR Then
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             Else
                                 ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPTSTONE", False)
@@ -2649,7 +2649,7 @@ GenerateNewBillNo:
                                     strSql += " ,'" & VERSION & "'" 'APPVER
                                     strSql += " )"
                                     If CENTR_DB_BR Then
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TISSSTONE", False)
@@ -2679,7 +2679,7 @@ GenerateNewBillNo:
                                     strSql += " ,'" & VERSION & "'" 'APPVER
                                     strSql += " )"
                                     If CENTR_DB_BR Then
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, costId, , , "TRECEIPTSTONE", False)
@@ -3455,7 +3455,7 @@ GenerateNewBillNo:
             strSql += " SELECT CATNAME,CATCODE,2 RESULT FROM " & cnAdminDb & "..CATEGORY WHERE METALID in (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN  ('" & CmbMetal_MAN.Text.ToString & "'))"
             strSql += " ORDER BY RESULT,CATNAME"
             dtCategory = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCategory)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCategory, dtCategory, "CATNAME", , "ALL")
         Else
@@ -3466,7 +3466,7 @@ GenerateNewBillNo:
             strSql += " SELECT CATNAME,CATCODE,2 RESULT FROM " & cnAdminDb & "..CATEGORY "
             strSql += " ORDER BY RESULT,CATNAME"
             dtCategory = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCategory)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCategory, dtCategory, "CATNAME", , "ALL")
         End If

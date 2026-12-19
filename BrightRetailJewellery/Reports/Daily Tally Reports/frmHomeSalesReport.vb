@@ -45,7 +45,7 @@ Public Class frmHomeSalesReport
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -55,7 +55,7 @@ Public Class frmHomeSalesReport
         strSql += vbCrLf + " SELECT ITEMNAME,CONVERT(VARCHAR,ITEMID),2 RESULT FROM " & cnAdminDb & "..ITEMMAST "
         strSql += vbCrLf + " ORDER BY RESULT,ITEMNAME"
         Dim dtitemname As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitemname)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbitemname, dtitemname, "ITEMNAME", , "ALL")
 
@@ -65,7 +65,7 @@ Public Class frmHomeSalesReport
         strSql += vbCrLf + " SELECT CASHNAME,CONVERT(VARCHAR,CASHID),2 RESULT FROM " & cnAdminDb & "..CASHCOUNTER "
         strSql += vbCrLf + " ORDER BY RESULT,CASHNAME"
         Dim dtcounterName As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounterName)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCounterName, dtcounterName, "CASHNAME", , "ALL")
 
@@ -73,7 +73,7 @@ Public Class frmHomeSalesReport
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT NODEID,CONVERT(VARCHAR,NODEID),2 RESULT FROM " & cnAdminDb & "..CASHCOUNTER "
         Dim dtNODEID As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtNODEID)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbNodeId, dtNODEID, "NODEID", , "ALL")
         LoadCompany(chkLstCompany)
@@ -156,7 +156,7 @@ Public Class frmHomeSalesReport
             strSql += vbcrlf + " ,CONVERT(NUMERIC(15,4),NULL) as DIAWT,i.amount AS AMOUNT,i.flag AS FLAG"
             strSql += vbcrlf + " ,1 result,I.TRANDATE,I.TRANNO,'' SNO"
             strSql += vbcrlf + " from " & cnStockDb & "..issue as i where 1<>1 "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridHeader)
             gridFlag.DataSource = dtGridHeader
             lblTitle.Height = gridFlag.ColumnHeadersHeight
@@ -208,7 +208,7 @@ Public Class frmHomeSalesReport
             strSql += vbCrLf + " ,@CASHID = '" & selectedCashid & "'"
             strSql += vbCrLf + " ,@SYSTEM = '" & selectedSystemId & "'"
             strSql += vbCrLf + " ,@APPROVAL = '" & IIf(chkWithApproval.Checked, "Y", "N") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "COUNTERREPORT SET PCS = NULL WHERE PCS = 0"
@@ -217,7 +217,7 @@ Public Class frmHomeSalesReport
             strSql += vbcrlf + "UPDATE TEMPTABLEDB..TEMP" & systemId & "COUNTERREPORT SET NETWT = NULL WHERE NETWT = 0"
             strSql += vbcrlf + "UPDATE TEMPTABLEDB..TEMP" & systemId & "COUNTERREPORT SET AMOUNT = NULL WHERE AMOUNT = 0"
             strSql += vbcrlf + "UPDATE TEMPTABLEDB..TEMP" & systemId & "COUNTERREPORT SET DIAWT = NULL WHERE DIAWT = 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -232,7 +232,7 @@ Public Class frmHomeSalesReport
             Else
                 strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "COUNTERREPORT WHERE RESULT<>'4' ORDER BY ITEMNAME,RESULT,FLAG,TRANDATE,TRANNO"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtFlag)
             If dtFlag.Rows.Count < 1 Then
                 funcNew()
@@ -528,7 +528,7 @@ Public Class frmHomeSalesReport
         Dim dtIssInfo As New DataTable
         strSql = " SELECT SNO,COSTID,TRANDATE,BATCHNO,TRANNO,FLAG,PCS,GRSWT,NETWT,TRANTYPE,COMPANYID,ITEMID,TAGNO,SUBITEMID,ITEMCTRID,TAGDESIGNER,ITEMTYPEID"
         strSql += vbCrLf + " FROM " & cnStockDb & "..ISSUE WHERE SNO = '" & gridFlag.CurrentRow.Cells("SNO").Value.ToString & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtIssInfo)
         If Not dtIssInfo.Rows.Count > 0 Then
             MsgBox("Invalid Issue Info", MsgBoxStyle.Information)
@@ -572,7 +572,7 @@ Public Class frmHomeSalesReport
         strSql += vbcrlf + " WHERE ITEMID = " & Val(RoIss.Item("ITEMID").ToString) & ""
         strSql += vbcrlf + " AND TAGNO = '" & SelectedRow.Item("TAGNO").ToString & "'"
         Dim DtTagInfo As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTagInfo)
         Dim RoTag As DataRow = DtTagInfo.Rows(0)
         If MINUSB4PLUS = False Then
@@ -667,7 +667,7 @@ Public Class frmHomeSalesReport
         End If
         strSql += vbCrLf + " ORDER BY RESULT,ITEMNAME"
         Dim dtitemname As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitemname)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbitemname, dtitemname, "ITEMNAME", , "ALL")
     End Sub

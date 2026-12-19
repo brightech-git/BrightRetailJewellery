@@ -45,7 +45,7 @@ Public Class frmMeltingDetailReport
         strSql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -54,7 +54,7 @@ Public Class frmMeltingDetailReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -64,7 +64,7 @@ Public Class frmMeltingDetailReport
 
         strSql += " ORDER BY RESULT,ACNAME"
         dtAcName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcName)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcName, dtAcName, "ACNAME", , "ALL")
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentre.Enabled = False
@@ -119,7 +119,7 @@ Public Class frmMeltingDetailReport
         strSql += vbCrLf + ",@TOTRANDATE = '" & IIf(chkPurchase.Checked, dtpTranDateTo.Value.ToString("yyyy-MM-dd"), "") & "'"
         strSql += vbCrLf + ",@TRANTYPE = '" & StrTrantype.ToString & "'"
         strSql += vbCrLf + ",@GROUPBY = '" & IIf(chkGroupByCatname.Checked, "Y", "N") & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         DS = New DataSet()
         DT = New DataTable()
         da.Fill(DS)
@@ -323,7 +323,7 @@ Public Class frmMeltingDetailReport
         strSql = " SELECT 'BAGNO~BAG_GRSWT'PARTICULARS,'MI_TRANNO~MI_TRANDATE~MI_ACNAME~MI_GRSWT'MELTINGISSUE,'MR_TRANNO~MR_TRANDATE~MR_RECDWT~MR_MELTLOSS~MR_TOUCH~MR_SAMPLEWT~MR_SCRAPWT~MR_NETWT~MR_PUREWT~MR_RATE~MR_CHARGE'MELTINGRECEIPT,'PI_ACNAME~PI_TRANNO~PI_TRANDATE~PI_GRSWT'PURIFICATIONISSUE,'PR_TRANNO~PR_TRANDATE~PR_GRSWT~PR_PUREWT~PR_PURITY 'PURIFICATIONRECEIPT where 1<>1" ','SCROLL'SCROLL
 
         Dim dtHead As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         Return dtHead
     End Function

@@ -42,7 +42,7 @@ Public Class frmMIMRAcNameChange
     Public Sub LoadAcname()
         strsql = strLoadAcname()
         dtAcnameOld = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtAcnameOld)
         If dtAcnameOld.Rows.Count > 0 Then
             cmbOldAcName.DataSource = Nothing
@@ -55,7 +55,7 @@ Public Class frmMIMRAcNameChange
 
         strsql = strLoadAcname()
         dtAcnameNew = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtAcnameNew)
         If dtAcnameNew.Rows.Count > 0 Then
             cmbNewAcName.DataSource = Nothing

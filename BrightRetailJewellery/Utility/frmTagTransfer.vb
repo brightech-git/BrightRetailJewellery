@@ -245,7 +245,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         strSql += vbCrLf + " ORDER BY RESULT,METALNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         cmbMetal.Items.Clear()
         BrighttechPack.GlobalMethods.FillCombo(cmbMetal, dtMetal, "METALNAME", , "ALL")
@@ -261,7 +261,7 @@ Public Class frmTagTransfer
         strSql = vbCrLf + " SELECT 'ALL' COUNTERNAME,'ALL' COUNTERID,1 RESULT"
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT ITEMCTRNAME as COUNTERNAME,CONVERT(VARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY RESULT,COUNTERNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         cmbCounter_OWN.Items.Clear()
         BrighttechPack.GlobalMethods.FillCombo(cmbCounter_OWN, dtCounter, "COUNTERNAME", , "ALL")
@@ -283,7 +283,7 @@ Public Class frmTagTransfer
 
         strSql = " SELECT * FROM " & cnAdminDb & "..CATEGORY "
         Dim daCat As New OleDbDataAdapter()
-        daCat = New OleDbDataAdapter(strSql, cn)
+        daCat = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtCatMast = New DataTable
         daCat.Fill(dtCatMast)
 
@@ -474,7 +474,7 @@ Public Class frmTagTransfer
 
     Private Sub CreateInsertGenrator()
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'InsertGenerator')>0 DROP PROC InsertGenerator"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = "  create PROC InsertGenerator    "
         strSql += "  (@tableName varchar(100)) as    "
@@ -556,7 +556,7 @@ Public Class frmTagTransfer
         strSql += "  exec sp_executesql @query --load and run the built query    "
         strSql += "  CLOSE cursCol    "
         strSql += "  DEALLOCATE cursCol    "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -567,7 +567,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         ': cmd.CommandTimeout = 1000 : 
         cmd.ExecuteNonQuery()
 
@@ -818,7 +818,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " GROUP BY IM.CATCODE,T.ITEMID,T.COMPANYID,IM.METALID,CA.PURITYID,T.STKTYPE"
         strSql += vbCrLf + " ) AX"
         cmd = New OleDbCommand(strSql, XCnAdmin, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'strSql = vbCrLf + " SELECT CONVERT(VARCHAR(15),NULL)AS SNO"
@@ -849,7 +849,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS"
         strSql += vbCrLf + " GROUP BY CATCODE,ITEMID,COMPANYID,METALID,ACCODE,COSTID,STKTYPE"
         cmd = New OleDbCommand(strSql, XCnAdmin, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -863,7 +863,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " ,@UPD_DBNAME = 'TEMPTABLEDB'"
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_NEW'"
         cmd = New OleDbCommand(strSql, XCnAdmin, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT AXX.*"
@@ -987,18 +987,18 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " ,@UPD_DBNAME = 'TEMPTABLEDB'"
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_STONE'"
         cmd = New OleDbCommand(strSql, XCnAdmin, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim DtTag As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTag)
 
         Dim DtTagStone As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTagStone)
 
@@ -1006,7 +1006,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         ': cmd.CommandTimeout = 1000 : 
         cmd.ExecuteNonQuery()
 
@@ -1238,7 +1238,7 @@ Public Class frmTagTransfer
         strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         ': cmd.CommandTimeout = 1000 : 
         cmd.ExecuteNonQuery()
 
@@ -1316,7 +1316,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " WHERE IM.BOOKSTOCK NOT IN ('W','N') AND T.SNO IN (select TAGSNO FROM TRANS_STATUS WHERE STOCKMODE = 'N' AND STATUS ='U' AND MOVETYPE = 'O')"
         strSql += vbCrLf + " GROUP BY IM.CATCODE,T.COMPANYID,IM.METALID,CA.PURITYID,T.SUBITEMID,T.ITEMID,T.RATE"
         strSql += vbCrLf + " ) AX"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT IDENTITY(INT,1,1)AS KEYNO,CONVERT(VARCHAR(15),NULL)AS SNO"
@@ -1326,7 +1326,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " ,ACCODE,METALID,53 ORDSTATE_ID,SUBITEMID,TAGNO"
         strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS"
         strSql += vbCrLf + " GROUP BY CATCODE,ITEMID,COMPANYID,METALID,ACCODE,COSTID,SUBITEMID,TAGNO,RATE"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -1339,7 +1339,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSUE'"
         strSql += vbCrLf + " ,@UPD_DBNAME = 'TEMPTABLEDB'"
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_NEW'"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT AXX.*"
@@ -1402,18 +1402,18 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSSTONE'"
         strSql += vbCrLf + " ,@UPD_DBNAME = 'TEMPTABLEDB'"
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_STONE'"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim DtTag As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTag)
 
         Dim DtTagStone As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTagStone)
 
@@ -1421,7 +1421,7 @@ Public Class frmTagTransfer
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         ': cmd.CommandTimeout = 1000 : 
         cmd.ExecuteNonQuery()
 
@@ -1654,7 +1654,7 @@ GETNSNO:
         ''TAGNO INTO SOFTCONTROL
         strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
         strSql += vbCrLf + " WHERE CTLID = 'PERSONALINFOCODE' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran1)
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If cmd.ExecuteNonQuery() = 0 Then
             GoTo GETNSNO
         End If
@@ -2163,7 +2163,7 @@ GETNSNO:
             strSql += vbCrLf + $"join {cnAdminDb}..costcentre on cte.COSTID = COSTCENTRE.COSTID"
             strSql += vbCrLf + $"group by cte.COSTID,costcentre.COSTNAME"
             strSql += vbCrLf + $"order by TAGCOUNT desc"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 strSql = $"Stock exceeding the threshold from the last {stkdwnlddays} days has not been downloaded yet."
@@ -2245,7 +2245,7 @@ GETNSNO:
             tran = XCnAdmin.BeginTransaction
             strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             strSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Dim NEWBILLNO As Integer
             Dim billcontrolid As String = ""
@@ -2286,7 +2286,7 @@ GenerateNewBillNo:
                 strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
                 strSql += " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
                 If strBCostid <> Nothing Then strSql += " AND ISNULL(COSTID,'') ='" & strBCostid & "'"
-                cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If cmd.ExecuteNonQuery() = 0 Then
                     If strBCostid <> Nothing Then If tran IsNot Nothing Then tran.Rollback() : tran = Nothing : MsgBox("No bill control for this cost id " & strBCostid) : Exit Sub
                     GoTo GenerateNewBillNo
@@ -2308,7 +2308,7 @@ GenerateNewBillNoX:
                 End If
                 strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TransistNo.ToString & "'"
                 strSql += " WHERE CTLID ='" & billcontrolidX & "' AND COMPANYID = '" & strCompanyId & "'"
-                cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If cmd.ExecuteNonQuery() = 0 Then
                     GoTo GenerateNewBillNoX
                 End If
@@ -2324,7 +2324,7 @@ SAGenerateNewBillNo:
                 strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
                 strSql += " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
                 If strBCostid <> Nothing Then strSql += " AND ISNULL(COSTID,'') ='" & strBCostid & "'"
-                cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
 
                 strSql += vbCrLf + " SELECT TOP 1 SNO FROM " & cnStockDb & "..ISSUE WHERE TRANTYPE = 'SA' AND COSTID = '" & cnCostId & "' AND TRANNO = " & NEWBILLNO
                 If BrighttechPack.GlobalMethods.GetSqlValue(XCnAdmin, strSql,, "-1", tran) <> "-1" Then
@@ -2394,12 +2394,12 @@ SAGenerateNewBillNo:
                                             mamount = mamount + Stnamount + Diaamount
                                             mamount = CalcRoundoffAmt(mamount, "H")
                                             strSql = " UPDATE " & cnAdminDb & "..ITEMNONTAG SET POSTED ='T',TRFVALUE= " & mamount & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             If (AUTOBOOKVALUEENABLE = "Y" Or STKTRAN_StoreAmt) And mamount <> 0 Then
                                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUED_PER / 100) & ") FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUET_PER / 100) & ") FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             End If
                                         ElseIf _isFrachisee Then
                                             ''Dim mitemrow As DataRow = GetSqlRow("SELECT CATCODE,METALID,CALTYPE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID= " & xitemid & "", XCnAdmin, tran)
@@ -2430,12 +2430,12 @@ SAGenerateNewBillNo:
                                             mamount = mamount + Stnamount + Diaamount
                                             mamount = CalcRoundoffAmt(mamount, "H")
                                             strSql = " UPDATE " & cnAdminDb & "..ITEMNONTAG SET POSTED ='T',TRFVALUE= " & mamount & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             If mamount <> 0 Then
                                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             End If
                                         End If
                                         'Dim Sno As String = GetNewSno(TranSnoType.ITEMNONTAGCODE, tran, "GET_ADMINSNO_TRAN")
@@ -2451,7 +2451,7 @@ SAGenerateNewBillNo:
                                         InsertIntoNonTag(frmCostId, toCostId, xitemid, xsubitemid, Val(ro.Item("DESIGNERID").ToString), mpcs, mGwt, mNwt, RefNo, NEWBILLNO, ro.Item("TAGNO").ToString, xitemctrid, mamount, Sno, ro.Item("SNO").ToString, ro)
 
                                         strSql = "INSERT INTO TRANS_STATUS (STOCKMODE,TAGSNO,STATUS,MOVETYPE) SELECT 'N','" & Sno.ToString & "','U','O'"
-                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         If ro.Item("SNO").ToString = "" Then Continue For
@@ -2564,7 +2564,7 @@ SAGenerateNewBillNo:
                                                 Dim _qry As String = ""
                                                 _qry = " SELECT (SELECT TOP 1 CGROUPID FROM " & cnAdminDb & "..CATEGORY WHERE CATCODE =I.CATCODE)CGROUPID,* FROM " & cnAdminDb & "..ITEMTAGSTONE A "
                                                 _qry += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST I ON I.ITEMID = A.STNITEMID WHERE A.TAGSNO = '" & ro.Item("SNO") & "'"
-                                                cmd = New OleDbCommand(_qry, XCnAdmin, tran)
+                                                cmd = New OleDbCommand(_qry, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                                 da = New OleDbDataAdapter(cmd)
                                                 _dttempstone = New DataTable
                                                 da.Fill(_dttempstone)
@@ -2576,7 +2576,7 @@ SAGenerateNewBillNo:
                                                         If _row("METALID").ToString = "T" Then
                                                             If Val(FRANCHISEE_VALUEARY(3).ToString) <> 0 Then _tempstone = (Val(_row("STNAMT").ToString) * (Val(FRANCHISEE_VALUEARY(3).ToString) / 100))
                                                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET TRFVALUE= " & _tempstone & " WHERE SNO ='" & _row.Item("SNO").ToString & "'"
-                                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                                             Stnamount += _tempstone
                                                         End If
                                                         If _row("METALID").ToString = "D" Then
@@ -2608,7 +2608,7 @@ SAGenerateNewBillNo:
                                                                 _tempstone = Val(_row("STNAMT").ToString)
                                                             End If
                                                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET TRFVALUE= " & _tempstone & " WHERE SNO ='" & _row.Item("SNO").ToString & "'"
-                                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                                             Diaamount += _tempstone
                                                         End If
                                                     Next
@@ -2616,7 +2616,7 @@ SAGenerateNewBillNo:
                                                 mamount = mamount + Stnamount + Diaamount
                                                 mamount = CalcRoundoffAmt(mamount, "H")
                                                 strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRFVALUE= " & mamount & ",RATE=" & mxrate & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             Else
                                                 If ro.Item("SALEMODE").ToString = "W" Or ro.Item("SALEMODE").ToString = "B" Then
                                                     Dim objWmc As New CLS_MAXMINVALUES("I", Val(ro.Item("GRSWT").ToString), xitemid, xsubitemid, toCostId)
@@ -2638,11 +2638,11 @@ SAGenerateNewBillNo:
                                                 mamount = mamount + Stnamount + Diaamount
                                                 mamount = CalcRoundoffAmt(mamount, "H")
                                                 strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRFVALUE= " & mamount & ",RATE=" & mxrate & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                                 strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                                 strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             End If
                                         End If
 
@@ -2650,17 +2650,17 @@ SAGenerateNewBillNo:
                                             xitemid = Val(BrighttechPack.GlobalMethods.GetSqlValue(XCnAdmin, "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & ro.Item("Item").ToString & "'", , , tran).ToString)
                                             xsubitemid = Val(BrighttechPack.GlobalMethods.GetSqlValue(XCnAdmin, "SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & ro.Item("SubItem").ToString & "' AND ITEMID = " & xitemid, , , tran).ToString)
                                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET SUBITEMID= " & xsubitemid & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                         End If
                                         strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRANSFERDATE= '" & BillDate.ToString & "' WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                         If (AUTOBOOKVALUEENABLE = "Y" Or STKTRAN_StoreAmt) And mamount <> 0 Then
                                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRFVALUE= " & mamount & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUED_PER / 100) & ") FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUET_PER / 100) & ") FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                         End If
 
                                         If Not Isbulkupdate Then
@@ -2679,7 +2679,7 @@ SAGenerateNewBillNo:
                                             End If
                                             TransSno += "'" & ro.Item("SNO").ToString & "',"
                                             strSql = "INSERT INTO TRANS_STATUS (STOCKMODE,TAGSNO,STATUS,MOVETYPE) SELECT 'T','" & ro.Item("Sno").ToString & "','U','O'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                             cmd.ExecuteNonQuery()
 
                                         End If
@@ -2692,7 +2692,7 @@ SAGenerateNewBillNo:
                                                     strSql += " )"
                                                     strSql += " VALUES"
                                                     strSql += " ('" & cnCostId & "','" & toCostId & "',?,?,'PICPATH')"
-                                                    cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                                                    cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                                     Dim fileStr As New IO.FileStream(defalutDestination & ro.Item("PCTFILE").ToString, IO.FileMode.Open, IO.FileAccess.Read)
                                                     Dim reader As New IO.BinaryReader(fileStr)
                                                     Dim result As Byte() = reader.ReadBytes(CType(fileStr.Length, Integer))
@@ -2709,12 +2709,12 @@ SAGenerateNewBillNo:
                                         strSql = "INSERT INTO " & cnStockDb & "..TRANSIT_AUDIT"
                                         strSql += " (COSTID,REFNO,FROMID,TOID,TRANDATE,TAGSNO,ISSREC,STOCKTYPE)"
                                         strSql += " SELECT '" & cnCostId & "','" & RefNo & "','" & cnCostId & "','" & toCostId & "','" & BillDate.ToString("yyyy-MM-dd") & "','" & ro.Item("SNO").ToString & "','I','T'"
-                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
 
                                         strSql = " EXEC " & cnAdminDb & "..SP_CCTRANSFER "
                                         strSql += vbCrLf + " @TAGSNO = '" & ro.Item("SNO").ToString & "',@COSTID = '" & cnCostId & "',@ISSDATE = '" & BillDate.ToString("yyyy-MM-dd") & "',@ISSTIME=NULL,@VERSION='" & GlobalVariables.VERSION & "',@USERID = " & GlobalVariables.userId & ",@TRFNO='" & RefNo & "',@FLAG='I'"
-                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     End If
                                 End If
@@ -2764,12 +2764,12 @@ SAGenerateNewBillNo:
                             mamount = mamount + Stnamount + Diaamount
                             mamount = CalcRoundoffAmt(mamount, "H")
                             strSql = " UPDATE " & cnAdminDb & "..ITEMNONTAG SET POSTED ='T',TRFVALUE= " & mamount & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                             If (AUTOBOOKVALUEENABLE = "Y" Or STKTRAN_StoreAmt) And mamount <> 0 Then
                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUED_PER / 100) & ") FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUET_PER / 100) & ") FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                             End If
                         ElseIf _isFrachisee Then
                             ''Dim mitemrow As DataRow = GetSqlRow("SELECT CATCODE,METALID,CALTYPE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID= " & xitemid & "", XCnAdmin, tran)
@@ -2800,12 +2800,12 @@ SAGenerateNewBillNo:
                             mamount = mamount + Stnamount + Diaamount
                             mamount = CalcRoundoffAmt(mamount, "H")
                             strSql = " UPDATE " & cnAdminDb & "..ITEMNONTAG SET POSTED ='T',TRFVALUE= " & mamount & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                             If mamount <> 0 Then
                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                 strSql = " UPDATE A SET A.TRFVALUE = A.TRFVALUE+ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMNONTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                             End If
                         End If
                         'Dim Sno As String = GetNewSno(TranSnoType.ITEMNONTAGCODE, tran, "GET_ADMINSNO_TRAN")
@@ -2821,7 +2821,7 @@ SAGenerateNewBillNo:
                         InsertIntoNonTag(frmCostId, toCostId, xitemid, xsubitemid, Val(ro.Item("DESIGNERID").ToString), mpcs, mGwt, mNwt, RefNo, NEWBILLNO, ro.Item("TAGNO").ToString, xitemctrid, mamount, Sno, ro.Item("SNO").ToString, ro)
 
                         strSql = "INSERT INTO TRANS_STATUS (STOCKMODE,TAGSNO,STATUS,MOVETYPE) SELECT 'N','" & Sno.ToString & "','U','O'"
-                        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Else
 
@@ -2935,7 +2935,7 @@ SAGenerateNewBillNo:
                                 Dim _qry As String = ""
                                 _qry = " SELECT (SELECT TOP 1 CGROUPID FROM " & cnAdminDb & "..CATEGORY WHERE CATCODE =I.CATCODE)CGROUPID,* FROM " & cnAdminDb & "..ITEMTAGSTONE A "
                                 _qry += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST I ON I.ITEMID = A.STNITEMID WHERE A.TAGSNO = '" & ro.Item("SNO") & "'"
-                                cmd = New OleDbCommand(_qry, XCnAdmin, tran)
+                                cmd = New OleDbCommand(_qry, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 da = New OleDbDataAdapter(cmd)
                                 _dttempstone = New DataTable
                                 da.Fill(_dttempstone)
@@ -2947,7 +2947,7 @@ SAGenerateNewBillNo:
                                         If _row("METALID").ToString = "T" Then
                                             If Val(FRANCHISEE_VALUEARY(3).ToString) <> 0 Then _tempstone = (Val(_row("STNAMT").ToString) * (Val(FRANCHISEE_VALUEARY(3).ToString) / 100))
                                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET TRFVALUE= " & _tempstone & " WHERE SNO ='" & _row.Item("SNO").ToString & "'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             Stnamount += _tempstone
                                         End If
                                         If _row("METALID").ToString = "D" Then
@@ -2979,7 +2979,7 @@ SAGenerateNewBillNo:
                                                 _tempstone = Val(_row("STNAMT").ToString)
                                             End If
                                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET TRFVALUE= " & _tempstone & " WHERE SNO ='" & _row.Item("SNO").ToString & "'"
-                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                             Diaamount += _tempstone
                                         End If
                                     Next
@@ -2987,7 +2987,7 @@ SAGenerateNewBillNo:
                                 mamount = mamount + Stnamount + Diaamount
                                 mamount = CalcRoundoffAmt(mamount, "H")
                                 strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRFVALUE= " & mamount & ",RATE=" & mxrate & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                             Else
                                 If ro.Item("SALEMODE").ToString = "W" Or ro.Item("SALEMODE").ToString = "B" Then
@@ -3010,11 +3010,11 @@ SAGenerateNewBillNo:
                                 mamount = mamount + Stnamount + Diaamount
                                 mamount = CalcRoundoffAmt(mamount, "H")
                                 strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRFVALUE= " & mamount & ",RATE=" & mxrate & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                 strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                 strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)  FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                             End If
                         End If
 
@@ -3022,18 +3022,18 @@ SAGenerateNewBillNo:
                             xitemid = Val(BrighttechPack.GlobalMethods.GetSqlValue(XCnAdmin, "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & ro.Item("Item").ToString & "'", , , tran).ToString)
                             xsubitemid = Val(BrighttechPack.GlobalMethods.GetSqlValue(XCnAdmin, "SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & ro.Item("SubItem").ToString & "' AND ITEMID = " & xitemid, , , tran).ToString)
                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET SUBITEMID= " & xsubitemid & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                         End If
 
                         strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRANSFERDATE= '" & BillDate.ToString & "' WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                         If (AUTOBOOKVALUEENABLE = "Y" Or STKTRAN_StoreAmt) And mamount <> 0 And _isFrachisee = False Then
                             strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TRFVALUE= " & mamount & " WHERE SNO ='" & ro.Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                             strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUED_PER / 100) & ") FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'D'"
-                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                             strSql = " UPDATE A SET A.TRFVALUE = ISNULL(A.STNAMT,0)+(ISNULL(A.STNAMT,0)*" & (AUTOBOOKVALUET_PER / 100) & ") FROM " & cnAdminDb & "..ITEMTAGSTONE A INNER JOIN " & cnAdminDb & "..ITEMMAST I ON A.STNITEMID = I.ITEMID WHERE A.TAGSNO ='" & ro.Item("SNO").ToString & "' AND I.METALID = 'T'"
-                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                         End If
 
                         If Not Isbulkupdate Then
@@ -3052,7 +3052,7 @@ SAGenerateNewBillNo:
                             End If
                             TransSno += "'" & ro.Item("SNO").ToString & "',"
                             strSql = "INSERT INTO TRANS_STATUS (STOCKMODE,TAGSNO,STATUS,MOVETYPE) SELECT 'T','" & ro.Item("Sno").ToString & "','U','O'"
-                            cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                         End If
@@ -3065,7 +3065,7 @@ SAGenerateNewBillNo:
                                     strSql += " )"
                                     strSql += " VALUES"
                                     strSql += " ('" & cnCostId & "','" & toCostId & "',?,?,'PICPATH')"
-                                    cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                                    cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     Dim fileStr As New IO.FileStream(defalutDestination & ro.Item("PCTFILE").ToString, IO.FileMode.Open, IO.FileAccess.Read)
                                     Dim reader As New IO.BinaryReader(fileStr)
                                     Dim result As Byte() = reader.ReadBytes(CType(fileStr.Length, Integer))
@@ -3082,12 +3082,12 @@ SAGenerateNewBillNo:
                         strSql = "INSERT INTO " & cnStockDb & "..TRANSIT_AUDIT"
                         strSql += " (COSTID,REFNO,FROMID,TOID,TRANDATE,TAGSNO,ISSREC,STOCKTYPE)"
                         strSql += " SELECT '" & cnCostId & "','" & RefNo & "','" & cnCostId & "','" & toCostId & "','" & BillDate.ToString("yyyy-MM-dd") & "','" & ro.Item("SNO").ToString & "','I','T'"
-                        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
 
                         strSql = " EXEC " & cnAdminDb & "..SP_CCTRANSFER "
                         strSql += vbCrLf + " @TAGSNO = '" & ro.Item("SNO").ToString & "',@COSTID = '" & cnCostId & "',@ISSDATE = '" & BillDate.ToString("yyyy-MM-dd") & "',@ISSTIME=NULL,@VERSION='" & GlobalVariables.VERSION & "',@USERID = " & GlobalVariables.userId & ",@TRFNO='" & RefNo & "',@FLAG='I'"
-                        cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+                        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                 Next
@@ -3106,10 +3106,10 @@ SAGenerateNewBillNo:
 
             strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET REFNO = '" & RefNo & "',REFDATE = '" & BillDate.ToString("yyyy-MM-dd") & "'"
             strSql += " WHERE SNO IN (select TAGSNO FROM TRANS_STATUS WHERE STOCKMODE = 'T' AND STATUS ='U' AND MOVETYPE = 'O')"
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             strSql = " UPDATE " & cnAdminDb & "..ITEMNONTAG SET REFNO = '" & RefNo & "',REFDATE = '" & BillDate.ToString("yyyy-MM-dd") & "'"
             strSql += " WHERE SNO IN (select TAGSNO FROM TRANS_STATUS WHERE STOCKMODE = 'N' AND STATUS ='U' AND MOVETYPE = 'O')"
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             InsertExemptiondetails(RefNo, tran)
             If _isFrachisee Then
                 CreateSalesInvoice(toCostId, RefNo, BillDate, NEWBILLNO, TransistNo, frmCostId, Toaccountid)
@@ -3118,7 +3118,7 @@ SAGenerateNewBillNo:
             End If
             GenerateSkuFile(XCnAdmin, tran, "", "", RefNo)
             strSql = " DELETE " & XSyncdb & "..TRANS_STATUS WHERE STATUS = 'U'  AND MOVETYPE = 'O'"
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran)
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             tran.Commit()
             tran = Nothing
@@ -3267,7 +3267,7 @@ SAGenerateNewBillNo:
         strSql += " ," & trfvalue  'TRFVALUE
         strSql += " ,'" & Oldsno & "'" 'RECSNO
         strSql += " )"
-        cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO " & cnAdminDb & "..TITEMNONTAG"
         strSql += " ("
@@ -3321,9 +3321,9 @@ SAGenerateNewBillNo:
         If Not CENTR_DB_GLB Then
             Exec(strSql.Replace("'", "''"), XCnAdmin, TransCostId, Nothing, tran)
             strSql = Replace(strSql, cnAdminDb & "..TITEMNONTAG", cnAdminDb & "..PITEMNONTAG")
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         Else
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         End If
         Dim StnPcs As Integer = 0
         Dim DiaPcs As Integer = 0
@@ -3376,7 +3376,7 @@ SAGenerateNewBillNo:
             strSql += " ,'" & systemId & "'" 'Systemid
             strSql += " ,'" & VERSION & "'" 'APPVER
             strSql += " )"
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = " INSERT INTO " & cnAdminDb & "..TITEMNONTAGSTONE"
             strSql += " ("
@@ -3406,9 +3406,9 @@ SAGenerateNewBillNo:
             If Not CENTR_DB_GLB Then
                 Exec(strSql.Replace("'", "''"), XCnAdmin, TransCostId, Nothing, tran)
                 strSql = Replace(strSql, cnAdminDb & "..TITEMNONTAGSTONE", cnAdminDb & "..PITEMNONTAGSTONE")
-                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             Else
-                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             End If
         End If
         If StnPcs <> 0 Or StnWt <> 0 Then
@@ -3446,7 +3446,7 @@ SAGenerateNewBillNo:
             strSql += " ,'" & systemId & "'" 'Systemid
             strSql += " ,'" & VERSION & "'" 'APPVER
             strSql += " )"
-            cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             strSql = " INSERT INTO " & cnAdminDb & "..TITEMNONTAGSTONE"
             strSql += " ("
             strSql += " SNO,TAGSNO,ITEMID,STNITEMID,STNSUBITEMID,COMPANYID,RECDATE,"
@@ -3475,9 +3475,9 @@ SAGenerateNewBillNo:
             If Not CENTR_DB_GLB Then
                 Exec(strSql.Replace("'", "''"), XCnAdmin, TransCostId, Nothing, tran)
                 strSql = Replace(strSql, cnAdminDb & "..TITEMNONTAGSTONE", cnAdminDb & "..PITEMNONTAGSTONE")
-                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             Else
-                cmd = New OleDbCommand(strSql, XCnAdmin, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, XCnAdmin, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             End If
         End If
     End Sub
@@ -3736,7 +3736,7 @@ CheckItem:
             ElseIf txtItemId.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtItemId.Text) & "'") = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtItemId.Text) & "'"
                 Dim dtItemDet As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -3764,7 +3764,7 @@ CheckItem:
         Dim barcode2darray1() As String = barcode2d1.Split(objSoftKeys.BARCODE2DSEP)
         strSql = " SELECT ITEMID,TAGNO,PCS FROM " & cnAdminDb & "..ITEMTAG WHERE ITEMID = " & Val(barcode2darray1(0).ToString) & " AND TAGNO = '" & barcode2darray1(2).ToString & "'"
         Dim dtItemDet As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemDet)
         If dtItemDet.Rows.Count > 0 Then
             txtItemId.Text = barcode2darray1(0).ToString
@@ -3882,7 +3882,7 @@ CheckItem:
         If cmbMetal.Text <> "ALL" And cmbMetal.Text <> "" And cmbMetal.Enabled = True Then
             Dim sql As String = "SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & GetQryString(cmbMetal.Text) & ")"
             Dim dtMetal As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtMetal)
             If dtMetal.Rows.Count > 0 Then
                 For j As Integer = 0 To dtMetal.Rows.Count - 1
@@ -4007,7 +4007,7 @@ CheckItem:
         strSql += vbCrLf + " ORDER BY SNO"
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("CHECK", GetType(Boolean))
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -4064,7 +4064,7 @@ CheckItem:
                     End If
                 End If
                 Dim dtTemp As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTemp)
                 If Not ros.Length > 0 Then
                     MsgBox("Record not found", MsgBoxStyle.Information)
@@ -4154,7 +4154,7 @@ CheckItem:
         If cmbMetal.Text <> "ALL" And cmbMetal.Text <> "" And cmbMetal.Enabled = True Then
             Dim sql As String = "SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & GetQryString(cmbMetal.Text) & ")"
             Dim dtMetal As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtMetal)
             If dtMetal.Rows.Count > 0 Then
                 For j As Integer = 0 To dtMetal.Rows.Count - 1
@@ -4320,7 +4320,7 @@ CheckItem:
 
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("CHECK", GetType(Boolean))
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -4378,7 +4378,7 @@ CheckItem:
                     End If
                 End If
                 Dim dtTemp As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTemp)
 
                 'If Not dtTemp.Rows.Count > 0 Then
@@ -4531,7 +4531,7 @@ CheckItem:
             strSql = " SELECT METALID FROM " & cnAdminDb & "..METALMAST"
             strSql += " ORDER BY METALNAME"
             Dim dt As New DataTable()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 For i As Integer = 0 To dt.Rows.Count - 1
@@ -4544,7 +4544,7 @@ CheckItem:
         ElseIf cmbMetal.Text <> "" Then
             Dim sql As String = "SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & GetQryString(cmbMetal.Text) & ")"
             Dim dtMetal As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtMetal)
             If dtMetal.Rows.Count > 0 Then
                 For j As Integer = 0 To dtMetal.Rows.Count - 1
@@ -4570,7 +4570,7 @@ CheckItem:
             strSql = " SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER"
             strSql += " ORDER BY ITEMCTRNAME"
             Dim dt1 As New DataTable()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt1)
             If dt1.Rows.Count > 0 Then
                 For k As Integer = 0 To dt1.Rows.Count - 1
@@ -4583,7 +4583,7 @@ CheckItem:
         ElseIf cmbCounter_OWN.Text <> "" Then
             Dim sql As String = "SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME IN (" & GetQryString(cmbCounter_OWN.Text) & ")"
             Dim dtCounter As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtCounter)
             If dtCounter.Rows.Count > 0 Then
                 For m As Integer = 0 To dtCounter.Rows.Count - 1
@@ -4761,7 +4761,7 @@ CheckItem:
                     End If
                 End If
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPTAGTRANSFER1') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTAGTRANSFER1 "
@@ -4830,14 +4830,14 @@ CheckItem:
                     End If
                 End If
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
             strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPTAGTRANSFER') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTAGTRANSFER"
             strSql += vbCrLf + " SELECT * INTO TEMPTABLEDB..TEMPTAGTRANSFER FROM TEMPTABLEDB..TEMPTAGTRANSFER1 ORDER BY TCOUNTER,TMETAL,TITEM,RESULT,COLHEAD"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPTAGTRANSFER1 ORDER BY TCOUNTER,TMETAL,TITEM,RESULT,COLHEAD"
@@ -4870,12 +4870,12 @@ CheckItem:
             strSql += vbCrLf + " End"
 
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " DELETE FROM TEMPTABLEDB..TEMPTAGTRANSFER WHERE TITEM IS NULL AND COLHEAD='S'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPTAGTRANSFER ORDER BY TCOUNTER,TMETAL,TITEM,RESULT,COLHEAD"
@@ -4890,7 +4890,7 @@ CheckItem:
             'dtTemp.Columns.Add("CHECK", GetType(Boolean))
             'dtTemp.Clear()
             'gridView.DataSource = Nothing
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             'dtTemp = dtTempx.Copy
             If Not dtTemp.Rows.Count > 0 Then
@@ -4919,7 +4919,7 @@ CheckItem:
                 strSql += vbCrLf + " AND COLHEAD='S'"
                 strSql += vbCrLf + " GROUP BY M.METALNAME ,TMETAL"
 
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(DTMETALDET)
                 If DTMETALDET.Rows.Count > 0 Then
                     dtTemp.Merge(DTMETALDET)
@@ -4932,7 +4932,7 @@ CheckItem:
                 strSql += vbCrLf + " AND COLHEAD='S'"
                 strSql += vbCrLf + " GROUP BY TMETAL,m.METALNAME"
 
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(DTMETALDET)
                 If DTMETALDET.Rows.Count > 0 Then
                     dtTemp.Merge(DTMETALDET)
@@ -5130,7 +5130,7 @@ CheckItem:
                 End If
             End If
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If Not dtTemp.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -5431,7 +5431,7 @@ CheckItem:
             strSql += " ,'" & ro.Item("EXEMPOPEN") & "'"
             strSql += " ,'" & ro.Item("DESCRIPTION") & "-" & Refno & "'"
             strSql += " )"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Next
     End Sub
@@ -5890,7 +5890,7 @@ CheckItem:
             strSql += vbCrLf + $"join {cnAdminDb}..costcentre on cte.COSTID = COSTCENTRE.COSTID"
             strSql += vbCrLf + $"group by cte.COSTID,costcentre.COSTNAME"
             strSql += vbCrLf + $"order by TAGCOUNT desc"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 strSql = $"Stock exceeding the threshold from the last {stkdwnlddays} days has not been downloaded yet."

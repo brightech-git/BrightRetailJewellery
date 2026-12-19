@@ -196,7 +196,7 @@ Public Class frmGiftVoucher
                 strSql += vbCrLf + " ,'" & Val(txtGiftAmount_AMT.Text) & "' amount"
                 strSql += vbCrLf + " ,'POSLOCKPOINT' activity_code"
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD WHERE PREVILEGEID='" & txtRefNo.Text & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtgift)
                 If dtgift.Rows.Count > 0 Then
                     Dim crd As New CallApi.BounzInv.BOUNZ_TRANACTION
@@ -319,7 +319,7 @@ Public Class frmGiftVoucher
             strSql += vbCrLf + " ,'" & BOUNZ_PARTNERID & "' partner_id"
             strSql += vbCrLf + " ,'" & BOUNZ_STOREID & "' store_id"
             strSql += vbCrLf + " ,'" & ro!REMARK & "' lock_id "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtrelease)
             If dtrelease.Rows.Count > 0 Then
                 Dim crd As New CallApi.BounzInv.BOUNZ_TRANACTION
@@ -374,7 +374,7 @@ Public Class frmGiftVoucher
         strSql = " SELECT '" & txtRefNo.Text & "' loyalty_id "
         strSql += vbCrLf + " ,'" & mobileno.ToString & "' mobile_number"
         strSql += vbCrLf + " ,'" & BOUNZ_COUNTRYCODE & "' country_code"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtgift)
         If dtgift.Rows.Count > 0 Then
             Dim crd As New CallApi.BounzInv.BOUNZ_TRANACTION
@@ -484,14 +484,14 @@ Public Class frmGiftVoucher
             Mcardid = objGPack.GetSqlValue("SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE = 'G' AND NAME = '" & cmbGiftVoucherType.Text & "'", "CARDCODE", 0)
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
             strSql += vbCrLf + " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
             strSql += vbCrLf + " AS"
             strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT  RUNNO"
@@ -669,13 +669,13 @@ Public Class frmGiftVoucher
             Mcardid = objGPack.GetSqlValue("SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE = 'G' AND NAME = '" & cmbGiftVoucherType.Text & "'", "CARDCODE", 0)
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
             strSql += vbCrLf + " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
             strSql += vbCrLf + " AS"
             strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
             strSql += vbCrLf + " ,CASE WHEN VALUE <> 0 THEN VALUE ELSE NULL END AS VALUE,ISNULL(X.WT ,0)WT,ISNULL(X.REMARK ,'')REMARK"
@@ -809,13 +809,13 @@ Public Class frmGiftVoucher
         Mcardid = objGPack.GetSqlValue("SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE = 'G' AND NAME = '" & cmbGiftVoucherType.Text & "'", "CARDCODE", 0)
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
         strSql += vbCrLf + " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
         strSql += vbCrLf + " AS"
         strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
         strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
         strSql += vbCrLf + " ,CASE WHEN VALUE <> 0 THEN VALUE ELSE NULL END AS VALUE,ISNULL(X.WT ,0)WT,ISNULL(X.REMARK ,'')REMARK"

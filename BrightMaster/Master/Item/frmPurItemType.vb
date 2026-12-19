@@ -178,7 +178,7 @@ Public Class frmPurItemType
         strSql += " ITEMTYPEID,RANGEFROM,RANGETO,DUSTWTPER,DUSTWT,MELTPER,MELTWT,CASHWASTPER,PURCHWASTPER,CASHWASTPER_OTH,PURCHWASTPER_OTH"
         strSql += " FROM " & cnAdminDb & "..PURITEMTYPE AS I"
         strSql += " WHERE ITEMTYPEID = '" & tempItemTypeId & "' and RANGEFROM='" & Rangefrom & "' AND RANGETO='" & Rangeto & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -290,7 +290,7 @@ Public Class frmPurItemType
                 strSql += vbCrLf + " AND RANGEFROM ='" & .Item("RANGEFROM", .CurrentRow.Index).Value.ToString & "'"
                 strSql += vbCrLf + " AND RANGETO ='" & .Item("RANGETO", .CurrentRow.Index).Value.ToString & "'"
             End With
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             MsgBox("Deleted..", MsgBoxStyle.Information)
             funcOpen()

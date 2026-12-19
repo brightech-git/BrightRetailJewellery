@@ -13,7 +13,7 @@ Public Class frmNewSmithBalanceSummary
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtCompany As New DataTable()
         da.Fill(dtCompany)
         cmbCompany.Items.Clear()
@@ -25,7 +25,7 @@ Public Class frmNewSmithBalanceSummary
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' ORDER BY RESULT,COSTNAME"
         Dim dtcostcentre As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcostcentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtcostcentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -34,7 +34,7 @@ Public Class frmNewSmithBalanceSummary
         strSql += " ORDER BY RESULT,ACNAME"
 
         Dim dtAcc As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcc)
         BrighttechPack.GlobalMethods.FillCombo(CmbSmith, dtAcc, "ACNAME", )
 
@@ -69,13 +69,13 @@ Public Class frmNewSmithBalanceSummary
         strSql += vbCrLf + " @COSTID ='" & IIf(chkCmbCostCentre.Text <> "", GetQryString(chkCmbCostCentre.Text).Replace("'", ""), "ALL") & "',"
         strSql += vbCrLf + " @ACCODE ='" & cmbAccName.ToString.Trim & "',"
         strSql += vbCrLf + " @NODEID ='" & Sysid.ToString.Trim & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & Sysid.ToString.Trim & "_NEWSMTABS1"
         strSql += vbCrLf + " ORDER BY RESULT"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

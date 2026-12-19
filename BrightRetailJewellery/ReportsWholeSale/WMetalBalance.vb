@@ -17,7 +17,7 @@ Public Class WMetalBalance
     Private Sub LOAD_CATNAME()
         Strsql = " SELECT CATNAME FROM " & cnAdminDb & "..CATEGORY  CATNAME"
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dt)
         chkCatName.Items.Clear()
         For Each ro As DataRow In dt.Rows
@@ -90,7 +90,7 @@ Public Class WMetalBalance
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         Return dtGrid
@@ -173,7 +173,7 @@ Public Class WMetalBalance
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtGrid)
         Return dtGrid
     End Function

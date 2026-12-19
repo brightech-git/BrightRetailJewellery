@@ -91,7 +91,7 @@ Public Class frmApprovalInterChange
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
 
@@ -259,7 +259,7 @@ Public Class frmApprovalInterChange
             End If
             'strSql += " ORDER BY NAME,CONVERT(INT,SUBSTRING(RUNNO,6,20)),TRANDATE"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPAPPROVAL)>0"
@@ -326,7 +326,7 @@ Public Class frmApprovalInterChange
             End If
             strSql += " ,RESULT"
             'dtGridView.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
 
             If Not dtGridView.Rows.Count > 0 Then
@@ -582,7 +582,7 @@ Public Class frmApprovalInterChange
                 tran = cn.BeginTransaction()
                 strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
                 strSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 Dim dtparty As DataTable
@@ -642,13 +642,13 @@ Public Class frmApprovalInterChange
         Dim dtiss As New DataTable
         strSql = "SELECT * FROM " & cnStockDb & "..ISSUE WHERE SNO='" & sno & "'"
         If trantype = "AR" Then strSql += " AND RUNNO='" & runno & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtiss)
         If Not dtiss.Rows.Count > 0 Then
             strSql = "SELECT * FROM " & cnStockDb & "..APPISSUE WHERE SNO='" & sno & "'"
             If trantype = "AR" Then strSql += " AND RUNNO='" & runno & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtiss)
             If Not dtiss.Rows.Count > 0 Then Exit Sub

@@ -34,7 +34,7 @@ Public Class frmOtherbranchadvanceadjustment
     Private Sub Report()
         strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP_OUTSTANDING') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_OUTSTANDING          "
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TEMP_CROUTSTANDING') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_CROUTSTANDING          "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Me.Refresh()
         Dim Display As String
@@ -62,7 +62,7 @@ Public Class frmOtherbranchadvanceadjustment
         strSql += vbCrLf + " ,@COMPANYID = '" & cmbcompany.Text & "'"
         strSql += vbCrLf + " ,@ACFILTER = '" & actype & "'"
         strSql += vbCrLf + " ,@CHITDBID = '" & ChitDbId & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMP_OUTSTANDING ORDER BY TRANTYPE,RESULT,NAME,CTRANNO"
@@ -73,7 +73,7 @@ Public Class frmOtherbranchadvanceadjustment
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         Dim da1 As New OleDbDataAdapter
-        da1 = New OleDbDataAdapter(strSql, cn)
+        da1 = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da1.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -249,7 +249,7 @@ Public Class frmOtherbranchadvanceadjustment
                     dtRunNo.Clear()
                     gridRunNoFocus.DataSource = Nothing
                     strSql = "select TRANNO,TRANDATE,NAME,DEBIT,CREDIT from TEMP" & systemId & "FINAL where RUNNO='" & gridView.CurrentRow.Cells("RUNNO").Value & "' ORDER BY TRANNO"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtRunNo)
                     gridRunNoFocus.DataSource = dtRunNo
                     grbRunNoFocus.Text = gridView.CurrentRow.Cells(0).Value & " " & "DETAILS"

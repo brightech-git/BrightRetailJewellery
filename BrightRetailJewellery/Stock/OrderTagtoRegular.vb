@@ -62,7 +62,7 @@ Public Class OrderTagtoRegular
             Dim dtGrid As New DataTable
             dtGrid.Columns.Add("CHECK", GetType(Boolean))
             dtGrid.Columns("CHECK").DefaultValue = CType(chkSelectAll.Checked, Boolean)
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -142,7 +142,7 @@ Public Class OrderTagtoRegular
                 StrSql += " INNER JOIN " & cnAdminDb & "..ORMAST AS O ON O.SNO = IR.ORSNO AND O.SNO = '" & Row.Item("ORSNO").ToString & "'"
                 StrSql += " WHERE IR.ORSTATUS = 'R'"
                 dtReceiptDetail = New DataTable("OrderToRegular")
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtReceiptDetail)
                 'If Not dtReceiptDetail.Rows.Count > 0 Then

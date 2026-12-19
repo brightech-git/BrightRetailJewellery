@@ -88,7 +88,7 @@ Public Class frmTagSplitCancel
             strSql += " AND ISNULL(OLDTAGNO,'')<>''"
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             If cnCostId <> "" Then strSql += " AND COSTID = '" & cnCostId & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagDet)
             If dtTagDet.Rows.Count > 0 Then
                 If dtTagDet.Rows.Count = OldTagCnt Then

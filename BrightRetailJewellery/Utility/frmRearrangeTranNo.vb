@@ -87,7 +87,7 @@ Public Class frmRearrangeTranNo
 
         StrSql = "SELECT DISTINCT PAYMODE FROM " & cnAdminDb & "..ACCENTRYMASTER "
         Dim DtPaymode As New DataTable
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(DtPaymode)
         For j As Integer = 0 To DtPaymode.Rows.Count - 1
@@ -107,7 +107,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += vbCrLf + " AND COSTID='" & mCostId & "' "
             StrSql += vbCrLf + " AND ISNULL(CANCEL,'')='' ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
             For z As Integer = 0 To DtBillDet.Rows.Count - 1
@@ -120,12 +120,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..RECEIPT SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & BillCtrlId & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         Next
@@ -183,7 +183,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += " AND COSTID='" & mCostId & "'"
             StrSql += vbCrLf + "   ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
 
@@ -197,12 +197,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE ISSSNO IN(SELECT SNO FROM  " & cnStockDb & "..RECEIPT WHERE TRANNO='" & DtBillDet.Rows(z).Item("TRANNO").ToString & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "')"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..RECEIPT SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & Purctrlid & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -224,7 +224,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += " AND COSTID='" & mCostId & "'"
             StrSql += vbCrLf + "   ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
 
@@ -238,12 +238,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE ISSSNO IN(SELECT SNO FROM  " & cnStockDb & "..RECEIPT WHERE TRANNO='" & DtBillDet.Rows(z).Item("TRANNO").ToString & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "')"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..RECEIPT SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & Intctrlid & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -265,7 +265,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += " AND COSTID='" & mCostId & "'"
             StrSql += vbCrLf + "   ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
 
@@ -279,12 +279,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE ISSSNO IN(SELECT SNO FROM  " & cnStockDb & "..RECEIPT WHERE TRANNO='" & DtBillDet.Rows(z).Item("TRANNO").ToString & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "')"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..RECEIPT SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & Pacctrlid & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -306,7 +306,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += " AND COSTID='" & mCostId & "'"
             StrSql += vbCrLf + "   ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
 
@@ -320,12 +320,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE ISSSNO IN(SELECT SNO FROM  " & cnStockDb & "..RECEIPT WHERE TRANNO='" & DtBillDet.Rows(z).Item("TRANNO").ToString & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "')"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..RECEIPT SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & Gbctrlid & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -375,7 +375,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += " AND COSTID='" & mCostId & "'"
             StrSql += vbCrLf + "   ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
 
@@ -389,12 +389,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE ISSSNO IN(SELECT SNO FROM  " & cnStockDb & "..ISSUE WHERE TRANNO='" & DtBillDet.Rows(z).Item("TRANNO").ToString & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "')"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..ISSUE SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & Intctrlid & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -416,7 +416,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += " AND COSTID='" & mCostId & "'"
             StrSql += vbCrLf + "   ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
 
@@ -430,12 +430,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE ISSSNO IN(SELECT SNO FROM  " & cnStockDb & "..ISSUE WHERE TRANNO='" & DtBillDet.Rows(z).Item("TRANNO").ToString & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "')"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..ISSUE SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & Pacctrlid & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -458,7 +458,7 @@ Public Class frmRearrangeTranNo
             If mCostId <> "" Then StrSql += " AND COSTID='" & mCostId & "'"
             StrSql += vbCrLf + "   ORDER BY TRANDATE,TRANNO"
             Dim DtBillDet As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtBillDet)
 
@@ -472,12 +472,12 @@ Public Class frmRearrangeTranNo
                 StrSql += vbCrLf + " WHERE ISSSNO IN(SELECT SNO FROM  " & cnStockDb & "..ISSUE WHERE TRANNO='" & DtBillDet.Rows(z).Item("TRANNO").ToString & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "')"
                 StrSql += vbCrLf + " UPDATE " & cnStockDb & "..ISSUE SET TRANNO='" & BILLNO & "' "
                 StrSql += vbCrLf + " WHERE TRANNO='" & Val(DtBillDet.Rows(z).Item("TRANNO").ToString) & "' AND BATCHNO='" & DtBillDet.Rows(z).Item("BATCHNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Next
             If BILLNO > 0 Then
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT='" & BILLNO & "' WHERE CTLID='" & Gbctrlid & "' AND COMPANYID='" & mCompId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If

@@ -40,7 +40,7 @@ Public Class frmOtherMaster
         strSql += " SELECT ITEMNAME,2 RESULT FROM " & cnAdminDb & "..ITEMMAST "
         strSql += " WHERE ISNULL(ACTIVE,'') <> 'N'"
         strSql += " ORDER BY RESULT,ITEMNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -83,7 +83,7 @@ Public Class frmOtherMaster
 
         If cmbItemName_Man.Text <> "ALL" Then
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItemName_Man.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 itemId = dt.Rows(0).Item("ITEMID")
@@ -121,7 +121,7 @@ Public Class frmOtherMaster
         Dim itemId As Integer = Nothing
         If cmbItemName_Man.Text <> "ALL" Then
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItemName_Man.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
         Else
             itemId = 0
@@ -167,7 +167,7 @@ Public Class frmOtherMaster
         strSql += " WHERE ID = '" & tempSizeId & "' AND MISCID='" & Menuid & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

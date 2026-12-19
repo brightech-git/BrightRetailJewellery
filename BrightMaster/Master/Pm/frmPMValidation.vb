@@ -107,7 +107,7 @@ Public Class frmPMValidation
         ds.Clear()
         ''Find ItemId
         strSql = " Select Itemid from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_OWN.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "Itemid")
         If ds.Tables("Itemid").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -116,7 +116,7 @@ Public Class frmPMValidation
         End If
 
         strSql = " Select pmid from " & cnAdminDb & "..pmMast where pmName = '" & cmbComItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "pmid")
         If ds.Tables("pmid").Rows.Count > 0 Then
             ComItemId = Val(ds.Tables("pmid").Rows(0).Item("pmId").ToString)
@@ -127,7 +127,7 @@ Public Class frmPMValidation
         ''Find SubItemId
         If cmbSubItem_Man.Text <> "ALL" Then
             strSql = " Select Pmsubid from " & cnAdminDb & "..PmSubMast where PmSubName = '" & cmbSubItem_Man.Text & "' AND  Pmid = " & ComItemId
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "PmSubid")
             If ds.Tables("PmSubId").Rows.Count > 0 Then
                 SubItemId = Val(ds.Tables("PmSubId").Rows(0).Item("PmSubid").ToString)
@@ -142,7 +142,7 @@ Public Class frmPMValidation
         '598
         If cmbCostCentre_own.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre_own.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -157,7 +157,7 @@ Public Class frmPMValidation
         'strSql = "  SELECT RIGHT(MAX(SNO),LEN(MAX(SNO))-5)+1 as SNO FROM " & cnAdminDb & "..PMVALIDATE "
         strSql = "  SELECT MAX(CONVERT(NUMERIC,SNO)) as SNO FROM " & cnAdminDb & "..PMVALIDATE "
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Sno = Val(dt.Rows(0).Item("SNO").ToString)
         If Sno = 0 Then Sno += 1
@@ -234,7 +234,7 @@ Public Class frmPMValidation
         ds.Clear()
         ''Find ItemId
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_OWN.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemId")
         If ds.Tables("ItemId").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -242,7 +242,7 @@ Public Class frmPMValidation
             ItemId = 0
         End If
         strSql = " Select pmid from " & cnAdminDb & "..pmMast where pmName = '" & cmbComItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "pmid")
         If ds.Tables("pmid").Rows.Count > 0 Then
             ComItemId = Val(ds.Tables("pmid").Rows(0).Item("pmId").ToString)
@@ -253,7 +253,7 @@ Public Class frmPMValidation
         '598
         If cmbSubItem_Man.Text <> "ALL" Then
             strSql = " Select Pmsubid from " & cnAdminDb & "..PmSubMast where PmSubName = '" & cmbSubItem_Man.Text & "'  and Pmid = " & comItemid
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "Pmsubid")
             If ds.Tables("Pmsubid").Rows.Count > 0 Then
                 SubItemId = Val(ds.Tables("Pmsubid").Rows(0).Item("PmSubid").ToString)
@@ -267,7 +267,7 @@ Public Class frmPMValidation
         ''Find COSTID
         If cmbCostCentre_own.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre_own.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -323,7 +323,7 @@ Public Class frmPMValidation
         strSql += vbCrLf + " WHERE SNO = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -392,7 +392,7 @@ Public Class frmPMValidation
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True
@@ -615,7 +615,7 @@ Public Class frmPMValidation
     Private Function SearchItem(ByVal combo As ComboBox) As Integer
         cmbSubItemSearch_OWN.Items.Add("ALL")
         strSql = " Select PMName from " & cnAdminDb & "..PmMast order by PmName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable()
         da.Fill(dt)
         cmbItemSearch_OWN.DataSource = dt
@@ -687,7 +687,7 @@ Public Class frmPMValidation
             strSql = "SELECT FROM_AMT,TO_AMT FROM " & cnAdminDb & "..PMVALIDATE WHERE ITEMID='0' AND " & txtFromAmt.Text & " BETWEEN FROM_AMT AND TO_AMT "
             Dim dtChk As DataTable
             dtChk = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtChk)
             If dtChk.Rows.Count > 0 Then
                 MsgBox("From Amount alredy in Range " & dtChk.Rows(0)("FROM_AMT").ToString & " - " & dtChk.Rows(0)("TO_AMT").ToString)
@@ -703,7 +703,7 @@ Public Class frmPMValidation
             strSql = "SELECT FROM_AMT,TO_AMT FROM " & cnAdminDb & "..PMVALIDATE WHERE ITEMID='0' AND " & txtToAmt.Text & " BETWEEN FROM_AMT AND TO_AMT "
             Dim dtChk As DataTable
             dtChk = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtChk)
             If dtChk.Rows.Count > 0 Then
                 MsgBox("To Amount alredy in Range " & dtChk.Rows(0)("FROM_AMT").ToString & " - " & dtChk.Rows(0)("TO_AMT").ToString)
@@ -712,7 +712,7 @@ Public Class frmPMValidation
             End If
             strSql = "SELECT FROM_AMT,TO_AMT FROM " & cnAdminDb & "..PMVALIDATE WHERE ITEMID='0' AND " & Val(txtFromAmt.Text) & " < FROM_AMT AND " & Val(txtToAmt.Text) & " > TO_AMT  "
             dtChk = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtChk)
             If dtChk.Rows.Count > 0 Then
                 MsgBox("Range " & dtChk.Rows(0)("FROM_AMT").ToString & " - " & dtChk.Rows(0)("TO_AMT").ToString & " Between these Amount")

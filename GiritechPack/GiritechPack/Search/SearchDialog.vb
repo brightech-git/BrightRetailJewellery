@@ -20,7 +20,7 @@ Public Class SearchDialog
         Dim dtGridData As New DataTable
         Dim cmd As OleDbCommand
         cmd = New OleDbCommand(Qry, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtGridData)
         If Not dtGridData.Rows.Count > 0 Then
@@ -52,7 +52,7 @@ Public Class SearchDialog
    , Optional ByVal Excel As Boolean = False _
    ) As DataRow
         Dim dtGridData As New DataTable
-        da = New OleDbDataAdapter(Qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, cn))
         da.Fill(dtGridData)
         If Not dtGridData.Rows.Count > 0 Then
             If errMsg = True Then MsgBox("Record Not Found", MsgBoxStyle.Information)

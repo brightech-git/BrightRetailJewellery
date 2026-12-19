@@ -1,7 +1,7 @@
 Imports System.Data.OleDb
 Public Class frmDataCheck
     Dim Strsql As String
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim dt As New DataTable
     Private Sub btnExit_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnExit.Click, ExitToolStripMenuItem.Click
@@ -15,11 +15,11 @@ Public Class frmDataCheck
         Strsql = "EXEC " & cnAdminDb & "..SP_CHECKDATACONSISTENT"
         Strsql += " @DBNAME='" & CmbYear.Text & "'"
         Strsql += " ,@CHKCOSTID='" & IIf(ChkCostid.Checked, "Y", "N") & "'"
-        Cmd = New OleDbCommand(Strsql, cn)
+        Cmd = New OleDbCommand(Strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         Strsql = "SELECT TABLENAME,FIELD AS COLUMNNAME,STATUS"
         Strsql += " FROM TEMPTABLEDB..CHKFIELD ORDER BY TABLENAME,FIELD "
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

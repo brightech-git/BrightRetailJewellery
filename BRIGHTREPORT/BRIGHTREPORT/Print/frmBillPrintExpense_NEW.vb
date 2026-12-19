@@ -71,7 +71,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " FROM " & _dbName & "..GSTREGISTER as r "
         strsql += vbCrLf + " WHERE TRANDATE = '" & _PdATE & "' "
         strsql += vbCrLf + " AND BATCHNO = '" & Batchno & "' "
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -98,10 +98,10 @@ Public Class frmBillPrintExpense_NEW
         Address()
         ReceiptNew()
         strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "ADDRESS] "
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsPurchasePrint, "ADDRESS")
         strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "RECEIPTHEAD] ORDER BY RESULT,SNO"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsPurchasePrint, "RECEIPT")
 
         'strsql = " SELECT ENTDATE,TRANSPORT,LRNO FROM " & cnAdminDb & "..LRDELIVERYSLIP "
@@ -131,7 +131,7 @@ Public Class frmBillPrintExpense_NEW
     Private Sub DeleteTemp()
         strsql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..[TEMP" & SystemName & "ADDRESS]','U')IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMP" & SystemName & "ADDRESS] "
         strsql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..[TEMP" & SystemName & "RECEIPTHEAD]','U')IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMP" & SystemName & "RECEIPTHEAD] "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub Address()
@@ -144,7 +144,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " INTO TEMPTABLEDB..[TEMP" & SystemName & "ADDRESS]"
         strsql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD "
         strsql += vbCrLf + " WHERE ACCODE = '" & Partyid & "'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -191,7 +191,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND R.BATCHNO = '" & Pbatchno & "' "
         strsql += vbCrLf + " AND R.TRANTYPE IN ('PE','PD','PC') "
         strsql += vbCrLf + " AND ISNULL(CANCEL,'') <> 'Y' "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim Disval As Double = 0
@@ -241,7 +241,7 @@ Public Class frmBillPrintExpense_NEW
             strsql += vbCrLf + " AND RESULT = 1"
             strsql += vbCrLf + " GROUP BY R.BATCHNO"
             strsql += vbCrLf + " HAVING SUM(AMOUNT-DISCVAL) <> 0"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -260,7 +260,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND RESULT = 1"
         strsql += vbCrLf + " GROUP BY R.BATCHNO,CGSTPER"
         strsql += vbCrLf + " HAVING SUM(CGSTVAL) > 0"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -280,7 +280,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND RESULT = 1"
         strsql += vbCrLf + " GROUP BY R.BATCHNO,SGSTPER"
         strsql += vbCrLf + " HAVING SUM(SGSTVAL) > 0"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -300,7 +300,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND RESULT = 1"
         strsql += vbCrLf + " GROUP BY R.BATCHNO,IGSTPER"
         strsql += vbCrLf + " HAVING SUM(IGSTVAL) > 0"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -320,7 +320,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND RESULT = 1"
         strsql += vbCrLf + " GROUP BY R.BATCHNO,CESSPER"
         strsql += vbCrLf + " HAVING SUM(ISNULL(CESSVAL,0)) > 0"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -341,7 +341,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND RESULT = 1"
         strsql += vbCrLf + " GROUP BY R.BATCHNO,TCSPER"
         strsql += vbCrLf + " HAVING SUM(TCSVAL) > 0"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = vbCrLf + " INSERT INTO TEMPTABLEDB..[TEMP" & SystemName & "RECEIPTHEAD] "
@@ -360,7 +360,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND RESULT = 1"
         strsql += vbCrLf + " GROUP BY R.BATCHNO,IGSTPER"
         strsql += vbCrLf + " HAVING SUM(CGSTVAL+SGSTVAL+IGSTVAL+ISNULL(TCSVAL,0)+ISNULL(CESSVAL,0)) > 0"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -380,7 +380,7 @@ Public Class frmBillPrintExpense_NEW
         strsql += vbCrLf + " AND RESULT = 1"
         strsql += vbCrLf + " GROUP BY R.BATCHNO,TDSPER"
         strsql += vbCrLf + " HAVING SUM(TDSVAL) > 0"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim Roundoff As Double = 0
@@ -429,7 +429,7 @@ Public Class frmBillPrintExpense_NEW
             strsql += vbCrLf + " AND TRANTYPE = 'RO'"
             strsql += vbCrLf + " GROUP BY TRANMODE,BATCHNO"
             strsql += vbCrLf + " HAVING SUM(AMOUNT) > 0"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strsql = vbCrLf + " INSERT INTO TEMPTABLEDB..[TEMP" & SystemName & "RECEIPTHEAD] "
@@ -443,7 +443,7 @@ Public Class frmBillPrintExpense_NEW
             strsql += vbCrLf + " ,'' BATCHNO,'FA' TYPE"
             strsql += vbCrLf + "  ,'' BILLPREFIX"
             strsql += vbCrLf + "  ,'' TRANTYPENAME"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Else
             strsql = vbCrLf + " INSERT INTO TEMPTABLEDB..[TEMP" & SystemName & "RECEIPTHEAD] "
@@ -457,7 +457,7 @@ Public Class frmBillPrintExpense_NEW
             strsql += vbCrLf + " ,'' BATCHNO,'FA' TYPE"
             strsql += vbCrLf + "  ,'' BILLPREFIX"
             strsql += vbCrLf + "  ,'' TRANTYPENAME"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
         End If
@@ -474,7 +474,7 @@ Public Class frmBillPrintExpense_NEW
                 strsql += vbCrLf + " ,'' BATCHNO,'FA' TYPE"
                 strsql += vbCrLf + "  ,'' BILLPREFIX"
                 strsql += vbCrLf + "  ,'' TRANTYPENAME"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
         End If

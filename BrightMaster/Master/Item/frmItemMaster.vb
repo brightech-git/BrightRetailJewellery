@@ -298,7 +298,7 @@ Public Class frmItemMaster
         If cmbOpenCategory.Text <> "ALL" And cmbOpenCategory.Text <> "" Then
             strSql += vbCrLf + " AND CATCODE = (SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME = '" & cmbOpenCategory.Text & "')"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         With gridView
@@ -415,7 +415,7 @@ Public Class frmItemMaster
         Dim dt As New DataTable
         dt.Clear()
         combo.Items.Clear()
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim cnt As Integer
@@ -541,7 +541,7 @@ Public Class frmItemMaster
         ''Find METALID
         strSql = " Select MetalId from " & cnAdminDb & "..MetalMast where"
         strSql += " MetalName = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "MetalId")
         If ds.Tables("MetalId").Rows.Count > 0 Then
             METALID = ds.Tables("MetalId").Rows(0).Item("MetalId")
@@ -550,7 +550,7 @@ Public Class frmItemMaster
         ''Find CatCode
         strSql = " Select CatCode from " & cnAdminDb & "..Category where"
         strSql += " CatName = '" & cmbCategoryName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "CatCode")
         If ds.Tables("CatCode").Rows.Count > 0 Then
             CatCode = ds.Tables("CatCode").Rows(0).Item("CatCode")
@@ -562,7 +562,7 @@ Public Class frmItemMaster
             defaultCounter = ""
         Else
             strSql = " Select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbItemCounter.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "ItemCtrId")
             If ds.Tables("ItemCtrId").Rows.Count > 0 Then
                 defaultCounter = ds.Tables("ItemCtrId").Rows(0).Item("ItemCtrId")
@@ -576,7 +576,7 @@ Public Class frmItemMaster
             defaultCounter = ""
         Else
             strSql = " SELECT GROUPID FROM " & cnAdminDb & "..ITEMGROUPMAST WHERE GROUPNAME = '" & cmbItemGroup.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "GROUPID")
             If ds.Tables("GROUPID").Rows.Count > 0 Then
                 defaultGroup = ds.Tables("GROUPID").Rows(0).Item("GROUPID")
@@ -591,7 +591,7 @@ Public Class frmItemMaster
             defaultitemtype = ""
         Else
             strSql = " Select TOP 1 ITEMTYPEID from " & cnAdminDb & "..ITEMTYPE where Name = '" & cmbItemType.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "ITEMTYPEID")
             If ds.Tables("ITEMTYPEID").Rows.Count > 0 Then
                 defaultitemtype = ds.Tables("ITEMTYPEID").Rows(0).Item("ITEMTYPEID")
@@ -603,7 +603,7 @@ Public Class frmItemMaster
         Dim CompId As String = ""
         strSql = " SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(chkCmbCompany.Text) & ")"
         Dim dtCompId As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCompId)
         If dtCompId.Rows.Count > 0 Then
@@ -773,7 +773,7 @@ Public Class frmItemMaster
         ''FIND METALID
         strSql = " SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE"
         strSql += vbCrLf + " METALNAME = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "METALID")
         If ds.Tables("METALID").Rows.Count > 0 Then
             METALID = ds.Tables("METALID").Rows(0).Item("METALID")
@@ -783,7 +783,7 @@ Public Class frmItemMaster
         ''FIND CATCODE
         strSql = " SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE"
         strSql += vbCrLf + " CATNAME = '" & cmbCategoryName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "CATCODE")
         If ds.Tables("CATCODE").Rows.Count > 0 Then
             CatCode = ds.Tables("CATCODE").Rows(0).Item("CATCODE")
@@ -795,7 +795,7 @@ Public Class frmItemMaster
             defaultCounter = ""
         Else
             strSql = " SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME = '" & cmbItemCounter.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "ITEMCTRID")
             If ds.Tables("ITEMCTRID").Rows.Count > 0 Then
                 defaultCounter = ds.Tables("ITEMCTRID").Rows(0).Item("ITEMCTRID")
@@ -810,7 +810,7 @@ Public Class frmItemMaster
             defaultCounter = ""
         Else
             strSql = " SELECT GROUPID FROM " & cnAdminDb & "..ITEMGROUPMAST WHERE GROUPNAME = '" & cmbItemGroup.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "GROUPID")
             If ds.Tables("GROUPID").Rows.Count > 0 Then
                 defaultGroup = ds.Tables("GROUPID").Rows(0).Item("GROUPID")
@@ -825,7 +825,7 @@ Public Class frmItemMaster
             defaultitemtype = ""
         Else
             strSql = " Select TOP 1 ITEMTYPEID from " & cnAdminDb & "..ITEMTYPE where Name = '" & cmbItemType.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "ITEMTYPEID")
             If ds.Tables("ITEMTYPEID").Rows.Count > 0 Then
                 defaultitemtype = ds.Tables("ITEMTYPEID").Rows(0).Item("ITEMTYPEID")
@@ -837,7 +837,7 @@ Public Class frmItemMaster
         Dim CompId As String
         strSql = " SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(chkCmbCompany.Text) & ")"
         Dim dtCompId As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompId)
         If dtCompId.Rows.Count > 0 Then
             For cnt As Integer = 0 To dtCompId.Rows.Count - 1
@@ -1111,7 +1111,7 @@ Public Class frmItemMaster
             strSql += " ,ISNULL(ITEMPCTPATH,'')ITEMPCTPATH"
         End If
         strSql += " FROM " & cnAdminDb & "..ITEMMAST AS I WHERE ITEMID ='" & tempItemid & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -1360,7 +1360,7 @@ Public Class frmItemMaster
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select MetalId from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -1581,7 +1581,7 @@ Public Class frmItemMaster
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
     End Sub

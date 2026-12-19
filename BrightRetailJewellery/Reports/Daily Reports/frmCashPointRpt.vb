@@ -151,7 +151,7 @@ Public Class frmCashPointRpt
         strSql += vbCrLf + " ,@DETAILED='" & Detailed & "'"
         strSql += vbCrLf + " ,@PENDING='" & IIf(chkpending.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " ,@CANCEL='" & IIf(ChkCancel.Checked, "Y", "N") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim DtGrid As New DataTable
         Dim dss As New DataSet
@@ -248,14 +248,14 @@ Public Class frmCashPointRpt
 
                 strSql = "update " & cnStockDb & "..ACCTRAN SET CASHPOINTID='' WHERE TRANDATE='" & gridview.CurrentRow.Cells("TRANDATE").Value.ToString() & "' "
                 strSql += vbCrLf + " AND BATCHNO='" & gridview.CurrentRow.Cells("BATCHNO").Value.ToString() & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = "UPDATE  A SET A.USERID=I.USERID FROM " & cnStockDb & "..ACCTRAN A"
                 strSql += vbCrLf + " LEFT JOIN " & cnStockDb & "..ISSUE I ON A.BATCHNO=I.BATCHNO"
                 strSql += vbCrLf + " WHERE A.TRANDATE='" & gridview.CurrentRow.Cells("TRANDATE").Value.ToString() & "' "
                 strSql += vbCrLf + " AND A.BATCHNO='" & gridview.CurrentRow.Cells("BATCHNO").Value.ToString() & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 btnView_Search_Click(Me, New EventArgs)

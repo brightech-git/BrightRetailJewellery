@@ -118,9 +118,9 @@ Public Class frmPurchaseReport
         End If
 
         strSql = vbCrLf + "  IF OBJECT_ID('TEMPTABLEDB..TEMPPUSR_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPUSR_VIEW "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  IF OBJECT_ID('TEMPTABLEDB..TEMPPUSR_VIEW_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPUSR_VIEW_NEW "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  SELECT "
         If ChkPurchase.Checked And ChkSalesReturn.Checked = False And ChkPartlySales.Checked = False Then strSql += vbCrLf + "  CONVERT(INT,ISNULL(R.MARK,0)) MARK,"
@@ -330,12 +330,12 @@ Public Class frmPurchaseReport
                 strSql += vbCrLf + "  AND I.CASHID IN(" & SelectedCashCounter & ")"
             End If
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         If chkNodewiseSummary.Checked = True Then
         Else
             strSql = "  UPDATE temptabledb..tempPUSR_VIEW SET TOUCH= ((ISNULL(AMOUNT,0)/ISNULL(GRSWT,0))/((BOARDRATE / 93) * 100))*100 WHERE ISNULL(GRSWT,0) <> 0 AND ISNULL(BOARDRATE,0) <> 0"
             strSql += " AND TRANTYPE <>'PARTLY SALES'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         If chkNodewiseSummary.Checked = True Then
         Else
@@ -343,7 +343,7 @@ Public Class frmPurchaseReport
 
             If ChkPurchase.Checked And ChkSalesReturn.Checked = False And ChkPartlySales.Checked = False Then
                 strSql = "  select * from temptabledb..tempPUSR_VIEW ORDER BY TRANNO "
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt As New DataTable
                 dt = New DataTable
                 da.Fill(dt)
@@ -357,7 +357,7 @@ Public Class frmPurchaseReport
                             strSql += " WHERE tranno='" & dt.Rows(i).Item("TRANNO") & "'  "
                             strSql += " and  GRSWT='" & dt.Rows(i).Item("GRSWT") & "' and "
                             strSql += "  ISNULL(" & dt.Rows(i).Item("GRSWT") & ",0) <> 0"
-                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                         ElseIf dt.Rows(i).Item("PURITY") = 100 Then
                             Dim t1 As Decimal = dt.Rows(i).Item("AMOUNT") / dt.Rows(i).Item("GRSWT")
                             Dim t2 As Decimal = (dt.Rows(i).Item("RATE") / 100)
@@ -367,7 +367,7 @@ Public Class frmPurchaseReport
                             strSql += " WHERE tranno='" & dt.Rows(i).Item("TRANNO") & "'  "
                             strSql += " and  GRSWT='" & dt.Rows(i).Item("GRSWT") & "' and "
                             strSql += "  ISNULL(" & dt.Rows(i).Item("GRSWT") & ",0) <> 0"
-                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                         End If
                         'ElseIf dt.Rows(i).Item("RATE") <> 0 And dt.Rows(i).Item("PURITY") = 0 Then
                         '    Dim t1 As Decimal = dt.Rows(i).Item("AMOUNT") / dt.Rows(i).Item("GRSWT")
@@ -384,11 +384,11 @@ Public Class frmPurchaseReport
                         strSql += " WHERE tranno='" & dt.Rows(i).Item("TRANNO") & "'  "
                         strSql += " and  GRSWT='" & dt.Rows(i).Item("GRSWT") & "' and "
                         strSql += "  ISNULL(" & dt.Rows(i).Item("GRSWT") & ",0) <> 0"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                     End If
                 Next
                 strSql = "  select * from temptabledb..tempPUSR_VIEW ORDER BY TRANNO "
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dt = New DataTable
                 dt = New DataTable
                 da.Fill(dt)
@@ -401,7 +401,7 @@ Public Class frmPurchaseReport
                     strSql += " WHERE tranno='" & dt.Rows(j).Item("TRANNO") & "'  "
                     strSql += " and  GRSWT='" & dt.Rows(j).Item("GRSWT") & "' and "
                     strSql += "  ISNULL(" & dt.Rows(j).Item("GRSWT") & ",0) <> 0"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 Next
 
 
@@ -471,7 +471,7 @@ Public Class frmPurchaseReport
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPPUSR_VIEW"
             strSql += vbCrLf + " GROUP BY TRANNO,TRANDATE,CASHCOUNTER,EMPNAME,METAL,CATEGORY,TRANTYPE"
             strSql += vbCrLf + " ,EMPID,ESTIMATENO,SREFNO,AREFNO,SRESULT" 'MAKEWISE
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         strSql = " UPDATE TEMPTABLEDB..TEMPPUSR_VIEW SET"
         strSql += vbCrLf + " PCS = CASE WHEN PCS = 0 THEN NULL ELSE PCS END"
@@ -494,7 +494,7 @@ Public Class frmPurchaseReport
         strSql += vbCrLf + " ,SREFNO = CASE WHEN SREFNO = 0 THEN NULL ELSE SREFNO END"
         strSql += vbCrLf + " ,AREFNO = CASE WHEN AREFNO = 0 THEN NULL ELSE AREFNO END"
         strSql += vbCrLf + " ,ESTIMATENO = CASE WHEN ESTIMATENO = 0 THEN NULL ELSE ESTIMATENO END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
         'If chkTotalSummay.Checked Then
@@ -509,10 +509,10 @@ Public Class frmPurchaseReport
 
         If MELPUTGROUPBY = True Then
             strSql = " UPDATE TEMPTABLEDB..TEMPPUSR_VIEW SET TRANTYPE ='GOLD WITH DIAMOND' WHERE ISNULL(DIAWT,0) <>'0.0'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " update TEMPTABLEDB..TEMPPUSR_VIEW SET TRANTYPE=ITEMTYPE  where PURITY ='100.00'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         If rbtDetailed.Checked And (ChkBillSum.Checked Or chkNodewiseSummary.Checked = True) Then
             strSql = " SELECT * FROM TEMPTABLEDB..TEMPPUSR_VIEW_NEW ORDER BY SRESULT,TRANDATE,TRANNO"
@@ -531,7 +531,7 @@ Public Class frmPurchaseReport
         DtGrid.Columns("KEYNO").AutoIncrement = True
         DtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         DtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtGrid)
 
         If Not DtGrid.Rows.Count > 0 Then
@@ -700,7 +700,7 @@ Public Class frmPurchaseReport
 
         If chkTotalSummay.Checked Then
             strSql = vbCrLf + "  SELECT TRANTYPE PARTICULAR,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT FROM TEMPTABLEDB..TEMPPUSR_VIEW AS T GROUP BY TRANTYPE,SRESULT HAVING SUM(GRSWT)<>0  ORDER BY SRESULT "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtsum As New DataTable
             da.Fill(dtsum)
             For Each dr As DataRow In dtsum.Rows
@@ -727,7 +727,7 @@ Public Class frmPurchaseReport
             strSql += vbCrLf + " GROUP BY TRANTYPE,METAL"
             strSql += vbCrLf + " HAVING SUM(GRSWT)<>0 "
             strSql += vbCrLf + " ORDER BY T.METAL,CATEGORY"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtsum = New DataTable
             da.Fill(dtsum)
             CType(gridView.DataSource, DataTable).Rows.Add()
@@ -1111,7 +1111,7 @@ FINALVIEW:
             strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
             strSql += " ORDER BY RESULT,METALNAME"
             dtMetal = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMetal)
             chkCmbMetal.Items.Clear()
             BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
@@ -1121,7 +1121,7 @@ FINALVIEW:
             strSql += " SELECT CASHNAME,CASHID,2 RESULT FROM " & cnAdminDb & "..CASHCOUNTER "
             strSql += " ORDER BY RESULT,CASHNAME"
             Dim dtCach As DataTable = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCach)
             chkcmbCash.Items.Clear()
             BrighttechPack.GlobalMethods.FillCombo(chkcmbCash, dtCach, "CASHNAME", , "ALL")
@@ -1134,7 +1134,7 @@ FINALVIEW:
             End If
             strSql += " ORDER BY RESULT,CATNAME"
             Dim dtCategory As DataTable = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCategory)
             chkcmbCategory.Items.Clear()
             BrighttechPack.GlobalMethods.FillCombo(chkcmbCategory, dtCategory, "CATNAME", , "ALL")
@@ -1158,7 +1158,7 @@ FINALVIEW:
             End If
             strSql += " ORDER BY RESULT,ITEMNAME"
             Dim dtITEM As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtITEM)
             chkCmbItem.Items.Clear()
             BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtITEM, "ITEMNAME", , "ALL")
@@ -1168,7 +1168,7 @@ FINALVIEW:
             strSql += " SELECT CASHNAME,CASHID,2 RESULT FROM " & cnAdminDb & "..CASHCOUNTER "
             strSql += " ORDER BY RESULT,CASHNAME"
             Dim dtCach As DataTable = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCach)
             chkcmbCash.Items.Clear()
             BrighttechPack.GlobalMethods.FillCombo(chkcmbCash, dtCach, "CASHNAME", , "ALL")
@@ -1181,7 +1181,7 @@ FINALVIEW:
             End If
             strSql += " ORDER BY RESULT,CATNAME"
             Dim dtCategory As DataTable = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCategory)
             chkcmbCategory.Items.Clear()
             BrighttechPack.GlobalMethods.FillCombo(chkcmbCategory, dtCategory, "CATNAME", , "ALL")
@@ -1428,7 +1428,7 @@ FINALVIEW:
                 If gridView.Rows(e.RowIndex).Cells("COLHEAD").Value.ToString() = DBNull.Value.ToString() Or gridView.Rows(e.RowIndex).Cells("COLHEAD").Value.ToString() = "" Then
                     gridView.Rows(e.RowIndex).Cells("MARK").Value = Not gridView.Rows(e.RowIndex).Cells("MARK").Value
                     strSql = " UPDATE " & cnStockDb & "..RECEIPT SET MARK=" & IIf(gridView.Rows(e.RowIndex).Cells("MARK").Value = True, "1", "0") & " WHERE SNO='" & gridView.Rows(e.RowIndex).Cells("SNO").Value.ToString() & "'"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -1477,7 +1477,7 @@ FINALVIEW:
         strSql += " UNION"
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT  "
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkLstNodeId.Items.Add("ALL")
@@ -1569,7 +1569,7 @@ FINALVIEW:
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         Dim dtITEM As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtITEM)
         chkCmbItem.Items.Clear()
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtITEM, "ITEMNAME", , "ALL")

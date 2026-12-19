@@ -17,7 +17,7 @@ Public Class CounterTransferInfo
         StrSql += vbCrLf + " SELECT ITEMCTRNAME AS COUNTER,2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         StrSql += vbCrLf + " ORDER BY RESULT,COUNTER"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbOldCounter, dtCounter, "COUNTER", , "ALL")
         BrighttechPack.GlobalMethods.FillCombo(chkCmbNewCounter, dtCounter, "COUNTER", , "ALL")
@@ -27,7 +27,7 @@ Public Class CounterTransferInfo
         StrSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         StrSql += " ORDER BY RESULT,METALNAME"
         dtmetal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtmetal)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbmetal, dtmetal, "METALNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -51,9 +51,9 @@ Public Class CounterTransferInfo
         'If txtRefno.Text <> "" Then Refno = cnCostId & txtRefno.Text
         If txtRefno.Text <> "" Then Refno = txtRefno.Text
         StrSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER')>0 DROP TABLE TEMPTABLEDB..TEMPCTRANSFER"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER1')>0 DROP TABLE TEMPTABLEDB..TEMPCTRANSFER1"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "  DECLARE @FRMDATE SMALLDATETIME"
         StrSql += vbCrLf + "  DECLARE @TODATE SMALLDATETIME"
         StrSql += vbCrLf + "  SELECT @FRMDATE = '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "',@TODATE = '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
@@ -91,7 +91,7 @@ Public Class CounterTransferInfo
         If Refno <> "" Then StrSql += vbCrLf + "  AND (SELECT COUNT(*)CNT FROM " & cnAdminDb & "..CTRANSFER WHERE TAGSNO = C.TAGSNO AND ITEMID =C.ITEMID AND TAGNO=C.TAGNO AND REFNO= '" & Refno & "') <2"
         StrSql += vbCrLf + "  )C "
         StrSql += vbCrLf + "  ORDER BY C.TAGSNO,C.ITEMID,C.TAGNO,C.RECDATE,C.ISSDATE DESC"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         If chkSummary.Checked Then
             StrSql = vbCrLf + "  SELECT I.ITEMNAME,X.TAGNO,T.PCS,T.GRSWT,T.NETWT"
@@ -125,7 +125,7 @@ Public Class CounterTransferInfo
             If chkcmbmetal.Text <> "ALL" And chkcmbmetal.Text <> "" Then
                 StrSql += vbCrLf + "  AND ISNULL(I.METALID,'') IN (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN   (" & GetQryString(chkcmbmetal.Text) & "))"
             End If
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             StrSql = vbCrLf + " SELECT "
             StrSql += vbCrLf + " ITEMNAME,ISSDATE"
@@ -196,7 +196,7 @@ Public Class CounterTransferInfo
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then

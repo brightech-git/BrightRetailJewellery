@@ -37,7 +37,7 @@ Public Class frmSendReceiveView
         End If
         strSql += ftr
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         gridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells

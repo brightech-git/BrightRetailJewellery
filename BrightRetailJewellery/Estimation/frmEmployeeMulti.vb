@@ -18,7 +18,7 @@ Public Class frmEmployeeMulti
         strsql += vbCrLf + " UNION ALL"
         strsql += vbCrLf + " SELECT EMPNAME, EMPID FROM " & cnAdminDb & "..EMPMASTER WHERE ACTIVE = 'Y' "
         strsql += vbCrLf + " )X ORDER BY EMPID"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -47,7 +47,7 @@ Public Class frmEmployeeMulti
             Dim EmpName As String = ""
             EmpName = GetChecked_CheckedList(chkCmbEmployee, True)
             strsql = " SELECT EMPID FROM " & cnAdminDb & "..EMPMASTER WHERE EMPNAME IN ( " & EmpName & ")"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then

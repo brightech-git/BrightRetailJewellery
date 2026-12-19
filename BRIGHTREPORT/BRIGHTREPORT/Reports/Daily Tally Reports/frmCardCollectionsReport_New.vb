@@ -44,7 +44,7 @@ Public Class frmCardCollectionsReport_New
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = "SELECT DISTINCT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 chkLstCostCentre.Enabled = True
@@ -75,7 +75,7 @@ Public Class frmCardCollectionsReport_New
         'strSql += " UNION"
         'strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT  WHERE TRANDATE BETWEEN '" & Format(dtpFrom.Value, "yyyy-MM-dd") & "' AND '" & Format(dtpTo.Value, "yyyy-MM-dd") & "'"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkLstNodeId.Items.Clear()
@@ -211,7 +211,7 @@ Public Class frmCardCollectionsReport_New
         strSql += vbCrLf & " GROUP BY PARTICULAR"
         If rdbDetail.Checked = True Then strSql += vbCrLf & " ,TRANNO,REGNO,CUSTOMER,TRANDATE,GROUPNAME,SYSTEMID "
         strSql += vbCrLf & " ,COLHEAD,RESULT,CASHCOUNTER, COMPANYNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf & " /** INSERTING TITLE AND SUBTOTAL AND GRAND TOTAL **/    "
@@ -239,7 +239,7 @@ Public Class frmCardCollectionsReport_New
         strSql += vbCrLf & " ,SUM(AMOUNT),4 RESULT,'G' COLHEAD,"
         If rdbDetail.Checked Then strSql += vbCrLf & " NULL TRANDATE1,"
         strSql += vbCrLf & " 2 SEP FROM TEMPTABLEDB..TEMPCHITCOLLECT WHERE RESULT = 2 END        "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'PARTICULAR, TRANDATE, TRANNO, REGNO, PRINCIPAL, ADDAMT, DEDCAMT, AMOUNT, systemId
@@ -306,7 +306,7 @@ Public Class frmCardCollectionsReport_New
         strSql += vbCrLf & " GROUP BY PARTICULAR,TRANDATE"
         If rdbDetail.Checked = True Then strSql += vbCrLf & " ,TRANNO,CARDNO,CHQCARDREF,CUSTOMER"
         strSql += vbCrLf & " ,SYSTEMID,COLHEAD,RESULT,CASHCOUNTER, COMPANYNAME,JEWELCHIT,REMARK1,REMARK2,ORDERFLAG"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rdbDetail.Checked = True Then
@@ -326,7 +326,7 @@ Public Class frmCardCollectionsReport_New
             strSql += vbCrLf & " SELECT 'GRAND TOTAL',SUM(AMOUNT),4 RESULT,'G' COLHEAD,NULL PARTICULAR1,NULL TRANDATE1,2 SEP,'' JEWELCHIT,0 ORDERFLAG "
             strSql += vbCrLf & " FROM TEMPTABLEDB..TEMPCCARDCOLLECT WHERE RESULT = 2    "
             strSql += vbCrLf & " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -358,12 +358,12 @@ Public Class frmCardCollectionsReport_New
             strSql += vbCrLf & " (QRYCOL) "
             strSql += vbCrLf & " VALUES(@STRQRY)"
             'strSql += vbCrLf & " VALUES(SUBSTRING(@STRQRY,1,LEN(@STRQRY) -1))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT QRYCOL FROM TEMPTABLEDB..TEMPCCPARTICULAR"
             Dim dtQryCol As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtQryCol)
             Dim strQryCol As String = ""
             If dtQryCol.Rows.Count > 0 Then
@@ -441,7 +441,7 @@ Public Class frmCardCollectionsReport_New
         strSql += vbCrLf & " GROUP BY PARTICULAR,TRANDATE"
         If rdbDetail.Checked = True Then strSql += vbCrLf & " ,TRANNO,CHQNO,CHQDETAIL,CHQDATE,CUSTOMER"
         strSql += vbCrLf & " ,SYSTEMID,COLHEAD,RESULT,CASHCOUNTER, COMPANYNAME,REMARK1,REMARK2,ORDERFLAG,JEWELCHIT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rdbDetail.Checked = True Then
@@ -462,7 +462,7 @@ Public Class frmCardCollectionsReport_New
             strSql += vbCrLf & " SELECT 'GRAND TOTAL',SUM(RECEIPT),SUM(PAYMENT),SUM(AMOUNT),4 RESULT,'G' COLHEAD,NULL PARTICULAR1,NULL TRANDATE1,2 SEP,0 ORDERFLAG,''JEWELCHIT "
             strSql += vbCrLf & " FROM TEMPTABLEDB..TEMPCHQCOLLECT WHERE RESULT = 2    "
             strSql += vbCrLf & " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf & " SELECT TRANNO BILLNO,BILLDATE,PARTICULAR ACNAME"
@@ -495,12 +495,12 @@ Public Class frmCardCollectionsReport_New
             strSql += vbCrLf & " (QRYCOL) "
             strSql += vbCrLf & " VALUES(@STRQRY)"
             'strSql += vbCrLf & " VALUES(SUBSTRING(@STRQRY,1,LEN(@STRQRY) -1))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT QRYCOL FROM TEMPTABLEDB..TEMPCHPARTICULAR"
             Dim dtQryCol As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtQryCol)
             Dim strQryCol As String = ""
             If dtQryCol.Rows.Count > 0 Then
@@ -563,7 +563,7 @@ Public Class frmCardCollectionsReport_New
         strSql += vbCrLf & " GROUP BY PARTICULAR,TRANDATE"
         If rdbDetail.Checked = True Then strSql += vbCrLf & " ,TRANNO,CARDNO,CHQCARDREF,CUSTOMER"
         strSql += vbCrLf & " ,SYSTEMID,COLHEAD,RESULT,CASHCOUNTER, COMPANYNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rdbDetail.Checked = True Then
@@ -583,7 +583,7 @@ Public Class frmCardCollectionsReport_New
             strSql += vbCrLf & " SELECT 'GRAND TOTAL',SUM(AMOUNT),4 RESULT,'G' COLHEAD,NULL PARTICULAR1,NULL TRANDATE1,2 SEP "
             strSql += vbCrLf & " FROM TEMPTABLEDB..TEMPCARDCOLLECT WHERE RESULT = 2    "
             strSql += vbCrLf & " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -615,12 +615,12 @@ Public Class frmCardCollectionsReport_New
             strSql += vbCrLf & " (QRYCOL) "
             strSql += vbCrLf & " VALUES(@STRQRY)"
             'strSql += vbCrLf & " VALUES(SUBSTRING(@STRQRY,1,LEN(@STRQRY) -1))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT QRYCOL FROM TEMPTABLEDB..TEMPGVPARTICULAR"
             Dim dtQryCol As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtQryCol)
             Dim strQryCol As String = ""
             If dtQryCol.Rows.Count > 0 Then
@@ -724,7 +724,7 @@ Public Class frmCardCollectionsReport_New
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -972,7 +972,7 @@ Public Class frmCardCollectionsReport_New
             dtCardCollection.Clear()
             lblTitle.Text = "TITLE"
             strSql = "select ''BATCHNO,''TRANNO,''TRANDATE,''CHQCARDREF,' 'AMOUNT,'' SYSTEMID,''CHQCARDNO,1 RESULT,''DUMMYDATE,''DUMMYNO where 1<>1"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCardCollection)
             gridView.DataSource = dtCardCollection
             funcGridStyle()
@@ -1045,7 +1045,7 @@ Public Class frmCardCollectionsReport_New
     End Function
 
     Function funcExecute() As Integer
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 

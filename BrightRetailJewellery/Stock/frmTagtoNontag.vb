@@ -11,7 +11,7 @@ Public Class frmTagtoNontag
         StrSql += vbCrLf + "SELECT DISTINCT ITEMNAME,CONVERT(VARCHAR,ITEMID)ITEMID,2 RESULT FROM " & cnAdminDb & "..ITEMMAST WHERE STOCKTYPE IN('T') "
         StrSql += vbCrLf + " AND ITEMID IN(SELECT ITEMID FROM " & cnAdminDb & "..ITEMTAG WHERE ISSDATE IS NULL)  ORDER BY RESULT,ITEMNAME"
         Dim dttagitem As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dttagitem)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbitemname, dttagitem, "ITEMNAME", , "ALL")
         gridView.DataSource = Nothing
@@ -45,7 +45,7 @@ Public Class frmTagtoNontag
             If txtTagNo.Text.Trim <> "" Then StrSql += vbCrLf + " AND TAGNO IN(" & tagnoSearch & ")"
             StrSql += vbCrLf + " ORDER BY I.ITEMNAME"
             Dim dtGrid As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtGrid)
             dtGrid.Columns.Add("CHECK", GetType(Boolean))
             dtGrid.Columns("CHECK").DefaultValue = False
@@ -176,7 +176,7 @@ Public Class frmTagtoNontag
             If cmbNontag_OWN.Text <> "" Then StrSql += vbCrLf + " AND ITEMID IN('" & cmbNontag_OWN.SelectedValue.ToString() & "')"
             StrSql += " ORDER BY RESULT,SUBITEMNAME"
             dtnonsub = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtnonsub)
             If dtnonsub.Rows.Count > 0 Then
                 cmbnonsubitem_OWN.DataSource = dtnonsub
@@ -191,7 +191,7 @@ Public Class frmTagtoNontag
             StrSql += " UNION ALL"
             StrSql += " SELECT DISTINCT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID)ITEMCTRID,2 RESULT FROM " & cnAdminDb & "..ItemCounter"
             StrSql += " ORDER BY RESULT,ITEMCTRNAME"
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtcoun)
             If dtcoun.Rows.Count > 0 Then
                 cmbcountername_OWN.DataSource = dtcoun
@@ -206,7 +206,7 @@ Public Class frmTagtoNontag
             StrSql = vbCrLf + "SELECT DISTINCT ITEMNAME,CONVERT(VARCHAR,ITEMID)ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE STOCKTYPE='N' "
             StrSql += " ORDER BY ITEMNAME"
             Dim dtitemname As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtitemname)
             If dtitemname.Rows.Count > 0 Then
                 cmbNontag_OWN.DataSource = dtitemname

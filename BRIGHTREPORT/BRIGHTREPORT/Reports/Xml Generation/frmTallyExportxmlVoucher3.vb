@@ -222,7 +222,7 @@ Public Class frmTallyExportxmlVoucher3
                     strsql += vbCrLf + " WHERE TRANDATE = '" & Format(gridView.Rows(i).Cells("BILLDATE").Value, "yyyy-MM-dd") & "' "
                     strsql += vbCrLf + " AND BATCHNO = '" & (gridView.Rows(i).Cells("BATCHNO").Value.ToString) & "' "
                     strsql += vbCrLf + " And ISNULL(CANCEL,'') = '' AND TRANMODE = 'D'"
-                    da = New OleDbDataAdapter(strsql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                     dtPaymode = New DataTable
                     da.Fill(dtPaymode)
                     For J As Integer = 0 To dtPaymode.Rows.Count - 1
@@ -271,7 +271,7 @@ Public Class frmTallyExportxmlVoucher3
                     strsql = " SELECT TAXAMOUNT AS AMOUNT,TAXID FROM " & cnStockDb & "..TAXTRAN WHERE TRANDATE = '" & Format(gridView.Rows(i).Cells("BILLDATE").Value, "yyyy-MM-dd") & "' "
                     strsql += vbCrLf + " AND BATCHNO = '" & (gridView.Rows(i).Cells("BATCHNO").Value.ToString) & "' "
                     strsql += vbCrLf + "AND ISNULL(TRANTYPE,'') = 'SA' AND ISNULL(STUDDED,'') = 'N'"
-                    da = New OleDbDataAdapter(strsql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                     dtPaymode = New DataTable
                     da.Fill(dtPaymode)
                     For J As Integer = 0 To dtPaymode.Rows.Count - 1
@@ -515,7 +515,7 @@ Public Class frmTallyExportxmlVoucher3
         strsql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcostcentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -524,7 +524,7 @@ Public Class frmTallyExportxmlVoucher3
         strsql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strsql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCompany)
         If dtCompany.Rows.Count > 0 Then
             cmbCompany.Items.Clear()
@@ -572,7 +572,7 @@ Public Class frmTallyExportxmlVoucher3
         dt = New DataTable
         dt.Columns.Add("CHK", GetType(Boolean))
         dt.Columns("CHK").DefaultValue = True
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridView

@@ -40,7 +40,7 @@ Public Class frmLotnoUpdation
             strSql += " DESIGNERID = (SELECT TOP 1 DESIGNERID FROM " & cnAdminDb & "..DESIGNER "
             strSql += " WHERE DESIGNERNAME = '" & CmbDesigner.Text & "') "
             strSql += " WHERE LOTNO = '" & txtLotNo.Text & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             MsgBox("Updated Successfully", MsgBoxStyle.Information)
             btnNew_Click(Me, New EventArgs)
         Else
@@ -55,7 +55,7 @@ Public Class frmLotnoUpdation
             dt = New DataTable
             strSql = "SELECT (SELECT DESIGNERNAME FROM " & cnAdminDb & "..DESIGNER AS D WHERE D.DESIGNERID = IT.DESIGNERID ) AS DESIGNERNAME"
             strSql += " FROM " & cnAdminDb & "..ITEMLOT AS IT WHERE LOTNO = '" & txtLotNo.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 Dim temp As String = dt.Rows(0).Item("DESIGNERNAME").ToString

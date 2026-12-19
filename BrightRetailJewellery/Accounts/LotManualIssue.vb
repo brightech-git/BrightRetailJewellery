@@ -195,7 +195,7 @@ GENLOTNO:
             LotNo = Val(objGPack.GetSqlValue(strSql, , , tran))
             strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & LotNo + 1 & "' "
             strSql += " WHERE CTLID = 'LOTNO' AND CTLTEXT = " & LotNo & ""
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GENLOTNO
             End If
@@ -331,7 +331,7 @@ GENLOTNO:
                         strSql += " ,'" & .Item("STKTYPE").ToString & "'" 'STKTYPE
                         strSql += " ,'" & .Item("HALLMARK").ToString & "'" 'HALLMARK
                         strSql += " )"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Else
                         If .Item("MERGED") <> "Y" Then
@@ -426,7 +426,7 @@ GENLOTNO:
                             strSql += " ,'" & .Item("STKTYPE").ToString & "'" 'STKTYPE
                             strSql += " ,'" & .Item("HALLMARK").ToString & "'" 'HALLMARK
                             strSql += " )"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
 
@@ -469,12 +469,12 @@ GENLOTNO:
                 strSql += "  ," & subItemId & "" 'SUBITEMID
                 strSql += "  ,'" & itemDt.Rows(cnt).Item("RECSNO").ToString & "'" 'RECSNO
                 strSql += " ,'" & itemDt.Rows(cnt).Item("STKTYPE").ToString & "'" 'STKTYPE
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 If TagNoGen = "L" Then ''FROM ITEMMASTER
                     strSql = " UPDATE " & cnAdminDb & "..ITEMMAST SET CURRENTTAGNO = '" & endTagNo & "' WHERE ITEMID = '" & itemId & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                 End If
@@ -711,7 +711,7 @@ GENLOTNO:
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'PURLOT' and ctlText = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         dt.AcceptChanges()
         If Not dt.Rows.Count > 0 Then
@@ -739,7 +739,7 @@ GENLOTNO:
         Dim dt1 As New DataTable
         dt1.Clear()
         strSql = " select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'ITEMCOUNTER' and ctlText = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         dt1.AcceptChanges()
         If Not dt1.Rows.Count > 0 Then
@@ -748,7 +748,7 @@ GENLOTNO:
         End If
         dt1.Clear()
         strSql = " select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'COSTCENTRE' and ctlText = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         dt1.AcceptChanges()
         If Not dt1.Rows.Count > 0 Then
@@ -771,7 +771,7 @@ GENLOTNO:
             strSql += GetAcNameQryFilteration()
             strSql += " ORDER BY ACNAME"
             Dim dtAcName As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAcName)
             cmbAcName.DataSource = dtAcName
             cmbAcName.ValueMember = "ACCODE"
@@ -791,7 +791,7 @@ GENLOTNO:
         strSql += " ''FINERATE,''TUCH,''WASTPER,''MCGRM,''OTHCHARGE,''NONTAGITEM,''NONTAGSUBITEM,''NONTAGPCS,''NONTAGGRSWT"
         strSql += " ,CONVERT(SMALLDATETIME,NULL)TRANDATE,CONVERT(INT,NULL)TRANNO,CONVERT(VARCHAR(15),'')RECSNO,CONVERT(VARCHAR(15),'')PRECSNO ,CONVERT(VARCHAR(1),'')MERGED "
         strSql += " ,CONVERT(INT,NULL)CUTID,CONVERT(INT,NULL)COLORID,CONVERT(INT,NULL)CLARITYID,CONVERT(INT,NULL)SETTYPEID,CONVERT(INT,NULL)SHAPEID,CONVERT(NUMERIC(15,2),NULL)HEIGHT,CONVERT(NUMERIC(15,2),NULL)WIDTH,''STKTYPE,'' HALLMARK "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(itemDt)
         itemDt.AcceptChanges()
         itemDt.Clear()
@@ -800,14 +800,14 @@ GENLOTNO:
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " Select ctlText as TagNoGen from " & cnAdminDb & "..SoftControl where ctlId = 'TagNoGen'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "TagNoGen")
         If ds.Tables("TagNoGen").Rows.Count > 0 Then
             TagNoGen = ds.Tables("TagNoGen").Rows(0).Item("TagNoGen")
         End If
 
         strSql = " select ctlText as TagNoFrom from " & cnAdminDb & "..SoftControl where ctlId = 'TagNoFrom'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "TagNoFrom")
         If ds.Tables("TagNoFrom").Rows.Count > 0 Then
             TagNoFrom = ds.Tables("TagNoFrom").Rows(0).Item("TagNoFrom")
@@ -816,7 +816,7 @@ GENLOTNO:
         If TagNoGen = "L" Then
             strSql = " Select ctlText as LastTagNo from " & cnAdminDb & "..SoftControl where ctlId = 'LastTagNo'"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "LastTagNo")
             If ds.Tables("LastTagNo").Rows.Count > 0 Then
                 lastTagNo = ds.Tables("LastTagNo").Rows(0).Item("LastTagNo")
@@ -851,7 +851,7 @@ GENLOTNO:
             strSql += vbCrLf & " exec sp_addlinkedserver @server=" & LinkedSrv & ", @srvproduct='', @provider='SQLOLEDB', @provstr='Integrated Security=SSPI;'"
             'strSql += vbCrLf & " Exec sp_addlinkedserver '" & LinkedSrv & "'"
             strSql += vbCrLf & "End"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         funcNew()
@@ -896,7 +896,7 @@ GENLOTNO:
     End Sub
     Private Sub txtNoOfTags_GotFocus(ByVal sender As Object, ByVal e As System.EventArgs) Handles txtNoOfTags_Num.GotFocus
         strSql = " select noOfPiece from " & cnAdminDb & "..ItemMast where ItemId = '" & txtItemCode_Num_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable
         dt.Clear()
         da.Fill(dt)
@@ -1013,7 +1013,7 @@ GENLOTNO:
         End If
         strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
         Dim DT As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DT)
         DT.AcceptChanges()
         gridViewOpen.DataSource = Nothing
@@ -1360,7 +1360,7 @@ GENLOTNO:
             strSql += GetItemQryFilteration("S")
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             dt.AcceptChanges()
 
@@ -1796,7 +1796,7 @@ GENLOTNO:
         strSql += vbCrLf + " AND I.TRANTYPE <>'PU'"
         strSql += vbCrLf + "  AND ISNULL(I.CANCEL,'') = '' AND ISNULL(L.CANCEL,'') = ''"
         strSql += vbCrLf + " AND I.SNO ='" & zSno & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtBal As New DataTable
         da.Fill(dtBal)
         If dtBal.Rows.Count > 0 Then Retbalance = dtBal.Rows(0).Item(0).ToString & "," & dtBal.Rows(0).Item(1).ToString
@@ -1949,7 +1949,7 @@ GENLOTNO:
                 strSql += vbCrLf + "  ,I.CUTID,I.COLORID,I.CLARITYID,I.SETTYPEID,I.SHAPEID,I.HEIGHT,I.WIDTH,I.STKTYPE,I.RATE"
                 strSql += vbCrLf + "  HAVING (I.PCS - SUM(ISNULL(L.PCS,0))- SUM(ISNULL(R.PCS,0)) > 0   OR I.GRSWT - SUM(ISNULL(L.GRSWT,0))- SUM(ISNULL(R.GRSWT,0)) > 0)"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtBalance As New DataTable
             da.Fill(dtBalance)
             If dtBalance.Rows.Count > 0 Then
@@ -2063,7 +2063,7 @@ GENLOTNO:
         strSql = " select TableCode from " & cnAdminDb & "..itemMast where ITEMID= '" & txtItemCode_Num_Man.Text & "' and TableCode <> ''"
         Dim dtTableCode As New DataTable
         dtTableCode.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTableCode)
         If Not dtTableCode.Rows.Count > 0 Then
             cmbTableCode.Enabled = False

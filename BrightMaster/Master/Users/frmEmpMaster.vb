@@ -152,7 +152,7 @@ flState:
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbItemCounter.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemCtrId")
         If ds.Tables("ItemCtrId").Rows.Count > 0 Then
             itemCntr = Val(ds.Tables("ItemCtrId").Rows(0).Item("ItemCtrId").ToString)
@@ -163,7 +163,7 @@ flState:
             tran = cn.BeginTransaction
             If chkCentralizedLogin.Checked Then
                 strSql = InsertQry(costId, designationId, itemCntr)
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 For Each Ro As DataRow In dtCostCentre.Rows
                     If Ro.Item("COSTID").ToString.ToUpper = cnCostId.ToUpper Then Continue For
@@ -180,7 +180,7 @@ flState:
                 Dim ImageTemp As Byte() = ConvertImageFiletoBytes(OpenFileDialog1.FileName.ToString)
                 strSql = "UPDATE " & cnAdminDb & "..EMPMASTER SET EMPIMAGE = ? "
                 strSql += " WHERE  EMPID = " & txtEmpId_Num_Man.Text & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.Parameters.AddWithValue("@EMPIMAGE", ImageTemp)
                 cmd.ExecuteNonQuery()
             End If
@@ -331,7 +331,7 @@ flState:
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbItemCounter.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemCtrId")
         If ds.Tables("ItemCtrId").Rows.Count > 0 Then
             itemCntr = ds.Tables("ItemCtrId").Rows(0).Item("ItemCtrId")
@@ -349,7 +349,7 @@ flState:
             tran = cn.BeginTransaction
             If chkCentralizedLogin.Checked Then
                 strSql = DelQry + InsertQry(costId, designationId, itemCntr)
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 For Each Ro As DataRow In dtCostCentre.Rows
                     If Ro.Item("COSTID").ToString.ToUpper = cnCostId.ToUpper Then Continue For
@@ -365,13 +365,13 @@ flState:
                 Dim ImageTemp As Byte() = ConvertImageFiletoBytes(OpenFileDialog1.FileName.ToString)
                 strSql = "UPDATE " & cnAdminDb & "..EMPMASTER SET EMPIMAGE = ? "
                 strSql += " WHERE  EMPID = " & txtEmpId_Num_Man.Text & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.Parameters.AddWithValue("@EMPIMAGE", ImageTemp)
                 cmd.ExecuteNonQuery()
                 If chitMaindb <> "" Then
                     strSql = "UPDATE " & cnAdminDb & "..EMPMASTER SET EMPIMAGE = ? "
                     strSql += " WHERE  EMPID = " & txtEmpId_Num_Man.Text & ""
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.Parameters.AddWithValue("@EMPIMAGE", ImageTemp)
                     cmd.ExecuteNonQuery()
                 End If
@@ -379,13 +379,13 @@ flState:
             If Not EmpImgbyte Is Nothing Then
                 strSql = "UPDATE " & cnAdminDb & "..EMPMASTER SET EMPIMAGE = ? "
                 strSql += " WHERE  EMPID = " & txtEmpId_Num_Man.Text & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.Parameters.AddWithValue("@EMPIMAGE", EmpImgbyte)
                 cmd.ExecuteNonQuery()
                 If chitMaindb <> "" Then
                     strSql = "UPDATE " & cnAdminDb & "..EMPMASTER SET EMPIMAGE = ? "
                     strSql += " WHERE  EMPID = " & txtEmpId_Num_Man.Text & ""
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.Parameters.AddWithValue("@EMPIMAGE", EmpImgbyte)
                     cmd.ExecuteNonQuery()
                 End If
@@ -424,7 +424,7 @@ flState:
         strSql += " where Empid = " & temp & ""
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -469,7 +469,7 @@ flState:
 
         'View Image Newly add txtEmpId_Num_Man
         strSql = "SELECT EMPIMAGE FROM " & cnAdminDb & "..EMPMASTER WHERE EMPID= " & txtEmpId_Num_Man.Text & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt_image.Clear()
         da.Fill(dt_image)
 
@@ -604,7 +604,7 @@ flState:
         Me.tabMain.Region = New Region(New RectangleF(Me.tabGeneral.Left, Me.tabGeneral.Top, Me.tabGeneral.Width, Me.tabGeneral.Height))
         strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID <> '" & cnCostId & "'"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         If Not objGPack.GetSqlValue("SELECT NAME FROM SYSDATABASES WHERE NAME = '" & chitMaindb & "'", , , tran).Length > 0 Then
             chitMaindb = ""

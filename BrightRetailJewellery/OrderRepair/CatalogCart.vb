@@ -27,7 +27,7 @@ Public Class CatalogCart
                     Dim StrSql As String
                     Dim Cmd As OleDbCommand
                     StrSql = " DELETE FROM " & cnStockDb & "..STYLECARD"
-                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     Cmd.ExecuteNonQuery()
                     Me.Close()
                 End If
@@ -82,7 +82,7 @@ Public Class CatalogCart
         Dim StrSql As String
         Dim Cmd As OleDbCommand
         StrSql = " DELETE FROM " & cnStockDb & "..STYLECARD WHERE SID = " & Val(e.Row.Cells("SID_HIDE").Value.ToString) & ""
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         dtGrid.AcceptChanges()
     End Sub

@@ -28,8 +28,8 @@ Public Class CounterInwardAuthorize
         strSql += vbCrLf + "  WHERE C.RECDATE BETWEEN @FRMDATE AND @TODATE OR C.ISSDATE BETWEEN @FRMDATE AND @TODATE"
         strSql += vbCrLf + "  AND ISNULL(C.USERID,0) <> 0"
         strSql += vbCrLf + "  ORDER BY C.TAGSNO,C.ITEMID,C.TAGNO,C.RECDATE,C.ISSDATE DESC"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  SELECT I.ITEMNAME AS ITEM,X.TAGNO,T.PCS,T.GRSWT,T.NETWT,X.RECDATE,X.COUNTER AS OLDCOUNTER,X.NEWCOUNTER,X.TRANSUSER,LTRIM(SUBSTRING(CONVERT(vARCHAR,X.UPTIME,100),12,20))TRANSTIME,x.SNO"
@@ -58,7 +58,7 @@ Public Class CounterInwardAuthorize
         Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
         dtCol.DefaultValue = chkSelectAll.Checked
         dtGrid.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -235,7 +235,7 @@ Public Class CounterInwardAuthorize
                 strSql += vbCrLf + " ,AU_UPDATED = '" & GetEntryDate(GetServerDate(tran), tran) & "'"
                 strSql += vbCrLf + " ,AU_UPTIME = '" & GetServerTime(tran) & "'"
                 strSql += " WHERE SNO = '" & ro.Item("SNO").ToString & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
             tran.Commit()

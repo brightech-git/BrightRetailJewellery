@@ -113,7 +113,7 @@ Public Class frmAddress
             End If
 
             strSql = "SELECT CITYID FROM " & cnAdminDb & "..CITYMAST WHERE CITYNAME = '" & CmbCityName.Text & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cityid = cmd.ExecuteScalar().ToString()
 
             strSql = " INSERT INTO " & cnAdminDb & "..AREAMAST"
@@ -162,7 +162,7 @@ Public Class frmAddress
             End If
 
             strSql = "SELECT CITYID FROM " & cnAdminDb & "..CITYMAST WHERE CITYNAME = '" & CmbCityName.Text & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cityid = cmd.ExecuteScalar().ToString()
 
             strSql = " UPDATE " & cnAdminDb & "..AREAMAST"
@@ -202,7 +202,7 @@ Public Class frmAddress
 
         strSql = " DELETE FROM " & cnAdminDb & "..AREAMAST"
         strSql += " WHERE AREAID = '" & txtAreaId_MAN.Text & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If MessageBox.Show("Do you want Delete this Item", "Delete Alert", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.OK Then
             If ExecQuery(SyncMode.Master, strSql, cn) Then
                 MsgBox("Successfully Deleted..")
@@ -221,7 +221,7 @@ Public Class frmAddress
         'txtAreaId_MAN.Text = objGPack.GetSqlValue(strSql, "AREAID", "001")
 
         strSql = "SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID='COSTID'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         costid = cmd.ExecuteScalar().ToString()
         If costid <> "" Then
             strSql = "SELECT MAX(CAST(SUBSTRING(AREAID,3,5) AS INT))+1 AREAID FROM " & cnAdminDb & "..AREAMAST"
@@ -246,7 +246,7 @@ Public Class frmAddress
 
         strSql = " SELECT AREAID,AREANAME,(SELECT CITYNAME FROM " & cnAdminDb & "..CITYMAST WHERE CITYID=AR.CITYID)CITYNAME,PINCODE FROM " & cnAdminDb & "..AREAMAST AR ORDER BY AREANAME"
         Dim dtArea As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtArea)
         gridViewArea.DataSource = dtArea
         If gridViewArea.ColumnCount > 0 Then
@@ -263,7 +263,7 @@ Public Class frmAddress
     Private Sub btnAGrid_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnAGrid.Click
         strSql = " SELECT AREAID,AREANAME,(SELECT CITYNAME FROM " & cnAdminDb & "..CITYMAST WHERE CITYID=AR.CITYID)CITYNAME,PINCODE FROM " & cnAdminDb & "..AREAMAST AR ORDER BY AREANAME"
         Dim dtArea As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtArea)
         gridViewArea.DataSource = dtArea
         If gridViewArea.ColumnCount > 0 Then
@@ -325,7 +325,7 @@ Public Class frmAddress
             End If
 
             strSql = "SELECT STATEID FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME = '" & CmbStateName.Text & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             stateid = cmd.ExecuteScalar().ToString()
 
             strSql = " INSERT INTO " & cnAdminDb & "..CITYMAST"
@@ -380,7 +380,7 @@ Public Class frmAddress
             End If
 
             strSql = "SELECT STATEID FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME = '" & CmbStateName.Text & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             stateid = cmd.ExecuteScalar().ToString()
 
             strSql = " UPDATE " & cnAdminDb & "..CITYMAST"
@@ -416,7 +416,7 @@ Public Class frmAddress
     Private Sub btnCGrid_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnCGrid.Click
         strSql = " SELECT CITYID,CITYNAME,DISTRICT,ZONAL,(SELECT STATENAME FROM " & cnAdminDb & "..STATEMAST WHERE STATEID=CI.STATEID)STATENAME FROM " & cnAdminDb & "..CITYMAST CI ORDER BY CITYNAME"
         Dim dtCity As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCity)
         gridviewCity.DataSource = dtCity
         If gridviewCity.ColumnCount > 0 Then
@@ -436,7 +436,7 @@ Public Class frmAddress
         txtCityId_MAN.Text = ""
         'strSql = " SELECT ISNULL(REPLICATE('0',3 - LEN(CONVERT(VARCHAR,MAX(CONVERT(NUMERIC,CITYID))))) +  CONVERT(VARCHAR,MAX(CONVERT(NUMERIC,CITYID) + 1)),'001') CITYID FROM " & cnAdminDb & "..CITYMAST"
         strSql = "SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID='COSTID'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         costid = cmd.ExecuteScalar().ToString()
         If costid <> "" Then
             strSql = " SELECT ISNULL(CONVERT(VARCHAR,MAX(SUBSTRING(CITYID,3,5)) + 1),'1')CITYID FROM " & cnAdminDb & "..CITYMAST"
@@ -460,7 +460,7 @@ Public Class frmAddress
 
         strSql = " SELECT CITYID,CITYNAME,DISTRICT,ZONAL,(SELECT STATENAME FROM " & cnAdminDb & "..STATEMAST WHERE STATEID=CI.STATEID)STATENAME FROM " & cnAdminDb & "..CITYMAST CI ORDER BY CITYNAME"
         Dim dtCity As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCity)
         gridviewCity.DataSource = dtCity
         If gridviewCity.ColumnCount > 0 Then
@@ -482,7 +482,7 @@ Public Class frmAddress
     Private Sub btnCDelete_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnCDelete.Click
         strSql = " DELETE FROM " & cnAdminDb & "..CITYMAST"
         strSql += " WHERE CITYID = '" & txtCityId_MAN.Text & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If MessageBox.Show("Do you want Delete this Item", "Delete Alert", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = DialogResult.OK Then
             If ExecQuery(SyncMode.Master, strSql, cn) Then
                 MsgBox("Successfully Deleted..")
@@ -620,7 +620,7 @@ Public Class frmAddress
 
         strSql = " SELECT STATEID,STATENAME,COUNTRYNAME FROM " & cnAdminDb & "..STATEMAST ORDER BY STATENAME"
         Dim dtstate As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtstate)
         gridviewState.DataSource = dtstate
         If gridviewState.ColumnCount > 0 Then
@@ -637,7 +637,7 @@ Public Class frmAddress
     Private Sub btnSGrid_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSGrid.Click
         strSql = " SELECT STATEID,STATENAME,COUNTRYNAME FROM " & cnAdminDb & "..STATEMAST ORDER BY STATENAME"
         Dim dtState As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtState)
         gridviewState.DataSource = dtState
         If gridviewState.ColumnCount > 0 Then
@@ -657,7 +657,7 @@ Public Class frmAddress
     Private Sub btnSDelete_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSDelete.Click
         strSql = " DELETE FROM " & cnAdminDb & "..STATEMAST"
         strSql += " WHERE STATEID = '" & txtStateId_MAN.Text & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If MessageBox.Show("Do you want Delete this Item", "Delete Alert", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = DialogResult.OK Then
             If ExecQuery(SyncMode.Master, strSql, cn) Then
                 MsgBox("Successfully Deleted..")
@@ -751,7 +751,7 @@ Public Class frmAddress
         'txtProofId.Text = Val(dtable.Rows(0).Item(0).ToString)
 
         strSql = "SELECT ISNULL(MAX(ID),0)+1 ID FROM " & cnAdminDb & "..IDPROOF"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtable = New DataTable
         da.Fill(dtable)
         txtProofId.Text = Val(dtable.Rows(0).Item(0).ToString)
@@ -776,7 +776,7 @@ Public Class frmAddress
     Private Sub btnIDelete_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnIDelete.Click
         strSql = " DELETE FROM " & cnAdminDb & "..IDPROOF"
         strSql += " WHERE ID = '" & txtProofId.Text & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If MessageBox.Show("Do you want Delete this Item", "Delete Alert", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = DialogResult.OK Then
             If ExecQuery(SyncMode.Master, strSql, cn) Then
                 MsgBox("Successfully Deleted..")
@@ -813,7 +813,7 @@ Public Class frmAddress
         strSql += " FROM " & cnAdminDb & "..IDPROOF "
         strSql += " ORDER BY ID"
         Dim dtidProof As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtidProof)
         gridviewIdProof.DataSource = dtidProof
         If gridviewIdProof.ColumnCount > 0 Then
@@ -833,7 +833,7 @@ Public Class frmAddress
         dt.Clear()
         strSql = " SELECT *"
         strSql += " FROM " & cnAdminDb & "..IDPROOF WHERE ID = " & Id
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -985,7 +985,7 @@ Public Class frmAddress
 
         strSql = " SELECT COUNTRYID,COUNTRYNAME FROM " & cnAdminDb & "..COUNTRYMAST ORDER BY COUNTRYNAME"
         Dim dtCountry As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCountry)
         gridviewCountry.DataSource = dtCountry
         If gridviewCountry.ColumnCount > 0 Then
@@ -1064,7 +1064,7 @@ Public Class frmAddress
     Private Sub btnCoGrid_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnCoGrid.Click
         strSql = " SELECT COUNTRYID,COUNTRYNAME FROM " & cnAdminDb & "..COUNTRYMAST ORDER BY COUNTRYNAME"
         Dim dtCountry As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCountry)
         gridviewCountry.DataSource = dtCountry
         If gridviewCountry.ColumnCount > 0 Then
@@ -1083,7 +1083,7 @@ Public Class frmAddress
     Private Sub btnCoDelete_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnCoDelete.Click
         strSql = " DELETE FROM " & cnAdminDb & "..COUNTRYMAST"
         strSql += " WHERE COUNTRYID = '" & txtCountryId_MAN.Text & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If MessageBox.Show("Do you want Delete this Item", "Delete Alert", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = DialogResult.OK Then
             If ExecQuery(SyncMode.Master, strSql, cn) Then
                 MsgBox("Successfully Deleted..")

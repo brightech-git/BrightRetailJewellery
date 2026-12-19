@@ -17,7 +17,7 @@ Public Class frmOrderVaAnalysis
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -51,7 +51,7 @@ Public Class frmOrderVaAnalysis
             strSql += vbCrLf + " @METALID='" & _metalId & "',"
             strSql += vbCrLf + " @ORNO=''"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             dtSalesPerson = New DataTable
             dtSalesPerson.Columns.Add("KEYNO", GetType(Integer))
@@ -59,7 +59,7 @@ Public Class frmOrderVaAnalysis
             dtSalesPerson.Columns("KEYNO").AutoIncrementSeed = 0
             dtSalesPerson.Columns("KEYNO").AutoIncrementStep = 1
             strSql = " SELECT * FROM TEMPTABLEDB..TEMPPAYABLERPT ORDER BY RESULT,ORDATE,ORNO "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSalesPerson)
             If dtSalesPerson.Rows.Count < 1 Then
                 btnView_Search.Enabled = True

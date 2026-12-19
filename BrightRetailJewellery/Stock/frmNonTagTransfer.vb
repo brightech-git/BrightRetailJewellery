@@ -82,7 +82,7 @@ Public Class frmNonTagTransfer
             tran = cn.BeginTransaction()
             ''Find From ItemId
             strSql = " Select ItemId from " & cnAdminDb & "..itemMast where ItemName = '" & CmbFromItem.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 FromitemId = dReader.Item("ItemId")
@@ -90,7 +90,7 @@ Public Class frmNonTagTransfer
             dReader.Close()
             ''Find To ItemId
             strSql = " Select ItemId from " & cnAdminDb & "..itemMast where ItemName = '" & cmbToItem.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 ToitemId = dReader.Item("ItemId")
@@ -98,7 +98,7 @@ Public Class frmNonTagTransfer
             dReader.Close()
             ''Find From SubItemid
             strSql = " Select SubItemId from  " & cnAdminDb & "..SubItemMast where SubItemName = '" & CmbFromSubitem.Text & "' AND ITEMID = " & FromitemId & ""
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 FromsubItemId = dReader.Item("SubItemId")
@@ -106,7 +106,7 @@ Public Class frmNonTagTransfer
             dReader.Close()
             ''Find To SubItemid
             strSql = " Select SubItemId from  " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbToSubItem.Text & "' AND ITEMID = " & ToitemId & ""
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 TosubItemId = dReader.Item("SubItemId")
@@ -263,7 +263,7 @@ Public Class frmNonTagTransfer
 
             strSql = " SELECT CATCODE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = '" & ToitemId & "'"
             Dim dtItemDetail As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtItemDetail)
             If dtItemDetail.Rows.Count > 0 Then

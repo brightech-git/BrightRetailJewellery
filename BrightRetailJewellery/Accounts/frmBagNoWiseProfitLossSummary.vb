@@ -1,7 +1,7 @@
 Imports System.Data.OleDb
 Public Class frmBagNoWiseProfitLossSummary
     Dim strSql As String
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Private Sub frmBagNoWiseProfitLossSummary_KeyPress(ByVal sender As Object, ByVal e As System.Windows.Forms.KeyPressEventArgs) Handles Me.KeyPress
         If e.KeyChar = Chr(Keys.Enter) Then
             SendKeys.Send("{TAB}")
@@ -52,7 +52,7 @@ Public Class frmBagNoWiseProfitLossSummary
             gridView.DataSource = Nothing
             gridViewHeader.DataSource = Nothing
             strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMPBAGNOWISE')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPBAGNOWISE "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " SELECT BAGNO,SUM(MIGRSWT)MIGRSWT ,SUM(MINETWT)MINETWT,SUM(MIPUREWT)MIPUREWT,"
             strSql += " SUM(MIAMOUNT)MIAMOUNT,SUM(MRGRSWT)MRGRSWT ,SUM(MRNETWT)MRNETWT,SUM(MRPUREWT)MRPUREWT,"
@@ -99,7 +99,7 @@ Public Class frmBagNoWiseProfitLossSummary
             strSql += " )X"
             strSql += " WHERE MIGRSWT <> 0   GROUP BY BAGNO "
             strSql += " )Y GROUP BY BAGNO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE TEMPTABLEDB..TEMPBAGNOWISE SET MIGRSWT ='0.00' WHERE MIGRSWT  IS NULL"
             strSql += " UPDATE TEMPTABLEDB..TEMPBAGNOWISE SET MINETWT ='0.00' WHERE MINETWT  IS NULL"
@@ -121,11 +121,11 @@ Public Class frmBagNoWiseProfitLossSummary
             strSql += " UPDATE TEMPTABLEDB..TEMPBAGNOWISE SET BNETWT ='0.00' WHERE BNETWT  IS NULL"
             strSql += " UPDATE TEMPTABLEDB..TEMPBAGNOWISE SET BPUREWT ='0.00' WHERE BPUREWT  IS NULL"
             strSql += " UPDATE TEMPTABLEDB..TEMPBAGNOWISE SET BAMOUNT ='0.00' WHERE BAMOUNT  IS NULL"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "SELECT * FROM  TEMPTABLEDB..TEMPBAGNOWISE "
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -271,7 +271,7 @@ Public Class frmBagNoWiseProfitLossSummary
             If ChkAmount.Checked Then strbamount = "~BAMOUNT"
 
             strSql = "SELECT ''[BAGNO],''[MIGRSWT" & strminetwt & "" & strmipurewt & "" & strmiamount & "],''[MRGRSWT" & strmrnetwt & "" & strmrpurewt & "" & strmramount & "],''[PIGRSWT" & strpinetwt & "" & strpipurewt & "" & strpiamount & "],''[PRGRSWT" & strprnetwt & "" & strprpurewt & "" & strpramount & "],''[BGRSWT" & strbnetwt & "" & strbpurewt & "" & strbamount & "],''SCROLL"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtHead)
             gridViewHeader.DataSource = dtHead
             gridViewHeader.Columns("BAGNO").HeaderText = ""

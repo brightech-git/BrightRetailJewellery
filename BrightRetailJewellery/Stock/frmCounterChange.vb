@@ -126,7 +126,7 @@ Public Class frmCounterChange
         Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
         dtCol.DefaultValue = chkSelectAll.Checked
         dttemp.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dttemp)
         If dtGrid.Rows.Count <= 0 Or dtGrid Is Nothing Then
             dtGrid = dttemp.Clone
@@ -375,7 +375,7 @@ nnext:
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtcounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter_Man, dtcounter, "ITEMCTRNAME", , "ALL")
         If Ismultiplecounter = True Then
@@ -451,7 +451,7 @@ nnext:
 
                 strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
                 strSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 Dim NEWBILLNO As Integer
@@ -468,7 +468,7 @@ GenerateNewBillNo:
                 strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & (NEWBILLNO + 1).ToString & "'"
                 strSql += " WHERE CTLID ='GEN-CTRTRFNO' AND COMPANYID = '" & strCompanyId & "'"
                 'strSql += " AND CONVERT(INT,CTLTEXT) = '" & NEWBILLNO & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If cmd.ExecuteNonQuery() = 0 Then
                     GoTo GenerateNewBillNo
                 End If
@@ -513,7 +513,7 @@ GenerateNewBillNo:
                         strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET ITEMCTRID = " & ctrId & ""
                         strSql += " ,TRANSFERDATE = '" & GetEntryDate(GetServerDate(tran), tran) & "' "
                         strSql += " WHERE SNO = '" & .Cells("SNO").Value.ToString & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
 
                         ExecQuery(SyncMode.Stock, strSql, cn, tran, costId, , , , False)
@@ -590,7 +590,7 @@ GenerateNewBillNo:
                     For Each ro As DataRow In dv.ToTable.Rows
                         'For Each ro As DataRow In roSelected
                         strSql = "UPDATE " & cnAdminDb & "..ITEMTAG SET RESDATE = '" & GetServerDate() & "' WHERE SNO = '" & ro!SNO & "'"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         If oldItem <> Val(ro!itemid.ToString) Then
                             write.WriteLine(LSet("PROC", 7) & ":" & ro!ITEMID.ToString)
@@ -658,7 +658,7 @@ GenerateNewBillNo:
             Dim dtfound As New DataTable
             strSql = "SELECT 1 FROM " & cnAdminDb & "..PITEMTAG T WHERE TAGNO='" & txtTagNo.Text & "' "
             If Val(txtItemId.Text) > 0 Then strSql += vbCrLf + " AND ITEMID = " & txtItemId.Text & ""
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtfound = New DataTable
             da.Fill(dtfound)
             If dtfound.Rows.Count > 0 Then
@@ -765,7 +765,7 @@ CheckItem:
             ElseIf IsNumeric(SCANSTR) = False And SCANSTR.Contains(PRODTAGSEP) = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(SCANSTR) & "'"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -777,7 +777,7 @@ CheckItem:
             ElseIf PRODTAGSEP <> "" Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(SCANSTR).Replace(PRODTAGSEP, "") & "' AND ISSDATE IS NULL"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -787,7 +787,7 @@ CheckItem:
             ElseIf txtItemId.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtItemId.Text) & "'" & GetItemQryFilteration()) = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtItemId.Text) & "' AND ISSDATE IS NULL"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -871,7 +871,7 @@ LoadItemInfo:
         strSql += vbCrLf + " WHERE  CT.RECDATE  BETWEEN '" & dtptabfrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtptabto.Value.ToString("yyyy-MM-dd") & "'"
         strSql += vbCrLf + " )A  ORDER BY RECDATE"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
         dt.Columns.Add(dtCol)

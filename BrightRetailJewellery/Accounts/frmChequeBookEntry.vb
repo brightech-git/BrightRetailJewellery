@@ -93,7 +93,7 @@ Public Class frmChequeBookEntry
         Dim bankCode As String = Nothing
         ''Get BankCode 
         strSql = " SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & cmbBankName_MAN.Text & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         dr = cmd.ExecuteReader
         If dr.Read Then
             bankCode = dr.Item("ACCODE").ToString
@@ -106,7 +106,7 @@ Public Class frmChequeBookEntry
                 tran = cn.BeginTransaction
                 ''Get EntryOrder
                 strSql = " SELECT ISNULL(MAX(ENTRYORDER),0) + 1 AS ENTRYORDER FROM " & cnStockDb & "..CHEQUEBOOK"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 dr = cmd.ExecuteReader
                 If dr.Read Then
                     entryOrder = Val(dr.Item("ENTRYORDER").ToString)
@@ -151,7 +151,7 @@ Public Class frmChequeBookEntry
                 Next
 
                 strSql = "SELECT 1 FROM " & cnAdminDb & "..CHQPRINT_FORMAT WHERE FORMATTYPE=" & Val(txtchqformat_NUM.Text.ToString()) & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 dt = New DataTable
                 da.Fill(dt)
@@ -182,7 +182,7 @@ Public Class frmChequeBookEntry
                 strSql += " FROM " & cnStockDb & "..CHEQUEBOOK AS C WHERE 1=1 "
                 strSql += vbCrLf + " BANKCODE='" & bankCode & "'"
                 strSql += vbCrLf + " CHQNUMBER  ='" & txtCheqNo_NUM.Text.ToString() & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 tran.Commit()
                 funcNew()
@@ -204,7 +204,7 @@ Public Class frmChequeBookEntry
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & cnAdminDb & "..CHQPRINT_FORMAT WHERE  FORMATTYPE=" & formattype & " AND COLNAME='" & colname & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -224,7 +224,7 @@ Public Class frmChequeBookEntry
         strSql += vbCrLf + "  ,'" & LUPDATE & "'," & ACTIVE & "," & ISMEDIUM & "," & ISCENTRE & ""
         strSql += vbCrLf + "  ,'" & FONTNAME & "'," & ISITALIC & "," & ALLIGNMENT & ",'" & CUSTOMFORMAT & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -294,7 +294,7 @@ Public Class frmChequeBookEntry
                 End If
                 strSql += " )X ORDER BY PARTICULAR"
                 'strSql = " SELECT ''PARTICULAR,''FROMCHQNO,''TOCHQNO WHERE 1<>1"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGridView)
                 gridView_OWN.DataSource = dtGridView
                 If Not dtGridView.Rows.Count > 0 Then
@@ -345,7 +345,7 @@ Public Class frmChequeBookEntry
                 strSql += " )X"
                 strSql += " ORDER BY PARTICULAR,ENTRYORDER"
                 'strSql = " SELECT ''CHQNO,''CHQISSUEDATE,''PARTICULAR,''AMOUNT WHERE 1<>1"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGridView)
                 gridView_OWN.DataSource = dtGridView
                 If Not dtGridView.Rows.Count > 0 Then
@@ -399,7 +399,7 @@ Public Class frmChequeBookEntry
                 strSql += " AND ISNULL(CANCEL,'') = ''"
                 strSql += " )X"
                 strSql += " ORDER BY PARTICULAR,CHQRECEIPTDATE,ENTRYORDER"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGridView)
                 gridView_OWN.DataSource = dtGridView
                 With gridView_OWN
@@ -464,7 +464,7 @@ Public Class frmChequeBookEntry
             If UCase(e.KeyChar) = "C" Then
                 If rbtPending.Checked Then
                     strSql = " UPDATE " & cnStockDb & "..CHEQUEBOOK SET CANCEL = 'Y' WHERE SNO = '" & gridView_OWN.Rows(gridView_OWN.CurrentRow.Index).Cells("SNO").Value.ToString & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     If cmd.ExecuteNonQuery > 0 Then
                         MsgBox("Successfully Cancelled..", MsgBoxStyle.Information)
                         btnOpenSearch_Click(Me, New EventArgs)

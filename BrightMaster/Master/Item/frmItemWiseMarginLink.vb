@@ -52,7 +52,7 @@ Public Class frmItemWiseMarginLink
         dMarginId = Nothing
         If chkListItem.CheckedItems.Count > 0 Then
             strSql = " SELECT MARGINIDs FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & chkItemName & ")"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtRow)
             If dtRow.Rows.Count > 0 Then
                 For m As Integer = 0 To dtRow.Rows.Count - 1
@@ -70,7 +70,7 @@ Public Class frmItemWiseMarginLink
                     dMarginId = Mid(dMarginId, 1, dMarginId.Length - 1)
                 End If
                 strSql = " SELECT DISTINCT MARGINNAME FROM " & cnAdminDb & "..VAMARGIN WHERE MARGINID IN (" & dMarginId & ") ORDER BY MARGINNAME"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt As New DataTable()
                 dMarginId = ""
                 dt.Clear()
@@ -93,7 +93,7 @@ Public Class frmItemWiseMarginLink
         dMarginId = ""
         If chkListMetal.CheckedItems.Count > 0 Then
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID IN (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & chkMetalName & "))"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtmetal As New DataTable()
             da.Fill(dtmetal)
             If dtmetal.Rows.Count > 0 Then
@@ -105,7 +105,7 @@ Public Class frmItemWiseMarginLink
                 End If
 
                 strSql = " SELECT MARGINIDs FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID IN (" & dItemId & ") AND MARGINIDS<>''"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dtRW As New DataTable
                 da.Fill(dtRW)
                 For i As Integer = 0 To dtRW.Rows.Count - 1
@@ -122,7 +122,7 @@ Public Class frmItemWiseMarginLink
                         dMarginId = Mid(dMarginId, 1, dMarginId.Length - 1)
                     End If
                     strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID IN (SELECT COSTID FROM " & cnAdminDb & "..VAMARGIN WHERE MARGINID IN (" & dMarginId & "))"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     Dim dtCost As New DataTable()
                     dMarginId = ""
                     dtCost.Clear()
@@ -138,7 +138,7 @@ Public Class frmItemWiseMarginLink
                     End If
 
                     strSql = "SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID IN (" & dItemId & ") AND MARGINIDS IN ('" & dtRW.Rows(i).Item("MARGINIDS").ToString & "') ORDER BY ITEMNAME"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     Dim dts As New DataTable()
                     'dItemId = ""
                     dts.Clear()
@@ -272,19 +272,19 @@ Public Class frmItemWiseMarginLink
         End If
         If chkCostname <> "" Then
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostname & ")"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DtCostCentre)
         End If
         If chkItemName <> "" Then
             strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName in (" & chkItemName & ")"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItem)
             If dtItem.Rows.Count > 0 Then
                 For i As Integer = 0 To dtItem.Rows.Count - 1
                     If chkMetalName <> "" Then
                         If chkMarginName <> "" Then
                             Dim sql As String = "SELECT DISTINCT MARGINID as  MARGINID FROM " & cnAdminDb & "..VAMARGIN WHERE MARGINNAME IN (" & chkMarginName & ") AND METALID IN ( SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & chkMetalName & " ))"
-                            da = New OleDbDataAdapter(sql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                             MarginId = ""
                             dtMargin.Clear()
                             da.Fill(dtMargin)

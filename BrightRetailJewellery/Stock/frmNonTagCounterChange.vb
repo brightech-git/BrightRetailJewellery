@@ -65,7 +65,7 @@ Public Class frmNonTagCounterChange
         strSql += " AND ISNULL(CANCEL,'') <> 'Y'"
         If _HideBackOffice Then strSql += vbCrLf + " AND ISNULL(FLAG,'') <> 'B'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then Exit Sub
         With dt.Rows(0)

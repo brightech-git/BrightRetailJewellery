@@ -109,7 +109,7 @@ Public Class frmMIMRInitialize
         strSql = " select * from " & cnAdminDb & "..CashCounter where CashName = '" & cmbCashCounter.Text & "' and Password = '" & BrighttechPack.Methods.Encrypt(txtPassword.Text) & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             objMIMR._CashCtr = dt.Rows(0).Item("CashId").ToString

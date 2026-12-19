@@ -34,7 +34,7 @@ Public Class RPT_BILLNOWISETRANSACTION
         strSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -44,7 +44,7 @@ Public Class RPT_BILLNOWISETRANSACTION
         strSql += " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -52,7 +52,7 @@ Public Class RPT_BILLNOWISETRANSACTION
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -113,7 +113,7 @@ Public Class RPT_BILLNOWISETRANSACTION
         Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
         strSql += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -135,11 +135,11 @@ Public Class RPT_BILLNOWISETRANSACTION
                 strSql += vbCrLf + " TEMPTABLEDB ..TEMP" & SYSTEMID & "DAYREPORT2 B  FULL JOIN TEMPTABLEDB ..TEMP" & SYSTEMID & "DAYREPORT1 A ON  A.KEYNO1=B.KEYNO1 "
             End If
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
         Else
             strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & SYSTEMID & "DAYREPORT1"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
         End If
 
@@ -450,7 +450,7 @@ Public Class RPT_BILLNOWISETRANSACTION
         strSql += " ,''[COL5]"
         strSql += " ,''[COL6]"
         strSql += " ,''[COL7],''[COL8],''[COL9],''[COL10],''[COL11],''[COL12],''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         Dim colName As String = "Apr-Val"
         Dim s() As String = colName.Split("-")

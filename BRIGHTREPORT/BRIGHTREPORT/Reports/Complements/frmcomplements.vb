@@ -146,7 +146,7 @@ Public Class frmcomplements
     Function funcviewnontag() As Integer
 
         strsql = "IF OBJECT_ID('TEMPTABLEDB..TEMPPMISSUE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPMISSUE"
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
         strsql = "SELECT "
@@ -173,7 +173,7 @@ Public Class frmcomplements
             strsql += vbCrLf + " AND T.PMSUBID IN (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN ('" & cmbPmSub.Text.ToString & "'))"
         End If
         strsql += vbCrLf + "ORDER BY T.TRANDATE,T.TRANNO"
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
         '' CHANGE FOR MALLIGA JEWELLARY REF CHANRA MOHAN 29-04-2022
@@ -232,16 +232,16 @@ Public Class frmcomplements
             strsql += vbCrLf + " AND T.PMSUBID IN (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN ('" & cmbPmSub.Text.ToString & "'))"
         End If
         strsql += vbCrLf + "  GROUP BY T.BATCHNO )X GROUP BY TRANDATE,TRANNO,BATCHNO,ITEMNAME,SUBITEMNAME,RESULT "
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
         strsql = "SELECT * FROM TEMPTABLEDB..TEMPPMISSUE ORDER BY TRANDATE,TRANNO,RESULT,ITEMNAME,SUBITEMNAME"
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
 
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Dim DS As New DataSet
 
         da.Fill(DS)
@@ -333,7 +333,7 @@ Public Class frmcomplements
         strsql += vbCrLf + ",@PMSUBNAME = '" & cmbPmSub.Text & "'"
         strsql += vbCrLf + ",@GROUPBY = ''"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Dim DS As New DataSet
 
         da.Fill(DS)

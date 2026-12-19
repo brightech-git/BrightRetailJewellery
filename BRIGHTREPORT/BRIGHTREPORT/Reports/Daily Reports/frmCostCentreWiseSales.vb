@@ -17,7 +17,7 @@ Public Class frmCostCentreWiseSales
         chkLstBox.Items.Clear()
         strSql = " SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' ORDER BY DISPLAYORDER,COMPANYNAME"
         Dim dtCompany As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         For Each ro As DataRow In dtCompany.Rows
             chkLstBox.Items.Add(ro("COMPANYNAME").ToString)
@@ -34,7 +34,7 @@ Public Class frmCostCentreWiseSales
 
             Dim dt As New DataTable
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -88,7 +88,7 @@ Public Class frmCostCentreWiseSales
         If chkCostName <> "" Then
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & ")"
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             For cnt As Integer = 0 To dtTemp.Rows.Count - 1
                 costId += "" & dtTemp.Rows(cnt).Item("COSTID").ToString & ""
@@ -106,7 +106,7 @@ Public Class frmCostCentreWiseSales
         strSql += vbCrLf + " ,@TODATE ='" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
         strSql += vbCrLf + " ,@COMPANYID ='" & SelectedCompany & "'      "
         strSql += vbCrLf + " ,@COSTID ='" & costId & "' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -117,7 +117,7 @@ Public Class frmCostCentreWiseSales
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPCOSALES ORDER BY RESULT,CATNAME"
         Prop_Sets()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
 
         If Not dtGrid.Rows.Count > 0 Then
@@ -153,7 +153,7 @@ Public Class frmCostCentreWiseSales
         objGridShower.FormReLocation = True
         'objGridShower.gridView_ColumnWidthChanged(Me, New DataGridViewColumnEventArgs(objGridShower.gridView.Columns("CATNAME")))
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCOSALES')>0 DROP TABLE TEMPTABLEDB..TEMPCOSALES  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub GridViewHeaderCreator(ByVal gridviewHead As DataGridView)
@@ -213,7 +213,7 @@ Public Class frmCostCentreWiseSales
         strSql += vbCrLf + " ,''[" & dtclwt & "] "
         strSql += vbCrLf + " ,''[" & dtclrs & "] "
         strSql += vbCrLf + " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
 
         gridviewHead.DataSource = dtHead

@@ -32,7 +32,7 @@ Public Class frmProcessType
         strSql += " (SELECT TOP 1 ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE=P.ACCODE) AS ACNAME,"
         strSql += " PENDINGTRANSFER"
         strSql += " FROM " & cnAdminDb & "..PROCESSTYPE P"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("PROID").Visible = False
@@ -121,7 +121,7 @@ Public Class frmProcessType
         Try
             tran = cn.BeginTransaction()
             strSql = " Select isnull(Max(ProId),0)+1 as ProId from " & cnAdminDb & "..ProcessType"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             ProId = dt.Rows(0).Item("ProId").ToString
@@ -232,7 +232,7 @@ Public Class frmProcessType
         strSql += " ,ISNULL(PENDINGTRANSFER,'')AS PENDINGTRANSFER"
         strSql += " ,(SELECT TOP 1 ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE=P.ACCODE) AS ACNAME"
         strSql += " from " & cnAdminDb & "..ProcessType p where ProId = " & tempId & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

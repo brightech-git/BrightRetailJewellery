@@ -37,7 +37,7 @@ Public Class frmMiscellaneousReport
 
     Private Sub ProcAddItemCounter()
         strSql = "SELECT ITEMCTRID, ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY ITEMCTRID"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtItemCounter = New DataTable
         da.Fill(dtItemCounter)
         If dtItemCounter.Rows.Count > 0 Then
@@ -69,7 +69,7 @@ Public Class frmMiscellaneousReport
         strSql += vbCrLf + " SELECT 'TRADING' TRANS UNION ALL"
         strSql += vbCrLf + " SELECT 'EXEMPTED' TRANS "
         Dim dtTran = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTran)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbStkType, dtTran, "TRANS", , "ALL")
         funcAddCostName()
@@ -88,7 +88,7 @@ Public Class frmMiscellaneousReport
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = "SELECT DISTINCT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 chkLstCostCentre.Enabled = True
@@ -123,7 +123,7 @@ Public Class frmMiscellaneousReport
         strSql += " UNION"
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT WHERE TRANDATE BETWEEN '" & Format(dtpFrom.Value, "yyyy-MM-dd") & "' AND '" & Format(dtpTo.Value, "yyyy-MM-dd") & "'"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             For CNT As Integer = 0 To dt.Rows.Count - 1
@@ -200,7 +200,7 @@ Public Class frmMiscellaneousReport
             End If
         End If
         strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPMI')>0 DROP TABLE TEMPTABLEDB..TEMPMI"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "SELECT DISTINCT ISS.ISSSNO,I.SNO,I.TRANNO,I.TRANDATE,CATNAME,ITEMNAME,SUBITEMNAME,I.TAGNO,PCS,I.GRSWT,NETWT"
         strSql += vbCrLf + " ,ISS.STNPCS,ISS.STNWT"
@@ -246,7 +246,7 @@ Public Class frmMiscellaneousReport
             strSql += vbCrLf + " AND ISNULL(I.STKTYPE,'') IN (" & StkType & ")"
         End If
         strSql += vbCrLf + " ORDER BY I.TRANDATE,I.TRANNO,I.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "DECLARE @SNO VARCHAR(15)"
@@ -272,18 +272,18 @@ Public Class frmMiscellaneousReport
         strSql += vbCrLf + "END"
         strSql += vbCrLf + "CLOSE CUR"
         strSql += vbCrLf + "DEALLOCATE CUR"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPMI(CATNAME,PCS,GRSWT,NETWT,STNPCS,STNWT,STNAMT,PURNETWT,SNO,COLHEAD)"
         strSql += vbCrLf + "SELECT 'TOTAL',SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(STNPCS),SUM(STNWT)"
         strSql += vbCrLf + ",SUM(STNAMT),SUM(PURNETWT),'','G'"
         strSql += vbCrLf + "FROM TEMPTABLEDB..TEMPMI"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPMI ORDER BY KEYNO"
         Dim dtMisecellaneous As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMisecellaneous)
         If dtMisecellaneous.Rows.Count < 1 Then
             btnView_Search.Enabled = True
@@ -347,7 +347,7 @@ Public Class frmMiscellaneousReport
             End If
         End If
         strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPMI')>0 DROP TABLE TEMPTABLEDB..TEMPMI"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  SELECT "
         strSql += vbCrLf + "  I.TRANNO,I.TRANDATE,CA.CATNAME"
@@ -420,11 +420,11 @@ Public Class frmMiscellaneousReport
         strSql += vbCrLf + "  ,I.TAGNO,I.PCS,I.GRSWT,I.NETWT,I.PUREWT,I.SNO,EM.EMPNAME"
         strSql += vbCrLf + "  ,I.REMARK1,I.REMARK2,I.ITEMID,IM.DIASTONE,PIO.PNAME,I.ACCODE,AC.ACNAME"
         strSql += vbCrLf + "  ,DI.DESIGNERNAME,I.USERID,U.USERNAME,I.STKTYPE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = "ALTER TABLE TEMPTABLEDB..TEMPMI ALTER COLUMN STKTYPE VARCHAR(35)NULL"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         If chkStuddedStone.Checked And chksepcol.Checked = True Then
@@ -475,8 +475,8 @@ Public Class frmMiscellaneousReport
             strSql += vbCrLf + "  "
         End If
         If strSql <> "" Then
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -485,15 +485,15 @@ Public Class frmMiscellaneousReport
         SQL += "  SELECT * INTO TEMP FROM ("
         SQL += " SELECT DISTINCT IM.STNITEMID,T.SNO,IM.STNPCS,CONVERT(NUMERIC(10,3),IM.STNWT)STNWT,IM.STONEUNIT,IM.SNO IMSNO FROM " & cnStockDb & "..ISSSTONE IM"
         SQL += " LEFT OUTER JOIN TEMPTABLEDB..TEMPMI T ON T.SNO=IM.ISSSNO )X"
-        dcmd = New OleDbCommand(SQL, cn) : dcmd.CommandTimeout = 1000
-        dcmd.CommandTimeout = 1000
+        dcmd = New OleDbCommand(SQL, cn) : dcmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        dcmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         dcmd.ExecuteNonQuery()
 
         SQL = " SELECT STNITEMID,SNO,SUM(STNPCS)STNPCS,SUM(CONVERT(NUMERIC(10,3),STNWT))STNWT,IM.DIASTONE,T.STONEUNIT FROM TEMP T "
         SQL += " LEFT OUTER JOIN " & cnAdminDb & "..ITEMMAST IM ON IM.ITEMID=T.STNITEMID"
         SQL += " GROUP BY STNITEMID,SNO,IM.DIASTONE,T.STONEUNIT "
         SQL += " ORDER BY SNO"
-        das = New OleDbDataAdapter(SQL, cn)
+        das = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(SQL, cn))
         Dim dts As New DataTable()
         dts.Clear()
         das.Fill(dts)
@@ -651,7 +651,7 @@ Public Class frmMiscellaneousReport
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -1001,7 +1001,7 @@ Public Class frmMiscellaneousReport
             strSql += vbCrLf + " ,@cnAdminDB='" & cnAdminDb & "'"
             strSql += vbCrLf + " ,@cnStockDB='" & cnStockDb & "'"
             strSql += vbCrLf + " ,@COMPANYID='" & SelectedCompany & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If rbtDetailWise.Checked = True Then
@@ -1041,7 +1041,7 @@ Public Class frmMiscellaneousReport
                 strSql += vbCrLf + " COLHEAD VARCHAR(1),"
                 strSql += vbCrLf + " SSNO INT IDENTITY)"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If rbtDetailWise.Checked = True Then
@@ -1050,7 +1050,7 @@ Public Class frmMiscellaneousReport
                 strSql = " ALTER TABLE TEMP" & systemId & "MISESUMRPT ADD COLHEAD VARCHAR(1) "
                 strSql += vbCrLf + " ALTER TABLE TEMP" & systemId & "MISESUMRPT ADD DUMMYBILL INT DEFAULT 0"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If rbtDetailWise.Checked = True Then
@@ -1079,7 +1079,7 @@ Public Class frmMiscellaneousReport
                 strSql += vbCrLf + " FROM TEMP" & systemId & "MISESUMRPT WHERE RESULT = 1"
                 strSql += vbCrLf + " END "
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If rbtDetailWise.Checked = True Then
@@ -1116,7 +1116,7 @@ Public Class frmMiscellaneousReport
                 End If
                 strSql += vbCrLf + " END "
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -1135,7 +1135,7 @@ Public Class frmMiscellaneousReport
                 End If
             End If
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMisecellaneous)
             If dtMisecellaneous.Rows.Count < 1 Then
                 btnView_Search.Enabled = True
@@ -1236,7 +1236,7 @@ Public Class frmMiscellaneousReport
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + "SELECT DISTINCT DESIGNERNAME,1 AS RESULT FROM  " & cnAdminDb & "..DESIGNER WHERE ISNULL(ACTIVE,'Y')='Y' ORDER BY RESULT,DESIGNERNAME"
         Dim dtDes As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDes)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbDesigner, dtDes, "DESIGNERNAME", , "ALL")
     End Function

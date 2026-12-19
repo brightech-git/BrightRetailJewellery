@@ -18,7 +18,7 @@ Public Class SMSTRIGGER
     Dim colCheckbox As New DataGridViewCheckBoxColumn()
     Function funcCheckDB(ByVal DbName As String, ByVal _Cn As OleDbConnection) As Boolean
         StrSql = " SELECT NAME FROM MASTER..SYSDATABASES WHERE NAME = '" & DbName & "'"
-        da = New OleDbDataAdapter(StrSql, _Cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, _Cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -28,7 +28,7 @@ Public Class SMSTRIGGER
     End Function
     Function funcCheckTriggerAvail(ByVal TrigName As String, ByVal _Cn As OleDbConnection) As Boolean
         StrSql = "SELECT COUNT(*) FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = '" & TrigName & "'"
-        da = New OleDbDataAdapter(StrSql, _Cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, _Cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -38,7 +38,7 @@ Public Class SMSTRIGGER
     End Function
     Function funcCheckTriggerStatus(ByVal TrigName As String, ByVal _Cn As OleDbConnection) As Boolean
         StrSql = "SELECT ISNULL(OBJECTPROPERTY(OBJECT_ID('" & TrigName & "'),'EXECISTRIGGERDISABLED'),1)"
-        da = New OleDbDataAdapter(StrSql, _Cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, _Cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -102,7 +102,7 @@ Public Class SMSTRIGGER
         GridView_OWN.Refresh()
         StrSql = "SELECT PARTICULARS,TRIGGERNAME,DBTYPE,TABLENAME"
         StrSql += ",CONVERT(BIT,0)ENABLE FROM SMSMASTER WHERE ACTIVE='Y' ORDER BY SNO"
-        da = New OleDbDataAdapter(StrSql, admincn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, admincn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -198,7 +198,7 @@ Public Class SMSTRIGGER
     End Sub
     Private Sub funcSetTriggerStatus(ByVal CnCon As OleDbConnection, ByVal TableName As String, ByVal TrigName As String, ByVal Status As String)
         StrSql = "ALTER TABLE " & TableName & " " & Status & " TRIGGER " & TrigName
-        Cmd = New OleDbCommand(StrSql, CnCon)
+        Cmd = New OleDbCommand(StrSql, CnCon) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 End Class

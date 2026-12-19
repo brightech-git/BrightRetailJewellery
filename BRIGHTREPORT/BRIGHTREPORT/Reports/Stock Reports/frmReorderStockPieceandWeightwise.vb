@@ -54,7 +54,7 @@ Public Class frmReorderStockPieceandWeightwise
         strSql = vbCrLf + " SELECT '' COSTID,'ALL' COSTNAME "
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtcost = New DataTable
         da.Fill(dtcost)
         If dtcost.Rows.Count > 0 Then
@@ -114,7 +114,7 @@ Public Class frmReorderStockPieceandWeightwise
         'ITEMNAME
         selItemId = ""
         strSql = "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & chkItemName & ")"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -131,7 +131,7 @@ Public Class frmReorderStockPieceandWeightwise
         If chkSubItem <> "" Then
             strSql += " AND SUBITEMNAME IN (" & chkSubItem & ")"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtSub As New DataTable
         da.Fill(dtSub)
         If dtSub.Rows.Count > 0 Then
@@ -146,7 +146,7 @@ Public Class frmReorderStockPieceandWeightwise
         If chkDesigner <> "" Then
             strSql += "   WHERE DESIGNERNAME In (" & chkDesigner & ")"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtdesign As New DataTable
         da.Fill(dtdesign)
         If dtdesign.Rows.Count > 0 Then
@@ -161,7 +161,7 @@ Public Class frmReorderStockPieceandWeightwise
         If chkItemCounter <> "" Then
             strSql += " WHERE ITEMCTRNAME In (" & chkItemCounter & ")"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtitemcounter As New DataTable
         da.Fill(dtitemcounter)
         If dtitemcounter.Rows.Count > 0 Then
@@ -187,12 +187,12 @@ Public Class frmReorderStockPieceandWeightwise
         strSql += vbCrLf + " ,@COSTID = '" & cmbCostCenter.SelectedValue.ToString & "' "
         strSql += vbCrLf + " ,@DESIGNERID = '" & selDesignerId & "' "
         strSql += vbCrLf + " ,@ITEMCTRID = '" & selItemcounterId & "' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim DtGrid As New DataTable("SUMMARY")
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPREORPCSWGTFINAL "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtGrid)
         If Not DtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -462,7 +462,7 @@ Public Class frmReorderStockPieceandWeightwise
         'ITEMNAME
         selItemId = ""
         strSql = "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & chkItemName & ")"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

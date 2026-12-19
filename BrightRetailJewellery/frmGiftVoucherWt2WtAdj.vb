@@ -117,14 +117,14 @@ Public Class frmGiftVoucherWt2WtAdj
     Private Function getHelpStr(Optional ByVal ruNo As String = Nothing) As String
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
         strSql += vbCrLf + " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
         strSql += vbCrLf + " AS"
         strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
         strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT COMPANYID,RUNNO "
@@ -245,7 +245,7 @@ Public Class frmGiftVoucherWt2WtAdj
                 txtRunNO.Select()
             Else
                 Dim dt As New DataTable
-                da = New OleDbDataAdapter(getHelpStr(txtRunNO.Text), cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(getHelpStr(txtRunNO.Text), cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     returnRow = dt.Rows(0)

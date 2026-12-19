@@ -13,17 +13,17 @@ Public Class frmOrderCollectionDetails
         dtpTo.Value = GetServerDate()
         strSql = "SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ACTIVE = 'Y'"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
 
         strSql = "SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE "
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
 
         strSql = "SELECT METALNAME FROM " & cnAdminDb & "..METALMAST "
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
 
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
@@ -136,11 +136,11 @@ Public Class frmOrderCollectionDetails
         strSql += vbCrLf + ",@METAL = '" & cmbMetal.Text & "'"
 
         Cmd = New OleDbCommand(strSql, cn)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         strSql = "SELECT PARTICULAR,AMOUNT,COLHEAD FROM TEMPTABLEDB..TEMPORCOLLDET"
         Dim dtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
 
         If Not dtTemp.Rows.Count > 0 Then

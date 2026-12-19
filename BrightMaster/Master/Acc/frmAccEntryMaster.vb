@@ -136,7 +136,7 @@ Public Class frmAccEntryMaster
         strSql += " ,CASE WHEN APPROVAL = 'Y' THEN 'YES' ELSE 'NO' END AS APPROVAL,AUTOGENERATOR,SNO,DISPLAYORDER "
         strSql += " FROM " & cnAdminDb & "..ACCENTRYMASTER"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         gridView.Columns("AUTOGENERATOR").Visible = False
@@ -241,7 +241,7 @@ Public Class frmAccEntryMaster
         Dim chkQry As String = Nothing
         strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER"
         Dim dtDb As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         If dtDb.Rows.Count > 0 Then
             For cnt As Integer = 0 To dtDb.Rows.Count - 1

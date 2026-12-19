@@ -11,7 +11,7 @@ Public Class frmCardEst
         txtSize_wet_man.Text = ""
         strSql = "  SELECT WT Weight,mm MilliMeter FROM " & cnAdminDb & "..GCARDWTVSMM"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         If dt.Columns.Count > 0 Then

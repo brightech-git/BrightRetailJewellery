@@ -48,8 +48,8 @@ Public Class JewelNotDelivered
         StrSql += vbCrLf + " ,@DBNAME = '" & cnAdminDb & "'"
         StrSql += vbCrLf + " ,@SYSID = '" & systemId & userId.ToString & "'"
         StrSql += vbCrLf + " ,@ASONDATE= '" & IIf(chkAsonDate.Checked, "Y", "N") & "'"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("KEYNO", GetType(String))
         dtGrid.Columns("KEYNO").AutoIncrement = True

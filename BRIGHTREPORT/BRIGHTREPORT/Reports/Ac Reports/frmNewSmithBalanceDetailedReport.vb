@@ -33,7 +33,7 @@ Public Class frmNewSmithBalanceDetailedReport
         If cmbAccName = "" Then MsgBox("Smith Name Should not Empty", MsgBoxStyle.Information) : Exit Sub
 
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'XYTEMP" & Sysid & "SMITHBALDET')>0 DROP TABLE TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -470,7 +470,7 @@ Public Class frmNewSmithBalanceDetailedReport
         End If
         strSql += vbCrLf + ")"
         strSql += vbCrLf + ")X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = "SELECT COUNT(*) FROM TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET WHERE RESULT=1"
         Dim PureWt As Integer = objGPack.GetSqlValue(strSql, , 0)
@@ -493,7 +493,7 @@ Public Class frmNewSmithBalanceDetailedReport
         Else
             strSql += vbCrLf + "FROM TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET  GROUP BY ACNAME"
         End If
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET(REMARK,RPUREWT,RESULT,ACNAME,TFILTER,COLHEAD)"
         strSql += vbCrLf + "SELECT DISTINCT 'Closing Cash:'"
@@ -510,7 +510,7 @@ Public Class frmNewSmithBalanceDetailedReport
         Else
             strSql += vbCrLf + "FROM TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET GROUP BY ACNAME"
         End If
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim OpenWt As Integer
@@ -520,7 +520,7 @@ Public Class frmNewSmithBalanceDetailedReport
         If OpenWt = 0 Then
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET(TRANNO,REMARK,RPUREWT,RESULT,ACNAME,TFILTER,COLHEAD)"
             strSql += vbCrLf + "SELECT 'Party:" & CmbSmith.Text & "','Opening Fine Wt:',0,1,'" & CmbSmith.Text & "','N','T' "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         Dim OpenAmt As Integer
@@ -530,7 +530,7 @@ Public Class frmNewSmithBalanceDetailedReport
         If OpenAmt = 0 Then
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET(REMARK,RPUREWT,RESULT,ACNAME,TFILTER,COLHEAD)"
             strSql += vbCrLf + "SELECT 'Opening Cash:',0,2,'" & CmbSmith.Text & "','N','T' "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -539,12 +539,12 @@ Public Class frmNewSmithBalanceDetailedReport
         'cmd = New OleDbCommand(strSql, cn)
         'cmd.ExecuteNonQuery()
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPSMITHBALDET')>0 DROP TABLE TEMPTABLEDB..TEMPSMITHBALDET"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " select * into  [TEMPTABLEDB].[DBO].[TEMPSMITHBALDET] FROM  TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET WHERE RESULT='4' ORDER BY TRANDATE,TRANNO"
         strSql += vbCrLf + ""
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPSMITHBALDET"
@@ -554,7 +554,7 @@ Public Class frmNewSmithBalanceDetailedReport
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -584,7 +584,7 @@ Public Class frmNewSmithBalanceDetailedReport
         strSql += vbCrLf + " CREATE TABLE TEMPTABLEDB..TEMPSMITHBALITITLE([OPNCS] [varchar](100),[OPNWT] [varchar](100),[CLOCS] [varchar](100),"
         strSql += vbCrLf + " [CLOWT] [varchar](100),[PARTY] VARCHAR(100) ,[TITLE] VARCHAR(1000),[RNTWTSUM] VARCHAR(100),[RFNWTSUM] VARCHAR(100),[RAMTSUM] VARCHAR(100)"
         strSql += vbCrLf + " ,[INTWTSUM] VARCHAR(100),[IFNWTSUM] VARCHAR(100),[IAMTSUM] VARCHAR(100) )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMPTABLEDB..TEMPSMITHBALITITLE SELECT "
@@ -605,7 +605,7 @@ Public Class frmNewSmithBalanceDetailedReport
         strSql += vbCrLf + " (SELECT SUM(INETWT) FROM TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET WHERE RESULT=4) AS INTWTSUM,"
         strSql += vbCrLf + " (SELECT SUM(IPUREWT) FROM TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET WHERE RESULT=4) AS IFNWTSUM,"
         strSql += vbCrLf + " (SELECT SUM(IAMOUNT) FROM TEMPTABLEDB..XYTEMP" & Sysid & "SMITHBALDET WHERE RESULT=4) AS IAMTSUM"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim objReport As New BrighttechReport
@@ -674,7 +674,7 @@ Public Class frmNewSmithBalanceDetailedReport
         strSql += " ,''[RTOUCH~RGRSWT~RNETWT~RPUREWT~RAMOUNT]"
         strSql += " ,''[ITOUCH~IGRSWT~INETWT~IPUREWT~IAMOUNT]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         FormatGridColumns(gridviewHead, False, False, , False)
@@ -779,7 +779,7 @@ Public Class frmNewSmithBalanceDetailedReport
             chkLstCostCentre.Items.Clear()
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -799,7 +799,7 @@ Public Class frmNewSmithBalanceDetailedReport
         strSql += " ORDER BY RESULT,ACNAME"
 
         Dim dtAcc As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcc)
         BrighttechPack.GlobalMethods.FillCombo(CmbSmith, dtAcc, "ACNAME", )
 

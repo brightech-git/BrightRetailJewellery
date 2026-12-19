@@ -64,7 +64,7 @@ Public Class frmSchemeOfferRange
 
         Dim dtscheme As New DataTable
         strSql = " SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE NAME = '" & cmbScheme.Text & "' AND CARDTYPE='C'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtscheme)
         If dtscheme.Rows.Count > 0 Then
             schemeid = Val(dtscheme.Rows(0).Item("CARDCODE").ToString)
@@ -103,7 +103,7 @@ Public Class frmSchemeOfferRange
         Dim costid As Integer
         Dim dtscheme As New DataTable
         strSql = " SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE NAME = '" & cmbScheme.Text & "' AND CARDTYPE='C'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtscheme)
         If dtscheme.Rows.Count > 0 Then
             schemeid = Val(dtscheme.Rows(0).Item("CARDCODE").ToString)
@@ -218,7 +218,7 @@ Public Class frmSchemeOfferRange
             strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..CREDITCARD C ON C.CARDCODE=S.SCHEMEID "
             strSql += vbCrLf + " ORDER BY SCHEMEID"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
 
             If dt.Rows.Count <= 0 Then

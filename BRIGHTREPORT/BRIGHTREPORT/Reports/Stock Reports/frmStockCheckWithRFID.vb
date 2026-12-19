@@ -174,7 +174,7 @@ Public Class frmStockCheckWithRFID
         strSql += vbCrLf + " ,(SELECT DIASTONE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = S.STNITEMID)AS STNTYPE"
         strSql += vbCrLf + " from " & cnAdminDb & "..ITEMTAGSTONE as s"
         strSql += vbCrLf + " where tagNo = '" & tagNo & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             If picPath <> "" Then
@@ -273,7 +273,7 @@ Public Class frmStockCheckWithRFID
             Dim dt As New DataTable
             dt.Clear()
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItemName.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             ''Load range
             cmbRange.Items.Clear()
@@ -314,7 +314,7 @@ Public Class frmStockCheckWithRFID
         gridStone.DataSource = dtEmpty
         gridFullView.DataSource = dtEmpty
         strSql = " IF OBJECT_ID('TEMP" & systemId & "STOCKCHECK') IS NOT NULL DROP TABLE TEMP" & systemId & "STOCKCHECK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " DECLARE @DEFPATH VARCHAR(200)"
@@ -378,7 +378,7 @@ Public Class frmStockCheckWithRFID
             strSql += vbCrLf + " AND T.GRSWT BETWEEN R.FROMWEIGHT AND R.TOWEIGHT)='" & cmbRange.Text.ToString & "'"
         End If
         strSql += vbCrLf + " AND ISSDATE IS NULL"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT ITEMID,TAGNO,PCS,GRSWT,NETWT,RECDATE,ITEMNAME,SUBITEMNAME,COUNTERNAME,ITEMTYPENAME,DESIGNER,APPROVAL,CONVERT(VARCHAR,CHKTRAY) CHKTRAY"
@@ -398,7 +398,7 @@ Public Class frmStockCheckWithRFID
         strSql += vbCrLf + " ORDER BY RESULT ASC,CHKTRAY DESC,ITEMNAME ASC"
         dtFullView.Clear()
         dtFullView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFullView)
         gridFullView.DataSource = dtFullView
         If Not dtFullView.Rows.Count > 0 Then
@@ -486,7 +486,7 @@ Public Class frmStockCheckWithRFID
                     strSql += vbCrLf + " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
                 End If
                 'strSql += VBCRLF + " AND COMPANYID = '" & GetStockCompId() & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 'dtFullView.Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
                 CType(gridFullView.DataSource, DataTable).Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
@@ -542,7 +542,7 @@ Public Class frmStockCheckWithRFID
                     strSql += vbCrLf + " and TagNo = '" & gridFullView.Item("tagNo", gridFullView.CurrentRow.Index).Value & "'"
                     'strSql += VBCRLF + " AND COMPANYID = '" & GetStockCompId() & "'"
                     gridFullView.Item("chkTray", gridFullView.CurrentRow.Index).Value = ""
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     Dim rwIndex As Integer = gridFullView.CurrentRow.Index
@@ -647,7 +647,7 @@ Public Class frmStockCheckWithRFID
         strSql += vbCrLf + " ,''APPROVAL"
         strSql += vbCrLf + " ,''CHKTRAY"
         strSql += vbCrLf + " ,''PICFILENAME,'' RESULT,''EXTRAWT"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtLastView = New DataTable
         da.Fill(dtLastView)
         gridLastView.DataSource = dtLastView
@@ -714,7 +714,7 @@ Public Class frmStockCheckWithRFID
         strSql += vbCrLf + " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += vbCrLf + " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
 
@@ -886,13 +886,13 @@ Public Class frmStockCheckWithRFID
         gridStone.DataSource = dtEmpty
         gridFullView.DataSource = dtEmpty
         strSql = " IF OBJECT_ID('TEMP" & systemId & "STOCKCHECK') IS NOT NULL DROP TABLE TEMP" & systemId & "STOCKCHECK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql += vbCrLf + " select  itemId,TagNo,Pcs,GrsWt,NetWt,CONVERT(VARCHAR(50),'') as itemName,CONVERT(VARCHAR(50),'') as subItemName,CONVERT(VARCHAR(50),'') as CounterName"
         strSql += vbCrLf + " ,Approval,chkTray,CONVERT(VARCHAR(50),'') AS picFileName,0 RESULT"
         strSql += vbCrLf + " INTO TEMP" & systemId & "STOCKCHECK"
         strSql += vbCrLf + " from " & cnAdminDb & "..ITEMTAG as t where 1 =2 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim startat As Integer = chkimportdataarry(2)
         Dim seperatorcol As String = chkimportdataarry(3)
@@ -945,7 +945,7 @@ Public Class frmStockCheckWithRFID
             If cmbCostCentre_MAN.Text <> "" And cmbCostCentre_MAN.Text <> "ALL" Then
                 strSql += vbCrLf + " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 nextloop:
         Loop
@@ -954,7 +954,7 @@ nextloop:
         strSql += vbCrLf + " ORDER BY RESULT ASC,CHKTRAY DESC,itemName ASC"
         dtFullView.Clear()
         dtFullView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFullView)
         gridFullView.DataSource = dtFullView
         If Not dtFullView.Rows.Count > 0 Then
@@ -982,7 +982,7 @@ nextloop:
                 If cmbCostCentre_MAN.Text <> "" And cmbCostCentre_MAN.Text <> "ALL" Then
                     strSql += vbCrLf + " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 'dtFullView.Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
                 CType(gridFullView.DataSource, DataTable).Rows(rwIndex).Item("CHKTRAY") = IIf(txtTrayNo.Text <> "", txtTrayNo.Text, 1)

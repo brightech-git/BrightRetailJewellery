@@ -31,7 +31,7 @@ Public Class frmTrialBalanceDetail
         strSql += " RESULT"
         strSql += " FROM TEMP" & systemId & "TRAILBAL "
         strSql += " WHERE AcGrpName = '" & acGrpName & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDetail)
         gridDetailView.DataSource = Nothing
         If dtDetail.Rows.Count > 0 Then
@@ -166,7 +166,7 @@ Public Class frmTrialBalanceDetail
         ''DETIAL Grid heading 
         strSql = " SELECT 'ACNAME'ACNAME,'OPENING'OPENING,'TRANSACT'TRANSACT,'CLOSING'CLOSING where 1<>1"
         Dim dtHead As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         With gridDetailViewHead
             .DataSource = dtHead

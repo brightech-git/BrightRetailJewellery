@@ -258,7 +258,7 @@ Public Class ReceiptTagPosting
                 strSql += vbCrLf + " WHERE R.TRANNO='" & Val(txtTranno.Text) & "' AND TRANTYPE IN('RPU','RRE')"
                 strSql += vbCrLf + " AND SNO NOT IN (SELECT DISTINCT  ISNULL(RECSNO,'') FROM " & cnAdminDb & "..ITEMTAG)"
                 strSql += vbCrLf + " AND ISNULL(CANCEL,'')<>'Y'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTran)
                 Dim dtTranStone As New DataTable
                 strSql = vbCrLf + " SELECT R.SNO,ISSSNO,R.TRANNO,RE.ITEMID,STNITEMID,IT.ITEMNAME AS ITEM,STNSUBITEMID,SI.SUBITEMNAME AS SUBITEM"
@@ -271,7 +271,7 @@ Public Class ReceiptTagPosting
                 strSql += vbCrLf + " AND ISNULL(RE.CANCEL,'')<>'Y'"
                 'da = New OleDbDataAdapter(strSql, cn)
                 'da.Fill(dtTranStone)
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(objStone.dtGridStone)
                 objStone.dtGridStone.AcceptChanges()
                 objStone.CalcStoneWtAmount()
@@ -421,7 +421,7 @@ Public Class ReceiptTagPosting
             GoTo CALCSALVALTE
         End If
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             GoTo CALCSALVALTE
@@ -836,13 +836,13 @@ TagDupGen:
                 strSql += " ,0"
                 strSql += " ,'" & dtGridReceipt.Rows(ij).Item("SNO").ToString & "'" 'RECSNO
                 strSql += " )"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE " & cnAdminDb & "..ITEMLOT SET CPCS = CPCS + " & Val(dtGridReceipt.Rows(ij).Item("PCS").ToString) & ""
                 strSql += " ,CGRSWT = CGRSWT + " & Val(dtGridReceipt.Rows(ij).Item("GRSWT").ToString) & ""
                 strSql += " ,CNETWT = ISNULL(CNETWT,0) + " & Val(dtGridReceipt.Rows(ij).Item("NETWT").ToString) & ""
                 strSql += " WHERE SNO = '" & LotSno & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Dim tagprnrow As DataRow
                 tagprnrow = roselected.NewRow
@@ -915,7 +915,7 @@ TagDupGen:
                     strSql += " ,0" 'USRATE
                     strSql += " ,0" 'INDRS
                     strSql += " )"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                 End With
             Next

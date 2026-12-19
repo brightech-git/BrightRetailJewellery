@@ -190,7 +190,7 @@ Public Class frmBillView
         strSql += vbCrLf + " END"
 
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE MASTER..TEMP_WSHEET SET"
@@ -207,7 +207,7 @@ Public Class frmBillView
         strSql += vbCrLf + " ,AMOUNT = CASE WHEN AMOUNT = 0 THEN NULL ELSE AMOUNT END"
 
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -217,7 +217,7 @@ Public Class frmBillView
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -344,7 +344,7 @@ Public Class frmBillView
     Private Sub UserBillEdit()
         Try
             strSql = $"SELECT ISNULL(BILLING,0) FROM {cnAdminDb}..USERMASTER WHERE USERID = {userId}"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dim val As String = cmd.ExecuteScalar().ToString()
             If val = "True" Then
                 BillEdit = True
@@ -376,7 +376,7 @@ Public Class frmBillView
         strSql += " ,''[AMOUNT]"
         strSql += " ,''[TAGIMAGE]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("GRSWT~NETWT").HeaderText = "WEIGHT"
@@ -535,7 +535,7 @@ Public Class frmBillView
         strSql += vbCrLf + " WHERE RESULT = 0"
         strSql += vbCrLf + " END"
         strSql += vbCrLf + " "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE MASTER..TEMP_WSHEET SET"
@@ -554,7 +554,7 @@ Public Class frmBillView
         strSql += vbCrLf + " ,SWT = CASE WHEN SWT  = 0 THEN NULL ELSE SWT END"
         strSql += vbCrLf + " ,SRATE = CASE WHEN SRATE  = 0 THEN NULL ELSE SRATE END"
         strSql += vbCrLf + " ,SVALUE = CASE WHEN SVALUE  = 0 THEN NULL ELSE SVALUE END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -565,7 +565,7 @@ Public Class frmBillView
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -593,7 +593,7 @@ Public Class frmBillView
         tit += " DATE : " & dtpBillDate.Text & " BILLNO : " & objGPack.GetSqlValue("SELECT TOP 1 TRANNO FROM " & cnStockDb & "..ISSUE WHERE BATCHNO = '" & batchno & "' AND COSTID = '" & costId & "'") + vbCrLf
         strSql = vbCrLf + " SELECT DISTINCT RATE FROM " & cnStockDb & "..ISSUE AS ISS"
         strSql += vbCrLf + " WHERE ISS.BATCHNO = '" & batchno & "' AND ISNULL(ISS.COSTID,'') = '" & costId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTit)
         tit += " Gold Pure  : " & Format(Val(GetRate_Purity(dtpBillDate.Value, "01")), "0.00")
         tit += " ,Gold Charg : "
@@ -756,7 +756,7 @@ Public Class frmBillView
         strSql += vbCrLf + " WHERE RESULT = 1"
         strSql += vbCrLf + " END"
         strSql += vbCrLf + " "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE MASTER..TEMP_WSHEET SET"
@@ -775,7 +775,7 @@ Public Class frmBillView
         strSql += vbCrLf + " ,SWT = CASE WHEN SWT  = 0 THEN NULL ELSE SWT END"
         strSql += vbCrLf + " ,SRATE = CASE WHEN SRATE  = 0 THEN NULL ELSE SRATE END"
         strSql += vbCrLf + " ,SVALUE = CASE WHEN SVALUE  = 0 THEN NULL ELSE SVALUE END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -785,7 +785,7 @@ Public Class frmBillView
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -813,7 +813,7 @@ Public Class frmBillView
         tit += " DATE : " & dtpBillDate.Text & " BILLNO : " & objGPack.GetSqlValue("SELECT TOP 1 TRANNO FROM " & cnStockDb & "..ISSUE WHERE BATCHNO = '" & batchno & "' AND COSTID = '" & costId & "'") + vbCrLf
         strSql = vbCrLf + " SELECT DISTINCT RATE FROM " & cnStockDb & "..ISSUE AS ISS"
         strSql += vbCrLf + " WHERE ISS.BATCHNO = '" & batchno & "' AND ISNULL(ISS.COSTID,'') = '" & costId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTit)
         tit += " Gold Pure  : " & Format(Val(GetRate_Purity(dtpBillDate.Value, "01")), "0.00")
         tit += " ,Gold Charg : "
@@ -865,7 +865,7 @@ Public Class frmBillView
         strSql += " ,''[LABOUR]"
         strSql += " ,''[TOTAL]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("ITEM~SUBITEM~PCS").HeaderText = "ITEM"
@@ -922,7 +922,7 @@ Public Class frmBillView
                         Exit Sub
                 End Select
                 strSql += " WHERE ISSSNO = '" & gridFullView.CurrentRow.Cells("SNO").Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(objStone.dtGridStone)
                 If objStone.dtGridStone.Rows.Count > 0 Then
                     objStone.CalcStoneWtAmount()
@@ -1038,7 +1038,7 @@ Public Class frmBillView
         dtHead.Clear()
         gridHead.DataSource = Nothing
         strSql = " SELECT ''ISSUE,''RECEIPT WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridHead.DataSource = dtHead
         With gridHead
@@ -1185,7 +1185,7 @@ Public Class frmBillView
         strSql += vbCrLf + "  UNION ALL"
         strSql += vbCrLf + "  Select 'SALE AMT'Col1,''Col2,'DISC AUTORIZE'Col3,''Col4,'CASH COUNTER'Col5,''Col6"
         dtOtherDetails.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtOtherDetails)
         gridMiscDetails.DataSource = dtOtherDetails
         funcSetOtherDetailsStyle()
@@ -1234,7 +1234,7 @@ Public Class frmBillView
             strSql = "select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'COSTCENTRE' and ctlText = 'Y'"
             Dim dtCostCentreCheck As New DataTable
             dtCostCentreCheck.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentreCheck)
             If dtCostCentreCheck.Rows.Count > 0 Then
                 cmbCostCentre.Enabled = True
@@ -1398,7 +1398,7 @@ Public Class frmBillView
         strSql += vbCrLf + "  ,SIZENAME VARCHAR(100)"
         strSql += vbCrLf + "  ,ITEMTYPE VARCHAR(100)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -2140,7 +2140,7 @@ Public Class frmBillView
             strSql += vbCrLf + ") Y on x.BATCHNO = Y.TRANNO"
         End If
         strSql += vbCrLf + "  ORDER BY BATCHNO,RESULT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -2190,11 +2190,11 @@ Public Class frmBillView
         strSql += vbCrLf + "  WHERE TRANDATE = '" & dtpBillDate.Value.ToString("yyyy-MM-dd") & "' AND BATCHNO IN (SELECT DISTINCT BATCHNO FROM TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW)"
         strSql += vbCrLf + "  )I"
         strSql += vbCrLf + "  GROUP BY BATCHNO,CASHID,FROMFLAG"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "ACCVIEW SET DISCOUNT=0 WHERE DISCOUNT IS NULL"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW SET"
@@ -2220,19 +2220,19 @@ Public Class frmBillView
         strSql += vbCrLf + "  ,FROMFLAG = A.FROMFLAG"
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW I,TEMPTABLEDB..TEMP" & systemId & "ACCVIEW A"
         strSql += vbCrLf + "  WHERE I.BATCHNO = A.BATCHNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW"
         strSql += " SET ORDREPNO = (SELECT TOP 1 ORNO FROM " & cnAdminDb & "..ORMAST WHERE ODBATCHNO = I.BATCHNO)"
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW i"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW"
         strSql += " SET ORDREPNO = (SELECT TOP 1 SUBSTRING(RUNNO,6,20) FROM " & cnAdminDb & "..OUTSTANDING WHERE BATCHNO = I.BATCHNO)"
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW i WHERE ISNULL(ORDREPNO,'')=''"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE T"
@@ -2241,7 +2241,7 @@ Public Class frmBillView
         strSql += " INNER JOIN " & cnStockDb & "..DISCHISTORY D ON T.BATCHNO=D.BATCHNO"
         strSql += " INNER JOIN " & cnAdminDb & "..PWDMASTER P ON P.PWDID=D.PWDID"
         strSql += " INNER JOIN " & cnAdminDb & "..USERMASTER U ON U.USERID=P.CRUSERID"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ''FOR PARTLY SALES
@@ -2256,7 +2256,7 @@ Public Class frmBillView
         strSql += vbCrLf + "  	OR ISNULL(STNWT,0) <> ISNULL(TAGSTNWT,0)"
         strSql += vbCrLf + "  	)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ''FOR HOME SALES COLOR UPDATION
@@ -2266,11 +2266,11 @@ Public Class frmBillView
             strSql += vbCrLf + "  	SELECT SNO FROM " & cnStockDb & "..ISSUE"
             strSql += vbCrLf + "  	WHERE BATCHNO=T.BATCHNO AND ISNULL(TAGNO,'') = '' AND ISNULL(FLAG,'')IN('C','B')"
             strSql += vbCrLf + "  ) AND ISNULL(ITRANNO,'')<>'' AND ISNULL(ITAGNO,'')=''"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW SET DISCOUNT=0 WHERE DISCOUNT IS NULL"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -2294,7 +2294,7 @@ Public Class frmBillView
             CreateAccView()
             If cmbCashCounter.Enabled And cmbCashCounter.Text <> "ALL" Then
                 strSql = "DELETE FROM TEMPTABLEDB..TEMP" & systemId & "ISSRECVIEW WHERE ISNULL(CASHCOUNTER,'')<>'" & cmbCashCounter.Text & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -2305,7 +2305,7 @@ Public Class frmBillView
             'strSql += vbCrLf + "  ORDER BY CONVERT(INT,SUBSTRING(BATCHNO," & (6 + cnCostId.Length).ToString & " ,LEN(BATCHNO))),RESULT"
             strSql += vbCrLf + "  ORDER BY BATCHNO,RESULT"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -2366,7 +2366,7 @@ Public Class frmBillView
                 strSql += vbCrLf + "  SELECT 'CURSOR TOT'IDES"
                 strSql += vbCrLf + "  ,''IPCS,''IGRSWT,''INETWT,''IAMOUNT,''RDES,''RPCS,''RGRSWT,''RNETWT,''RAMOUNT"
                 Dim dtTot As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTot)
                 pnlTotGrid.Visible = True
                 gridTot.DataSource = dtTot
@@ -2504,7 +2504,7 @@ Public Class frmBillView
                     strSql += vbCrLf + " WHERE T.BATCHNO = '" & btchNo & "'"
                     strSql += vbCrLf + " AND T.TRANDATE = '" & dtpBillDate.Value.ToString("yyyy-MM-dd") & "'"
                     Dim dtChequeCheck As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtChequeCheck)
                     If dtChequeCheck.Rows.Count > 0 Then
                         If Val(dtChequeCheck.Rows(0).Item(0).ToString) > 0 Then
@@ -2661,7 +2661,7 @@ Public Class frmBillView
                             If TagIssCostId <> "" Then
                                 strSql = "SELECT TAGNO,ITEMID,ACCODE FROM " & cnStockDb & "..ISSUE WHERE BATCHNO='" & btchNo & "'"
                                 Dim dtIss As New DataTable
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 da = New OleDbDataAdapter(cmd)
                                 da.Fill(dtIss)
                                 For Cnt As Integer = 0 To dtIss.Rows.Count - 1
@@ -2681,7 +2681,7 @@ Public Class frmBillView
                                         strSql += vbCrLf + "  AND ITEMID=" & Itemid
                                         strSql += vbCrLf + "  AND ISNULL(BATCHNO,'')=''"
                                         strSql += vbCrLf + "  AND COSTID='" & SyncCostid & "'"
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     End With
                                 Next
@@ -2728,7 +2728,7 @@ Public Class frmBillView
                                 strSql += vbCrLf + " AND COSTID<>'" & costId & "'"
                                 strSql += vbCrLf + " AND COSTID<>'" & cnHOCostId & "'"
                                 Dim dtCan As New DataTable
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 da = New OleDbDataAdapter(cmd)
                                 da.Fill(dtCan)
                                 If dtCan.Rows.Count > 0 Then
@@ -2748,7 +2748,7 @@ Public Class frmBillView
                                 strSql = " SELECT 1 FROM " & chitMaindb & "..SCHEMEMAST AS M WHERE EXISTS (SELECT 1 FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO = '" & btchNo & "' AND PAYMODE IN ('SS','HP','HR') AND CHQCARDREF = M.GROUPCODE AND CHQCARDNO = M.REGNO)"
                                 If Val(objGPack.GetSqlValue(strSql, , "", tran)) > 0 Then
                                     strSql = " SELECT DISTINCT CHQCARDREF,CHQCARDNO,ENTREFNO,PAYMODE FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO = '" & btchNo & "' AND PAYMODE IN ('SS','HP','HR') "
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     Dim dtChit As New DataTable
                                     da = New OleDbDataAdapter(cmd)
                                     da.Fill(dtChit)
@@ -2825,7 +2825,7 @@ Public Class frmBillView
 
                             Dim _dtEInv As New DataTable
                             strSql = vbCrLf + " SELECT * FROM " & cnStockDb & "..EINVTRAN AS A WHERE BATCHNO='" & btchNo.ToString & "' "
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             da.Fill(_dtEInv)
                             If _dtEInv.Rows.Count > 0 And GST_EINV_MASTER_AUTOUPLOAD Then
                                 CancelIRN(btchNo)
@@ -2841,7 +2841,7 @@ Public Class frmBillView
                                         _CON = New OleDbConnection("Provider=SQLOLEDB.1;Persist Security Info=False;User ID=" & GIFTPOST_CRED(1).ToString & ";Initial Catalog=;Data Source=" & GIFTPOST_CRED(0).ToString & ";password=" & GIFTPOST_CRED(2).ToString & "")
                                         _CON.Open()
                                         strSql = "UPDATE OFFERDB..GIFTPOST SET CANCEL='Y' WHERE BATCHNO='" & btchNo & "'"
-                                        cmd = New OleDbCommand(strSql, _CON)
+                                        cmd = New OleDbCommand(strSql, _CON) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                         _CON.Close()
                                     End If
@@ -3031,7 +3031,7 @@ Public Class frmBillView
                         If MessageBox.Show("Sure want to Release the Bill from Pending Transfer?", "UPDATE", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.OK Then
                             strSql = "UPDATE " & cnStockDb & "..ISSUE SET TRFNO='R' WHERE BATCHNO='" & gridFullView.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
                             strSql += " UPDATE " & cnStockDb & "..RECEIPT SET TRFNO='R' WHERE BATCHNO='" & gridFullView.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             MsgBox("Bill Released Successfully", MsgBoxStyle.Information)
                             Exit Sub
@@ -3042,7 +3042,7 @@ Public Class frmBillView
                         If MessageBox.Show("Sure want to Lock the Bill from Pending Transfer?", "UPDATE", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.OK Then
                             strSql = "UPDATE " & cnStockDb & "..ISSUE SET TRFNO='U' WHERE BATCHNO='" & gridFullView.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
                             strSql += " UPDATE " & cnStockDb & "..RECEIPT SET TRFNO='U' WHERE BATCHNO='" & gridFullView.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             MsgBox("Bill Locked Successfully", MsgBoxStyle.Information)
                             Exit Sub
@@ -3307,7 +3307,7 @@ Public Class frmBillView
 
                         Dim _dtEInv As New DataTable
                         strSql = $" SELECT * FROM {cnStockDb}..EINVTRAN WHERE BATCHNO='{BatchNo}' "
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         da.Fill(_dtEInv)
                         If _dtEInv.Rows.Count > 0 Then
                             MessageBox.Show("The IRN has been already generated for this bill.")
@@ -3315,7 +3315,7 @@ Public Class frmBillView
                         End If
 
                         strSql = $"select * from {cnAdminDb}..EINVOICEMASTER where active = 1"
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         Dim dtEinvoice As New DataTable
                         da.Fill(dtEinvoice)
                         If dtEinvoice.Rows.Count <= 0 Then
@@ -3323,13 +3323,13 @@ Public Class frmBillView
                         Else
                             Dim oGSTBill As New GSTBill(dtEinvoice)
                             strSql = vbCrLf + " SELECT COMPANYNAME,ADDRESS1,ADDRESS2,ADDRESS3,ADDRESS4,PHONE,EMAIL,GSTNO,ISNULL(AREACODE,0)AREACODE,CONVERT(VARCHAR,(SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATEID=A.STATEID))STATECODE  FROM " & cnAdminDb & "..COMPANY AS A WHERE COMPANYID='" & strCompanyId & "'"
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             Dim dtComp As New DataTable
                             da.Fill(dtComp)
 
                             strSql = vbCrLf + " SELECT PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,PHONERES,EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATENAME=A.STATE),0))STATECODE "
                             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO AS A WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & BatchNo & "')"
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             Dim dtBuyer As New DataTable
                             da.Fill(dtBuyer)
 
@@ -3345,7 +3345,7 @@ Public Class frmBillView
                             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS B ON A.ITEMID=B.ITEMID"
                             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY AS C ON C.CATCODE=B.CATCODE"
                             strSql += vbCrLf + " WHERE BATCHNO='" & BatchNo & "' AND A.TRANTYPE='SA'"
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             Dim dtItem As New DataTable
                             da.Fill(dtItem)
                             'StrBillPrefix = "" & StrCostId & mid(StrTransdb, 5, 2) & mid(StrTransdb, 7, 2) & "/"
@@ -3358,7 +3358,7 @@ Public Class frmBillView
                                     ',ACKDATE
                                     strSql = $"insert into {cnStockDb}..EINVTRAN(BATCHNO,TRANTYPE,ACKNO,IRN,QRDATA)"
                                     strSql += vbCrLf + $"values('{BatchNo}','SA','{eInvDirectBillResponse.data.AckNO}','{eInvDirectBillResponse.data.Irn}','{eInvDirectBillResponse.data.SignedQRCode}')"
-                                    cmd = New OleDbCommand(strSql, cn)
+                                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     MessageBox.Show($"IRN Generated : {eInvDirectBillResponse.data.Irn} sucessfully.")
                                 Else
@@ -3519,13 +3519,13 @@ Public Class frmBillView
                 strSql = " select convert(varchar(max),GETDATE(),105) "
                 Dim dt As New DataTable
                 dt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows(0)(0).ToString = dtpBillDate.Text.ToString Then
                     MessageBox.Show("The Bill cannot be edited because Same date bill.", "Warning")
                 Else
                     strSql = " select top 1 * from " & cnStockDb & "..ACCTRAN where PAYMODE in ('AA','DU','SS','SR') and BATCHNO = '" + gridFullView.CurrentRow.Cells("BATCHNO").Value.ToString + "' "
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dt = New DataTable
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
@@ -3534,7 +3534,7 @@ Public Class frmBillView
                         strSql = "select a.* from " & cnAdminDb & "..PERSONALINFO a"
                         strSql += vbCrLf + " inner join " & cnAdminDb & "..CUSTOMERINFO b on a.SNO = b.PSNO "
                         strSql += vbCrLf + " where b.BATCHNO = '" & gridFullView.CurrentRow.Cells("BATCHNO").Value.ToString & "' "
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         dt = New DataTable
                         da.Fill(dt)
@@ -3560,7 +3560,7 @@ Public Class frmBillView
         objBill.Hide()
         strSql = " select CASHID from " & cnStockDb & "..issue where BATCHNO = '" & batchNo & "'"
         dt = New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             _cashId = dt.Rows(0)("CASHID").ToString
@@ -3568,7 +3568,7 @@ Public Class frmBillView
 
         strSql = " select * from " & cnAdminDb & "..CashCounter where CASHID = '" & _cashId & "'"
         dt = New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CashId = dt.Rows(0).Item("CashId").ToString
@@ -3621,7 +3621,7 @@ Public Class frmBillView
                 GoTo NXT
             End If
             strSql = vbCrLf + " SELECT COMPANYNAME,ADDRESS1,ADDRESS2,ADDRESS3,ADDRESS4,PHONE,EMAIL,GSTNO,ISNULL(AREACODE,0)AREACODE,(SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATEID=A.STATEID)STATECODE  FROM " & cnAdminDb & "..COMPANY AS A WHERE COMPANYID='" & strCompanyId & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtComp As New DataTable
             Dim dtItem As New DataTable
             Dim dtBuyer As New DataTable
@@ -3670,16 +3670,16 @@ Public Class frmBillView
                 strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS B ON A.ITEMID=B.ITEMID"
                 strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY AS C ON C.CATCODE=B.CATCODE"
                 strSql += vbCrLf + " WHERE BATCHNO='" & Batchno & "' AND A.TRANTYPE='SA'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItem)
 
                 strSql = vbCrLf + " SELECT PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONERES,'')='' THEN ISNULL(MOBILE,'') ELSE ISNULL(PHONERES,'') END)PHONERES,EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,ISNULL((SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATENAME=A.STATE),0)STATECODE "
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO AS A WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & Batchno & "')"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtBuyer)
 
                 strSql = vbCrLf + " SELECT * FROM " & cnStockDb & "..EINVTRAN AS A WHERE BATCHNO='" & Batchno & "' "
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtEInv)
 
                 If dtEInv.Rows.Count = 0 Then
@@ -3806,12 +3806,12 @@ NXT:
     End Function
     Private Sub funcTriggerDisable(ByVal TableName As String, ByVal TrigName As String)
         strSql = "ALTER TABLE " & cnAdminDb & ".." & TableName & " DISABLE TRIGGER " & TrigName
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcTriggerEnable(ByVal TableName As String, ByVal TrigName As String)
         strSql = "ALTER TABLE " & cnAdminDb & ".." & TableName & " ENABLE TRIGGER " & TrigName
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Function funcSendSmstoAlertGroup(ByVal trandate As String, ByVal BatchNo As String)
@@ -3823,7 +3823,7 @@ NXT:
         strSql += vbCrLf + " WHERE AC.TRANDATE='" & trandate & "' AND AC.BATCHNO='" & BatchNo & "' "
         strSql += vbCrLf + " GROUP BY TRANDATE,TRANNO,CANCEL"
         Dim dtsms As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsms)
         If dtsms.Rows.Count <= 0 Then Exit Function
         If dtsms.Rows(0).Item("CANCEL").ToString <> "Y" Then Exit Function
@@ -3837,7 +3837,7 @@ NXT:
         strSql += " LEFT JOIN " & cnAdminDb & "..ALERTGROUP B ON A.GROUPID=B.GROUPID "
         strSql += " WHERE A._CANCEL ='Y' AND LTRIM(A.TABLENAME) = 'CANCELLEDTRAN'  "
         Dim dtAlert As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtAlert)
         If dtAlert.Rows.Count > 0 Then
@@ -3856,7 +3856,7 @@ NXT:
         Dim dtvalid As New DataTable
         strSql = " SELECT RUNNO,TRANNO,TRANTYPE,RECPAY,TRANDATE FROM " & cnAdminDb & "..OUTSTANDING AS T"
         strSql += vbCrLf + " WHERE isnull(CANCEL,'') <> 'Y' and T.BATCHNO = '" & mbatchNo & "' AND T.TRANDATE = '" & mtdate & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtvalid)
         If dtvalid.Rows.Count > 0 Then
             Dim chkrecpay As String = ""
@@ -3874,7 +3874,7 @@ NXT:
             strSql += vbCrLf + " WHERE isnull(CANCEL,'') <> 'Y' and T.RUNNO= '" & Chkrunno & "' AND TRANTYPE = '" & chktrantype & "' AND recpay= '" & chkrecpay & "'"
             If chkpaymode <> "" Then strSql += " and PAYMODE <> '" & chkpaymode & "'"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCheck)
             If Val(dtCheck.Rows(0).Item(0).ToString) > 0 Then
                 returnstr = IIf(chktrantype = "D", "Credit", "Advance") & " has been adjusted"
@@ -4032,7 +4032,7 @@ NXT:
                 strSql += vbCrLf + "  FROM " & cnStockDb & "..ISSHALLMARK  "
                 strSql += vbCrLf + "  WHERE ISSSNO = '" & gridFullView.Rows(e.RowIndex).Cells("SNO").Value.ToString & "'"
                 Dim DtGrid As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(DtGrid)
                 gridViewHM.DataSource = Nothing
                 If DtGrid.Rows.Count > 0 Then
@@ -4061,7 +4061,7 @@ NXT:
                 'strSql += vbCrLf + "  WHERE SNO = (SELECT TOP 1 PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = '" & gridFullView.Rows(e.RowIndex).Cells("BATCHNO").Value.ToString & "')"
                 Dim dt As New DataTable
                 dt.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     With dt.Rows(0)
@@ -4227,7 +4227,7 @@ NXT:
                     strSql += vbCrLf + "  ,'BILL-REMARK'Col5,'" & .Item("REMARK1", rw).Value.ToString & "'Col6"
 
                     dtOtherDetails.Clear()
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtOtherDetails)
                     If UCase(objGPack.GetSqlValue("SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'BILLVIEW_TOTAL'")) = "Y" Then
                         ''Cursor Total

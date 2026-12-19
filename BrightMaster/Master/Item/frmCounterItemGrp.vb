@@ -41,7 +41,7 @@ Public Class frmCounterItemGrp
         strSql = " SELECT ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY ITEMCTRNAME"
         Dim dtCounter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         cmbItemCounter.Items.Clear()
         For k As Integer = 0 To dtCounter.Rows.Count - 1
@@ -52,7 +52,7 @@ Public Class frmCounterItemGrp
         strSql = " SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST"
         strSql += " ORDER BY ITEMNAME"
         Dim dtItem As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         cmbItemName.Items.Clear()
         For k As Integer = 0 To dtItem.Rows.Count - 1
@@ -70,7 +70,7 @@ Public Class frmCounterItemGrp
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMCOUNTERGROUP AS A"
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMCOUNTER AS B ON A.ITEMCTRID=B.ITEMCTRID"
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS C ON A.ITEMID=C.ITEMID"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         dt = New DataTable
         da.Fill(dt)
@@ -97,7 +97,7 @@ Public Class frmCounterItemGrp
         If gridViewTarget.Rows.Count > 0 Then
             Dim delKey As String = gridViewTarget.Rows(gridViewTarget.CurrentRow.Index).Cells("SNO").Value.ToString
             strSql = "DELETE FROM " & cnAdminDb & "..ITEMCOUNTERGROUP WHERE SNO= '" & delKey & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             btnOpen1_Click(Me, New EventArgs)
         End If

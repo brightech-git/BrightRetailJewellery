@@ -111,6 +111,9 @@
     <Import Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\DatabaseCommandTimeout.vb">
+      <Link>DatabaseCommandTimeout.vb</Link>
+    </Compile>
     <Compile Include="ApplicationEvents.vb" />
     <Compile Include="AttachDetachBackup\DB_Attach.designer.vb">
       <DependentUpon>DB_Attach.vb</DependentUpon>

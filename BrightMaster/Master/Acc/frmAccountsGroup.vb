@@ -33,7 +33,7 @@ Public Class frmAccountsGroup
         strSql += " ,GRPTYPE,SCHEDULECODE,DISPORDER,ACMAINSUB"
         strSql += " FROM " & CNADMINDB & "..ACGROUP AS A WHERE ACGRPCODE = " & AcGrpCode & ""
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Function
@@ -121,7 +121,7 @@ Public Class frmAccountsGroup
             strSql += " ,DISPORDER,SCHEDULECODE AS DISPCAPTION"
             strSql += " FROM " & cnAdminDb & "..ACGROUP WHERE ACMAINCODE = '" & dt.Rows(i).Item("ACGRPCODE").ToString & "' AND ACMAINSUB = " & AcMainSub
             strSql += " ORDER BY DISPORDER"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dt2 As New DataTable
             da.Fill(dt2)
             If dt2.Rows.Count > 0 Then
@@ -141,7 +141,7 @@ Public Class frmAccountsGroup
         strSql += " ,DISPORDER,SCHEDULECODE AS DISPCAPTION"
         strSql += " FROM " & cnAdminDb & "..ACGROUP"
         strSql += " WHERE ACMAINSUB = '1' ORDER BY DISPORDER "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtGrid As New DataTable
         dtGrid.Clear()
         da.Fill(dtGrid)
@@ -166,7 +166,7 @@ Public Class frmAccountsGroup
         ''FIND GRPCODE
         strSql = " SELECT ISNULL(MAX(ACGRPCODE),0)+1 ACGRPCODE FROM " & CNADMINDB & "..ACGROUP "
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             grpCode = Val(dt.Rows(0).Item("ACGRPCODE").ToString)
@@ -174,7 +174,7 @@ Public Class frmAccountsGroup
         ''FIND MAINCODE
         strSql = " SELECT ACGRPCODE,ACMAINSUB FROM " & CNADMINDB & "..ACGROUP WHERE ACGRPNAME = '" & cmbAcGroup_Man.Text & "'"
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             mainCode = Val(dt.Rows(0).Item("ACGRPCODE").ToString)
@@ -219,7 +219,7 @@ Public Class frmAccountsGroup
     Function funcUpdateSubMains(ByVal acGrpCode As Integer, ByVal acMainCode As Integer, ByVal parentState As String) As Integer
         dt.Clear()
         strSql = " SELECT ACGRPCODE,ACMAINSUB FROM " & cnAdminDb & "..ACGROUP WHERE ACMAINCODE = " & acGrpCode & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For cnt As Integer = 0 To dt.Rows.Count - 1
             strSql = " UPDATE " & cnAdminDb & "..ACGROUP"
@@ -240,7 +240,7 @@ Public Class frmAccountsGroup
             Dim dtSub As New DataTable
             dtSub.Clear()
             strSql = " SELECT ACGRPCODE,ACMAINSUB FROM " & cnAdminDb & "..ACGROUP WHERE ACMAINCODE = " & Val(dt.Rows(cnt).Item("ACGRPCODE").ToString) & ""
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSub)
             For i As Integer = 0 To dtSub.Rows.Count - 1
                 strSql = " UPDATE " & cnAdminDb & "..ACGROUP"
@@ -464,7 +464,7 @@ Public Class frmAccountsGroup
             strSql += " FROM " & cnAdminDb & "..ACGROUP AS A WHERE ACGRPNAME = '" & cmbAcGroup_Man.Text & "'"
             Dim dtTemp As New DataTable
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 cmbGroupLedger.Text = dtTemp.Rows(0).Item("GRPLEDGER").ToString

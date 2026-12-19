@@ -165,7 +165,7 @@ Public Class frmAccountHead
             tran = cn.BeginTransaction
 
             strSql = " SELECT CONVERT(INT,MAX(CTLTEXT))AS ACCODE FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'ACCODE'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "AcCode")
             tempAcCode = ds.Tables("AcCode").Rows(0).Item("AcCode").ToString
@@ -183,7 +183,7 @@ ACCODE_GEN: tempAcCode += 1
             strSql = " Update " & cnAdminDb & "..SoftControl "
             strSql += " Set CtlText = '" & tempAcCode & "' "
             strSql += " where CtlId = 'ACCODE' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             ''Finding GroupCode
@@ -192,7 +192,7 @@ ACCODE_GEN: tempAcCode += 1
             Dim CompId As String = ""
             strSql = " SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(chkCmbCompany.Text) & ")"
             Dim dtCompId As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtCompId)
             If dtCompId.Rows.Count > 0 Then
@@ -336,7 +336,7 @@ ACCODE_GEN: tempAcCode += 1
                 Next
                 If Val(id) > preId Then
                     strSql = " update " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & Val(id) & "' WHERE CTLID = 'PRE-NO'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -412,10 +412,10 @@ ACCODE_GEN: tempAcCode += 1
         strSql = " Select AcGrpCode from " & cnAdminDb & "..AcGroup "
         strSql += " Where AcGrpName = '" & AcGrpName & "'"
         If tran Is Nothing Then
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Else
             Dim cmd As OleDbCommand
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
         End If
         da.Fill(dt)
@@ -448,7 +448,7 @@ ACCODE_GEN: tempAcCode += 1
         Dim CompId As String = ""
         strSql = " SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(chkCmbCompany.Text) & ")"
         Dim dtCompId As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCompId)
         If dtCompId.Rows.Count > 0 Then
@@ -604,7 +604,7 @@ ACCODE_GEN: tempAcCode += 1
                 Next
                 If Val(id) > preId Then
                     strSql = " update " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & Val(id) & "' WHERE CTLID = 'PRE-NO'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -957,7 +957,7 @@ AFTERSAVE:
             Dim permobilenos As String = ""
             Dim dtchkmobilenos As New DataTable
             strSql = "SELECT DISTINCT MOBILE FROM " & cnAdminDb & "..PERSONALINFO WHERE ACCODE='" & acCode & "' AND ISNULL(MOBILE,'')<>'' AND MOBILE<>'" & txtMobile.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtchkmobilenos)
             If dtchkmobilenos.Rows.Count > 0 Then
                 For cnt As Integer = 0 To dtchkmobilenos.Rows.Count - 1
@@ -1024,7 +1024,7 @@ AFTERSAVE:
             strSql += " ,'" & ro.Item("EXEMPOPEN") & "'"
             strSql += " ,'" & ro.Item("DESCRIPTION") & "-" & Refno & "'"
             strSql += " )"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Next
     End Sub
@@ -1124,7 +1124,7 @@ AFTERSAVE:
         dtAcGroup.Clear()
         cmbGroup_Man.Items.Clear()
         strSql = "select AcGrpName,AcMAINCODE from " & cnAdminDb & "..AcGroup order by AcGrpName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcGroup)
         If dtAcGroup.Rows.Count > 0 Then
             For cnt = 0 To dtAcGroup.Rows.Count - 1
@@ -1286,7 +1286,7 @@ AFTERSAVE:
         'strSql += " AND ISNULL(MACCODE,'') = ''"
         'strSql += GetAcNameQryFilteration()
         strSql += " ORDER BY ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAccNames)
         DgvSearch.DataSource = dtAccNames
         DgvSearch.ColumnHeadersVisible = False
@@ -1299,7 +1299,7 @@ AFTERSAVE:
             strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostcentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostcentre)
             If GetAdmindbSoftValue("CENTR_DB_ALLCOSTID").ToUpper = "Y" Then
                 BrighttechPack.GlobalMethods.FillCombo(chkcmbCostcentre, dtCostcentre, "COSTNAME", , cnCostName)
@@ -1420,7 +1420,7 @@ AFTERSAVE:
         strSql += vbCrLf + "  ,(SELECT EMPNAME FROM " & cnAdminDb & "..EMPMASTER WHERE EMPID=(SELECT TOP 1 ENTERED FROM " & cnAdminDb & "..ACCADDINFO WHERE ACCODE=H.ACCODE))ENTERED"
         strSql += vbCrLf + "  ,(SELECT TYPENAME FROM " & cnAdminDb & "..PRIVILEGETYPE WHERE TYPEID=H.PREVILEGETYPEID)PREVILEGETYPE"
         strSql += vbCrLf + "  FROM " & cnAdminDb & "..ACHEAD AS H WHERE ACCODE = '" & tempAcCode & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -1596,7 +1596,7 @@ AFTERSAVE:
             strSql = "SELECT CASE WHEN DEBIT > CREDIT THEN 'Dr' ELSE 'Cr' END AMTTYPE, CASE WHEN DEBIT > CREDIT THEN DEBIT ELSE CREDIT END AMT FROM " & cnStockDb & "..OPENTRAILBALANCE"
             strSql += vbCrLf + "  WHERE COMPANYID = '" & cnCompanyId & "' AND COSTID = '" & cnCostId & "' AND ACCODE = '" & tempAcCode & "'"
             Dim dtOutStanding As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtOutStanding)
             If dtOutStanding.Rows.Count > 0 Then
                 cmbOpBal.Text = dtOutStanding.Rows(0).Item("AMTTYPE").ToString
@@ -1611,7 +1611,7 @@ AFTERSAVE:
             strSql += vbCrLf + "   	 END REFTYPE,REFNO,RUNNO,AMOUNT,REMARK1 REMARK"
             strSql += vbCrLf + "   FROM " & cnAdminDb & "..OUTSTANDING WHERE COMPANYID = '" & cnCompanyId & "' AND COSTID = '" & cnCostId & "' AND ACCODE = '" & tempAcCode & "' AND FROMFLAG = 'O'"
             objOutstDet.dtGridView = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(objOutstDet.dtGridView)
             objOutstDet.gridView.DataSource = objOutstDet.dtGridView
             objOutstDet.gridView.ColumnHeadersVisible = False
@@ -1868,7 +1868,7 @@ AFTERSAVE:
         chkQry += " UNION "
         strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME IN(SELECT NAME FROM MASTER..SYSDATABASES)"
         Dim dtDb As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         If dtDb.Rows.Count > 0 Then
             For cnt As Integer = 0 To dtDb.Rows.Count - 1
@@ -1955,7 +1955,7 @@ AFTERSAVE:
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", True, "ALL")
     End Sub
@@ -1980,7 +1980,7 @@ AFTERSAVE:
         End If
         strSql += " ORDER BY AREANAME"
         Dim dtArea As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtArea)
         cmbArea_OWN.DataSource = dtArea
         cmbArea_OWN.DisplayMember = "AREANAME"
@@ -2035,7 +2035,7 @@ AFTERSAVE:
             strSql += " LEFT JOIN " & cnAdminDb & "..CITYMAST C ON A.CITYID=C.CITYID "
             strSql += " WHERE A.AREANAME='" & cmbArea_OWN.Text & "'"
             Dim Dtarea As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(Dtarea)
             If Dtarea.Rows.Count > 0 Then
                 cmbCity_OWN.Text = Dtarea.Rows(0).Item("CITYNAME").ToString
@@ -2053,7 +2053,7 @@ AFTERSAVE:
             Dim AcgrId As String = objGPack.GetSqlValue("SELECT ACGRPCODE FROM " & cnAdminDb & "..ACGROUP WHERE ACGRPNAME = '" & cmbGroup_Man.Text & "'")
             strSql = " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD AS H WHERE ISNULL(MACCODE,'') = '' AND ACGRPCODE ='" & AcgrId & "'"
             Dim dtledger As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtledger)
             BrighttechPack.GlobalMethods.FillCombo(cmbLedger, dtledger, "ACNAME", True)
         End If

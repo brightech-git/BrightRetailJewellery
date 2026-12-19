@@ -73,7 +73,7 @@ exitt:
         strSql += " SELECT USERNAME,CONVERT(vARCHAR,USERID),2 RESULT FROM " & cnAdminDb & "..USERMASTER"
         strSql += " ORDER BY RESULT,USERNAME"
         dtuser = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtuser)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbUserName_own, dtuser, "USERNAME", , "ALL")
         GridView.DataSource = Nothing
@@ -105,7 +105,7 @@ exitt:
         strsql += vbCrLf + ",@USER=" & userid & ""
         strsql += vbCrLf + ",@WITHVALUE='" & IIf(chkwithvalue.Checked, "Y", "N") & "'"
         Dim ds As New DataSet
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(ds)
         If ds.Tables(0).Rows.Count > 0 Then
             GridView.DataSource = ds.Tables(0)

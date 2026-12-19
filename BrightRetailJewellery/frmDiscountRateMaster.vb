@@ -89,7 +89,7 @@ Public Class frmDiscountRateMaster
         Dim dt As New DataTable
         strSql = " select METALID,METALNAME from " & cnAdminDb & "..MetalMast "
         strSql += " where isnull(active,'') <> 'N' order by displayorder,MetalName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         cmbMetalName_Man.DataSource = Nothing
         cmbMetalName_Man.DataSource = dt
@@ -107,7 +107,7 @@ Public Class frmDiscountRateMaster
             Exit Sub
         End If
         strSql = $"UPDATE {cnAdminDb}..DISCMASTER SET BOARDRATE = {Val(txtDisrate.Text)} where METAL = '{cmbMetalName_Man.SelectedValue}'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MessageBox.Show("Discount rate updated successfully.")
         txtDisrate.Text = ""

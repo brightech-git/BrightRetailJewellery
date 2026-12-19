@@ -71,21 +71,21 @@ Public Class frmOtherCharges
         Dim AcctId As String = Nothing
 
         strSql = " select MetalId from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "MetalId")
         If ds.Tables("Metalid").Rows.Count > 0 Then
             MetalId = ds.Tables("Metalid").Rows(0).Item("Metalid")
         End If
 
         strSql = " select CatCode from " & cnAdminDb & "..Category where CatName = '" & cmbCategoryName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "CatCode")
         If ds.Tables("CatCode").Rows.Count > 0 Then
             CatCode = ds.Tables("CatCode").Rows(0).Item("CatCode")
         End If
 
         strSql = " select AcCode from " & cnAdminDb & "..AcHead where AcName = '" & cmbAcctName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "AcCode")
         If ds.Tables("AcCode").Rows.Count > 0 Then
             AcctId = ds.Tables("AcCode").Rows(0).Item("AcCode")
@@ -136,21 +136,21 @@ Public Class frmOtherCharges
         Dim AcctId As String = Nothing
 
         strSql = " select MetalId from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "MetalId")
         If ds.Tables("Metalid").Rows.Count > 0 Then
             MetalId = ds.Tables("Metalid").Rows(0).Item("Metalid")
         End If
 
         strSql = " select CatCode from " & cnAdminDb & "..Category where CatName = '" & cmbCategoryName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "CatCode")
         If ds.Tables("CatCode").Rows.Count > 0 Then
             CatCode = ds.Tables("CatCode").Rows(0).Item("CatCode")
         End If
 
         strSql = " select AcCode from " & cnAdminDb & "..AcHead where AcName = '" & cmbAcctName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "AcCode")
         If ds.Tables("AcCode").Rows.Count > 0 Then
             AcctId = ds.Tables("AcCode").Rows(0).Item("AcCode")
@@ -189,7 +189,7 @@ Public Class frmOtherCharges
         strSql += " where MiscId = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -361,7 +361,7 @@ Public Class frmOtherCharges
 
         strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME IN(SELECT NAME FROM MASTER..SYSDATABASES)"
         Dim dtDb As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         If dtDb.Rows.Count > 0 Then
             chkQry = " SELECT TOP 1 ACCODE FROM " & cnAdminDb & "..ACHEAD "

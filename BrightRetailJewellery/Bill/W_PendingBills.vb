@@ -43,7 +43,7 @@ Public Class W_PendingBills
         StrSql += vbCrLf + " WHERE TRANDATE <= @DATE AND RECPAY = 'R'"
         StrSql += vbCrLf + " AND ACCODE = '" & Accode & "' AND ISNULL(CANCEL,'') = '' AND ISNULL(SETTLED,'') <> 'Y' "
         StrSql += vbCrLf + " AND " & IIf(modeOfPending = PendingMode.Weight, "ISNULL(PUREWT,0)", "ISNULL(AMOUNT,0)") & " <> 0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         GenBalance()
         StrSql = vbCrLf + " SELECT TRANDATE,TRANNO,SUM(ISNULL(VALUE,0)-ISNULL(RECVALUE,0))VALUE,SNO"
@@ -54,7 +54,7 @@ Public Class W_PendingBills
         DtGrid = New DataTable
         DtGrid.Columns.Add("CHECK", GetType(Boolean))
         DtGrid.Columns("CHECK").DefaultValue = CType(False, Boolean)
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtGrid)
         gridView.DataSource = DtGrid
         With gridView
@@ -141,7 +141,7 @@ Public Class W_PendingBills
         StrSql += vbCrLf + " END"
         StrSql += vbCrLf + " CLOSE R_CUR"
         StrSql += vbCrLf + " DEALLOCATE R_CUR"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
     Private Sub btnCancel_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnCancel.Click
@@ -192,7 +192,7 @@ Public Class W_PendingBills
             objDiscount.ShowDialog()
         Else
             StrSql = " UPDATE " & cnStockDb & ".." & strDiscTabName & " SET DISVAL=NULL WHERE    TRANNO=" & billno & " AND TRANDATE='" & Format(billdate, "yyyy-MM-dd") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub

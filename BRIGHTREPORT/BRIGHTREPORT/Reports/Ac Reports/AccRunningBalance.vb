@@ -40,13 +40,13 @@ Public Class AccRunningBalance
         StrSql += vbCrLf + " ,@ACNAME = '" & cmbAcName_MAN.Text & "'"
         StrSql += vbCrLf + " ,@COMPANYID = '" & SelectedCompany & "'"
         StrSql += vbCrLf + " ,@COSTNAME = '" & chkCostName & "'"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         Dim dtGrid As New DataTable
 
         Prop_Sets()
         StrSql = " SELECT * FROM MASTER..TEMPACHEADRUNNINGBAL ORDER BY TRANDATE"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

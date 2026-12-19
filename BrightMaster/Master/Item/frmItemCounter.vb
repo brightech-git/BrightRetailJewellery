@@ -22,7 +22,7 @@ Public Class frmItemCounter
         strSql += " ,(SELECT TOP 1 ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRID=I.TRFITEMCTRID)TRFITEMCTRNAME"
         strSql += " FROM " & cnAdminDb & "..ITEMCOUNTER I"
         strSql += " LEFT JOIN " & cnAdminDb & "..ITEMGROUPMAST IG ON I.CTRGROUP=IG.GROUPID "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("ITEMCTRID").Visible = False
@@ -39,7 +39,7 @@ Public Class frmItemCounter
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select isnull(max(ItemCtrId),0)+1 as ItemCtrId from " & cnAdminDb & "..ItemCounter"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtCounterId_Num_Man.Text = dt.Rows(0).Item("ItemCtrId")
@@ -164,7 +164,7 @@ Public Class frmItemCounter
         strSql += " FROM " & cnAdminDb & "..ITEMCOUNTER I"
         strSql += " LEFT JOIN " & cnAdminDb & "..ITEMGROUPMAST IG ON I.CTRGROUP=IG.GROUPID "
         strSql += " WHERE I.ITEMCTRID = '" & tempCtrId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -289,7 +289,7 @@ Public Class frmItemCounter
 
         strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER  WHERE DBNAME IN(SELECT NAME FROM MASTER..SYSDATABASES)"
         Dim dtDb As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         chkQry = " SELECT TOP 1 DEFAULTCOUNTER FROM " & cnAdminDb & "..ITEMMAST WHERE DEFAULTCOUNTER = '" & delKey & "'"
         chkQry += " UNION "

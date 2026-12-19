@@ -38,7 +38,7 @@ Public Class frmBookVsCounterStockReport
         strSql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -47,7 +47,7 @@ Public Class frmBookVsCounterStockReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -55,7 +55,7 @@ Public Class frmBookVsCounterStockReport
         strSql += " UNION ALL"
         strSql += " SELECT METALNAME ,DISPLAYORDER,2 RESULT FROM " & cnAdminDb & ".. METALMAST  WHERE ACTIVE='Y' ORDER BY RESULT , DISPLAYORDER"
         dtmetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtmetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtmetal, "METALNAME", , "ALL")
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -75,7 +75,7 @@ Public Class frmBookVsCounterStockReport
         strSql += vbCrLf + ",@METALIDS='" & selectedMetal & "'"
         strSql += vbCrLf + ",@SYSID = '" & systemId & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         ds = New DataSet()
         dt = New DataTable

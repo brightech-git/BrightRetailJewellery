@@ -29,7 +29,7 @@ Public Class W_DailyRateReport
     Private Sub Load_Metal()
         Strsql = " SELECT METALNAME FROM " & cnAdminDb & "..METALMAST  Order by MetalName "
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             cmbMetal.Items.Add(ro.Item("metalname").ToString)
@@ -44,7 +44,7 @@ Public Class W_DailyRateReport
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         Return dtGrid
@@ -97,7 +97,7 @@ Public Class W_DailyRateReport
         Strsql = "SELECT ''[PARTICULAR],''[CRNETWT~CRAMOUNT~CRRATE~CINETWT~CIAMOUNT~CIRATE],"
         Strsql = Strsql & " ''[MRNETWT~MRMC~MINETWT~MIMC],''SCROLL"
 
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtHead)
         objGridShower.gridViewHeader.DataSource = dtHead
 
@@ -129,7 +129,7 @@ Public Class W_DailyRateReport
         Strsql = "SELECT ''[PARTICULAR],''[CRNETWT~CRAMOUNT~CRRATE],''[CINETWT~CIAMOUNT~CIRATE],"
         Strsql = Strsql & " ''[MRNETWT~MRMC],''[MINETWT~MIMC],''SCROLL"
 
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtHead)
         objGridShower.gridViewSubHeader.DataSource = dtHead
 

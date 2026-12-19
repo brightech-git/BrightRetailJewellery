@@ -17,7 +17,7 @@ Public Class frmAccTds
         objGPack.Validator_Object(Me)
         ' Add any initialization after the InitializeComponent() call.
         StrSql = "SELECT TDSCATNAME + ' [' + CONVERT(VARCHAR,TDSPER) + '%]' AS TDSCAPTION,* FROM " & cnAdminDb & "..TDSCATEGORY ORDER BY DISPLAYORDER,TDSCATNAME"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtTdsCategory)
         cmbTdsCategory_OWN.DataSource = DtTdsCategory
         cmbTdsCategory_OWN.DisplayMember = "TDSCAPTION"

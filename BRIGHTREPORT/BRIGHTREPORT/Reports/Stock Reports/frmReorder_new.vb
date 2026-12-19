@@ -17,7 +17,7 @@ Public Class frmReorder_new
     Private Sub Generateselectedragetable()
         strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMPSELECTRANGE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSELECTRANGE"
         strSql += " SELECT FROMWEIGHT,TOWEIGHT INTO TEMPTABLEDB..TEMPSELECTRANGE FROM " & cnAdminDb & "..RANGEMAST WHERE 1<>1 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         If Trim(chkcmbrange.Text.ToString) = "ALL" Or Trim(chkcmbrange.Text.ToString) = "" Then
             For i As Integer = 1 To dtrange.Rows.Count - 1
                 InsertRange(dtrange.Rows(i).Item("FROMWEIGHT").ToString, dtrange.Rows(i).Item("TOWEIGHT").ToString)
@@ -33,7 +33,7 @@ Public Class frmReorder_new
     Private Sub InsertRange(ByVal frwt As String, ByVal towt As String) ', ByVal itemid As String, ByVal subid As String, ByVal cost As String
         strSql = "INSERT INTO TEMPTABLEDB..TEMPSELECTRANGE"
         strSql += " SELECT '" & Val(frwt) & "','" & Val(towt) & "'" ','" & itemid & "','" & subid & "','" & cost & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
     End Sub
     Private Sub btnView_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnView_Search.Click
         If Trim(chkcmbcompany.Text.ToString) = "ALL" Or Trim(chkcmbcompany.Text.ToString) = "" Then companyid = "ALL" Else companyid = GetSelectedCompanyId(chkcmbcompany, True)
@@ -75,7 +75,7 @@ Public Class frmReorder_new
         gridheader1.DataSource = Nothing
         strSql = "  IF OBJECT_ID('TEMPTABLEDB..TEMPRANGEWISE','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPRANGEWISE "
         strSql += vbCrLf + "  IF OBJECT_ID('TEMPTABLEDB..TEMPRANGEWISE_RES','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPRANGEWISE_RES"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         If rbtFormat1.Checked = True Then
             strSql = " EXECUTE " & cnAdminDb & "..SP_RPT_REORDERSTOCK_NEW"
@@ -122,7 +122,7 @@ Public Class frmReorder_new
             End If
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Dim da As New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -333,14 +333,14 @@ Public Class frmReorder_new
         strSql = " SELECT 'ALL'COSTNAME, 'ALL' COSTID,1 RESULT UNION ALL SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
         strSql = " SELECT 'ALL'COMPANYNAME, 'ALL' COMPANYID,1 RESULT UNION ALL SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtcompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcompany)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcompany, dtcompany, "COMPANYNAME", , "ALL")
 
@@ -348,13 +348,13 @@ Public Class frmReorder_new
         'strSql += " WHERE METALID IN(SELECT METALID FROM " & cnAdminDb & "..ITEMMAST WHERE CALTYPE IN('R','B','F'))"
         strSql += " ORDER BY RESULT,METALNAME"
         dtmetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtmetal)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbmetal, dtmetal, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL'DESIGNERNAME, 'ALL' DESIGNERID,1 RESULT UNION ALL SELECT DESIGNERNAME,CONVERT(VARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtdesign = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtdesign)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbdesigner, dtdesign, "DESIGNERNAME", , "ALL")
         TabControl1.SelectedTab = TabPage1
@@ -382,7 +382,7 @@ Public Class frmReorder_new
         strSql += " WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtitem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbitem, dtitem, "ITEMNAME", , "ALL")
 
@@ -390,7 +390,7 @@ Public Class frmReorder_new
         strSql += " WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY ITEMNAME "
         dtitem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         If dtitem.Rows.Count > 0 Then
             cmbItemName_OWN.DataSource = Nothing
@@ -402,7 +402,7 @@ Public Class frmReorder_new
 
         strSql = "SELECT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         If dtCostCentre.Rows.Count > 0 Then
             cmbCostCentre_OWN.DataSource = Nothing
@@ -415,7 +415,7 @@ Public Class frmReorder_new
             'cmbCostCentre_OWN.Items.Clear()
             strSql = "SELECT '' COSTID,'ALL' COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             If dtCostCentre.Rows.Count > 0 Then
                 cmbCostCentre_OWN.DataSource = Nothing
@@ -430,7 +430,7 @@ Public Class frmReorder_new
         strSql += " WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,SUBITEMNAME"
         dtsubitem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsubitem)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbsutitem, dtsubitem, "SUBITEMNAME", , "ALL")
 
@@ -592,7 +592,7 @@ Public Class frmReorder_new
                 strSql += " ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItemName_OWN.Text & "' AND ISNULL(ACTIVE,'')<>'N')"
                 strSql += " ORDER BY SIZENAME"
                 dtsizename = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtsizename)
                 If dtsizename.Rows.Count > 0 Then
                     cmbSizename_OWN.DataSource = Nothing
@@ -701,7 +701,7 @@ Public Class frmReorder_new
             strSql += " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItemName_OWN.Text & "' AND ISNULL(ACTIVE,'')<>'N')"
             strSql += " ORDER BY RESULT,SUBITEMNAME"
             dtsubitem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsubitem)
             BrighttechPack.GlobalMethods.FillCombo(chkcmbsutitem, dtsubitem, "SUBITEMNAME", , "ALL")
 
@@ -712,7 +712,7 @@ Public Class frmReorder_new
             strSql += " ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItemName_OWN.Text & "' AND ISNULL(ACTIVE,'')<>'N')"
             strSql += " ORDER BY SIZENAME"
             dtsizename = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsizename)
             If dtsizename.Rows.Count > 0 Then
                 cmbSizename_OWN.DataSource = Nothing
@@ -731,7 +731,7 @@ Public Class frmReorder_new
             strSql += " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItemName_OWN.Text & "' AND ISNULL(ACTIVE,'')<>'N')"
             strSql += " ORDER BY RESULT,SUBITEMNAME"
             dtsubitem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsubitem)
             BrighttechPack.GlobalMethods.FillCombo(chkcmbsutitem, dtsubitem, "SUBITEMNAME", , "ALL")
 
@@ -742,7 +742,7 @@ Public Class frmReorder_new
             strSql += " ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItemName_OWN.Text & "' AND ISNULL(ACTIVE,'')<>'N')"
             strSql += " ORDER BY SIZENAME"
             dtsizename = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsizename)
             If dtsizename.Rows.Count > 0 Then
                 cmbSizename_OWN.DataSource = Nothing

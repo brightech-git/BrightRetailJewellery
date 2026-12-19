@@ -10,14 +10,14 @@ Public Class frmInternalTransferRpt
     Dim til As String = String.Empty
     Dim Chkcostid As String = String.Empty
     Dim ds As New DataSet
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Private Sub FuncCostCenterLoad()
         strsql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
         strsql += " UNION ALL"
         strsql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentrefrom, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentrefrom.Enabled = False
@@ -35,7 +35,7 @@ Public Class frmInternalTransferRpt
             strsql += "  UNION ALL"
             strsql += "  SELECT METALNAME,CONVERT(vARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST ORDER BY RESULT,METALNAME"
             dtMetalName = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtMetalName)
             BrighttechPack.GlobalMethods.FillCombo(cmbMetal, dtMetalName, "METALNAME", )
             dGrid.DataSource = Nothing
@@ -50,7 +50,7 @@ Public Class frmInternalTransferRpt
         Me.Refresh()
         Dim TEMPTABLE As String = "TEMPTABLEDB..TEMP" & Trim(Guid.NewGuid.ToString.Substring(0, 8)) & "INTERNAL"
         strsql = "IF OBJECT_ID('" & TEMPTABLE & "') IS NOT NULL DROP TABLE " & TEMPTABLE
-        cmd = New OleDbCommand(strsql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         Dim chkfrmCostId As String = "ALL"
         If chkCmbCostCentrefrom.Text <> "ALL" And chkCmbCostCentrefrom.Text <> "" Then
@@ -92,7 +92,7 @@ Public Class frmInternalTransferRpt
         strsql += vbCrLf + "  ,@SYSTEMID = '" & systemId & "'"
         strsql += vbCrLf + "  ,@REFNO = '" & Me.txtRefNo.Text.Trim & "'"
         dsGridView = New DataSet
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsGridView)
         If dsGridView.Tables(0).Rows.Count > 0 Then
@@ -354,7 +354,7 @@ Public Class frmInternalTransferRpt
             Rno += " AND I.TRANDATE BETWEEN '" & dtpFrmDate.Value.ToString("yyyy/MM/dd") & "'"
             Rno += " AND '" & dtpToDate.Value.ToString("yyyy/MM/dd") & "'"
         Dim cmd As OleDb.OleDbCommand
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim dr As OleDbDataReader = cmd.ExecuteReader
         While (dr.Read())
             If dr.Read Then
@@ -522,7 +522,7 @@ ReChk:
             strsql += vbCrLf + ")X  GROUP BY STKTYPE,CATCODE,METALID,STNITEMID,STNSUBITEMID,STONEUNIT,STNCATCODE"
 
             Dim dt As New DataTable
-            cmd = New OleDbCommand(strsql, cn, tran)
+            cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             Dim dtTag As DataTable = dt.DefaultView.ToTable(True, "CATCODE", "STKTYPE", "METALID")
@@ -531,7 +531,7 @@ ReChk:
                 strsql += " AND TRANDATE='" & Trandate & "'"
                 strsql += " AND REFNO='" & RefNo & "'"
                 Dim dtIss As New DataTable
-                cmd = New OleDbCommand(strsql, cn, tran)
+                cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtIss)
 
@@ -561,7 +561,7 @@ ReChk:
                 strsql = "DELETE FROM " & cnStockDb & "..ISSUE WHERE TRANTYPE='IIN'"
                 strsql += " AND BATCHNO='" & IssueBatchno & "'"
                 If cnCostId = cnHOCostId Then
-                    cmd = New OleDbCommand(strsql, cn, tran)
+                    cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Else
                     ExecQuery(SyncMode.Transaction, strsql, cn, tran, ToCostId)
@@ -570,7 +570,7 @@ ReChk:
                 strsql = "DELETE FROM " & cnStockDb & "..ISSSTONE WHERE TRANTYPE='IIN'"
                 strsql += " AND BATCHNO='" & IssueBatchno & "'"
                 If cnCostId = cnHOCostId Then
-                    cmd = New OleDbCommand(strsql, cn, tran)
+                    cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Else
                     ExecQuery(SyncMode.Transaction, strsql, cn, tran, ToCostId)
@@ -644,7 +644,7 @@ ReChk:
                         strsql += " ,'" & Stktype & "'" 'STKTYPE
                         strsql += " )"
                         If cnCostId = cnHOCostId Then
-                            cmd = New OleDbCommand(strsql, cn, tran)
+                            cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             ExecQuery(SyncMode.Transaction, strsql, cn, tran, ToCostId)
@@ -729,7 +729,7 @@ ReChk:
                                     strsql += " ,'EDREVERSE'" 'APPVER
                                     strsql += " )"
                                     If cnCostId = cnHOCostId Then
-                                        cmd = New OleDbCommand(strsql, cn, tran)
+                                        cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     Else
                                         ExecQuery(SyncMode.Transaction, strsql, cn, tran, ToCostId)

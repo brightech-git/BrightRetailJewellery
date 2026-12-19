@@ -15,7 +15,7 @@ Public Class frmJobnoWiseReport
         strSql += "  AND ACTYPE IN ('D','G','I','O')"
         strSql += " ORDER BY RESULT,ACNAME"
         Dim DtAcname As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtAcname)
         CmbAcname.Items.Clear()
         BrighttechPack.FillCombo(CmbAcname, DtAcname, "ACNAME", True)
@@ -27,7 +27,7 @@ Public Class frmJobnoWiseReport
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -105,8 +105,8 @@ Public Class frmJobnoWiseReport
         End If
         strSql += vbCrLf + ",@ACCODE='" & _Accode & "'"
         strSql += vbCrLf + ",@JOBNO='" & txtJobNo.Text & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)

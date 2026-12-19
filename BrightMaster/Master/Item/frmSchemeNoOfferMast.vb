@@ -18,7 +18,7 @@ Public Class frmSchemeNoOfferMast
         strSql += " ,(SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = S.ITEMID) ITEMNAME "
         strSql += " ,CASE WHEN ACTIVE='Y' THEN 'YES' ELSE 'NO' END ACTIVE,SNO "
         strSql += " FROM " & cnAdminDb & "..SCHEMENOOFFER S ORDER BY SNO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtGrid As New DataTable
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid

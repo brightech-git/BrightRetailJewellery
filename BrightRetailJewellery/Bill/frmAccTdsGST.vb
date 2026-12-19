@@ -28,7 +28,7 @@ Public Class frmAccTdsGST
         StrSql += vbCrLf + " FROM " & cnAdminDb & "..TDSCATEGORY "
         StrSql += vbCrLf + " )X"
         StrSql += vbCrLf + " ORDER BY DISPLAYORDER,TDSCAPTION"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtTdsCategory)
 
         cmbTdsCategory_OWN.DataSource = DtTdsCategory

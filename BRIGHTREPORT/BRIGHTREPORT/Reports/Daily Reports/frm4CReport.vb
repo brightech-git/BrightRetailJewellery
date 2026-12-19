@@ -42,7 +42,7 @@ Public Class frm4CReport
         ''Checking CostCentre Status
         strSql = " select 1 from " & cnAdminDb & "..softcontrol where ctlText = 'Y' and ctlId = 'COSTCENTRE'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCenter.Enabled = True
@@ -184,14 +184,14 @@ Public Class frm4CReport
         strSql += vbCrLf + " ,@PRICETO = '" & Val(txtPriceTo.Text) & "'"
         strSql += vbCrLf + " ,@RPTTYPE = '" & Type & "'"
         strSql += vbCrLf + " ,@SYSID = '" & systemId & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = "  SELECT PARTICULAR,ITEM,SUBITEM,STNITEM,STNSUBITEM,TAGNO,STNRATE,STNAMT ,STNWT ,CUT,COLOR,CLARITY,SHAPE,CERTIFICATENO,PCTFILE ,RESULT  FROM TEMPTABLEDB..TEMP" & systemId & "FOURCSTONE ORDER BY ITEM,RESULT  "
         dtSource2 = New DataTable
         dtSource2.Columns.Add("KEYNO", GetType(Integer))
         dtSource2.Columns("KEYNO").AutoIncrement = True
         dtSource2.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource2.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSource2)
         If dtSource2.Rows.Count < -1 Then
             MsgBox("Records not found..", MsgBoxStyle.Information, "Message")

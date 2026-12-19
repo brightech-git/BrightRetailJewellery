@@ -65,7 +65,7 @@ Public Class OrderStatusUpdate
             strSql = " SELECT 1 CNTROW FROM " & cnadmindb & "..ORIRDETAIL WHERE ISNULL(TRANNO,'') <> '" & IssTranNo & "' AND ISNULL(TRANNO,'') = '" & txtIssTranNo_NUM.Text & "'"
             strSql += " AND ISNULL(ORSTATUS,'') = 'I'"
             Dim dtManualNo As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtManualNo)
             If dtManualNo.Rows.Count > 0 Then
                 If MessageBox.Show("Billno already exits, Do you want allow it?", "Message", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = Windows.Forms.DialogResult.No Then
@@ -109,7 +109,7 @@ Public Class OrderStatusUpdate
             strSql = " SELECT 1 CNTROW FROM " & cnadmindb & "..ORIRDETAIL WHERE ISNULL(TRANNO,'') <> '" & RecTranNo & "' AND ISNULL(TRANNO,'') = '" & txtRecTranNo_NUM.Text & "'"
             strSql += " AND ISNULL(ORSTATUS,'') = 'R'"
             Dim dtManualNo As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtManualNo)
             If dtManualNo.Rows.Count > 0 Then
                 If MessageBox.Show("Billno already exits, Do you want allow it?", "Message", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = Windows.Forms.DialogResult.No Then
@@ -204,7 +204,7 @@ Public Class OrderStatusUpdate
             strSql += " AND ISNULL(ORSTATUS,'') = 'I'"
             strSql += " AND COMPANYID = '" & strCompanyId & "'"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 MsgBox("Issue Detail not found", MsgBoxStyle.Information)
@@ -242,7 +242,7 @@ Public Class OrderStatusUpdate
             strSql += " AND ISNULL(ORSTATUS,'') = 'R'"
             strSql += " AND COMPANYID = '" & strCompanyId & "'"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 If MessageBox.Show("Receipt Detail not found" & vbCrLf & "Do you want to update Tagged Detail", "Update Alert", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) = Windows.Forms.DialogResult.Yes Then

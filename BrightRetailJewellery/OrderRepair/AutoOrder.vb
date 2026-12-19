@@ -129,7 +129,7 @@ GETORDERNO:
                 strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TRANNO + 1 & "' "
                 strSql += " WHERE CTLID = 'ORDERNO' AND COMPANYID = '" & strCompanyId & "'"
                 strSql += " AND CONVERT(INT,CTLTEXT) = " & TRANNO & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If cmd.ExecuteNonQuery() = 0 Then
                     GoTo GETORDERNO
                 End If
@@ -329,13 +329,13 @@ GETORDERNO:
         If rdbSelected.Checked Then
             cmbPartyName.Items.Clear()
             strSql = " SELECT ACCODE FROM " & cnAdminDb & "..SMITHSUBITEMDETAIL WHERE SUBITEMID=(SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME='" & cmbSubItemName_Own.Text & "')"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtAcc As New DataTable
             da.Fill(dtAcc)
             If dtAcc.Rows.Count > 0 Then
                 For j As Integer = 0 To dtAcc.Rows.Count - 1
                     strSql = " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE='" & dtAcc.Rows(j).Item("ACCODE").ToString & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     Dim dtAcName As New DataTable
                     da.Fill(dtAcName)
                     If dtAcName.Rows.Count > 0 Then

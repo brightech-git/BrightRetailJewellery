@@ -28,7 +28,7 @@ Public Class frmBrsExcelDownload
         End If
         strSql = " Select DBNAME from " & cnAdminDb & "..DBMASTER "
         Dim dtName As New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtName)
         If dtName.Rows.Count > 0 Then
             For i As Integer = 0 To dtName.Rows.Count - 1
@@ -52,7 +52,7 @@ Public Class frmBrsExcelDownload
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
         lblStatus.Text = ""
@@ -111,7 +111,7 @@ Public Class frmBrsExcelDownload
         strSql += vbCrLf + " [REMARKS1] [varchar](50) NULL,"
         strSql += vbCrLf + " [REMARKS2] [varchar](50) NULL"
         strSql += vbCrLf + " ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
     End Sub
     Private Sub InsertIntoTemptable()
         strSql = "INSERT INTO [TEMPTABLEDB].[dbo].[ACRECONS]"
@@ -162,7 +162,7 @@ Public Class frmBrsExcelDownload
         strSql += vbCrLf + " (SELECT ACCODE FROM " & cnAdminDb & " ..ACHEAD WHERE ACNAME='" & cmbBank_MAN.Text & "' )"
         strSql += vbCrLf + " AND TRANDATE <='" & dtpTranDate.Value.Date & "' AND CHQCARDREF<>'' "
         dttemp = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dttemp)
         For j As Integer = 0 To dttemp.Rows.Count - 1
             CardRefNo += "'" & dttemp.Rows(j).Item("CHQCARDREF") & "',"
@@ -181,7 +181,7 @@ Public Class frmBrsExcelDownload
         Dt = dv.ToTable
         dtView = New DataTable
         strSql = "IF OBJECT_ID('TEMPTABLEDB..ACRECONS') IS NOT NULL DROP TABLE TEMPTABLEDB..ACRECONS"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         CreateTable()
         For i As Integer = 0 To Dt.Rows.Count - 1
             With Dt.Rows(i)
@@ -269,20 +269,20 @@ Public Class frmBrsExcelDownload
                 strSql += vbCrLf + " AND SNO = '" & Sno & " '"
                 strSql += vbCrLf + " AND ACCODE = (SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & cmbBank_MAN.Text & "')"
                 strSql += vbCrLf + " ORDER BY TRANDATE"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End With
         Next
         strSql = " UPDATE TEMPTABLEDB..ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
         strSql += vbCrLf + " FROM TEMPTABLEDB..ACRECONS AS T"
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
         strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & cnStockDb & "'"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..ACRECONS SET PARTICULAR = 'SCHEME'"
         strSql += vbCrLf + " WHERE FROMFLAG = 'C'"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = " SELECT * FROM TEMPTABLEDB..ACRECONS ORDER BY TRANDATE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtView)
         gridView_OWN.DataSource = dtView
         dttemp = New DataTable
@@ -442,7 +442,7 @@ Public Class frmBrsExcelDownload
                         BrsSno = .Item("BRSSNO").ToString
                         strSql = " UPDATE " & .Item("DB").Value & "..BRSINFO SET REALIZEDATE = '" & .Item("RELIASEDATE").ToString & "'"
                         strSql += " WHERE SNO = '" & BrsSno & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                     If .Item("BRSACC").ToString = "B" Then
@@ -458,7 +458,7 @@ Public Class frmBrsExcelDownload
                         strSql += vbCrLf + "  AND SNO = '" & .Item("SNO").ToString & "'"
                         strSql += vbCrLf + "  AND COMPANYID = '" & strCompanyId & "'"
                     End If
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End With
             Next
@@ -534,7 +534,7 @@ Public Class frmBrsExcelDownload
         Dim MyConnection As System.Data.OleDb.OleDbConnection
         MyConnection = New OleDbConnection("provider=Microsoft.Jet.OLEDB.4.0;Data Source='" & txtPath.Text & "';Extended Properties=Excel 8.0;")
         strSql = "SELECT * FROM [SHEET1$]"
-        da = New OleDbDataAdapter(strSql, MyConnection)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, MyConnection))
         Dt = New DataTable
         da.Fill(Dt)
         MyConnection.Close()

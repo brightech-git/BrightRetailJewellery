@@ -48,7 +48,7 @@ Public Class frmStockRegister
         dtGridView = New DataTable
         dsGridView = New DataSet
         gridView.DataSource = Nothing
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsGridView)
         dtGridView = dsGridView.Tables(0)
@@ -102,7 +102,7 @@ Public Class frmStockRegister
     End Sub
     Private Sub funcDetailView()
         strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPANEX" & userId & systemId & "','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPANEX" & userId & systemId & ""
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         Dim Flag As Boolean = False
@@ -239,7 +239,7 @@ Public Class frmStockRegister
             strSql += vbCrLf + " AND TRANTYPE ='IPU'"
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & " ORDER BY SNO"
             Flag = True
@@ -365,7 +365,7 @@ Public Class frmStockRegister
             strSql += vbCrLf + " AND TRANTYPE ='IPU'"
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & " ORDER BY SNO"
             Flag = True
@@ -436,7 +436,7 @@ Public Class frmStockRegister
             strSql += vbCrLf + " AND TRANTYPE IN('RPU','PU') "
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE,AMOUNT"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & " ORDER BY SNO"
             Flag = True
@@ -472,7 +472,7 @@ Public Class frmStockRegister
             End If
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Flag = True
         ElseIf gridView.CurrentRow.Cells("RESULT").Value = 5 Or gridView.CurrentRow.Cells("RESULT").Value = 40 Or gridView.CurrentRow.Cells("RESULT").Value = 18.4 Or gridView.CurrentRow.Cells("RESULT").Value = 49.6 Then
@@ -508,7 +508,7 @@ Public Class frmStockRegister
             End If
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Flag = True
         ElseIf gridView.CurrentRow.Cells("RESULT").Value = 8 Or gridView.CurrentRow.Cells("RESULT").Value = 42.5 Or gridView.CurrentRow.Cells("RESULT").Value = 82 Then
@@ -544,7 +544,7 @@ Public Class frmStockRegister
             End If
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Flag = True
         ElseIf gridView.CurrentRow.Cells("RESULT").Value = 12 Then
@@ -573,7 +573,7 @@ Public Class frmStockRegister
             End If
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Flag = True
         ElseIf gridView.CurrentRow.Cells("RESULT").Value = 13 Then
@@ -601,7 +601,7 @@ Public Class frmStockRegister
             End If
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),TRANNO,ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Flag = True
         ElseIf gridView.CurrentRow.Cells("RESULT").Value = 26 Or gridView.CurrentRow.Cells("RESULT").Value = 59 _
@@ -761,14 +761,14 @@ Public Class frmStockRegister
             strSql += vbCrLf + " AND TRANDATE BETWEEN '" & Format(dtpFrom.Value, "yyyy-MM-dd") & "' AND '" & Format(dtpTo.Value, "yyyy-MM-dd") & "' "
             strSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,TRANDATE1,TRANTYPE,CATCODE,ACCODE"
             strSql += vbCrLf + " ORDER BY CONVERT(SMALLDATETIME,TRANDATE1),CONVERT(INT,TRANNO),ACCODE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Flag = True
             End If
             If Not Flag Then
             If gridView.CurrentRow.Cells("RESULT").Value = 14 Or gridView.CurrentRow.Cells("RESULT").Value = 72.3 Then
                 strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPANNEXSMITH1','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPANNEXSMITH1"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = vbCrLf + " SELECT TRANNO,ACCODE"
                 strSql += vbCrLf + " ,SUM(ISNULL(NETWT,0)+CASE WHEN TRANTYPE NOT IN ('MI','AR') THEN ISNULL(ALLOY,0)+ISNULL(WASTAGE,0) ELSE 0 END) NETWT"
@@ -818,12 +818,12 @@ Public Class frmStockRegister
                 strSql += vbCrLf + " AND ISNULL(ACCODE,'') <> '' "
                 strSql += vbCrLf + " AND ISNULL(CATCODE,'') <> '00077' "
                 strSql += vbCrLf + " GROUP BY CATCODE,ACCODE"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 If flagSummary = True Then
                     If gridView.CurrentRow.Cells("RESULT").Value = 14 Then
                         strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPANNEXSMITHGTOT','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPANNEXSMITHGTOT"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         strSql = vbCrLf + " SELECT CONVERT (VARCHAR(25),'') TRANTYPE,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD A WHERE A.ACCODE=S.ACCODE )ACNAME,"
                         strSql += vbCrLf + " SUM(CASE WHEN S.TRANTYPE='I' THEN NETWT ELSE -1*NETWT END)NETWT"
@@ -832,20 +832,20 @@ Public Class frmStockRegister
                         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPANNEXSMITH1 S "
                         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY C ON C.CATCODE=S.CATCODE WHERE C.METALID='G'"
                         strSql += vbCrLf + " GROUP BY ACCODE"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         strSql = vbCrLf + " INSERT INTO  TEMPTABLEDB..TEMPANNEXSMITHGTOT(TRANTYPE,NETWT,RESULT,COLHEAD)"
                         strSql += vbCrLf + " SELECT 'TOTAL',SUM(NETWT),'2'RESULT,'G'COLHEAD FROM TEMPTABLEDB..TEMPANNEXSMITHGTOT"
                         strSql += vbCrLf + " UNION ALL"
                         strSql += vbCrLf + " Select  DISTINCT 'SMITH DETAILS',NULL,'0'RESULT,'T'COLHEAD FROM TEMPTABLEDB..TEMPANNEXSMITHGTOT"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPANNEXSMITHGTOT ORDER BY RESULT"
                         Flag = True
                     End If
                     If gridView.CurrentRow.Cells("RESULT").Value = 72.3 Then
                         strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPANNEXSMITHGTOT','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPANNEXSMITHGTOT"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         strSql = vbCrLf + " SELECT CONVERT (VARCHAR(25),'') TRANTYPE,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD A WHERE A.ACCODE=S.ACCODE )ACNAME,"
                         strSql += vbCrLf + " SUM(CASE WHEN S.TRANTYPE='I' THEN NETWT ELSE -1*NETWT END)NETWT"
@@ -854,13 +854,13 @@ Public Class frmStockRegister
                         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPANNEXSMITH1 S "
                         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY C ON C.CATCODE=S.CATCODE WHERE C.METALID='P'"
                         strSql += vbCrLf + " GROUP BY ACCODE"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         strSql = vbCrLf + " INSERT INTO  TEMPTABLEDB..TEMPANNEXSMITHGTOT(TRANTYPE,NETWT,RESULT,COLHEAD)"
                         strSql += vbCrLf + " SELECT 'TOTAL',SUM(NETWT),'2'RESULT,'G'COLHEAD FROM TEMPTABLEDB..TEMPANNEXSMITHGTOT"
                         strSql += vbCrLf + " UNION ALL"
                         strSql += vbCrLf + " Select  DISTINCT 'SMITH DETAILS',NULL,'0'RESULT,'T'COLHEAD FROM TEMPTABLEDB..TEMPANNEXSMITHGTOT"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPANNEXSMITHGTOT ORDER BY RESULT"
                         Flag = True
@@ -870,28 +870,28 @@ Public Class frmStockRegister
                 If Not Flag Then Exit Sub
             Else
                 strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPANEXFL" & userId & systemId & "','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPANEXFL" & userId & systemId & ""
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 If flagSummary = True Then
                     'strSql = vbCrLf + " SELECT TRANTYPE,CATEGORY,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & " GROUP BY CATEGORY,TRANTYPE "
                     strSql = vbCrLf + " SELECT TRANTYPE,CATEGORY,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT,'1' RESULT,'D'COLHEAD,IDENTITY(INT,1,1)SNO"
                     strSql += vbCrLf + " INTO TEMPTABLEDB..TEMPANEXFL" & userId & systemId & " FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & " GROUP BY CATEGORY,TRANTYPE "
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPANEXFL" & userId & systemId & " (TRANTYPE,GRSWT,NETWT,AMOUNT,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT 'TOTAL',SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT,'2' RESULT,'G'COLHEAD"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & ""
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPANEXFL" & userId & systemId & " ORDER BY RESULT"
                 Else
                     strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMPANEX" & userId & systemId & " ADD COLHEAD VARCHAR(1)"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPANEX" & userId & systemId & "(TRANTYPE,GRSWT,NETWT,AMOUNT,COLHEAD)"
                     strSql += vbCrLf + " SELECT 'TOTAL',SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT,'G' COLHEAD"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & ""
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPANEX" & userId & systemId & " ORDER BY SNO"
                 End If
@@ -902,7 +902,7 @@ Public Class frmStockRegister
             dtCol.AutoIncrementSeed = 0
             dtCol.AutoIncrementStep = 1
             dtGridView.Columns.Add(dtCol)
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If dtGridView.Rows.Count > 0 Then
                 With GridViewDetail
@@ -1198,7 +1198,7 @@ Public Class frmStockRegister
         strSql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -1206,7 +1206,7 @@ Public Class frmStockRegister
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

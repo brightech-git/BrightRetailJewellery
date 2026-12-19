@@ -146,7 +146,7 @@ Public Class frmSaleReportWastMc
             strSql += vbCrLf + " AND ITEMCTRID IN (SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME IN ('" + chkcmbItemCtr.Text.Replace(", ", "','").Replace("','','", ",") + "'))"
         End If
         strSql += vbCrLf + " ) x "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkSpecificFormat.Checked = True Then
             GoTo SPECIFICFORMAT
@@ -155,7 +155,7 @@ Public Class frmSaleReportWastMc
         strSql += vbCrLf + " UPDATE A SET  A.TRANTYPE = 'SR' FROM TEMP" & systemId & "SALEDET AS A"
         strSql += vbCrLf + ", " & cnStockDb & "..RECEIPT AS B"
         strSql += vbCrLf + " WHERE A.BATCHNO = B.BATCHNO AND B.TRANTYPE='SR'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If SqlVersion > 8 Then
@@ -173,10 +173,10 @@ Public Class frmSaleReportWastMc
             strSql += vbCrLf + "END"
             strSql += vbCrLf + "CLOSE CUR "
             strSql += vbCrLf + "DEALLOCATE CUR"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = "UPDATE TEMP" & systemId & "SALEDET SET DISPER=(DISCOUNT*100)/(AMOUNT+DISCOUNT) WHERE DISCOUNT>0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = " UPDATE TEMP" & systemId & "SALEDET SET STWASTAGE = TAG.STWASTAGE,STWAST = TAG.STWAST,STMC = TAG.STMC"
@@ -207,7 +207,7 @@ Public Class frmSaleReportWastMc
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG TAG INNER JOIN TEMP" & systemId & "SALEDET T ON TAG.ITEMID = T.ITEMID AND TAG.TAGNO = T.TAGNO"
         strSql += vbCrLf + " )TAG"
         strSql += vbCrLf + " ON TAG.ITEMID = T.ITEMID AND TAG.TAGNO = T.TAGNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'strSql = " UPDATE TEMP" & systemId & "SALEDET SET STWASTAGE = TAG.STWASTAGE,STWAST = TAG.STWAST,STMC = TAG.STMC"
@@ -229,7 +229,7 @@ Public Class frmSaleReportWastMc
         'cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMP" & systemId & "SALEDET ADD SNO INT IDENTITY(1,1)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "WMC') > 0 DROP TABLE TEMP" & systemId & "WMC"
         strSql += vbCrLf + " SELECT SNO,SAGRSWT"
@@ -298,7 +298,7 @@ Public Class frmSaleReportWastMc
         strSql += vbCrLf + " 		WHERE T.TAGNO = ''"
         strSql += vbCrLf + " 	)X"
         strSql += vbCrLf + " )Y"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " UPDATE TEMP" & systemId & "SALEDET SET STWASTAGE = TAG.STWASTAGE,STWAST = TAG.STWAST,STMC = TAG.STMC"
         strSql += vbCrLf + " ,STWASTPER = TAG.STWASTPER"
@@ -317,7 +317,7 @@ Public Class frmSaleReportWastMc
         strSql += vbCrLf + " 	)Y"
         strSql += vbCrLf + " )TAG"
         strSql += vbCrLf + " ON T.SNO = TAG.SNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMP" & systemId & "SALEDET SET STWASTAGE1 = TAG.STWASTAGE1,STWAST = TAG.STWAST,STMC = TAG.STMC"
@@ -336,16 +336,16 @@ Public Class frmSaleReportWastMc
         strSql += vbCrLf + " 	)Y"
         strSql += vbCrLf + " )TAG"
         strSql += vbCrLf + " ON T.SNO = TAG.SNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMP" & systemId & "SALEDET ADD TYPE VARCHAR(100)NULL "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim DTTT As New DataTable
         strSql = "SELECT DISTINCT BATCHNO FROM TEMP" & systemId & "SALEDET"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         DTTT = New DataTable
         da.Fill(DTTT)
         If DTTT.Rows.Count > 0 Then
@@ -354,7 +354,7 @@ Public Class frmSaleReportWastMc
                 strSql = "EXEC " & cnAdminDb & "..[SP_RPT_SALRPTWASTMCPAYMODE]"
                 strSql += vbCrLf + " @DBNAME='" & cnStockDb & "',@BATCHNO='" & DTTT.Rows(I).Item("BATCHNO").ToString & "'"
                 strSql += vbCrLf + " ,@TBL='" & TBL & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Next
         End If
@@ -363,11 +363,11 @@ Public Class frmSaleReportWastMc
         'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
         'cmd.ExecuteNonQuery()
         strSql = " ALTER TABLE TEMP" & systemId & "SALEDET ADD DIWASTTOT NUMERIC(15,2) NULL "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMP" & systemId & "SALEDET SET DIWASTTOT= CONVERT(NUMERIC(15,2),STWASTPER-SAWASTPER)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "SALEDETRES')>0 DROP TABLE TEMP" & systemId & "SALEDETRES"
@@ -390,7 +390,7 @@ Public Class frmSaleReportWastMc
         strSql += vbCrLf + " ,EMPNAME,ITEMID,SUBITEMID,TRANTYPE,1 RESULT,' 'COLHEAD,STWAST,SAWAST,CALTYPE,TYPE,RUNNO,AGE "
         strSql += vbCrLf + " INTO TEMP" & systemId & "SALEDETRES"
         strSql += vbCrLf + " FROM TEMP" & systemId & "SALEDET"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -436,7 +436,7 @@ Public Class frmSaleReportWastMc
             strSql += vbCrLf + " FROM TEMP" & systemId & "SALEDETRES"
             strSql += vbCrLf + " GROUP BY EMPNAME"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "SALEDETRES)>0"
             strSql += vbCrLf + " BEGIN"
@@ -465,7 +465,7 @@ Public Class frmSaleReportWastMc
             strSql += vbCrLf + " ,CONVERT(NUMERIC(15,2),SUM(STVALUE)),CONVERT(NUMERIC(15,2),SUM(SAVALUE)),CONVERT(NUMERIC(15,2),SUM(DIVALUE)),3 RESULT,'G'COLHEAD,'' RUNNO"
             strSql += vbCrLf + " FROM TEMP" & systemId & "SALEDETRES WHERE RESULT <> 2"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "SALEDETRES)>0"
@@ -495,7 +495,7 @@ Public Class frmSaleReportWastMc
             strSql += vbCrLf + " ,CONVERT(NUMERIC(15,2),SUM(STVALUE)),CONVERT(NUMERIC(15,2),SUM(SAVALUE)),CONVERT(NUMERIC(15,2),SUM(DIVALUE)),3 RESULT,'G'COLHEAD,''RUNNO"
             strSql += vbCrLf + " FROM TEMP" & systemId & "SALEDETRES  "
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -530,25 +530,25 @@ Public Class frmSaleReportWastMc
         If ChkHighLight.Checked Then
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "SALEDETRES SET COLHEAD='H' WHERE TYPE LIKE '%CHIT CARD%'"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If chkWithDiffRate.Checked Then
             strSql = ""
             strSql += vbCrLf + " ALTER TABLE TEMP" & systemId & "SALEDETRES ADD DIFFRATE NUMERIC(15,2)"
             strSql += vbCrLf + " ALTER TABLE TEMP" & systemId & "SALEDETRES ADD RATEPER NUMERIC(15,2)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = ""
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "SALEDETRES SET DIFFRATE=CONVERT(NUMERIC(15,2),((SAVALUE/SAGRSWT)-SARATE)) WHERE RESULT=1 AND CALTYPE='W'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = ""
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "SALEDETRES SET RATEPER=CONVERT(NUMERIC(15,2),CASE WHEN ISNULL(DIFFRATE,0) <> 0 THEN ((DIFFRATE/SARATE)*100) ELSE NULL END) "
             strSql += vbCrLf + " WHERE RESULT=1 And CALTYPE='W'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 SPECIFICFORMAT:
@@ -566,7 +566,7 @@ SPECIFICFORMAT:
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -845,7 +845,7 @@ SPECIFICFORMAT:
             strSql += " ,''[TYPE~AGE]"
         End If
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR~TRANNO~TRANDATE~TAGNO~DESIGNER").HeaderText = ""
@@ -974,7 +974,7 @@ SPECIFICFORMAT:
             chkLstCostCentre.Items.Clear()
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtCostCentre As New DataTable
             da.Fill(dtCostCentre)
             If dtCostCentre.Rows.Count > 0 Then
@@ -996,7 +996,7 @@ SPECIFICFORMAT:
             chkLstCostCentre.Items.Clear()
         End If
         strSql = " SELECT 'ALL' CASHNAME,1 ORD UNION ALL SELECT CASHNAME,2 ORD FROM " & cnAdminDb & "..CASHCOUNTER ORDER BY ORD,CASHNAME "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtcash As New DataTable
         da.Fill(dtcash)
         chkcmbCashCtr.Items.Clear()
@@ -1016,7 +1016,7 @@ SPECIFICFORMAT:
         ChklstboxInclude.Items.Add("DIFF WASTAGE", True)
 
         strSql = " SELECT 'ALL' ITEMCTRNAME,1 ORD UNION ALL SELECT ITEMCTRNAME,2 ORD FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY ORD,ITEMCTRNAME "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtCounter As New DataTable
         da.Fill(dtCounter)
         chkcmbItemCtr.Items.Clear()

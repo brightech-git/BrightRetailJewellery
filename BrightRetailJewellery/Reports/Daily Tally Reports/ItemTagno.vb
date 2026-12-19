@@ -188,7 +188,7 @@ Public Class ItemTagno
         StrSql += " AND  TAGNO = '" & tagNo & "'"
         StrSql += " AND ISNULL(COSTID,'') = '" & TagCostId & "'"
         Dim dtTagCheck As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtTagCheck)
         If Not dtTagCheck.Rows.Count > 0 Then
             MsgBox(E0004 + Me.GetNextControl(txtTagNo, False).Text, MsgBoxStyle.Information)
@@ -247,7 +247,7 @@ Public Class ItemTagno
         StrSql += " WHERE ITEMID = " & Val(txtItemId.Text) & " AND TAGNO = '" & txtTagNo.Text & "'"
         StrSql += " AND ISNULL(COSTID,'') = '" & TagCostId & "'"
         Dim dtTag As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtTag)
         If Not dtTag.Rows.Count > 0 Then
             MsgBox("Invalid Tag Info", MsgBoxStyle.Information)

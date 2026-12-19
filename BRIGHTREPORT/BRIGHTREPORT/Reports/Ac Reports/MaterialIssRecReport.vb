@@ -40,7 +40,7 @@ Public Class DealerSmithLedger
     End Sub
     Private Sub loadingac(ByVal qry As String)
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(qry, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
         Da.Fill(dt)
         chkLstName.Items.Clear()
         For Each ro As DataRow In dt.Rows
@@ -107,7 +107,7 @@ Public Class DealerSmithLedger
         Strsql += vbCrLf + ",'" & IIf(ChkWitApproval.Checked, "Y", "N") & "'"
         Strsql += vbCrLf + ",'" & IIf(chkStudStone.Checked, "Y", "N") & "'"
         Strsql += vbCrLf + ",'" & Cashchange & "'"
-        Cmd = New OleDbCommand(Strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(Strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -116,7 +116,7 @@ Public Class DealerSmithLedger
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         dtGrid.TableName = "DETAILED"
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtGrid)
         If chkRunBal.Checked = True Then
             dtGrid.Columns.Add("Balance", GetType(Decimal))
@@ -206,7 +206,7 @@ NNEXT:
         Dim dtHead As New DataTable
         gridviewHead.Visible = True
         Strsql = "SELECT ''[PARTICULAR],''[RECWT~RECAMT],''[ISSWT~ISSAMT],''[CLSWT~CLSAMT]"
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR").HeaderText = ""

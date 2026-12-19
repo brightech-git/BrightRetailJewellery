@@ -26,7 +26,7 @@ Public Class frmChqPrintFormat
         Else
             strSql = " SELECT 1 as CHQFORMAT"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -36,7 +36,7 @@ Public Class frmChqPrintFormat
         End If
 
         strSql = "SELECT 'LEFT' NAME,0 VALUE UNION ALL SELECT 'RIGHT' NAME,1 VALUE UNION ALL SELECT 'MIDDLE' NAME,2 VALUE "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtt As New DataTable
         dtt = New DataTable
         da.Fill(dtt)
@@ -109,13 +109,13 @@ Public Class frmChqPrintFormat
             strSql += " ," & IIf(chkisItalic.Checked, 1, 0) & "" 'ISITALIC
             strSql += " ," & Val(cmballig_OWN.SelectedValue.ToString()) & "" 'ISITALIC
             strSql += " )"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
     End Sub
     Private Sub GetDetails()
         strSql = "SELECT * FROM " & cnAdminDb & "..CHQPRINT_FORMAT WHERE FORMATTYPE='" & cmbformattype.Text.ToString() & "' ORDER BY PRINTROW "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
 
         grddt = New DataTable
         da.Fill(grddt)
@@ -203,7 +203,7 @@ Public Class frmChqPrintFormat
             strSql += vbCrLf + " ,FONTNAME= '" & cmbfont.Text.ToString() & "'" 'FONTNAME
             strSql += vbCrLf + " ,ALIGNMENT= " & Val(cmballig_OWN.SelectedValue.ToString()) & "" 'FONTNAME
             strSql += vbCrLf + " WHERE SNO='" & sno & "' AND FORMATTYPE=" & Val(cmbformattype.Text.ToString()) & ""
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
     End Sub

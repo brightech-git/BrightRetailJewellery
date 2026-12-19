@@ -252,7 +252,7 @@ CheckItem:
             If IsNumeric(ScanStr) = False And ScanStr.Contains(TAGSEP) = False Then
                 STRSQL = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(ScanStr) & "'"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(STRSQL, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtSearchItem.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -267,7 +267,7 @@ CheckItem:
             ElseIf TAGSEP <> "" Then
                 STRSQL = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(ScanStr).Replace(TAGSEP, "") & "'"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(STRSQL, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtSearchItem.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -277,7 +277,7 @@ CheckItem:
             ElseIf txtSearchItem.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtSearchItem.Text) & "'" & GetItemQryFilteration()) = False Then
                 STRSQL = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtSearchItem.Text) & "'"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(STRSQL, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtSearchItem.Text = dtItemDet.Rows(0).Item("ITEMID").ToString

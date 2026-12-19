@@ -97,7 +97,7 @@ TagReCheck:
                 strSql += " AND ITEMID = " & Val(itemId) & ""
             End If
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagDet)
             If dtTagDet.Rows.Count > 0 Then
                 If dtTagDet.Rows.Count = 1 Then
@@ -197,7 +197,7 @@ TagReCheck:
         strSql += "  FROM " & cnAdminDb & "..ITEMTAG AS T "
         strSql += "  LEFT OUTER JOIN " & cnAdminDb & "..PURITEMTAG AS P ON P.TAGSNO = T.SNO"
         strSql += " WHERE T.SNO = '" & updIssSno & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTagDetails)
         If Not dtTagDetails.Rows.Count > 0 Then Me.Dispose()
         With dtTagDetails.Rows(0)
@@ -210,7 +210,7 @@ TagReCheck:
             strSql = " SELECT METALID,STUDDEDSTONE,SIZESTOCK,MULTIMETAL,OTHCHARGE,CALTYPE,NOOFPIECE,PIECERATE,VALUEADDEDTYPE,GROSSNETWTDIFF"
             strSql += " ,STUDDED,STOCKTYPE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & .Item("ITEMNAME").ToString & "'"
             Dim dtItemDetail As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemDetail)
             If dtItemDetail.Rows.Count > 0 Then
                 With dtItemDetail.Rows(0)
@@ -246,7 +246,7 @@ TagReCheck:
 
             strSql += " FROM " & cnAdminDb & "..ITEMTAGMETAL AS T"
             strSql += " WHERE TAGSNO = '" & updIssSno & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMultiMetalDetails)
 
 
@@ -262,7 +262,7 @@ TagReCheck:
             'strSql += " ,PURRATE,PURAMT PURVALUE"
             strSql += " FROM " & cnAdminDb & "..ITEMTAGSTONE S"
             strSql += " WHERE TAGSNO = '" & updIssSno & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtStoneDetails)
             dtStoneDetails.AcceptChanges()
 
@@ -276,7 +276,7 @@ TagReCheck:
                 strSql += " ,PURRATE,PURAMT PURVALUE,STNSNO"
                 strSql += " FROM " & cnAdminDb & "..PURITEMTAGSTONE S"
                 strSql += " WHERE TAGSNO = '" & updIssSno & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(ObjPurDetail.dtGridStone)
                 ObjPurDetail.dtGridStone.AcceptChanges()
             End If
@@ -298,7 +298,7 @@ TagReCheck:
             strSql += " ,(SELECT PURAMOUNT FROM " & cnAdminDb & "..PURITEMTAGMISCCHAR WHERE MISSNO = T.SNO)PURAMOUNT "
             strSql += " FROM " & cnAdminDb & "..ITEMTAGMISCCHAR AS T"
             strSql += " WHERE TAGSNO = '" & updIssSno & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMiscDetails)
 
             dtMiscDetails.AcceptChanges()
@@ -439,7 +439,7 @@ StDel:
                     'strSql += vbCrLf + " WHERE ISNULL(CONVERT(NUMERIC(15,4),(" & Val(Row.Item("WEIGHT").ToString) & " /CASE WHEN " & Val(Row.Item("PCS").ToString) & "  = 0 THEN 1 ELSE " & Val(Row.Item("PCS").ToString) & " END)*100),0) BETWEEN FROMCENT AND TOCENT"
                     strSql += vbCrLf + " ORDER BY C.ACCODE desc,C.SUBITEMID desc,C.ITEMID"
                     DtTemp = New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(DtTemp)
                     If DtTemp.Rows.Count > 0 Then
                         Row.Item("PURRATE") = IIf(Val(DtTemp.Rows(0).Item("PURRATE").ToString) <> 0, Val(DtTemp.Rows(0).Item("PURRATE").ToString), DBNull.Value)
@@ -600,7 +600,7 @@ TagDupGen:
                 strSql += vbCrLf + " ,'" & GetStockCompId() & "'"
                 strSql += vbCrLf + " ,'" & IIf(COSTCENTRE_SINGLE = False, cnCostId, COSTID) & "'"
                 strSql += vbCrLf + " )"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID, , , "TPURITEMTAG", , False)
             End If
             ''Inserting StoneDetail
@@ -652,7 +652,7 @@ TagDupGen:
                     strSql += vbCrLf + " ,'" & IIf(COSTCENTRE_SINGLE = False, cnCostId, COSTID) & "'"
                     strSql += vbCrLf + " ,'" & RoPur.Item("STNSNO").ToString & "'"
                     strSql += vbCrLf + " )"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID, , , "TPURITEMTAGSTONE", , False)
                 Next
             End If
@@ -680,7 +680,7 @@ TagDupGen:
                         strSql += vbCrLf + " ,'" & IIf(COSTCENTRE_SINGLE = False, cnCostId, COSTID) & "'"
                         strSql += vbCrLf + " ,'" & miscSno & "'" 'STNSNO
                         strSql += vbCrLf + " )"
-                        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                         'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID, , , "TPURITEMTAGMISCCHAR", , False)
                     End If
                 End If
@@ -715,7 +715,7 @@ TagDupGen:
                         strSql += vbCrLf + " ,'" & GetStockCompId() & "'"
                         strSql += vbCrLf + " ,'" & IIf(COSTCENTRE_SINGLE = False, cnCostId, COSTID) & "'"
                         strSql += vbCrLf + " )"
-                        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                         'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID, , , "TPURITEMTAGMISCCHAR", , False)
                     End If
                 End If
@@ -732,18 +732,18 @@ TagDupGen:
             If GetSoftValue("TAGNOFROM") = "I" Then ''FROM ITEMMAST OR UNIQUE
                 If GetSoftValue("TAGNOGEN") = "I" Then ''FROM ITEM
                     strSql = " UPDATE " & cnAdminDb & "..ITEMMAST SET CURRENTTAGNO = '" & updTagNo & "' WHERE ITEMNAME = '" & Item_MAN & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     'ExecQuery(strSql, cn, tran, COSTID)
                 Else ''FROM LOT
                     strSql = " UPDATE " & cnAdminDb & "..ITEMLOT SET CURTAGNO = '" & updTagNo & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     'ExecQuery(strSql, cn, tran, COSTID)
                 End If
             ElseIf GetSoftValue("TAGNOFROM") = "U" Then  'UNIQUE
                 strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT  = '" & updTagNo & "' WHERE CTLID = 'LASTTAGNO'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 'ExecQuery(strSql, cn, tran, COSTID)
             End If
@@ -754,7 +754,7 @@ TagDupGen:
             strSql += " ,CGRSWT = CGRSWT + " & Val(GrossWt_Wet) & ""
             strSql += " ,CNETWT = ISNULL(CNETWT,0) + " & Val(NetWt_Wet) & ""
             strSql += " WHERE SNO = '" & SNO & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             'ExecQuery(strSql, cn, tran, COSTID)
 
@@ -1016,7 +1016,7 @@ TagDupGen:
             strSql += " ,CGRSWT = CGRSWT + " & (Val(GrossWt_Wet) - lotGrsWt) & ""
             strSql += " ,CNETWT = ISNULL(CNETWT,0) + " & (Val(NetWt_Wet) - lotNetWt) & ""
             strSql += " WHERE SNO = '" & SNO & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 

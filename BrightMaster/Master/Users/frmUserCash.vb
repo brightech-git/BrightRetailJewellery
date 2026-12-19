@@ -23,7 +23,7 @@ Public Class frmUserCash
         strSql += " LEFT JOIN " & cnAdminDb & "..CASHCOUNTER C ON C.CASHID=UC.CASHID"
         strSql += " WHERE SNO = " & SNO & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtsno.Text = dt.Rows(0).Item("SNO").ToString
@@ -62,7 +62,7 @@ Public Class frmUserCash
         strSql += " UNION ALL"
         strSql += " SELECT ITEMCTRNAME,CONVERT(VARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER "
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemCounter, dtCounter, "ITEMCTRNAME", , "ALL")
         funcCallGrid()
@@ -75,7 +75,7 @@ Public Class frmUserCash
         strSql += " LEFT JOIN " & cnAdminDb & "..USERMASTER U ON U.USERID=UC.USERID"
         strSql += " LEFT JOIN " & cnAdminDb & "..CASHCOUNTER C ON C.CASHID=UC.CASHID"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("SNO").Visible = False

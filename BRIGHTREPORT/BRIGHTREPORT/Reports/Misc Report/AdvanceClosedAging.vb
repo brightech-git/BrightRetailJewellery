@@ -40,7 +40,7 @@ Public Class AdvanceClosedAging
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -68,39 +68,39 @@ Public Class AdvanceClosedAging
         End If
         Dim lctot As Integer = 0
         Dim schchk As Integer = 365
-        cmd = New OleDbCommand("IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AdvanceClosedAginginput]') AND type in (N'U')) DROP TABLE [dbo].[AdvanceClosedAginginput]", cn)
+        cmd = New OleDbCommand("IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AdvanceClosedAginginput]') AND type in (N'U')) DROP TABLE [dbo].[AdvanceClosedAginginput]", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
-        cmd = New OleDbCommand(" CREATE TABLE AdvanceClosedAginginput (Fromvalue numeric,Tovalue numeric)", cn)
+        cmd = New OleDbCommand(" CREATE TABLE AdvanceClosedAginginput (Fromvalue numeric,Tovalue numeric)", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         lctot = IIf(Val(txtr1ta.Text) < 1, schchk, Val(txtr1ta.Text))
         If Val(txtr1fa.Text) > 0 Then
-            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr1fa.Text) & "," & lctot & ")", cn)
+            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr1fa.Text) & "," & lctot & ")", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
         lctot = IIf(Val(txtr2ta.Text) < 1, schchk, Val(txtr2ta.Text))
         If Val(txtr2fa.Text) > 0 Then
-            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr2fa.Text) & "," & lctot & ")", cn)
+            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr2fa.Text) & "," & lctot & ")", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
         lctot = IIf(Val(txtr3ta.Text) < 1, schchk, Val(txtr3ta.Text))
         If Val(txtr3fa.Text) > 0 Then
-            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr3fa.Text) & "," & lctot & ")", cn)
+            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr3fa.Text) & "," & lctot & ")", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
         lctot = IIf(Val(txtr4ta.Text) < 1, schchk, Val(txtr4ta.Text))
         If Val(txtr4fa.Text) > 0 Then
-            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr4fa.Text) & "," & lctot & ")", cn)
+            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr4fa.Text) & "," & lctot & ")", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
         lctot = IIf(Val(txtr5ta.Text) < 1, schchk, Val(txtr5ta.Text))
         If Val(txtr5fa.Text) > 0 Then
-            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr5fa.Text) & "," & lctot & ")", cn)
+            cmd = New OleDbCommand("insert into AdvanceClosedAginginput (Fromvalue ,Tovalue) values (" & Val(txtr5fa.Text) & "," & lctot & ")", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -123,7 +123,7 @@ Public Class AdvanceClosedAging
         dtGrid.Columns("SNO").AutoIncrementSeed = 1
         dtGrid.Columns("SNO").AutoIncrementStep = 1
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("SNO").SetOrdinal(0)
         If Not dtGrid.Rows.Count > 1 Then

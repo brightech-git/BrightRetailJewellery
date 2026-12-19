@@ -46,7 +46,7 @@ Public Class frmSalesRegisterBillWise
         Strsql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         Strsql += " ORDER BY RESULT,COMPANYNAME"
         Dim dtcompany = New DataTable
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(dtcompany)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCompany, dtcompany, "COMPANYNAME", , "ALL")
         Strsql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -54,7 +54,7 @@ Public Class frmSalesRegisterBillWise
         Strsql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         Strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -63,7 +63,7 @@ Public Class frmSalesRegisterBillWise
         Strsql += vbCrLf + " UNION ALL"
         Strsql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         Strsql += vbCrLf + " ORDER BY RESULT,METALNAME"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Dim dtMetal As New DataTable()
         da.Fill(dtMetal)
         If dtMetal.Rows.Count > 0 Then
@@ -78,7 +78,7 @@ Public Class frmSalesRegisterBillWise
         Strsql += vbCrLf + " UNION ALL"
         Strsql += vbCrLf + " SELECT CATNAME,CONVERT(VARCHAR,CATCODE),2 RESULT FROM " & cnAdminDb & "..CATEGORY"
         Strsql += vbCrLf + " ORDER BY RESULT,CATNAME"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Dim dtcat As New DataTable()
         da.Fill(dtcat)
         If dtcat.Rows.Count > 0 Then
@@ -148,7 +148,7 @@ Public Class frmSalesRegisterBillWise
         End If
         Strsql += vbCrLf + ",@RETURN = 'N'"
         cmd = New OleDbCommand(Strsql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim ds As New DataSet
         Dim dtGrid As New DataTable

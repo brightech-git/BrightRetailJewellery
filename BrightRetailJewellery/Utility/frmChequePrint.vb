@@ -336,7 +336,7 @@ Public Class frmChequePrint
 
 
         strSql = "SELECT ISNULL(MAX(LAYOUTID),0)+1 FROM " & cnAdminDb & "..CHQLAYOUT"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             layoutId = Val(dt.Rows(0).Item(0).ToString)
@@ -362,7 +362,7 @@ Public Class frmChequePrint
                         strSql += " ,'" & cmbxDateSpace.Text & "'"
                         strSql += " ,'" & cmbxAccode.Text & "'" 'Accode
                         strSql += " )"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
 
                         Try
@@ -370,7 +370,7 @@ Public Class frmChequePrint
                                 Dim ImageTemp As Byte() = ConvertImageFiletoBytes(objPicture.Display_path)
                                 strSql = "UPDATE " & cnAdminDb & "..CHQLAYOUT SET IMAGEPATH = ? "
                                 strSql += " WHERE  LAYOUTNAME = '" & cmbxAcname.Text.ToUpper.Trim & "'"
-                                cmd = New OleDbCommand(strSql, cn)
+                                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 'Dim picture As Image = Image.FromFile(objPicture.Display_path)
                                 'Dim stream As New IO.MemoryStream
                                 'picture.Save(stream, Imaging.ImageFormat.Jpeg)
@@ -387,18 +387,18 @@ Public Class frmChequePrint
 
                                 If (acpayee_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES( " & layoutId & ",'txt_acpayee', " & CInt(txt_acpayee_x) & ", " & CInt(txt_acpayee_y) & ", " & CInt(txt_acpayee_width) & ", '" & acpayee_font & "', '" & acpayee_size & "', 'Y', '" & acpayee_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES( " & layoutId & ",'txt_acpayee', " & CInt(txt_acpayee_x) & ", " & CInt(txt_acpayee_y) & ", " & CInt(txt_acpayee_width) & ", '" & acpayee_font & "', '" & acpayee_size & "', 'Y', '" & acpayee_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
                                     'Regular Convert to Integer
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES( " & layoutId & ",'txt_acpayee', " & CInt(txt_acpayee_x) & ", " & CInt(txt_acpayee_y) & ", " & CInt(txt_acpayee_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES( " & layoutId & ",'txt_acpayee', " & CInt(txt_acpayee_x) & ", " & CInt(txt_acpayee_y) & ", " & CInt(txt_acpayee_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 'WITHOUT TOUCH 
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_acpayee',9,10,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_acpayee',9,10,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -409,17 +409,17 @@ Public Class frmChequePrint
 
                                 If (txtpayee1_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee1', " & CInt(txt_payee1_x) & ", " & CInt(txt_payee1_y) & ", " & CInt(txt_payee1_width) & ", '" & txtpayee1_font & "', '" & txtpayee1_size & "', 'Y', '" & txtpayee1_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee1', " & CInt(txt_payee1_x) & ", " & CInt(txt_payee1_y) & ", " & CInt(txt_payee1_width) & ", '" & txtpayee1_font & "', '" & txtpayee1_size & "', 'Y', '" & txtpayee1_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee1', " & CInt(txt_payee1_x) & ", " & CInt(txt_payee1_y) & ", " & CInt(txt_payee1_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee1', " & CInt(txt_payee1_x) & ", " & CInt(txt_payee1_y) & ", " & CInt(txt_payee1_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_payee1_name & "', " & CInt(txt_payee1_x) & ", " & CInt(txt_payee1_y) & ", " & CInt(txt_payee1_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee1',101,93,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee1',101,93,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -430,17 +430,17 @@ Public Class frmChequePrint
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(" & LAYOUTID & ",'" & txt_payee2_name & "', " & CInt(txt_payee2_x) & ", " & CInt(txt_payee2_y) & ", " & CInt(txt_payee2_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'Y')", cn)
                                 If (txtpayee2_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee2', " & CInt(txt_payee2_x) & ", " & CInt(txt_payee2_y) & ", " & CInt(txt_payee2_width) & ", '" & txtpayee2_font & "', '" & txtpayee2_size & "', 'Y', '" & txtpayee2_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee2', " & CInt(txt_payee2_x) & ", " & CInt(txt_payee2_y) & ", " & CInt(txt_payee2_width) & ", '" & txtpayee2_font & "', '" & txtpayee2_size & "', 'Y', '" & txtpayee2_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee2', " & CInt(txt_payee2_x) & ", " & CInt(txt_payee2_y) & ", " & CInt(txt_payee2_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee2', " & CInt(txt_payee2_x) & ", " & CInt(txt_payee2_y) & ", " & CInt(txt_payee2_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_payee2_name & "', " & CInt(txt_payee2_x) & ", " & CInt(txt_payee2_y) & ", " & CInt(txt_payee2_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee2',101,177,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_payee2',101,177,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -451,17 +451,17 @@ Public Class frmChequePrint
 
                                 If (txtamt1_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword1', " & CInt(txt_amtword1_x) & ", " & CInt(txt_amtword1_y) & ", " & CInt(txt_amtword1_width) & ", '" & txtamt1_font & "', '" & txtamt1_size & "', 'Y', '" & txtamt1_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword1', " & CInt(txt_amtword1_x) & ", " & CInt(txt_amtword1_y) & ", " & CInt(txt_amtword1_width) & ", '" & txtamt1_font & "', '" & txtamt1_size & "', 'Y', '" & txtamt1_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword1', " & CInt(txt_amtword1_x) & ", " & CInt(txt_amtword1_y) & ", " & CInt(txt_amtword1_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword1', " & CInt(txt_amtword1_x) & ", " & CInt(txt_amtword1_y) & ", " & CInt(txt_amtword1_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_amtword1_name & "', " & CInt(txt_amtword1_x) & ", " & CInt(txt_amtword1_y) & ", " & CInt(txt_amtword1_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword1',58,137,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword1',58,137,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -472,17 +472,17 @@ Public Class frmChequePrint
 
                                 If (txtamt2_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword2', " & CInt(txt_amtword2_x) & ", " & CInt(txt_amtword2_y) & ", " & CInt(txt_amtword2_width) & ", '" & txtamt2_font & "', '" & txtamt2_size & "', 'Y', '" & txtamt2_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword2', " & CInt(txt_amtword2_x) & ", " & CInt(txt_amtword2_y) & ", " & CInt(txt_amtword2_width) & ", '" & txtamt2_font & "', '" & txtamt2_size & "', 'Y', '" & txtamt2_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword2', " & CInt(txt_amtword2_x) & ", " & CInt(txt_amtword2_y) & ", " & CInt(txt_amtword2_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword2', " & CInt(txt_amtword2_x) & ", " & CInt(txt_amtword2_y) & ", " & CInt(txt_amtword2_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_amtword2_name & "', " & CInt(txt_amtword2_x) & ", " & CInt(txt_amtword2_y) & ", " & CInt(txt_amtword2_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword2',58,220,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amtword2',58,220,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -491,17 +491,17 @@ Public Class frmChequePrint
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(" & LAYOUTID & ",'" & txt_textline1_name & "', " & CInt(txt_textline1_x) & ", " & CInt(txt_textline1_y) & ", " & CInt(txt_textline1_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'Y')", cn)
                                 If (txtline1_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline1', " & CInt(txt_textline1_x) & ", " & CInt(txt_textline1_y) & ", " & CInt(txt_textline1_width) & ", '" & txtline1_font & "', '" & txtline1_size & "', 'Y', '" & txtline1_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline1', " & CInt(txt_textline1_x) & ", " & CInt(txt_textline1_y) & ", " & CInt(txt_textline1_width) & ", '" & txtline1_font & "', '" & txtline1_size & "', 'Y', '" & txtline1_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline1', " & CInt(txt_textline1_x) & ", " & CInt(txt_textline1_y) & ", " & CInt(txt_textline1_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline1', " & CInt(txt_textline1_x) & ", " & CInt(txt_textline1_y) & ", " & CInt(txt_textline1_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_textline1_name & "', " & CInt(txt_textline1_x) & ", " & CInt(txt_textline1_y) & ", " & CInt(txt_textline1_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline1',393,57,0,'Verdana','8', 'N','0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline1',393,57,0,'Verdana','8', 'N','0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -512,18 +512,18 @@ Public Class frmChequePrint
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(" & LAYOUTID & ",'" & txt_textline2_name & "', " & CInt(txt_textline2_x) & ", " & CInt(txt_textline2_y) & ", " & CInt(txt_textline2_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'Y')", cn)
                                 If (txtline2_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline2', " & CInt(txt_textline2_x) & ", " & CInt(txt_textline2_y) & ", " & CInt(txt_textline2_width) & ", '" & txtline2_font & "', '" & txtline2_size & "', 'Y', '" & txtline2_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline2', " & CInt(txt_textline2_x) & ", " & CInt(txt_textline2_y) & ", " & CInt(txt_textline2_width) & ", '" & txtline2_font & "', '" & txtline2_size & "', 'Y', '" & txtline2_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline2', " & CInt(txt_textline2_x) & ", " & CInt(txt_textline2_y) & ", " & CInt(txt_textline2_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline2', " & CInt(txt_textline2_x) & ", " & CInt(txt_textline2_y) & ", " & CInt(txt_textline2_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
 
                             Else
                                 ' cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_textline2_name & "', " & CInt(txt_textline2_x) & ", " & CInt(txt_textline2_y) & ", " & CInt(txt_textline2_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline2',393,104,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline2',393,104,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -533,17 +533,17 @@ Public Class frmChequePrint
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(" & LAYOUTID & ",'" & txt_textline3_name & "', " & CInt(txt_textline3_x) & ", " & CInt(txt_textline3_y) & ", " & CInt(txt_textline3_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'Y')", cn)
                                 If (txtline3_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline3', " & CInt(txt_textline3_x) & ", " & CInt(txt_textline3_y) & ", " & CInt(txt_textline3_width) & ", '" & txtline3_font & "', '" & txtline3_size & "', 'Y', '" & txtline3_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline3', " & CInt(txt_textline3_x) & ", " & CInt(txt_textline3_y) & ", " & CInt(txt_textline3_width) & ", '" & txtline3_font & "', '" & txtline3_size & "', 'Y', '" & txtline3_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline3', " & CInt(txt_textline3_x) & ", " & CInt(txt_textline3_y) & ", " & CInt(txt_textline3_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline3', " & CInt(txt_textline3_x) & ", " & CInt(txt_textline3_y) & ", " & CInt(txt_textline3_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 '    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_textline3_name & "', " & CInt(txt_textline3_x) & ", " & CInt(txt_textline3_y) & ", " & CInt(txt_textline3_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline3',393,151,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_textline3',393,151,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
 
                             End If
@@ -554,16 +554,16 @@ Public Class frmChequePrint
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(" & LAYOUTID & ",'" & txt_notaboveamt_name & "', " & CInt(txt_notaboveamt_x) & ", " & CInt(txt_notaboveamt_y) & ", " & CInt(txt_notaboveamt_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'Y')", cn)
                                 If (notabove_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_notaboveamt', " & CInt(txt_notaboveamt_x) & ", " & CInt(txt_notaboveamt_y) & ", " & CInt(txt_notaboveamt_width) & ", '" & notabove_font & "', '" & notabove_size & "', 'Y', '" & notabove_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_notaboveamt', " & CInt(txt_notaboveamt_x) & ", " & CInt(txt_notaboveamt_y) & ", " & CInt(txt_notaboveamt_width) & ", '" & notabove_font & "', '" & notabove_size & "', 'Y', '" & notabove_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_notaboveamt', " & CInt(txt_notaboveamt_x) & ", " & CInt(txt_notaboveamt_y) & ", " & CInt(txt_notaboveamt_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_notaboveamt', " & CInt(txt_notaboveamt_x) & ", " & CInt(txt_notaboveamt_y) & ", " & CInt(txt_notaboveamt_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
                             Else
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_notaboveamt_name & "', " & CInt(txt_notaboveamt_x) & ", " & CInt(txt_notaboveamt_y) & ", " & CInt(txt_notaboveamt_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_notaboveamt',363,305,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_notaboveamt',363,305,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
 
                             End If
@@ -575,17 +575,17 @@ Public Class frmChequePrint
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(" & LAYOUTID & ",'" & txt_date_name & "', " & CInt(txt_date_x) & ", " & CInt(txt_date_y) & ", " & CInt(txt_date_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'Y')", cn)
                                 If (txtdate_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_date', " & CInt(txt_date_x) & ", " & CInt(txt_date_y) & ", " & CInt(txt_date_width) & ", '" & txtdate_font & "', '" & txtdate_size & "', 'Y', '" & txtdate_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_date', " & CInt(txt_date_x) & ", " & CInt(txt_date_y) & ", " & CInt(txt_date_width) & ", '" & txtdate_font & "', '" & txtdate_size & "', 'Y', '" & txtdate_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_date', " & CInt(txt_date_x) & ", " & CInt(txt_date_y) & ", " & CInt(txt_date_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_date', " & CInt(txt_date_x) & ", " & CInt(txt_date_y) & ", " & CInt(txt_date_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 '    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_date_name & "', " & CInt(txt_date_x) & ", " & CInt(txt_date_y) & ", " & CInt(txt_date_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_date',604,18,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_date',604,18,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -596,17 +596,17 @@ Public Class frmChequePrint
 
                                 If (txtbearer_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_bearer', " & CInt(txt_bearer_x) & ", " & CInt(txt_bearer_y) & ", " & CInt(txt_bearer_width) & ", '" & txtbearer_font & "', '" & txtbearer_size & "', 'Y', '" & txtbearer_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_bearer', " & CInt(txt_bearer_x) & ", " & CInt(txt_bearer_y) & ", " & CInt(txt_bearer_width) & ", '" & txtbearer_font & "', '" & txtbearer_size & "', 'Y', '" & txtbearer_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_bearer', " & CInt(txt_bearer_x) & ", " & CInt(txt_bearer_y) & ", " & CInt(txt_bearer_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_bearer', " & CInt(txt_bearer_x) & ", " & CInt(txt_bearer_y) & ", " & CInt(txt_bearer_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_bearer_name & "', " & CInt(txt_bearer_x) & ", " & CInt(txt_bearer_y) & ", " & CInt(txt_bearer_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_bearer',612,93,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_bearer',612,93,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -617,17 +617,17 @@ Public Class frmChequePrint
                                 'cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(" & LAYOUTID & ",'" & txt_amt_name & "', " & CInt(txt_amt_x) & ", " & CInt(txt_amt_y) & ", " & CInt(txt_amt_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'Y')", cn)
                                 If (txtamt_style <> "") Then
                                     'MsgBox("Already")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amt', " & CInt(txt_amt_x) & ", " & CInt(txt_amt_y) & ", " & CInt(txt_amt_width) & ", '" & txtamt_font & "', '" & txtamt_size & "', 'Y', '" & txtamt_style & "')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amt', " & CInt(txt_amt_x) & ", " & CInt(txt_amt_y) & ", " & CInt(txt_amt_width) & ", '" & txtamt_font & "', '" & txtamt_size & "', 'Y', '" & txtamt_style & "')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 Else
                                     'MsgBox("me")
-                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amt', " & CInt(txt_amt_x) & ", " & CInt(txt_amt_y) & ", " & CInt(txt_amt_width) & ", 'Verdana', '8', 'Y', '0')", cn)
+                                    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amt', " & CInt(txt_amt_x) & ", " & CInt(txt_amt_y) & ", " & CInt(txt_amt_width) & ", 'Verdana', '8', 'Y', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                 End If
 
                             Else
                                 '    cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE)VALUES(1,'" & txt_amt_name & "', " & CInt(txt_amt_x) & ", " & CInt(txt_amt_y) & ", " & CInt(txt_amt_width) & ", '" & txtfontname.Text & "', '" & txtfontsize.Text & "', 'N')", cn)
-                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amt',612,196,0,'Verdana','8', 'N', '0')", cn)
+                                cmd = New OleDbCommand("INSERT INTO " & cnAdminDb & "..chqlayoutdetail(LAYOUTID,PARTICULARS,XAXIS,YAXIS,WIDTH,FONTNAME,FONTSIZE,ACTIVE,FONTSTYLE)VALUES(" & layoutId & ",'txt_amt',612,196,0,'Verdana','8', 'N', '0')", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -651,10 +651,10 @@ Public Class frmChequePrint
                 '''''''''''''''''UPDATE QUERY''''''''''''''''''''''''''''''''''
                 Dim VALUE As String = objGPack.GetSqlValue("SELECT LAYOUTID FROM " & cnAdminDb & "..CHQLAYOUT WHERE LAYOUTNAME = '" & cmbxAcname.Text.ToUpper.Trim & "'")
 
-                cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..CHQLAYOUT SET CHQDATEFORMAT = '" & txt_date.Text.ToString & "' WHERE LAYOUTID = " & VALUE & "", cn)
+                cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..CHQLAYOUT SET CHQDATEFORMAT = '" & txt_date.Text.ToString & "' WHERE LAYOUTID = " & VALUE & "", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
-                cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..CHQLAYOUT SET CHQDATESPACE = '" & cmbxDateSpace.Text & "' WHERE LAYOUTID = " & VALUE & "", cn)
+                cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..CHQLAYOUT SET CHQDATESPACE = '" & cmbxDateSpace.Text & "' WHERE LAYOUTID = " & VALUE & "", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 Try
@@ -662,7 +662,7 @@ Public Class frmChequePrint
                         Dim ImageTemp As Byte() = ConvertImageFiletoBytes(objPicture.Display_path)
                         strSql = "UPDATE " & cnAdminDb & "..CHQLAYOUT SET IMAGEPATH = ? "
                         strSql += " WHERE LAYOUTID = " & VALUE & ""
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         'Dim picture As Image = Image.FromFile(objPicture.Display_path)
                         'Dim stream As New IO.MemoryStream
                         'picture.Save(stream, Imaging.ImageFormat.Jpeg)
@@ -676,36 +676,36 @@ Public Class frmChequePrint
                     If (objChecked.outputacpayee = True And txt_acpayee.Visible = True) Then
                         If (acpayee_style <> "") Then
                             'MsgBox("User Select a Font")
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_acpayee_x) & ", YAXIS = " & CInt(txt_acpayee_y) & ", WIDTH = " & CInt(txt_acpayee_width) & ", ACTIVE = 'Y', FONTNAME='" & acpayee_font & "', FONTSIZE='" & acpayee_size & "', FONTSTYLE = '" & acpayee_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_acpayee_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_acpayee_x) & ", YAXIS = " & CInt(txt_acpayee_y) & ", WIDTH = " & CInt(txt_acpayee_width) & ", ACTIVE = 'Y', FONTNAME='" & acpayee_font & "', FONTSIZE='" & acpayee_size & "', FONTSTYLE = '" & acpayee_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_acpayee_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'MsgBox("Programmer Default Select Font")
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_acpayee_x) & ", YAXIS = " & CInt(txt_acpayee_y) & ", WIDTH = " & CInt(txt_acpayee_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_acpayee_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_acpayee_x) & ", YAXIS = " & CInt(txt_acpayee_y) & ", WIDTH = " & CInt(txt_acpayee_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_acpayee_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
 
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_acpayee_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_acpayee'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_acpayee'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                     '------------------------------------
                     If (objChecked.outputpayeeline1 = True And txt_payee1.Visible = True) Then
                         If (txtpayee1_style <> "") Then
                             ' user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee1_x) & ", YAXIS = " & CInt(txt_payee1_y) & ", WIDTH = " & CInt(txt_payee1_width) & ", ACTIVE = 'Y', FONTNAME='" & txtpayee1_font & "', FONTSIZE='" & txtpayee1_size & "', FONTSTYLE = '" & txtpayee1_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee1_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee1_x) & ", YAXIS = " & CInt(txt_payee1_y) & ", WIDTH = " & CInt(txt_payee1_width) & ", ACTIVE = 'Y', FONTNAME='" & txtpayee1_font & "', FONTSIZE='" & txtpayee1_size & "', FONTSTYLE = '" & txtpayee1_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee1_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee1_x) & ", YAXIS = " & CInt(txt_payee1_y) & ", WIDTH = " & CInt(txt_payee1_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee1_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee1_x) & ", YAXIS = " & CInt(txt_payee1_y) & ", WIDTH = " & CInt(txt_payee1_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee1_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                         End If
 
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_payee1_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_payee1'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_payee1'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -715,16 +715,16 @@ Public Class frmChequePrint
 
                         If (txtpayee2_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee2_x) & ", YAXIS = " & CInt(txt_payee2_y) & ", WIDTH = " & CInt(txt_payee2_width) & ", ACTIVE = 'Y', FONTNAME='" & txtpayee2_font & "', FONTSIZE='" & txtpayee2_size & "', FONTSTYLE = '" & txtpayee2_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee2_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee2_x) & ", YAXIS = " & CInt(txt_payee2_y) & ", WIDTH = " & CInt(txt_payee2_width) & ", ACTIVE = 'Y', FONTNAME='" & txtpayee2_font & "', FONTSIZE='" & txtpayee2_size & "', FONTSTYLE = '" & txtpayee2_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee2_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee2_x) & ", YAXIS = " & CInt(txt_payee2_y) & ", WIDTH = " & CInt(txt_payee2_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee2_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_payee2_x) & ", YAXIS = " & CInt(txt_payee2_y) & ", WIDTH = " & CInt(txt_payee2_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_payee2_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_payee2_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_payee2'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_payee2'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -734,16 +734,16 @@ Public Class frmChequePrint
 
                         If (txtamt1_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword1_x) & ", YAXIS = " & CInt(txt_amtword1_y) & ", WIDTH = " & CInt(txt_amtword1_width) & ", ACTIVE = 'Y', FONTNAME='" & txtamt1_font & "', FONTSIZE='" & txtamt1_size & "', FONTSTYLE = '" & txtamt1_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword1_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword1_x) & ", YAXIS = " & CInt(txt_amtword1_y) & ", WIDTH = " & CInt(txt_amtword1_width) & ", ACTIVE = 'Y', FONTNAME='" & txtamt1_font & "', FONTSIZE='" & txtamt1_size & "', FONTSTYLE = '" & txtamt1_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword1_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword1_x) & ", YAXIS = " & CInt(txt_amtword1_y) & ", WIDTH = " & CInt(txt_amtword1_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword1_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword1_x) & ", YAXIS = " & CInt(txt_amtword1_y) & ", WIDTH = " & CInt(txt_amtword1_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword1_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_amtword1_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_amtword1'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_amtword1'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -753,17 +753,17 @@ Public Class frmChequePrint
 
                         If (txtamt2_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword2_x) & ", YAXIS = " & CInt(txt_amtword2_y) & ", WIDTH = " & CInt(txt_amtword2_width) & ", ACTIVE = 'Y', FONTNAME='" & txtamt2_font & "', FONTSIZE='" & txtamt2_size & "', FONTSTYLE = '" & txtamt2_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword2_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword2_x) & ", YAXIS = " & CInt(txt_amtword2_y) & ", WIDTH = " & CInt(txt_amtword2_width) & ", ACTIVE = 'Y', FONTNAME='" & txtamt2_font & "', FONTSIZE='" & txtamt2_size & "', FONTSTYLE = '" & txtamt2_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword2_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword2_x) & ", YAXIS = " & CInt(txt_amtword2_y) & ", WIDTH = " & CInt(txt_amtword2_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword2_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amtword2_x) & ", YAXIS = " & CInt(txt_amtword2_y) & ", WIDTH = " & CInt(txt_amtword2_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amtword2_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                         End If
                     Else
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_amtword2'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_amtword2'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -774,17 +774,17 @@ Public Class frmChequePrint
                     If (objChecked.outputtxtline1 = True And txt_textline1.Visible = True) Then
                         If (txtline1_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline1_x) & ", YAXIS = " & CInt(txt_textline1_y) & ", WIDTH = " & CInt(txt_textline1_width) & ", ACTIVE = 'Y', FONTNAME='" & txtline1_font & "', FONTSIZE='" & txtline1_size & "', FONTSTYLE = '" & txtline1_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline1_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline1_x) & ", YAXIS = " & CInt(txt_textline1_y) & ", WIDTH = " & CInt(txt_textline1_width) & ", ACTIVE = 'Y', FONTNAME='" & txtline1_font & "', FONTSIZE='" & txtline1_size & "', FONTSTYLE = '" & txtline1_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline1_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline1_x) & ", YAXIS = " & CInt(txt_textline1_y) & ", WIDTH = " & CInt(txt_textline1_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline1_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline1_x) & ", YAXIS = " & CInt(txt_textline1_y) & ", WIDTH = " & CInt(txt_textline1_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline1_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
 
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_textline1_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_textline1'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_textline1'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -793,16 +793,16 @@ Public Class frmChequePrint
 
                         If (txtline2_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline2_x) & ", YAXIS = " & CInt(txt_textline2_y) & ", WIDTH = '" & CInt(txt_textline2_width) & ", ACTIVE = 'Y', FONTNAME='" & txtline2_font & "', FONTSIZE='" & txtline2_size & "', FONTSTYLE = '" & txtline2_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline2_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline2_x) & ", YAXIS = " & CInt(txt_textline2_y) & ", WIDTH = '" & CInt(txt_textline2_width) & ", ACTIVE = 'Y', FONTNAME='" & txtline2_font & "', FONTSIZE='" & txtline2_size & "', FONTSTYLE = '" & txtline2_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline2_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline2_x) & ", YAXIS = " & CInt(txt_textline2_y) & ", WIDTH = " & CInt(txt_textline2_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline2_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline2_x) & ", YAXIS = " & CInt(txt_textline2_y) & ", WIDTH = " & CInt(txt_textline2_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline2_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_textline2_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_textline2'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_textline2'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -811,16 +811,16 @@ Public Class frmChequePrint
                     If (objChecked.outputtxtline3 = True And txt_textline3.Visible = True) Then
                         If (txtline3_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline3_x) & ", YAXIS = " & CInt(txt_textline3_y) & ", WIDTH = " & CInt(txt_textline3_width) & ", ACTIVE = 'Y', FONTNAME='" & txtline3_font & "', FONTSIZE='" & txtline3_size & "', FONTSTYLE = '" & txtline3_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline3_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline3_x) & ", YAXIS = " & CInt(txt_textline3_y) & ", WIDTH = " & CInt(txt_textline3_width) & ", ACTIVE = 'Y', FONTNAME='" & txtline3_font & "', FONTSIZE='" & txtline3_size & "', FONTSTYLE = '" & txtline3_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline3_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline3_x) & ", YAXIS = " & CInt(txt_textline3_y) & ", WIDTH = " & CInt(txt_textline3_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline3_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_textline3_x) & ", YAXIS = " & CInt(txt_textline3_y) & ", WIDTH = " & CInt(txt_textline3_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_textline3_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_textline3_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_textline3'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_textline3'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -831,16 +831,16 @@ Public Class frmChequePrint
 
                         If (notabove_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_notaboveamt_x) & ", YAXIS = " & CInt(txt_notaboveamt_y) & ", WIDTH = " & CInt(txt_notaboveamt_width) & ", ACTIVE = 'Y', FONTNAME='" & notabove_font & "', FONTSIZE='" & notabove_size & "', FONTSTYLE = '" & notabove_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_notaboveamt_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_notaboveamt_x) & ", YAXIS = " & CInt(txt_notaboveamt_y) & ", WIDTH = " & CInt(txt_notaboveamt_width) & ", ACTIVE = 'Y', FONTNAME='" & notabove_font & "', FONTSIZE='" & notabove_size & "', FONTSTYLE = '" & notabove_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_notaboveamt_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_notaboveamt_x) & ", YAXIS = " & CInt(txt_notaboveamt_y) & ", WIDTH = " & CInt(txt_notaboveamt_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_notaboveamt_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_notaboveamt_x) & ", YAXIS = " & CInt(txt_notaboveamt_y) & ", WIDTH = " & CInt(txt_notaboveamt_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_notaboveamt_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_notaboveamt_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_notaboveamt'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_notaboveamt'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
 
                     End If
@@ -850,30 +850,30 @@ Public Class frmChequePrint
                     If (objChecked.outputdt_tx = True And txt_date.Visible = True) Then
                         If (txtdate_style <> "") Then
                             'user
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_date_x) & ", YAXIS = " & CInt(txt_date_y) & ", WIDTH = " & CInt(txt_date_width) & ", ACTIVE = 'Y', FONTNAME='" & txtdate_font & "', FONTSIZE='" & txtdate_size & "', FONTSTYLE = '" & txtdate_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_date_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_date_x) & ", YAXIS = " & CInt(txt_date_y) & ", WIDTH = " & CInt(txt_date_width) & ", ACTIVE = 'Y', FONTNAME='" & txtdate_font & "', FONTSIZE='" & txtdate_size & "', FONTSTYLE = '" & txtdate_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_date_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
                             'developer
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_date_x) & ", YAXIS = " & CInt(txt_date_y) & ", WIDTH = " & CInt(txt_date_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_date_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_date_x) & ", YAXIS = " & CInt(txt_date_y) & ", WIDTH = " & CInt(txt_date_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_date_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_date'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_date'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
                     '-------------------------------------------------
                     If (objChecked.outputamtno = True And txt_amt.Visible = True) Then
                         If (txtamt_style <> "") Then
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amt_x) & ", YAXIS = " & CInt(txt_amt_y) & ", WIDTH = " & CInt(txt_amt_width) & ", ACTIVE = 'Y', FONTNAME='" & txtamt_font & "', FONTSIZE='" & txtamt_size & "', FONTSTYLE = '" & txtamt_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amt_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amt_x) & ", YAXIS = " & CInt(txt_amt_y) & ", WIDTH = " & CInt(txt_amt_width) & ", ACTIVE = 'Y', FONTNAME='" & txtamt_font & "', FONTSIZE='" & txtamt_size & "', FONTSTYLE = '" & txtamt_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amt_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amt_x) & ", YAXIS = " & CInt(txt_amt_y) & ", WIDTH = " & CInt(txt_amt_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amt_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_amt_x) & ", YAXIS = " & CInt(txt_amt_y) & ", WIDTH = " & CInt(txt_amt_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_amt_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_amt_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_amt'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_amt'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -881,15 +881,15 @@ Public Class frmChequePrint
 
                     If (objChecked.outputbearer = True And txt_bearer.Visible = True) Then
                         If (txtbearer_style <> "") Then
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_bearer_x) & ", YAXIS = " & CInt(txt_bearer_y) & ", WIDTH = " & CInt(txt_bearer_width) & ", ACTIVE = 'Y', FONTNAME='" & txtbearer_font & "', FONTSIZE='" & txtbearer_size & "', FONTSTYLE = '" & txtbearer_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_bearer_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_bearer_x) & ", YAXIS = " & CInt(txt_bearer_y) & ", WIDTH = " & CInt(txt_bearer_width) & ", ACTIVE = 'Y', FONTNAME='" & txtbearer_font & "', FONTSIZE='" & txtbearer_size & "', FONTSTYLE = '" & txtbearer_style & "' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_bearer_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Else
-                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_bearer_x) & ", YAXIS = " & CInt(txt_bearer_y) & ", WIDTH = " & CInt(txt_bearer_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_bearer_name & "'", cn)
+                            cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = " & CInt(txt_bearer_x) & ", YAXIS = " & CInt(txt_bearer_y) & ", WIDTH = " & CInt(txt_bearer_width) & ", ACTIVE = 'Y', FONTNAME='Verdana', FONTSIZE='8', FONTSTYLE = '0' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = '" & txt_bearer_name & "'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Else
                         'cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = 1 AND PARTICULARS = '" & txt_bearer_name & "'", cn)
-                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_bearer'", cn)
+                        cmd = New OleDbCommand("UPDATE " & cnAdminDb & "..chqlayoutdetail SET XAXIS = 0, YAXIS = 0, WIDTH = 0, ACTIVE = 'N' WHERE LAYOUTID = " & VALUE & " AND PARTICULARS = 'txt_bearer'", cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                 End Try
@@ -912,7 +912,7 @@ Public Class frmChequePrint
         strSql = "SELECT DISTINCT C.LAYOUTID,C.LAYOUTNAME,C.CHQDATEFORMAT,C.CHQDATESPACE"
         strSql += vbCrLf + "FROM " & cnAdminDb & "..CHQLAYOUT AS C"
         strSql += vbCrLf + "INNER JOIN " & cnAdminDb & "..CHQLAYOUTDETAIL AS CD ON CD.LAYOUTID = C.LAYOUTID"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         'If dt.Columns.Contains("ID") Then dt.Columns.Remove()
         'If dt.Columns.Contains("IMAGEPATH") Then dt.Columns.Remove()
@@ -1284,7 +1284,7 @@ Public Class frmChequePrint
         If txtLayoutNameSearch.Text <> "" Then
             strSql += vbCrLf + " AND LAYOUTNAME = '" & txtLayoutNameSearch.Text & "'"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         With gridView.Columns("LAYOUTID")
@@ -1540,7 +1540,7 @@ Public Class frmChequePrint
             strSql += vbCrLf + "FROM " & cnAdminDb & "..CHQLAYOUT AS C"
             strSql += vbCrLf + "INNER JOIN " & cnAdminDb & "..CHQLAYOUTDETAIL AS CD ON CD.LAYOUTID = C.LAYOUTID"
             strSql += vbCrLf + "WHERE C.LAYOUTNAME = '" & gridView.CurrentRow.Cells("LAYOUTNAME").Value.ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
 
             If dt.Rows.Count > 0 Then

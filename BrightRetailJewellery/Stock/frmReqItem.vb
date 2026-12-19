@@ -21,7 +21,7 @@ Public Class frmReqItem
         strSql += " ,PCS,GRSWT,NETWT,ISSUESTATUS,REMARK1,REQNO,ITEMID,SUBITEMID,SNO"
         strSql += " FROM " & CNSTOCKDB & "..REQITEM R"
         strSql += " WHERE REQNO = " & ReqNo & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtReq)
 
         strSql = " SELECT "
@@ -30,7 +30,7 @@ Public Class frmReqItem
         strSql += " ,STNWT,STONEUNIT,REQNO,STNITEMID,STNSUBITEMID,(SELECT DIASTONE FROM " & CNADMINDB & "..ITEMMAST WHERE ITEMID = R.STNITEMID)DIASTONE,ISSSNO SNO "
         strSql += " FROM " & CNSTOCKDB & "..REQITEMSTONE R"
         strSql += " WHERE REQNO = " & ReqNo & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtReqStone)
     End Function
 
@@ -59,7 +59,7 @@ Public Class frmReqItem
             strSql += " ,'" & VERSION & "'" 'APPVER
         End With
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -67,7 +67,7 @@ Public Class frmReqItem
         Dim issSno As String = Nothing
         ''Find IssSno
         strSql = " Select COUNT(*) as Sno from " & cnStockDb & "..reqItem"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         dr = cmd.ExecuteReader
         If dr.Read = True Then
             issSno = cnCostId & dr.Item("Sno").ToString
@@ -100,7 +100,7 @@ Public Class frmReqItem
                 strSql += " ,'" & .Item("STONEUNIT").ToString & "'" 'STONEUNIT
                 strSql += " ,'" & VERSION & "'" 'APPVER
                 strSql += " )"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End With
         Next
@@ -119,11 +119,11 @@ Public Class frmReqItem
                 reqNo = Val(dtReq.Rows(0).Item("REQNO").ToString)
                 ''DELETING OLD RECORDS
                 strSql = " DELETE FROM " & cnStockDb & "..REQITEM WHERE REQNO = " & reqNo & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnStockDb & "..REQITEMSTONE WHERE REQNO = " & reqNo & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             For rwIndex As Integer = 0 To gridView.RowCount - 1
@@ -263,7 +263,7 @@ Public Class frmReqItem
 
         strSql = " SELECT ''ITEM,''SUBITEM,''PCS,''GRSWT,''NETWT,''ISSUESTATUS,''REMARK1,''REQNO,''ITEMID,''SUBITEMID,''SNO"
         strSql += " WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtReq)
         gridView.DataSource = dtReq
         With gridView
@@ -293,7 +293,7 @@ Public Class frmReqItem
 
         strSql = " SELECT ''STNITEM,''STNPCS,''STNWT,''STONEUNIT,''REQNO,''STNITEMID,''STNSUBITEMID,''DIASTONE,''SNO "
         strSql += " WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStone)
         dtReqStone = dtStone.Copy
         gridStnView.DataSource = dtStone
@@ -442,7 +442,7 @@ Public Class frmReqItem
 
 
             strSql = " SELECT ITEMID,DIASTONE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbStnItem_Man.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtTemp.Clear()
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
@@ -452,7 +452,7 @@ Public Class frmReqItem
 
             strSql = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & txtStnSubItem.Text & "' and itemid = " & itemId & ""
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 subItemId = Val(dtTemp.Rows(0).Item("SUBITEMID").ToString)
@@ -524,7 +524,7 @@ Public Class frmReqItem
         strSql += " WHERE ISSUESTATUS <> 'Y'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridOpenView.DataSource = dt
         If dt.Rows.Count > 0 Then
@@ -610,7 +610,7 @@ Public Class frmReqItem
 
         strSql = " SELECT 1 FROM " & cnAdminDb & "..ITEMMAST WHERE STUDDEDSTONE = 'Y' AND ITEMNAME = '" & cmbItem_Man.Text & "'"
         dtTemp = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             pnlStoneDetails.Visible = True

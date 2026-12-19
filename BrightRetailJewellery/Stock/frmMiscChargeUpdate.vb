@@ -46,7 +46,7 @@ Public Class frmMiscChargeUpdate
         strSql = " SELECT 'ALL' COSTNAME UNION ALL SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
         Dim dtcost As New DataTable
         da = New OleDbDataAdapter
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcost)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbCostcentre, dtcost, "COSTNAME", , "ALL")
     End Sub
@@ -69,7 +69,7 @@ Public Class frmMiscChargeUpdate
         strSql += " WHERE ACTIVE = 'Y' AND OTHCHARGE='Y' ORDER BY ITEMID"
         Dim dtItem As New DataTable
         da = New OleDbDataAdapter
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Sub
@@ -82,7 +82,7 @@ Public Class frmMiscChargeUpdate
             strSql += vbCrLf + " AND OTHCHARGE='Y' AND ITEMID IN(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN(" & SubItemName & "))"
             Dim dt As New DataTable
             da = New OleDbDataAdapter
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             BrighttechPack.GlobalMethods.FillCombo(ChkCmbSubItem, dt, "SUBITEMNAME", , "ALL")
         End If
@@ -94,7 +94,7 @@ Public Class frmMiscChargeUpdate
         strSql += " LEFT JOIN " & cnAdminDb & "..DESIGNER D ON D.DESIGNERID=T.DESIGNERID"
         strSql += " AND M.OTHCHARGE ='Y' AND M.ACTIVE='Y'"
         Dim dtDesign As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesign)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbDesigner, dtDesign, "DESIGNERNAME", , "ALL")
     End Sub
@@ -160,7 +160,7 @@ Public Class frmMiscChargeUpdate
         Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
         dtCol.DefaultValue = True
         dt.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         dt.AcceptChanges()
         If dt.Rows.Count > 0 Then

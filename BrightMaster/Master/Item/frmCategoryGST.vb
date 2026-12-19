@@ -85,7 +85,7 @@ Public Class frmCategoryGST
             End If
             strSql += " (select TaxCode from " & cnAdminDb & "..TaxMast where TaxName = '" & cmbTaxMode.Text & "'),'')as Code,"
             strSql += " stax,ssc,sasc,ptax,psc,pasc from " & cnAdminDb & "..taxmast where taxname = '" & cmbTaxMode.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             cmbSAC_OWN.Items.Clear()
             cmbSTax_OWN.Items.Clear()
@@ -165,7 +165,7 @@ Public Class frmCategoryGST
             End If
             strSql += " (select TaxCode from " & cnAdminDb & "..TaxMast where TaxName = '" & cmbTaxMode.Text & "'),'')as Code,"
             strSql += " stax,ssc,sasc,ptax,psc,pasc from " & cnAdminDb & "..taxmast where taxname = '" & cmbTaxMode.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 Dim catName As String = txtName__Man.Text 'cmbMetal.Text + " " + cmbPurity.Text + " " + cmbTaxMode.Text
@@ -284,7 +284,7 @@ Public Class frmCategoryGST
         dt.Clear()
         funcClear()
         strSql = " select isnull(max(displayorder),0)+1 as displayOrder from " & cnAdminDb & "..Category"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtDisplayOrder_Num.Text = dt.Rows(0).Item("displayOrder").ToString
@@ -299,7 +299,7 @@ Public Class frmCategoryGST
 
         strSql = " SELECT ISNULL(MAX(CATCODE),0)+1 CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE ISNUMERIC(CATCODE) = 1 "
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CatCode = funcSetNumberStyle(dt.Rows(0).Item("CATCODE").ToString, 5)
@@ -477,7 +477,7 @@ Public Class frmCategoryGST
     Function funcCheckDup(ByVal qry As String) As Boolean
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True
@@ -527,7 +527,7 @@ Public Class frmCategoryGST
         If cmbOpenMetal_Man.Text <> "ALL" And cmbOpenMetal_Man.Text <> "" Then
             strSql += " WHERE METALID = (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME = '" & cmbOpenMetal_Man.Text & "')"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         With gridView
@@ -558,7 +558,7 @@ Public Class frmCategoryGST
         ''Find MetalId
         strSql = " Select Metalid from " & cnAdminDb & "..MetalMast where"
         strSql += " MetalName = '" & cmbMetal.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "MetalId")
         If ds.Tables("MetalId").Rows.Count > 0 Then
             metalId = ds.Tables("MetalId").Rows(0).Item("MetalId").ToString
@@ -567,7 +567,7 @@ Public Class frmCategoryGST
         ''Find PurityId
         strSql = " Select Purityid from " & cnAdminDb & "..PurityMast where"
         strSql += " PurityName = '" & cmbPurity.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "PurityId")
         If ds.Tables("PurityId").Rows.Count > 0 Then
             purityId = ds.Tables("PurityId").Rows(0).Item("PurityId").ToString
@@ -576,7 +576,7 @@ Public Class frmCategoryGST
         ''Find TaxCode
         strSql = " Select TaxCode from " & cnAdminDb & "..TaxMast where"
         strSql += " TaxName = '" & cmbTaxMode.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "TaxCode")
         If ds.Tables("TaxCode").Rows.Count > 0 Then
             taxCode = ds.Tables("TaxCode").Rows(0).Item("TaxCode").ToString
@@ -1271,7 +1271,7 @@ Public Class frmCategoryGST
         strSql += vbCrLf + "  ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = C.MC_CGSTID)AS MC_CGST"
         strSql += vbCrLf + "  ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = C.MC_IGSTID)AS MC_IGST"
         strSql += vbCrLf + "  FROM " & cnAdminDb & "..CATEGORY AS C WHERE CATCODE = '" & tempCatCode & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -1424,7 +1424,7 @@ Public Class frmCategoryGST
         strSql = " select AcName from " & cnAdminDb & "..AcHead "
         strSql += " where actype='O'"
         'strSql += " where AcGrpCode = 3 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             objGPack.FillCombonew(dt, cmbSAC_OWN, , False)
@@ -1449,7 +1449,7 @@ Public Class frmCategoryGST
         'strSql += " where AcGrpCode = 4 "
         strSql += " where actype='O'"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             objGPack.FillCombonew(dt, cmbPAC_OWN, , False)
@@ -1476,7 +1476,7 @@ Public Class frmCategoryGST
         End If
         strSql = " select AcName from " & cnAdminDb & "..AcHead where accode = 'GMAKP' "
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             objGPack.FillCombonew(dt, cmbPMC_OWN, , False)
@@ -1513,7 +1513,7 @@ Public Class frmCategoryGST
         End If
         strSql = "select PurityName from " & cnAdminDb & "..PurityMast where MetalType = '" & type & "'"
         strSql += " and metalid = (select metalid from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetal.Text & "')"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim cnt As Integer
@@ -1536,7 +1536,7 @@ Public Class frmCategoryGST
         dt.Clear()
         cmbTaxMode.Items.Clear()
         strSql = " Select TaxName from " & cnAdminDb & "..TaxMast"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim cnt As Integer
@@ -1770,7 +1770,7 @@ Public Class frmCategoryGST
         Dim chkQry As String = Nothing
         strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER"
         Dim dtDb As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         If dtDb.Rows.Count > 0 Then
             chkQry += " SELECT TOP 1 CATCODE FROM " & cnAdminDb & "..ITEMMAST WHERE CATCODE = '" & delKey & "'"
@@ -1968,7 +1968,7 @@ Public Class frmCategoryGST
             End If
             strSql = "select PurityName from " & cnAdminDb & "..PurityMast where MetalType = '" & type & "'"
             strSql += " and metalid = (select metalid from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetal.Text & "')"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 And rbtOrnament.Checked Then
                 rbtMetal.Checked = True

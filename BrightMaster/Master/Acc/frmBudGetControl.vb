@@ -3,7 +3,7 @@ Public Class frmBudGetControl
     Dim strsql As String
     Dim dt As New DataTable
     Dim da As New OleDbDataAdapter
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim days As Integer = 0
     Dim dtCostCentre As New DataTable
     Dim upflag As Boolean = False
@@ -26,7 +26,7 @@ Public Class frmBudGetControl
 
 #Region "USER DEFINED FUNCTION"
     Private Sub fillcombowithvalmem(ByVal cmbbox As ComboBox, ByVal qry As String, ByVal valmem As String, ByVal dismem As String)
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable()
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -49,7 +49,7 @@ Public Class frmBudGetControl
             strsql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strsql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME")
             BrighttechPack.GlobalMethods.FillCombo(Me.cmbCostcentreV, dtCostCentre, "COSTNAME")
@@ -97,7 +97,7 @@ Public Class frmBudGetControl
         If chkCmbCostCentre.Text <> "ALL" And chkCmbCostCentre.Text <> "" Then
             Dim costid As String = ""
             strsql = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & ")"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             Dim COSTDT As New DataTable
             da.Fill(COSTDT)
             If COSTDT.Rows.Count > 0 Then
@@ -137,7 +137,7 @@ Public Class frmBudGetControl
                 strsql += vbCrLf + ",'Y'"
                 strsql += vbCrLf + ",'" & mvalidmode & "'"
                 strsql += vbCrLf + ",'" & IIf(cmbtranmode.Text = "Credit", "C", "D") & "')"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Else
                 MessageBox.Show("Budget was already set for this year.")
@@ -163,7 +163,7 @@ Public Class frmBudGetControl
                     strsql += vbCrLf + ",'M'"
                     strsql += vbCrLf + ",'" & mvalidmode & "'"
                     strsql += vbCrLf + ",'" & IIf(cmbtranmode.Text = "Credit", "C", "D") & "')"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Else
                     MessageBox.Show("Budget was already set for this year.")
@@ -189,7 +189,7 @@ Public Class frmBudGetControl
                     strsql += vbCrLf + ",'M'"
                     strsql += vbCrLf + ",'" & mvalidmode & "'"
                     strsql += vbCrLf + ",'" & IIf(cmbtranmode.Text = "Credit", "C", "D") & "')"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Else
                     Exit Sub
@@ -211,7 +211,7 @@ Public Class frmBudGetControl
         End If
         If chkCmbCostCentre.Text <> "ALL" And costval = "Y" Then
             strsql = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & ")"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             Dim COSTDT As New DataTable
             da.Fill(COSTDT)
             If COSTDT.Rows.Count > 0 Then
@@ -237,7 +237,7 @@ Public Class frmBudGetControl
             'strsql += " AND ACCODE='" & cmbAcName_OWN.SelectedValue.ToString() & "'"
             'strsql += " AND ACMGROUPID='" & cmbmaingrpid_OWN.SelectedValue.ToString() & "'"
             'strsql += " AND ACGROUPID= '" & cmbacgroupid_OWN.SelectedValue.ToString() & "'"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             MessageBox.Show("Record updated Successfully.")
             funcnew()
@@ -245,7 +245,7 @@ Public Class frmBudGetControl
     End Sub
     Private Sub GetDetail()
         strsql = "IF EXISTS(SELECT * FROM " & cnAdminDb & "..SYSOBJECTS WHERE XTYPE='U' AND NAME='TEMPBUDGET') DROP TABLE " & cnAdminDb & "..TEMPBUDGET"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strsql = vbCrLf + "SELECT DISTINCT B.BUDGETID,G.ACGRPNAME AS ACGRPNAME,GG.ACGRPNAME AS ACMGRPNAME"
         strsql += vbCrLf + ",A.ACNAME,B.ACCODE,B.ACGROUPID,B.ACMGROUPID,B.BUDMONTH,B.BUDYEAR,CONVERT(VARCHAR(13)"
@@ -269,14 +269,14 @@ Public Class frmBudGetControl
         If ChkCostids <> "" Then
             If ChkCostids <> "''" Then strsql += vbCrLf + " AND B.COSTID IN (" & ChkCostids & ")"
         End If
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim totalbudvalue As Decimal
         totalbudvalue = Val(objGPack.GetSqlValue("SELECT SUM(BUDVALUE) FROM  " & cnAdminDb & "..TEMPBUDGET ", , ""))
 
         strsql = vbCrLf + "SELECT * FROM " & cnAdminDb & "..TEMPBUDGET"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -481,7 +481,7 @@ Public Class frmBudGetControl
                 strsql += " AND ACGROUPID= '" & GridView.CurrentRow.Cells("ACGROUPID").Value.ToString() & "'"
                 strsql += " AND BUDMODE= '" & GridView.CurrentRow.Cells("BUDMODE").Value.ToString() & "'"
                 strsql += " AND COSTID= '" & GridView.CurrentRow.Cells("COSTID").Value.ToString() & "'"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 MessageBox.Show("Record deleted Successfully.")
             End If

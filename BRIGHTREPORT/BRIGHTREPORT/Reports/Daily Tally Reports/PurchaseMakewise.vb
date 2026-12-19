@@ -28,7 +28,7 @@ Public Class frmPurchaseMakeWise
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY where ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         Dim dtcom As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcom)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcompany, dtcom, "COMPANYNAME", , "ALL")
 
@@ -37,7 +37,7 @@ Public Class frmPurchaseMakeWise
         strSql += " SELECT COSTNAME,COSTID,2 RESULT FROM " & cnAdminDb & "..COSTCENTRE "
         strSql += " ORDER BY RESULT,COSTNAME"
         Dim dtcost As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcost)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcostcenter, dtcost, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkcmbcostcenter.Enabled = False
@@ -47,7 +47,7 @@ Public Class frmPurchaseMakeWise
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
 
@@ -56,7 +56,7 @@ Public Class frmPurchaseMakeWise
         strSql += " SELECT NAME,ITEMTYPEID,2 RESULT FROM " & cnAdminDb & "..ITEMTYPE "
         strSql += " ORDER BY RESULT,NAME"
         Dim dtItemType As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemType)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemType, dtItemType, "NAME", , "ALL")
 
@@ -193,7 +193,7 @@ Public Class frmPurchaseMakeWise
             End If
             '01113
             dtGridView = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If Not dtGridView.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)

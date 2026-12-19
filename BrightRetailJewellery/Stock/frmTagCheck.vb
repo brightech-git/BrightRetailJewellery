@@ -79,7 +79,7 @@ TagReCheck:
                 strSql += " AND ITEMID = " & Val(itemId) & ""
             End If
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagDet)
             If dtTagDet.Rows.Count = 0 Then
                 dtTagDet.Rows.Clear()
@@ -92,7 +92,7 @@ TagReCheck:
                 strSql += " ,TAGNO,ITEMID FROM " & cnAdminDb & ".." & TblName & " AS T"
                 strSql += SearchCond
                 If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTagDet)
             End If
 
@@ -113,7 +113,7 @@ TagReCheck:
                     Exit Sub
                 End If
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtTagNo.Text) & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     itemId = Val(dtItemDet.Rows(0).Item("ITEMID").ToString)
@@ -152,7 +152,7 @@ TagReCheck1:
                 strSql += " ,TAGNO,ITEMID FROM " & cnAdminDb & ".." & TblName & " AS T"
                 strSql += " WHERE SNO IN (SELECT DISTINCT TAGSNO FROM " & cnAdminDb & ".." & TblName & "HALLMARK WHERE HM_BILLNO = '" & Trim(txtHuid.Text) & "')"
                 If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTagDet)
                 If dtTagDet.Rows.Count > 0 Then
                     If dtTagDet.Rows.Count = 1 Then

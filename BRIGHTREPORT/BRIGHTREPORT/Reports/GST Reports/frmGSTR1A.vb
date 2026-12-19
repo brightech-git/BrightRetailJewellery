@@ -74,7 +74,7 @@ Public Class frmGSTR1A
             strSql += vbCrLf + " ,@B2BPRJB='" & IIf(chkb2bprjb.Checked, "Y", "N") & "'"
             strSql += vbCrLf + " ,@HSNDISC='" & IIf(chkhsndesc.Checked, "Y", "N") & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Dim dtGrid As New DataTable
             Dim ds As New DataSet
             da = New OleDbDataAdapter(cmd)
@@ -342,7 +342,7 @@ Public Class frmGSTR1A
             strSql += vbCrLf + " ,@B2BPRJB='" & IIf(chkb2bprjb.Checked, "Y", "N") & "'"
             strSql += vbCrLf + " ,@HSNDISC='" & IIf(chkhsndesc.Checked, "Y", "N") & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 100000000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Dim dtGrid As New DataTable
             da = New OleDbDataAdapter(cmd)
             Dim ds As New DataSet
@@ -626,7 +626,7 @@ Public Class frmGSTR1A
             strSql += vbCrLf + " ,@METALID = '" & _Metal & "'"
             strSql += vbCrLf + " ,@GROUPBYCOSTCENTRE = 'N'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 100000000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Dim dtGrid As DataTable
             da = New OleDbDataAdapter(cmd)
             dtGrid = New DataTable
@@ -689,7 +689,7 @@ Public Class frmGSTR1A
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' "
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -760,7 +760,7 @@ Public Class frmGSTR1A
             strSql = vbCrLf + " SELECT ISNULL(ACCODE,'') ACCODE,PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONERES,'')='' THEN ISNULL(MOBILE,'') ELSE PHONERES END)PHONERES,EMAIL"
             strSql += vbCrLf + " ,'" & GST_EINV_MASTER_EXPORT_GSTIN.ToString & "' GSTNO,'" & GST_EINV_MASTER_EXPORT_PINCODE.ToString & "' PINCODE,'" & GST_EINV_MASTER_EXPORT_STATECODE.ToString & "' STATECODE "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO AS A WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & btchNo & "')  "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtBuyer As New DataTable
             da.Fill(dtBuyer)
             If dtBuyer.Rows.Count > 0 Then
@@ -780,7 +780,7 @@ Public Class frmGSTR1A
         Else
             strSql = vbCrLf + " SELECT ISNULL(ACCODE,'') ACCODE,PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONERES,'')='' THEN ISNULL(MOBILE,'') ELSE PHONERES END)PHONERES,EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATENAME=A.STATE),0))STATECODE "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO AS A WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & btchNo & "') AND ISNULL(ACCODE,'')='' "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtBuyer As New DataTable
             da.Fill(dtBuyer)
             If dtBuyer.Rows.Count > 0 Then
@@ -801,7 +801,7 @@ Public Class frmGSTR1A
 ACCODECHK:
             strSql = vbCrLf + " SELECT ACNAME PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONENO,'')='' THEN ISNULL(MOBILE,'') ELSE PHONENO END)PHONERES,EMAILID EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME=A.STATE),0))STATECODE  "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD AS A WHERE ACCODE IN (SELECT ACCODE FROM " & cnStockDb & "..ISSUE WHERE BATCHNO='" & btchNo & "' UNION ALL SELECT ACCODE FROM " & cnStockDb & "..RECEIPT WHERE BATCHNO='" & btchNo & "')"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtBuyer = New DataTable
             da.Fill(dtBuyer)
             If dtBuyer.Rows.Count > 0 Then
@@ -995,7 +995,7 @@ ACCODECHK:
                     If B2B_E_INVOICE Or GST_EINV_OFFLINE_JSON Then
                         Dim btchNo As String = batchno
                         strSql = vbCrLf + " SELECT COMPANYNAME,ADDRESS1,ADDRESS2,ADDRESS3,ADDRESS4,PHONE,EMAIL,GSTNO,ISNULL(AREACODE,0)AREACODE,CONVERT(VARCHAR,(SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATEID=A.STATEID))STATECODE  FROM " & cnAdminDb & "..COMPANY AS A WHERE COMPANYID='" & strCompanyId & "'"
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         Dim dtComp As New DataTable
                         Dim dtItem As New DataTable
                         Dim dtBuyer As New DataTable
@@ -1032,19 +1032,19 @@ ACCODECHK:
                             ElseIf rbtB2B.Checked = True Then
                                 strSql += vbCrLf + " WHERE BATCHNO='" & btchNo & "' AND A.TRANTYPE IN ('SA','RD','OD','IIN')"
                             End If
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             da.Fill(dtItem)
 
                             strSql = vbCrLf + " SELECT PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONERES,'')='' THEN ISNULL(MOBILE,'') ELSE PHONERES END)PHONERES,EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATENAME=A.STATE),0))STATECODE "
                             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO AS A WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & btchNo & "') AND ISNULL(ACCODE,'')=''"
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             da.Fill(dtBuyer)
 
                             If dtBuyer.Rows.Count = 0 Then
                                 strSql = "  SELECT acname PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,phoneno PHONERES,emailid EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,"
                                 strSql += " CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " & cnAdminDb & "..STATEMAST WHERE STATEid=A.STATEid),0))STATECODE "
                                 strSql += " FROM " & cnAdminDb & "..ACHEAD AS A WHERE ACCODE=(SELECT TOP 1 ACCODE FROM " & cnStockDb & "..ISSUE WHERE BATCHNO='" & btchNo & "')"
-                                da = New OleDbDataAdapter(strSql, cn)
+                                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                                 da.Fill(dtBuyer)
                             End If
 

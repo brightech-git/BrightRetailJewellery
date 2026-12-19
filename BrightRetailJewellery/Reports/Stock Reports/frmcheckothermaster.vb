@@ -12,7 +12,7 @@ Public Class frmcheckothermaster
         strSql = " SELECT MISCNAME,MISCID,1 RESULT FROM " & cnAdminDb & "..OTHERMASTERENTRY  WHERE ACTIVE='Y'"
         strSql += " ORDER BY MISCID"
         Dim dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkmiscname, dtMetal, "MISCNAME", , "ALL")
         chkothermisc.Enabled = False
@@ -45,7 +45,7 @@ Public Class frmcheckothermaster
             End If
             strSql += " ORDER BY ID"
             Dim dtMetal = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMetal)
             BrighttechPack.GlobalMethods.FillCombo(chkothermisc, dtMetal, "NAME", , "ALL")
         End If

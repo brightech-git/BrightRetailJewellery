@@ -154,7 +154,7 @@ Public Class MATERIALISSREC_ORDERINFO
                 End If
             End If
         End If
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtOrderINfo)
         Dim DTorders As New DataTable
         DTorders = DtOrderINfo.Clone

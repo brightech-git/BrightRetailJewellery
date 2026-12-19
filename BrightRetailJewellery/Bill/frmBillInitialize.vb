@@ -80,7 +80,7 @@ Public Class frmBillInitialize
         strSql = " select * from " & cnAdminDb & "..CashCounter where CashName = '" & cmbCashCounter.Text & "' and Password = '" & objGPack.Encrypt(txtPassword.Text) & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CashId = dt.Rows(0).Item("CashId").ToString
@@ -146,7 +146,7 @@ Public Class frmBillInitialize
         strSql = " select * from " & cnAdminDb & "..CashCounter where CashName = '" & cmbCashCounter.Text & "' and Password = '" & objGPack.Encrypt(txtPassword.Text) & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CashId = dt.Rows(0).Item("CashId").ToString
@@ -208,7 +208,7 @@ Public Class frmBillInitialize
         strSql = " select * from " & cnAdminDb & "..CashCounter where CashName = '" & cmbCashCounter.Text & "' and Password = '" & objGPack.Encrypt(txtPassword.Text) & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cashname = dt.Rows(0).Item("Cashname").ToString
@@ -301,7 +301,7 @@ Public Class frmBillInitialize
         strSql = " select * from " & cnAdminDb & "..CashCounter where CashName = '" & cmbCashCounter.Text & "' and Password = '" & objGPack.Encrypt(txtPassword.Text) & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cashname = dt.Rows(0).Item("Cashname").ToString
@@ -536,7 +536,7 @@ Public Class frmBillInitialize
                 strSql = " UPDATE " & cnAdminDb & "..CASHCOUNTER SET"
                 strSql += " PASSWORD = '" & BrighttechPack.Methods.Encrypt(objNewPwd.txtNewPwd.Text) & "'"
                 strSql += " WHERE CASHNAME = '" & cmbCashCounter.Text & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 tran.Commit()
                 tran = Nothing

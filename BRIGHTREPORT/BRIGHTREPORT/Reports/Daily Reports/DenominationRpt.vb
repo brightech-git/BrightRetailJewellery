@@ -103,7 +103,7 @@ Public Class DenominationRpt
         strSql += vbCrLf + " INSERT INTO MASTER..DENOMRPT(CASHNAME,DEN_VALUE,DEN_QTY,DEN_AMOUNT,DEN_ORDER,COLHEAD,RESULT)"
         strSql += vbCrLf + " SELECT 'ZZZZZZZZ','GRAND TOTAL',SUM(DEN_QTY),SUM(DEN_AMOUNT),MAX(DEN_ORDER)+1,'G',3 FROM MASTER..DENOMRPT"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " SELECT * FROM MASTER..DENOMRPT ORDER BY CASHNAME,RESULT,DEN_ORDER"
 
@@ -112,7 +112,7 @@ Public Class DenominationRpt
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then

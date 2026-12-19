@@ -214,7 +214,7 @@ Public Class frmSalesDifferenceReport
         strSql += vbCrLf + " ,@BILLGRP ='" & IIf(ChkGrpBillno.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " ,@CATGRP ='" & IIf(chkGrpCategory.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " ,@SUMMARY ='" & IIf(rbtSummary.Checked, "Y", "N") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Dim dtSource As New DataTable
         dtSource.Columns.Add("KEYNO", GetType(Integer))
         dtSource.Columns("KEYNO").AutoIncrement = True
@@ -225,7 +225,7 @@ Public Class frmSalesDifferenceReport
         Else
             strSql = "SELECT * FROM TEMPTABLEDB..TEMPSALDIFF  ORDER BY BILLNO1,RESULT  "
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSource)
         If dtSource.Rows.Count < 1 Then
             MessageBox.Show("Record Not Found")
@@ -395,7 +395,7 @@ Public Class frmSalesDifferenceReport
         strSql += " WHERE TTYPE='M'"
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         'strSql = " SELECT 'ALL' METALNAME,'ALL' METALID,1 RESULT"
@@ -412,7 +412,7 @@ Public Class frmSalesDifferenceReport
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

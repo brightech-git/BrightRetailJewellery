@@ -507,7 +507,7 @@ Optional ByVal Empid As Integer = Nothing _
             strSql += " ISNULL(ADDRESS3,'') + ' ' + ISNULL(AREA,'') + ' ' + ISNULL(CITY,'') AS ADDRESS2 "
             strSql += " FROM " & cnAdminDb & "..ACHEAD"
             strSql += " WHERE ACCODE = '" & txtAccCode.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAddDet)
             For Each ro As DataRow In dtAddDet.Rows
                 txtAccName_MAN.Text = ro!ACNAME.ToString
@@ -828,7 +828,7 @@ Optional ByVal Empid As Integer = Nothing _
             strSql += " WHERE PNAME LIKE '" & txtOpenAccName.Text & "%'"
         End If
         strSql += " ORDER BY TRANDATE,PNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtView As New DataTable
         da.Fill(dtView)
         If Not dtView.Rows.Count > 0 Then

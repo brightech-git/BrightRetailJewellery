@@ -95,7 +95,7 @@ Optional ByVal Trefno As String = Nothing)
                     StrSql += vbCrLf + " ,SALVALUE = " & Val(ObjTagVal.RowTagInfo.Item("SALVALUE").ToString) & ""
                     StrSql += " WHERE SNO = '" & TagSno & "' AND ISNULL(TAGFIXEDVA,'') <>'Y' "
                     'If Not OrderBranchVa Then StrSql += " AND ISNULL(ORDREPNO,'') =''"
-                    Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 End If
             End If
         End If
@@ -118,20 +118,20 @@ Optional ByVal Trefno As String = Nothing)
             StrSql += vbCrLf + "  	WHERE EXISTS (SELECT 1 FROM " & cnAdminDb & "..CENTRATE C WHERE C.ITEMID = S.STNITEMID AND C.SUBITEMID = S.STNSUBITEMID AND C.COSTID = S.COSTID)"
             StrSql += vbCrLf + "      AND TAGSNO IN (SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE SNO = '" & TagSno & "')"
             StrSql += vbCrLf + "  )X"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = " DELETE FROM TEMPTAGSTONE WHERE ISNULL(CENTRATE,0) = 0"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = " UPDATE TEMPTAGSTONE SET STNVALUE = CASE WHEN CALCMODE = 'P' THEN CENTRATE*STNPCS ELSE CENTRATE*STNWT END"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = " UPDATE " & cnAdminDb & "..TITEMTAGSTONE SET STNRATE = C.CENTRATE,STNAMT = C.STNVALUE"
             StrSql += vbCrLf + "  FROM " & cnAdminDb & "..TITEMTAGSTONE AS T INNER JOIN TEMPTAGSTONE C ON T.SNO = C.SNO"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -140,7 +140,7 @@ Optional ByVal Trefno As String = Nothing)
             StrSql = " UPDATE " & cnAdminDb & "..TITEMTAG SET"
             StrSql += vbCrLf + " ITEMCTRID = " & DefItemctrid & ""
             StrSql += " WHERE SNO = '" & TagSno & "'"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         End If
 
 
@@ -161,7 +161,7 @@ Optional ByVal Trefno As String = Nothing)
         StrSql += vbCrLf + "   LEFT OUTER JOIN " & cnAdminDb & "..TPURITEMTAGMETAL AS PTME ON PTME.TAGSNO = T.SNO"
         StrSql += vbCrLf + "   WHERE T.SNO = '" & TagSno & "'"
         dtTemp = New DataTable
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         DA.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then Return False
@@ -177,7 +177,7 @@ Optional ByVal Trefno As String = Nothing)
         If _HasStone Then
             If Val(objGPack.GetSqlValue("select count(*) from " & cnAdminDb & "..ITEMTAGSTONE t where SNO in (select sno from " & cnAdminDb & "..TITEMTAGSTONE b where b.TAGSNO <> t.tagsno and b.tagsno = '" & TagSno & "')").ToString) > 0 Then
                 StrSql = "update t set t.sno = t.sno+'D' from " & cnAdminDb & "..ITEMTAGSTONE t where SNO in (select sno from " & cnAdminDb & "..TITEMTAGSTONE b where b.TAGSNO <> t.tagsno and b.tagsno = '" & TagSno & "')"
-                Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -192,7 +192,7 @@ Optional ByVal Trefno As String = Nothing)
 
         StrSql = vbCrLf + " UPDATE " & cnAdminDb & "..ITEMTAG SET TRANKEY='" + _NewId + "' WHERE SNO = '" & TagSno & "' "
         Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -298,12 +298,12 @@ Optional ByVal Trefno As String = Nothing)
         If _HasHallmarkDet Then StrSql += vbCrLf + " DELETE FROM " & cnAdminDb & "..TITEMTAGHALLMARK WHERE TAGSNO = '" & TagSno & "'"
         If _HasAddInfoTagDet Then StrSql += vbCrLf + " DELETE FROM " & cnAdminDb & "..TADDINFOITEMTAG WHERE TAGSNO = '" & TagSno & "'"
         Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "INSERT INTO " & syncdb & "..TRANS_STATUS (FROMID,TAGSNO,STATUS,TRANNO,TRANDATE,STOCKMODE,MOVETYPE)"
         StrSql += " SELECT '" & FromId & "','" & TagSno & "','T',0,'" & TranDate.ToString("yyyy-MM-dd") & "','T','I'"
-        Cmd = New OleDbCommand(StrSql, _Cn, tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         Qry = vbCrLf + " DELETE FROM " & cnAdminDb & "..PITEMTAG WHERE SNO = '" & TagSno & "'"
@@ -311,10 +311,10 @@ Optional ByVal Trefno As String = Nothing)
         If Not CENTR_DB_GLB And strBCostid = "" Then
             StrSql = " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & cnCostId & "','" & FromId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Else
-            Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+            Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         End If
 
@@ -361,17 +361,17 @@ Optional ByVal Trefno As String = Nothing)
         StrSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG   "
         StrSql += vbCrLf + " WHERE SNO = '" & TagSno & "'  "
         Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " EXEC " & cnStockDb & "..SP_INSERTTAGSORIDDETAIL @TAGSNO = '" & TagSno & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         Dim dtTest As New DataTable
         DA.Fill(dtTest)
 
         StrSql = " EXEC " & cnStockDb & "..SP_INSERTTAGSORIDDETAIL @TAGSNO = '" & TagSno & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         If Not CENTR_DB_GLB And objGPack.GetSqlValue("select CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'SYNC-TO'", , , ) <> "" Then
@@ -380,14 +380,14 @@ Optional ByVal Trefno As String = Nothing)
             Qry = " EXEC " & cnStockDb & "..SP_INSERTTAGSORIDDETAIL @TAGSNO = '" & TagSno & "'"
             StrSql = " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & cnCostId & "','" & mfromCostid & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
 
             Qry = vbCrLf + " DELETE FROM " & cnAdminDb & "..PITEMTAG WHERE SNO = '" & TagSno & "'"
             If _HasStone Then Qry += vbCrLf + " DELETE FROM " & cnAdminDb & "..PITEMTAGSTONE WHERE TAGSNO = '" & TagSno & "'"
             StrSql = " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & cnCostId & "','" & mfromCostid & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
 
             SendResponse(cnCostId, mfromCostid, _NewId)
@@ -432,7 +432,7 @@ Optional ByVal Trefno As String = Nothing)
         Qry = vbCrLf + " UPDATE " & cnAdminDb & "..ITEMTAG SET TOFLAG = 'TR',ISSDATE = '" & TranDate.ToString("yyyy-MM-dd") & "',TRANKEY='" & NewId & "' WHERE SNO = '" & TagSno & "' AND ISSDATE IS NULL"
         StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         'Cmd.CommandTimeout = 500
         Cmd.ExecuteNonQuery()
         '' COPY TAG TO CTAG
@@ -442,7 +442,7 @@ Optional ByVal Trefno As String = Nothing)
         Qry += vbCrLf + " SELECT DISTINCT " & ColList & " FROM " & cnAdminDb & "..ITEMTAG WHERE SNO = '" & TagSno & "'"
         StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         'Cmd.CommandTimeout = 500
         Cmd.ExecuteNonQuery()
         If _HasStone Then
@@ -451,7 +451,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT DISTINCT " & ColList & " FROM " & cnAdminDb & "..ITEMTAGSTONE WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             '   Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -461,7 +461,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT DISTINCT " & ColList & " FROM " & cnAdminDb & "..ITEMTAGMISCCHAR WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             '  Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -471,7 +471,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT DISTINCT " & ColList & " FROM " & cnAdminDb & "..ITEMTAGMETAL WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             ' Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -481,7 +481,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT " & ColList & " FROM " & cnAdminDb & "..PURITEMTAG WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             'Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -491,7 +491,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT " & ColList & " FROM " & cnAdminDb & "..PURITEMTAGSTONE WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             ' Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -501,7 +501,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT " & ColList & " FROM " & cnAdminDb & "..PURITEMTAGMISCCHAR WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             'Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -511,7 +511,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT " & ColList & " FROM " & cnAdminDb & "..PURITEMTAGMETAL WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             'Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -522,7 +522,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT " & ColList & " FROM " & cnAdminDb & "..ITEMTAGHALLMARK WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             'Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -533,7 +533,7 @@ Optional ByVal Trefno As String = Nothing)
             Qry += vbCrLf + " SELECT " & ColList & " FROM " & cnAdminDb & "..ADDINFOITEMTAG WHERE TAGSNO = '" & TagSno & "'"
             StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             'Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If
@@ -593,14 +593,14 @@ Optional ByVal Trefno As String = Nothing)
         Qry += vbCrLf + " ,@FLAG = 'R'"
         StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         Qry = vbCrLf + " INSERT INTO " & cnStockDb & "..TRANSIT_AUDIT(COSTID,REFNO,TAGSNO,FROMID,TOID,TRANDATE,STATUS,ISSREC,STOCKTYPE)"
         Qry += vbCrLf + " SELECT '" & cnCostId & "','" & Trefno_ & "','" & TagSno & "','" & FromId & "','" & ToId & "','" & TranDate.ToString("yyyy-MM-dd") & "','Y','R','T'"
         StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -616,14 +616,14 @@ Optional ByVal Trefno As String = Nothing)
         Qry += vbCrLf + " SELECT '" & cnCostId & "','" & _Trefno & "','" & NewSno & "','" & FromId & "','" & ToId & "','" & TranDate.ToString("yyyy-MM-dd") & "','Y','R','N'"
         StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         '        Cmd.CommandTimeout = 500
         Cmd.ExecuteNonQuery()
 
         Qry = vbCrLf + " DELETE " & cnAdminDb & "..Pitemnontag where sno = '" & TagSno & "'"
         StrSql = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         '        Cmd.CommandTimeout = 500
         Cmd.ExecuteNonQuery()
 
@@ -635,14 +635,14 @@ Optional ByVal Trefno As String = Nothing)
         Dim dtTemp As New DataTable
         StrSql = " IF OBJECT_ID('" & cnStockDb & "..INS_" & FromTableName & "', 'U') IS NOT NULL DROP TABLE " & cnStockDb & "..INS_" & FromTableName & ""
         StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..INS_" & FromTableName & " FROM " & cnStockDb & ".." & FromTableName & " WHERE " & CondColName & " = '" & CondColValue & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = " UPDATE " & cnStockDb & "..INS_" & FromTableName & " SET COSTID = '" & FromCostId & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
         StrSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'INS_" & FromTableName & "',@MASK_TABLENAME = '" & ToTableName & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         dtTemp = New DataTable
         DA.Fill(dtTemp)
@@ -651,11 +651,11 @@ Optional ByVal Trefno As String = Nothing)
             Qry = ro.Item(0).ToString
             StrSql = " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
         StrSql = " DROP TABLE " & cnStockDb & "..INS_" & FromTableName & ""
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -664,15 +664,15 @@ Optional ByVal Trefno As String = Nothing)
         Dim dtTemp As New DataTable
         StrSql = " IF OBJECT_ID('" & cnAdminDb & "..INS_" & FromTableName & "', 'U') IS NOT NULL DROP TABLE " & cnAdminDb & "..INS_" & FromTableName & ""
         StrSql += vbCrLf + " SELECT * INTO " & cnAdminDb & "..INS_" & FromTableName & " FROM " & cnAdminDb & ".." & FromTableName & " WHERE " & CondColName & " = '" & CondColValue & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = " UPDATE " & cnAdminDb & "..INS_" & FromTableName & " SET COSTID = '" & FromCostId & "'"
         If IsTrfdate Then StrSql += " ,RECDATE = '" & TranDate.ToString("yyyy-MM-dd") & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = " EXEC " & cnAdminDb & "..INSERTQRYGENERATOR_TABLE "
         StrSql += vbCrLf + " @DBNAME = '" & cnAdminDb & "',@TABLENAME = 'INS_" & FromTableName & "',@MASK_TABLENAME = '" & ToTableName & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         dtTemp = New DataTable
         DA.Fill(dtTemp)
@@ -686,12 +686,12 @@ Optional ByVal Trefno As String = Nothing)
             Qry += ro.Item(0).ToString
             StrSql = " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             Qry = ""
         Next
         StrSql = " DROP TABLE " & cnAdminDb & "..INS_" & FromTableName & ""
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -704,7 +704,7 @@ Optional ByVal Trefno As String = Nothing)
         Dim dtTemp As New DataTable
 
         StrSql = " insert INTO " & cnAdminDb & ".." & ToTableName & " select * FROM " & cnAdminDb & ".." & FromTableName & " WHERE " & CondColName & " = '" & CondColValue & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = " UPDATE " & cnAdminDb & ".." & ToTableName & " SET COSTID = '" & FromCostId & "'"
@@ -717,7 +717,7 @@ Optional ByVal Trefno As String = Nothing)
         End If
         StrSql += " WHERE " & CondColName & " = '" & CondColValue & "'"
         'If IsTrfdate Then StrSql += " ,RECDATE = '" & TranDate.ToString("yyyy-MM-dd") & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
     End Sub
@@ -733,7 +733,7 @@ Optional ByVal Trefno As String = Nothing)
         StrSql += vbCrLf + "   LEFT OUTER JOIN " & cnAdminDb & "..ITEMNONTAGSTONE AS TS ON TS.TAGSNO = T.SNO"
         StrSql += vbCrLf + "   WHERE T.SNO = '" & TagSno & "'"
         dtTemp = New DataTable
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         DA.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then Exit Sub
@@ -752,7 +752,7 @@ Optional ByVal Trefno As String = Nothing)
         StrSql += vbCrLf + "   LEFT OUTER JOIN " & cnAdminDb & "..TITEMNONTAGSTONE AS TS ON TS.TAGSNO = T.SNO"
         StrSql += vbCrLf + "   WHERE T.SNO = '" & TagSno & "'"
         dtTemp = New DataTable
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         DA.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then Exit Sub
@@ -763,7 +763,7 @@ Optional ByVal Trefno As String = Nothing)
             StrSql = " UPDATE " & cnAdminDb & "..TITEMNONTAG SET"
             StrSql += vbCrLf + " ITEMCTRID = " & DefItemctrid & ""
             StrSql += " WHERE SNO = '" & TagSno & "'"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
         End If
 
         StrSql = " DECLARE @RETSNOVALUE VARCHAR(15)"
@@ -775,7 +775,7 @@ Optional ByVal Trefno As String = Nothing)
         StrSql += " ,@RETVALUE = @RETSNOVALUE OUTPUT"
         StrSql += " SELECT @RETSNOVALUE"
         Dim dtNt As New DataTable
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         DA.Fill(dtNt)
         Dim NewSno As String = ""
@@ -786,11 +786,11 @@ Optional ByVal Trefno As String = Nothing)
             StrSql = " UPDATE " & cnAdminDb & "..TITEMNONTAG SET"
             StrSql += vbCrLf + " SNO = '" & NewSno & "'"
             StrSql += " WHERE SNO = '" & TagSno & "'"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
             StrSql = " UPDATE " & cnAdminDb & "..TITEMNONTAGSTONE SET"
             StrSql += vbCrLf + " TAGSNO = '" & NewSno & "'"
             StrSql += " WHERE TAGSNO = '" & TagSno & "'"
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
         End If
         ''if exsts update corrsponding cost and rec date
         StrSql += vbCrLf + " UPDATE " & cnAdminDb & "..TITEMNONTAG SET TCOSTID = '" & FromId & "',REFDATE = NULL,COSTID = '" & ToId & "',RECDATE = '" & TranDate.ToString("yyyy-MM-dd") & "' WHERE SNO = '" & NewSno & "'"
@@ -812,11 +812,11 @@ Optional ByVal Trefno As String = Nothing)
         End If
         StrSql += vbCrLf + " DELETE FROM " & cnAdminDb & "..TITEMNONTAG WHERE SNO = '" & NewSno & "'"
         If _HasStone Then StrSql += vbCrLf + " DELETE FROM " & cnAdminDb & "..TITEMNONTAGSTONE WHERE TAGSNO = '" & NewSno & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
 
         StrSql = "INSERT INTO " & syncdb & "..TRANS_STATUS (FROMID,TAGSNO,STATUS,TRANNO,TRANDATE,STOCKMODE,MOVETYPE)"
         StrSql += " SELECT '" & FromId & "','" & NewSno & "','T',0,'" & TranDate.ToString("yyyy-MM-dd") & "','N','I'"
-        Cmd = New OleDbCommand(StrSql, _Cn, tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         If objGPack.GetSqlValue("select CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'SYNC-TO'", , , ) <> "" Then
@@ -855,7 +855,7 @@ Optional ByVal Trefno As String = Nothing)
         StrSql += vbCrLf + "   LEFT OUTER JOIN " & cnAdminDb & "..PURITEMTAGMETAL AS PTME ON PTME.TAGSNO = T.SNO"
         StrSql += vbCrLf + "   WHERE T.SNO = '" & TagSno & "'"
         dtTemp = New DataTable
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         DA.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then Return False
@@ -870,7 +870,7 @@ Optional ByVal Trefno As String = Nothing)
         If dtTemp.Rows(0).Item("ADDINFOTAG").ToString <> "" Then _HasAddInfoTagDet = True
 
         StrSql = "UPDATE A SET TRANINVNO = '" & _Trefno & "',TRANKEY='" & _NewId & "' FROM " & cnAdminDb & "..ITEMTAG AS A WHERE A.SNO = '" & TagSno & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         Dim ColList As String
         ColList = GetColumnNames(cnAdminDb, "PITEMTAG", )
@@ -885,7 +885,7 @@ Optional ByVal Trefno As String = Nothing)
         End If
 
         Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         If CENTR_DB_GLB Then
             InsertDetails_Glb("ITEMTAG", "TITEMTAG", "SNO", TagSno, FromId, ToId, Nothing, ReplRecdate, MaxWastper, MinWastper, MaxMcGrm, MinMcGrm)
@@ -902,7 +902,7 @@ Optional ByVal Trefno As String = Nothing)
             End If
             If Manual Then
                 StrSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET ISSDATE = '" & TranDate.ToString("yyyy-MM-dd") & "',ISSPCS = PCS,ISSWT = GRSWT,TOFLAG = 'TR',TCOSTID = '" & ToId & "',TRANKEY='" & _NewId & "' WHERE SNO = '" & TagSno & "'"
-                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
             End If
         Else
             ' inserting tag to ttag qry into sendsync 
@@ -943,7 +943,7 @@ Optional ByVal Trefno As String = Nothing)
                 StrSql += vbCrLf + " SELECT '" & cnCostId & "','" & _Trefno & "','" & TagSno & "','" & FromId & "','" & ToId & "','" & TranDate.ToString("yyyy-MM-dd") & "','Y','I','T'"
                 Qry = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                 Qry += vbCrLf + " SELECT '" & FromId & "','" & MainId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                Cmd = New OleDbCommand(Qry, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
 
                 InsertDetails("ITEMTAG", "PITEMTAG", "SNO", TagSno, FromId, MainId, Nothing, ReplRecdate)
                 If _HasStone Then InsertDetails("ITEMTAGSTONE", "PITEMTAGSTONE", "TAGSNO", TagSno, FromId, MainId, Nothing, ReplRecdate)
@@ -955,7 +955,7 @@ Optional ByVal Trefno As String = Nothing)
                     If FromId <> MainId Then
                         Qry = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FromId & "','" & MainId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                 End If
                 'END FOR SVV ON 28-11-2020
@@ -966,7 +966,7 @@ Optional ByVal Trefno As String = Nothing)
                 If BrighttechPack.GlobalMethods.GetSqlValue(_Cn, StrSql, , "0", _Tran) = "1" Then mxtoid = FromId : mxfromid = ToId
                 StrSql = " UPDATE " & cnAdminDb & "..PITEMTAG SET COSTID ='" & mxtoid & "',TCOSTID='" & mxfromid & "' WHERE SNO = '" & TagSno & "'"
                 StrSql += vbCrLf + " UPDATE " & cnAdminDb & "..PITEMTAGSTONE SET COSTID = '" & mxtoid & "' WHERE TAGSNO = '" & TagSno & "'"
-                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
             End If
         End If
         Return True
@@ -981,7 +981,7 @@ Optional ByVal Trefno As String = Nothing)
         StrSql += vbCrLf + "   FROM " & cnStockDb & "..GVTRAN AS T"
         StrSql += vbCrLf + "   WHERE T.SNO = '" & TagSno & "'"
         dtTemp = New DataTable
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         DA = New OleDbDataAdapter(Cmd)
         DA.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then Return False
@@ -997,7 +997,7 @@ Optional ByVal Trefno As String = Nothing)
         If BrighttechPack.GlobalMethods.GetSqlValue(_Cn, StrSql, , "-1", _Tran) = "-1" Then
             Qry = vbCrLf + " INSERT INTO " & syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
             Qry += vbCrLf + " SELECT '" & FromId & "','" & MainId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-            Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+            Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             ' Cmd.CommandTimeout = 500
             Cmd.ExecuteNonQuery()
         End If

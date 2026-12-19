@@ -34,7 +34,7 @@ Public Class frmTagDetailedRegister
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -120,7 +120,7 @@ Public Class frmTagDetailedRegister
         strSql += " from " & cnAdminDb & "..ITEMTAGSTONE as T"
         strSql += " Group by ITEMID,TAGNO,STNITEMID ,STONEUNIT "
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -159,7 +159,7 @@ Public Class frmTagDetailedRegister
         Else
             sql = " SELECT METALNAME,METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & chkMetalName & ") order by DISPLAYORDER"
         End If
-        da = New OleDbDataAdapter(sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
         Dim dt As New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -207,7 +207,7 @@ Public Class frmTagDetailedRegister
         strSql = strSql + vbCrLf + " Group by tagno,itemid)X"
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPFINALREPORT')>0 DROP TABLE TEMPTABLEDB..TEMPFINALREPORT "
@@ -307,7 +307,7 @@ Public Class frmTagDetailedRegister
         strSql += vbCrLf + " TRANINVNO,SUPBILLNO,a.ITEMID,RESULT,COLHEAD,ITEM,DESIGNERID,e.GRSWT,a.NETWT,a.LESSWT,a.SALVALUE,a.recdate,a.ISSREFNO,a.ISSDATE)X"
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPFINALREPORT)>0"
@@ -392,11 +392,11 @@ Public Class frmTagDetailedRegister
         strSql += vbCrLf + " End"
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPFINALREPORT ORDER BY ITEM,RESULT"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
 
         'dtItem.Columns.Add("Sno", Type.GetType("System.Int32"))

@@ -35,8 +35,8 @@ Public Class frmGSTITC04
 
 
             strSql = vbCrLf + " IF (SELECT COUNT(*) FROM TEMPTABLEDB..SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & userId & "GSTITC04') > 0  DROP TABLE TEMPTABLEDB..TEMP" & systemId & userId & "GSTITC04"
-            cmd = New OleDbCommand(strSql, cn)
-            cmd.ExecuteNonQuery() : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+            cmd.ExecuteNonQuery() : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
             If ChkJobWorkIssue.Checked Then
                 strSql = vbCrLf + " SELECT ISNULL(A.GSTNO,'') GSTNO , (SELECT STATECODE + '-'+ STATENAME FROM " & cnAdminDb & "..STATEMAST WHERE STATEID  = A.STATEID) STATE"
@@ -69,8 +69,8 @@ Public Class frmGSTITC04
                 strSql += vbCrLf + " ,C.S_IGSTTAX ,C.S_CGSTTAX,C.S_SGSTTAX,C.S_IGSTTAX  ,C.CATNAME "
                 strSql += vbCrLf + " ORDER BY I.TRANDATE , I.TRANNO "
             End If
-            cmd = New OleDbCommand(strSql, cn)
-            cmd.ExecuteNonQuery() : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+            cmd.ExecuteNonQuery() : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
             strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & systemId & userId & "GSTITC04"
 
@@ -79,7 +79,7 @@ Public Class frmGSTITC04
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -160,7 +160,7 @@ Public Class frmGSTITC04
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' "
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

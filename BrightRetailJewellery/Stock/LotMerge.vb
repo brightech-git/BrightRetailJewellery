@@ -227,7 +227,7 @@ Public Class LotMerge
             strSql = " SELECT LOTNO FROM " & cnAdminDb & "..ITEMLOT"
             strSql += vbCrLf + " WHERE SNO = '" & SNO & "'"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtLotNo.Text = dt.Rows(0).Item(0)
@@ -251,7 +251,7 @@ Public Class LotMerge
                 strSql += " AND LOTNO = '" & txtLotNo.Text & "'"
                 strSql += " ORDER BY LOTNO "
                 Dim dtlot As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtlot)
                 If Not dtlot.Rows.Count > 0 Then
                     LoadLotDetails(dtlot)
@@ -295,7 +295,7 @@ Public Class LotMerge
                 End If
                 strSql += " AND LOTNO = '" & txtLotNo.Text & "'"
                 strSql += " ORDER BY LOTNO "
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtlot)
                 If Not dtlot.Rows.Count > 0 Then
                     MsgBox("Record Not Found", , "Brighttech Gold")
@@ -476,7 +476,7 @@ GENLOTNO:
             LOTNO = Val(objGPack.GetSqlValue(strSql, , , tran))
             strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & LOTNO + 1 & "' "
             strSql += vbcrlf + " WHERE CTLID = 'LOTNO' AND CTLTEXT = " & LOTNO & ""
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GENLOTNO
             End If
@@ -572,7 +572,7 @@ GENLOTNO:
             strSql += vbcrlf + " ,'" & VERSION & "'" 'APPVER
             strSql += vbcrlf + " ,''" '& .Item("TABLECODE").ToString & "'" 'TABLECODE
             strSql += vbcrlf + " )"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             For cnt As Integer = 0 To dtGridLot.Rows.Count - 1
@@ -626,7 +626,7 @@ GENLOTNO:
                         strSql += vbcrlf + " ,'" & VERSION & "'" 'APPVER
                         strSql += vbcrlf + " ,0" 'EXTRAWEIGHT
                         strSql += vbcrlf + " )"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
 
                         Dim olditemid As Integer = Val(.Item("ITEMID").ToString)
@@ -657,7 +657,7 @@ GENLOTNO:
                         strSql += vbCrLf + " ,CNETWT=ISNULL(CNETWT,0)+" & Val(.Item("NETWT").ToString) & " "
                         strSql += vbCrLf + " ,NEWSNO='" & Sno & "' "
                         strSql += vbCrLf + " WHERE SNO='" & .Item("SNO").ToString & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                 End With
@@ -675,7 +675,7 @@ GENLOTNO:
 
             If TagNoGen = "L" Then ''FROM ITEMMASTER
                 strSql = " UPDATE " & cnAdminDb & "..ITEMMAST SET CURRENTTAGNO = '" & endTagNo & "' WHERE ITEMID = '" & newitemid & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             tran.Commit()
@@ -953,7 +953,7 @@ GENLOTNO:
         strsql += " ,NULL"
         strsql += " ," & OrdStateId & "" 'ORDSTATE_ID
         strsql += " )"
-        cmd = New OleDbCommand(strsql, cn, tran)
+        cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim Dpcs, Spcs, Dwt, Swt As Decimal
@@ -1008,7 +1008,7 @@ GENLOTNO:
                     strSql += vbCrLf + " ) X  "
                     strSql += vbCrLf + " GROUP BY ITEMID,ITEM"
                     strSql += vbCrLf + " HAVING(SUM(ISNULL(PCS, 0)) > 0 And SUM(ISNULL(GRSWT, 0)) > 0)"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dt)
                     If Not dt.Rows.Count > 0 Then
                         MsgBox("Record Not Found", , "Brighttech Gold")

@@ -2,7 +2,7 @@ Imports System.Data.OleDb
 Public Class frmCompanyMast
     Dim dt As New DataTable
     Dim da As New OleDbDataAdapter
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim StrSql As String = Nothing
     Dim updCompId As String = Nothing 'for update
     Dim dtCostCentre As DataTable
@@ -57,7 +57,7 @@ Public Class frmCompanyMast
         StrSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         StrSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcostcentre, dtCostCentre, "COSTNAME", , "ALL")
     End Sub
@@ -287,7 +287,7 @@ Public Class frmCompanyMast
             StrSql += " ,GSTNO"
             StrSql += " FROM " & cnAdminDb & "..COMPANY C ORDER BY DISPLAYORDER"
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If dt.Rows.Count <= 0 Then
                 MsgBox("No Records to View", MsgBoxStyle.Information)
@@ -398,7 +398,7 @@ Public Class frmCompanyMast
         Next
         Try
             StrSql = " select * from " & cnAdminDb & "..company where companyid = '" & tempCompID & "'"
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 Return 0
@@ -410,7 +410,7 @@ Public Class frmCompanyMast
                 If .Item("COSTID").ToString <> "" Then
                     Dim dtusercompanyid As New DataTable
                     StrSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID IN ('" & Replace(.Item("COSTID").ToString, ",", "','") & "')"
-                    da = New OleDbDataAdapter(StrSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                     da.Fill(dtusercompanyid)
                     If dtusercompanyid.Rows.Count > 0 Then
                         For iij As Integer = 0 To dtusercompanyid.Rows.Count - 1
@@ -496,7 +496,7 @@ Public Class frmCompanyMast
             If strdelete <> " THEN" Then
                 StrSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER"
                 Dim dtDb As New DataTable
-                da = New OleDbDataAdapter(StrSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 da.Fill(dtDb)
                 If dtDb.Rows.Count > 0 Then
                     For cnt As Integer = 0 To dtDb.Rows.Count - 1

@@ -18,7 +18,7 @@ Public Class frmItemSalesPerformance
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtCompany As New DataTable()
         da.Fill(dtCompany)
         cmbCompany.Items.Clear()
@@ -32,7 +32,7 @@ Public Class frmItemSalesPerformance
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -42,7 +42,7 @@ Public Class frmItemSalesPerformance
         strSql += " ORDER BY RESULT,CASHNAME"
         Dim dtCashCounter As DataTable
         dtCashCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCashCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCashCounter, dtCashCounter, "CASHNAME", , "ALL")
 
@@ -97,7 +97,7 @@ Public Class frmItemSalesPerformance
                 'Dim sql As String = "SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
                 Dim sql As String = "SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
                 Dim dtCompany As New DataTable()
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da.Fill(dtCompany)
                 If dtCompany.Rows.Count > 0 Then
                     'selItemId = "'"
@@ -113,7 +113,7 @@ Public Class frmItemSalesPerformance
                 'Dim sql As String = "SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(cmbCompany.Text) & ")"
                 Dim sql As String = "SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(cmbCompany.Text) & ")"
                 Dim dtCompany As New DataTable()
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da.Fill(dtCompany)
                 If dtCompany.Rows.Count > 0 Then
                     'selItemId = "'"
@@ -166,7 +166,7 @@ Public Class frmItemSalesPerformance
             dtITEMNAME.Columns("KEYNO").AutoIncrement = True
             dtITEMNAME.Columns("KEYNO").AutoIncrementSeed = 0
             dtITEMNAME.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtITEMNAME)
             If dtITEMNAME.Rows.Count < 1 Then
                 btnView_Search.Enabled = True
@@ -488,7 +488,7 @@ Public Class frmItemSalesPerformance
             strSql += " SELECT ITEMNAME,CONVERT(vARCHAR,ITEMID),2 RESULT FROM " & cnAdminDb & "..ITEMMAST "
             strSql += " ORDER BY RESULT,ITEMNAME"
             DtItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DtItem)
             BrighttechPack.GlobalMethods.FillCombo(chkcmbItem, DtItem, "ITEMNAME", , "ALL")
 

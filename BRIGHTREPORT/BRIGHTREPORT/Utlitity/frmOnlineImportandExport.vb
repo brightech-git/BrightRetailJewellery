@@ -68,7 +68,7 @@ Public Class frmOnlineImportandExport
                 strsql += vbCrLf + " FROM " & api_dbname & "..SCHEMEMAST"
                 strsql += vbCrLf + " WHERE ISNULL(TRANSFERED,'') = ''"
                 strsql += vbCrLf + " " & importSearch(Searchgroupcode, Searchregno) & ""
-                cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran)
+                cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 da = New OleDbDataAdapter(cmd)
                 dt = New DataTable
@@ -82,7 +82,7 @@ Public Class frmOnlineImportandExport
                         count += 1
                         If (count > 0 And ((count Mod 1000) = 0)) Or (dt.Rows.Count - dtTotalCount) = 0 Then
                             cmd = New OleDbCommand(Qry, cn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                             count = 0
                             Qry = ""
@@ -97,7 +97,7 @@ Public Class frmOnlineImportandExport
                 strsql += vbCrLf + " WHERE ISNULL(TRANSFERED,'') = ''"
                 strsql += vbCrLf + " " & importSearch(Searchgroupcode, Searchregno) & ""
                 cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 da = New OleDbDataAdapter(cmd)
                 dt = New DataTable
@@ -115,13 +115,13 @@ Public Class frmOnlineImportandExport
                         dtTotalCount += 1
                         If (count > 0 And (count Mod 1000) = 0) Or (dt.Rows.Count - dtTotalCount) = 0 Then
                             cmd = New OleDbCommand(Qry, cn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
 
                             strsql = " UPDATE " & api_dbname & "..SCHEMEMAST SET TRANSFERED = 'Y'"
                             strsql += " WHERE GROUPCODE IN (" & groupcode.Trim(",") & ")"
                             strsql += " AND REGNO IN (" & regno.Trim(",") & ")"
-                            cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran)
+                            cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                             count = 0
@@ -165,7 +165,7 @@ Public Class frmOnlineImportandExport
                 strsql += vbCrLf + " ,RATE,SRATE,RECEIPTNO,RDATE"
                 ' strsql += vbCrLf + " ,ACCODE,MODEPAY "
                 strsql += vbCrLf + " , CANCEL,SYSTEMID,INSTALLMENT,REMARKS,ENTREFNO,CHEQUERETDATE,BOOKNO"
-                cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran)
+                cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 da = New OleDbDataAdapter(cmd)
                 dt = New DataTable
@@ -179,7 +179,7 @@ Public Class frmOnlineImportandExport
                         dtTotalCount += 1
                         If (count > 0 And (count Mod 1000) = 0) Or (dtTotalCount - dt.Rows.Count) = 0 Then
                             cmd = New OleDbCommand(Qry, cn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                             count = 0
                             Qry = ""
@@ -206,7 +206,7 @@ Public Class frmOnlineImportandExport
                 strsql += vbCrLf + " from " & api_dbname & "..SCHEMETRAN "
                 strsql += vbCrLf + " WHERE ISNULL(TRANSFERED,'') = ''"
                 strsql += vbCrLf + " " & importSearch(Searchgroupcode, Searchregno) & ""
-                cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran)
+                cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 dt = New DataTable
                 da.Fill(dt)
@@ -223,12 +223,12 @@ Public Class frmOnlineImportandExport
                         dtTotalCount += 1
                         If (count > 0 And (count Mod 1000) = 0) Or (dt.Rows.Count - dtTotalCount) = 0 Then
                             cmd = New OleDbCommand(Qry, cn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                             strsql = " UPDATE " & api_dbname & "..SCHEMEMAST SET TRANSFERED = 'Y'"
                             strsql += " WHERE GROUPCODE IN (" & groupcode.Trim(",") & ")"
                             strsql += " AND REGNO IN (" & regno.Trim(",") & ")"
-                            cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran)
+                            cmd = New OleDbCommand(strsql, api_onlinecn, _onlinetran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             count = 0
                             Qry = ""
@@ -271,7 +271,7 @@ Public Class frmOnlineImportandExport
             If chkAll.Checked = True Or chkCompany.Checked = True Then
                 Dim strcompany As String = GetColumnNames_N(SAVINGSADMINDB, "COMPANY", Nothing, cn)
                 strsql = "SELECT " & strcompany & " FROM " & SAVINGSADMINDB & "..COMPANY "
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 dt = New DataTable
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -279,7 +279,7 @@ Public Class frmOnlineImportandExport
                     For Each ro As DataRow In dt.Rows
                         If funcCheckDBSNO_Server2(ro.Item("COMPANYID"), "COMPANY", "COMPANYID", api_onlinecn, _tran, "", "", api_dbname) = False Then
                             cmd = New OleDbCommand(InsertQry(ro, api_dbname), api_onlinecn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         End If
                     Next
@@ -291,7 +291,7 @@ Public Class frmOnlineImportandExport
                 Dim strInsAmount As String = GetColumnNames_N(SAVINGSADMINDB, "SCHEME", Nothing, cn)
                 strsql = "SELECT " & strInsAmount & " FROM "
                 strsql += vbCrLf + " " & SAVINGSADMINDB & "..SCHEME "
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 dt = New DataTable
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -299,7 +299,7 @@ Public Class frmOnlineImportandExport
                     For Each ro As DataRow In dt.Rows
                         If funcCheckDBSNO_Server2(ro.Item("SCHEMEID"), "SCHEME", "SCHEMEID", api_onlinecn, _tran, "", "", api_dbname) = False Then
                             cmd = New OleDbCommand(InsertQry(ro, api_dbname), api_onlinecn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         End If
                     Next
@@ -310,7 +310,7 @@ Public Class frmOnlineImportandExport
             If chkAll.Checked = True Or chkInsamount.Checked = True Then
                 Dim strInsAmount As String = GetColumnNames_N(SAVINGSADMINDB, "INSAMOUNT", Nothing, cn)
                 strsql = "SELECT " & strInsAmount & " FROM " & SAVINGSADMINDB & "..INSAMOUNT "
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 dt = New DataTable
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -318,7 +318,7 @@ Public Class frmOnlineImportandExport
                     For Each ro As DataRow In dt.Rows
                         If funcCheckDBSNO_Server2(ro.Item("GROUPCODE").ToString, "INSAMOUNT", "GROUPCODE", api_onlinecn, _tran, "BONUS", ro.Item("BONUS").ToString, api_dbname) = False Then
                             cmd = New OleDbCommand(InsertQry(ro, api_dbname), api_onlinecn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         End If
                     Next
@@ -332,18 +332,18 @@ Public Class frmOnlineImportandExport
                 MaxDateRate = GetSqlValue(cn, strsql).ToString
                 strsql = vbCrLf + " SELECT METALID,RDATE,RATEGROUP,PURITY,SRATE,PRATE,USERID,UPDATED,UPTIME "
                 strsql += vbCrLf + " FROM " & cnAdminDb & "..RATEMAST where RDATE in (select MAX(RDATE) from " & cnAdminDb & "..RATEMAST) "
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 dt = New DataTable
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     dt.TableName = "RATEMAST"
                     strsql = "delete " & api_dbname & "..ratemast where rdate = '" & MaxDateRate & "'"
                     cmd = New OleDbCommand(strsql, api_onlinecn, _tran)
-                    cmd.CommandTimeout = 1000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     For Each ro As DataRow In dt.Rows
                         cmd = New OleDbCommand(InsertQry(ro, api_dbname), api_onlinecn, _tran)
-                        cmd.CommandTimeout = 1000
+                        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     Next
                 End If
@@ -375,7 +375,7 @@ Public Class frmOnlineImportandExport
                 strsql += vbCrLf + " ," & SAVINGSADMINDB & "..PERSONALINFO  AS P"
                 strsql += vbCrLf + " WHERE S.SNO = P.PERSONALID"
                 ' strsql += vbCrLf + " and GROUPCODE = 'GSP 1' AND REGNO = '311'"
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 dt = New DataTable
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -394,7 +394,7 @@ Public Class frmOnlineImportandExport
                         dtTotalCount += 1
                         If (count > 0 And (count Mod 1000) = 0) Or (dt.Rows.Count - dtTotalCount) = 0 Then
                             cmd = New OleDbCommand(Qry, api_onlinecn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                             count = 0
                             Qry = ""
@@ -407,14 +407,14 @@ Public Class frmOnlineImportandExport
           
             If chkAll.Checked = True Or chkSchemeTran.Checked = True Then
                 strsql = "IF OBJECT_ID('TEMPTABLEDB..TEMPSCHEMETRAN','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSCHEMETRAN"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strsql = "CREATE TABLE TEMPTABLEDB..TEMPSCHEMETRAN(GROUPCODE VARCHAR(12), REGNO INT)"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Dim dt1 As DataTable
                 strsql = "SELECT DISTINCT GROUPCODE,REGNO FROM " & api_dbname & "..SCHEMEMAST WHERE ISNULL(ACTIVE,'') = 'N' "
-                cmd = New OleDbCommand(strsql, api_onlinecn, _tran)
+                cmd = New OleDbCommand(strsql, api_onlinecn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 dt1 = New DataTable
                 da = New OleDbDataAdapter(cmd)
@@ -428,7 +428,7 @@ Public Class frmOnlineImportandExport
                         strsql += vbCrLf + " ," & dt1.Rows(i).Item("REGNO").ToString & ""
                         strsql += vbCrLf + " )"
                         If ((i Mod 1000) = 0 And i > 0) Or (i = dt1.Rows.Count - 1) Then
-                            cmd = New OleDbCommand(strsql, cn)
+                            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             strsql = ""
                         End If
@@ -456,7 +456,7 @@ Public Class frmOnlineImportandExport
                 strsql += vbCrLf + " AND TS.GROUPCODE = T.GROUPCODE"
                 strsql += vbCrLf + " AND TS.REGNO = T.REGNO"
                 'strsql += vbCrLf + " AND T.GROUPCODE = 'GSP 1' AND T.REGNO = 311"
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 dt = New DataTable
                 da.Fill(dt)
 
@@ -481,7 +481,7 @@ Public Class frmOnlineImportandExport
                         dtTotalCount += 1
                         If (count > 0 And (count Mod 1000) = 0) Or (dt.Rows.Count - dtTotalCount) = 0 Then
                             cmd = New OleDbCommand(Qry, api_onlinecn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
 
                             Qry = ""
@@ -490,7 +490,7 @@ Public Class frmOnlineImportandExport
                             Qry += vbCrLf + " GROUPCODE IN (" & Groupcode.Trim(",") & " )"
                             Qry += vbCrLf + " AND REGNO IN (" & Regno.Trim(",") & ") "
                             cmd = New OleDbCommand(Qry, api_onlinecn, _tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
 
                             count = 0
@@ -562,7 +562,7 @@ Public Class frmOnlineImportandExport
         strsql = "SELECT COLUMN_NAME AS NAME FROM " & dbName & ".INFORMATION_SCHEMA.COLUMNS"
         strsql += " WHERE TABLE_NAME = '" & tblName & "' "
         Dim dtTEmp As New DataTable
-        cmd = New OleDbCommand(strsql, connectionstring) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, connectionstring) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If Not ttran Is Nothing Then cmd.Transaction = ttran
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtTEmp)
@@ -588,7 +588,7 @@ Public Class frmOnlineImportandExport
             dbsql += " AND " & columnname2 & " = '" & rowname2 & "'"
         End If
         Dim dt As New DataTable
-        cmd = New OleDbCommand(dbsql, con, _tran)
+        cmd = New OleDbCommand(dbsql, con, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

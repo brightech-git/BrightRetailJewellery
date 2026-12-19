@@ -2,7 +2,7 @@ Imports System.Data.OleDb
 Public Class frmCentRateUpdate
     Dim strSql As String
     Dim da As New OleDbDataAdapter
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim TAGONLY As Boolean = True
     Dim WEBTAGONLY As Boolean = False
     Private Sub chkItemAll_CheckedChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles chkItemSelectAll.CheckedChanged
@@ -165,11 +165,11 @@ Public Class frmCentRateUpdate
             strSql += vbCrLf + " )X"
         End If
         'funcOpenGrid(strSql, gridView)
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPTAGSTONE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtgrid As New DataTable
         da.Fill(dtgrid)
         If dtgrid.Rows.Count > 0 Then
@@ -221,30 +221,30 @@ Public Class frmCentRateUpdate
     Private Sub btnUpdate_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnUpdate.Click
         If TAGONLY Then
             strSql = " DELETE FROM TEMPTABLEDB..TEMPTAGSTONE WHERE ISNULL(CENTRATE,0) = 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMPTABLEDB..TEMPTAGSTONE SET STNVALUE = CASE WHEN CALCMODE = 'P' THEN CENTRATE*STNPCS ELSE CENTRATE*STNWT END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET STNRATE = C.CENTRATE,STNAMT = C.STNVALUE"
             strSql += vbCrLf + "  FROM " & cnAdminDb & "..ITEMTAGSTONE AS T INNER JOIN TEMPTABLEDB..TEMPTAGSTONE C ON T.SNO = C.SNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If WEBTAGONLY Then
             strSql = " DELETE FROM TEMPTABLEDB..TEMPTAGSTONE WHERE ISNULL(CENTRATE,0) = 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMPTABLEDB..TEMPTAGSTONE SET STNVALUE = CASE WHEN CALCMODE = 'P' THEN CENTRATE*STNPCS ELSE CENTRATE*STNWT END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE " & cnAdminDb & "..WITEMTAGSTONE SET STNRATE = C.CENTRATE,STNAMT = C.STNVALUE"
             strSql += vbCrLf + "  FROM " & cnAdminDb & "..WITEMTAGSTONE AS T INNER JOIN TEMPTABLEDB..TEMPTAGSTONE C ON T.SNO = C.SNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         MsgBox("Updated Successfully", MsgBoxStyle.Information)

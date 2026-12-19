@@ -623,7 +623,7 @@ Public Class TagSplit
             strSql = "SELECT RECDATE,LOTSNO,(SELECT TOP 1 ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID=T.ITEMID)ITEMNAME "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG AS T WHERE TAGNO='" & txt_TagNo.Text.ToString & "'"
             dtTempTagDet = New DataTable
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTempTagDet)
 
@@ -648,7 +648,7 @@ TagReCheck:
                 strSql += vbCrLf + " AND T.COSTID = '" & cnCostId & "'"
             End If
             If Not cnCentStock Then strSql += vbCrLf + " AND T.COMPANYID = '" & GetStockCompId() & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagDet)
 
             dtTagStnDet.Rows.Clear()
@@ -667,7 +667,7 @@ TagReCheck:
                 strSql += vbCrLf + " AND T.COSTID = '" & cnCostId & "'"
             End If
             If Not cnCentStock Then strSql += vbCrLf + " AND T.COMPANYID = '" & GetStockCompId() & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagStnDet)
 
             If dtTagDet.Rows.Count > 0 Then
@@ -1548,7 +1548,7 @@ AFTERINSERT:
         strSql = "SELECT RECDATE,LOTSNO,(SELECT TOP 1 ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID=T.ITEMID)ITEMNAME "
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG AS T WHERE TAGNO='" & txt_TagNo.Text.ToString & "'"
         dtTempTagDet = New DataTable
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtTempTagDet)
 
@@ -1793,7 +1793,7 @@ AFTERINSERT:
         strSql = " SELECT * FROM " & cnAdminDb & "..ITEMTAG AS T"
         strSql += " WHERE SNO='" & dtTagDet.Rows(0).Item("SNO").ToString & "' AND ISNULL(ISSDATE,'')=''"
         If Not cnCentStock Then strSql += " AND T.COMPANYID = '" & GetStockCompId() & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsave)
         If dtsave.Rows.Count = 0 Then MsgBox("Tag Info Not Found", MsgBoxStyle.Information) : Exit Function
         CompanyId = dtsave.Rows(0).Item("COMPANYID").ToString
@@ -1801,7 +1801,7 @@ AFTERINSERT:
         strSql += " WHERE TAGSNO='" & dtTagDet.Rows(0).Item("SNO").ToString & "'"
         If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
         Dim dtStone As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStone)
         If Val(gridMultTagTotal.Rows(0).Cells("GRSWT").Value.ToString) <> Val(dtsave.Rows(0).Item("GRSWT").ToString) Then
             MsgBox("GrsWt Not Matched.", MsgBoxStyle.Information) : Exit Function
@@ -2078,7 +2078,7 @@ AFTERINSERT:
                         strSql = " SELECT * FROM " & cnAdminDb & "..PURITEMTAG AS T"
                         strSql += " WHERE TAGSNO='" & dtTagDet.Rows(0).Item("SNO").ToString & "'"
                         If Not cnCentStock Then strSql += " AND T.COMPANYID = '" & GetStockCompId() & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtPurItemtag)
                         If dtPurItemtag.Rows.Count > 0 Then
@@ -2218,7 +2218,7 @@ AFTERINSERT:
                         ElseIf gridViewTagStone.Rows.Count > 0 Then
                             strSql += vbCrLf + " AND STNSNO='" & gridViewTagStone.Rows(0).Cells("SNO").Value.ToString & "'"
                         End If
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtPurItemtagstone)
 
@@ -2340,7 +2340,7 @@ AFTERINSERT:
                 End If
                 If TagSplitNoGen_Format2 = False Then
                     strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT  = '" & Replace(_lastTagNo, tagprefix, "") & "' WHERE CTLID = 'LASTTAGNO'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If

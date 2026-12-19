@@ -46,7 +46,7 @@ Public Class frmGSTTax
         StrSql = " SELECT GSTCATNAME,GSTPER FROM " & cnAdminDb & "..GSTCATEGORY WHERE RD='" & gstType & "'"
         StrSql += " ORDER BY GSTCATID"
         Dim dtMetal As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtMetal)
         Cmb.DataSource = dtMetal
         Cmb.DisplayMember = "GSTCATNAME"

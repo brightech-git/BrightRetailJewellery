@@ -25,7 +25,7 @@ Public Class FRM_ACC_OUTSTANDING
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY where ISNULL(ACTIVE,'')<>'N')"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -33,7 +33,7 @@ Public Class FRM_ACC_OUTSTANDING
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
         ''ACGROUP
@@ -42,7 +42,7 @@ Public Class FRM_ACC_OUTSTANDING
         strSql += " SELECT ACGRPNAME,CONVERT(vARCHAR,ACGRPCODE),2 RESULT FROM " & cnAdminDb & "..ACGROUP"
         strSql += " ORDER BY RESULT,ACGRPNAME"
         dtAcGroup = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcGroup)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcGroup, dtAcGroup, "ACGRPNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -58,7 +58,7 @@ Public Class FRM_ACC_OUTSTANDING
         End If
         strSql += " ORDER BY RESULT,ACNAME"
         dtAcName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcName)
         BrighttechPack.GlobalMethods.FillCombo(cmbAcName, dtAcName, "ACNAME", True)
     End Sub
@@ -68,7 +68,7 @@ Public Class FRM_ACC_OUTSTANDING
         Prop_Sets()
         If Not CheckBckDays(userId, Me.Name, dtpDate.Value) Then dtpDate.Focus() : Exit Sub
         strSql = vbCrLf + " IF OBJECT_ID('TEMP" & systemId & "ACC_OUTSTANDING','U') IS NOT NULL DROP TABLE TEMP" & systemId & "ACC_OUTSTANDING"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT "
@@ -102,7 +102,7 @@ Public Class FRM_ACC_OUTSTANDING
         strSql += vbCrLf + " 	AND ISNULL(CANCEL,'') != 'Y'"
         strSql += vbCrLf + " 	GROUP BY ACCODE"
         strSql += vbCrLf + " )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -114,7 +114,7 @@ Public Class FRM_ACC_OUTSTANDING
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT '' ACCODE,'GRAND TOTAL' PARTICULAR,SUM(DEBIT) DEBIT,SUM(CREDIT) CREDIT,SUM(BALANCE) BALANCE,NULL TRANDATE,NULL TRANNO,2 RESULT,'G' COLHEAD FROM TEMP" & systemId & "ACC_OUTSTANDING"
         strSql += vbCrLf + " ORDER BY RESULT,ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then

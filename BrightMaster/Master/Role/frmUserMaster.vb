@@ -19,7 +19,7 @@ Public Class frmUserMaster
         strSql += " LEFT JOIN " & cnAdminDb & "..LOGINDETAIL AS L ON L.USERID=U.USERID"
         If Not (costid Is Nothing) Then strSql += " WHERE COSTID ='" & costid & "'"
         Dim _dt As New DataTable
-        _da = New OleDbDataAdapter(strSql, cn)
+        _da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         _da.Fill(_dt)
         gridView.DataSource = _dt
         gridView.Columns("PWD").Visible = False
@@ -126,7 +126,7 @@ Public Class frmUserMaster
         If chkCostId = "ALL" Then
             strSql = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE ISNULL(ACTIVE,'Y')<>'N'"
             Dim dtCost As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCost)
             If dtCost.Rows.Count > 0 Then
                 chkCostId = ""
@@ -142,7 +142,7 @@ Public Class frmUserMaster
         Try
             tran = cn.BeginTransaction
             strSql = DelQry + InsertQry(cnCostId, False, chkCostId)
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If chkCentralizedLogin.Checked Then
                 For Each Ro As DataRow In dtCostCentre.Rows
@@ -165,13 +165,13 @@ Public Class frmUserMaster
                     If ImageTemp.Length > 0 Then
                         strSql = "UPDATE " & cnAdminDb & "..USERMASTER SET USERIMAGE = ? "
                         strSql += " WHERE  USERID = " & txtUserId.Text & ""
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.Parameters.AddWithValue("@USERIMAGE", ImageTemp)
                         cmd.ExecuteNonQuery()
                         If chitMaindb <> "" Then
                             strSql = "UPDATE " & chitMaindb & "..USERMASTER SET USERIMAGE = ? "
                             strSql += " WHERE  USERID = " & txtUserId.Text & ""
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.Parameters.AddWithValue("@USERIMAGE", ImageTemp)
                             cmd.ExecuteNonQuery()
                         End If
@@ -182,13 +182,13 @@ Public Class frmUserMaster
                 If UserImgbyte.Length > 0 Then
                     strSql = "UPDATE " & cnAdminDb & "..USERMASTER SET USERIMAGE = ? "
                     strSql += " WHERE  USERID = " & txtUserId.Text & ""
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.Parameters.AddWithValue("@USERIMAGE", UserImgbyte)
                     cmd.ExecuteNonQuery()
                     If chitMaindb <> "" Then
                         strSql = "UPDATE " & chitMaindb & "..USERMASTER SET USERIMAGE = ? "
                         strSql += " WHERE  USERID = " & txtUserId.Text & ""
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.Parameters.AddWithValue("@USERIMAGE", UserImgbyte)
                         cmd.ExecuteNonQuery()
                     End If
@@ -270,7 +270,7 @@ Public Class frmUserMaster
             strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -289,7 +289,7 @@ Public Class frmUserMaster
         End If
         strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID <> '" & cnCostId & "'"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         If _ChangePwd Then
             PnlChangePwd.Visible = True
@@ -361,7 +361,7 @@ Public Class frmUserMaster
                 'View Image Newly add
                 strSql = "SELECT USERIMAGE FROM " & cnAdminDb & "..USERMASTER WHERE USERID= " & txtUserId.Text & ""
                 'strSql = "SELECT PHOTO_PATH AS USERIMAGE FROM " & cnAdminDb & "..NEWMEMBERPERSONALINFO WHERE TRANID='188350'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dt_image = New DataTable
                 da.Fill(dt_image)
 
@@ -391,7 +391,7 @@ Public Class frmUserMaster
                 If .Cells("USERCOSTID").Value.ToString <> "" Then
                     Dim dtusercostid As New DataTable
                     strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID IN ('" & Replace(.Cells("USERCOSTID").Value.ToString, ",", "','") & "')"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtusercostid)
                     If dtusercostid.Rows.Count > 0 Then
                         For iij As Integer = 0 To dtusercostid.Rows.Count - 1
@@ -409,7 +409,7 @@ Public Class frmUserMaster
         ElseIf UCase(e.KeyChar) = "C" Then
             If gridView.CurrentRow.Cells("ISLOGGED").Value.ToString <> "" Then
                 Dim Strsql As String = "delete from " & cnAdminDb & "..LOGINDETAIL WHERE USERID = " & Val(gridView.CurrentRow.Cells("USERID").Value.ToString) & ""
-                cmd = New OleDbCommand(Strsql, cn)
+                cmd = New OleDbCommand(Strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 CallGrid()
                 gridView.Focus()

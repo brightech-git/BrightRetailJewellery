@@ -90,7 +90,7 @@ Public Class frmBillDueAuthorize
         strSql = "SELECT PASSWORD,DUEPER,DUEAMT FROM " & cnAdminDb & "..DISCAUTHORIZE WHERE EMPID = " & Val(txtEmpId_NUM.Text) & ""
         strSql += " AND PASSWORD = '" & objGPack.Encrypt(txtPassword.Text) & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             If CheckAuthrorize(Val(dt.Rows(0).Item("DUEPER").ToString), Val(dt.Rows(0).Item("DUEAMT").ToString)) = False Then

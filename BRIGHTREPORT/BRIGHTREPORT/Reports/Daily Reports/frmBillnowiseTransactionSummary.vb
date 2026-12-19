@@ -25,7 +25,7 @@ Public Class frmBillnowiseTransactionSummary
         strSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -78,7 +78,7 @@ Public Class frmBillnowiseTransactionSummary
         Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
         strSql += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
         strSql += vbCrLf + " ,@VATSEP = '" & IIf(chkVatSep.Checked, "Y", "N") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         'cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable

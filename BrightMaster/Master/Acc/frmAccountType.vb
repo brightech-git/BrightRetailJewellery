@@ -138,7 +138,7 @@ Public Class frmAccountType
 
         strSql = "SELECT TYPEID,TYPENAME,ACTYPE,DISORDER FROM " & cnAdminDb & "..ACCTYPE "
         strSql += " ORDER BY DISORDER"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         gridView.DataSource = dt
@@ -173,7 +173,7 @@ Public Class frmAccountType
         End If
 
         strSql += " '" & txtDisOrder_NUM.Text & "')" 'DisOrder
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MsgBox("Saved", MsgBoxStyle.Information)
     End Sub
@@ -193,7 +193,7 @@ Public Class frmAccountType
         End If
         strSql += "  ,DISORDER = '" & txtDisOrder_NUM.Text & "' " ' Disorder
         strSql += " WHERE TYPEID = '" & txtTypeId.Text & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MsgBox("Updated", MsgBoxStyle.Information)
     End Sub
@@ -225,7 +225,7 @@ Public Class frmAccountType
         strSql = "SELECT TYPEID,TYPENAME,ACTYPE,DISORDER FROM " & cnAdminDb & "..ACCTYPE "
         strSql += " WHERE TYPEID = '" & TypeId & "'"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

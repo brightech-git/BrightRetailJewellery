@@ -1,7 +1,7 @@
 Imports System.Data.OleDb
 
 Public Class SingleAccountsEntryFilter
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim Strsql As String
     Public ReturnName As String = ""
@@ -28,7 +28,7 @@ Public Class SingleAccountsEntryFilter
         If Val(txtAmount_AMT.Text) <> 0 And Val(txtAmountTo_AMT.Text) <> 0 Then Strsql += vbCrLf + " AND O.AMOUNT BETWEEN " & Val(txtAmount_AMT.Text) & " AND " & txtAmountTo_AMT.Text & ""
         Strsql += vbCrLf + " ORDER BY ACNAME"
         Dim DtView As New DataTable
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(DtView)
         If DtView.Rows.Count > 0 Then
             DGV.DataSource = DtView

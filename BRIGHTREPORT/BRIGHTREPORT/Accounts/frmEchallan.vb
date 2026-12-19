@@ -36,7 +36,7 @@ Public Class frmEchallan
         strSql += vbCrLf + ")AS X GROUP BY ENTRYDATE,"
         strSql += vbCrLf + "CHQNO,BANK,BRANCH,HIERARCHYCODE,CODE1,SNO"
         strSql += vbCrLf + "ORDER BY HIERARCHYCODE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "IF (SELECT COUNT(*) FROM MASTER..TEMPECHALLEN)>0"
         strSql += vbCrLf + "BEGIN"
@@ -47,11 +47,11 @@ Public Class frmEchallan
         strSql += vbCrLf + "	SELECT DISTINCT 'TOTAL','ZZ',SUM(AMOUNT),3,'G'"
         strSql += vbCrLf + "	FROM MASTER..TEMPECHALLEN WHERE RESULT=2 "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "SELECT * FROM MASTER..TEMPECHALLEN ORDER BY CODE1,RESULT"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             Me.Cursor = Cursors.Default
@@ -156,7 +156,7 @@ Public Class frmEchallan
         Dim SqlAd As New OleDbDataAdapter
         strSql = " SELECT ACNAME AS BANKNAME FROM  " & cnAdminDb & "..ACHEAD WHERE ACTYPE='B' "
         dtbankname = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtbankname)
         BrighttechPack.GlobalMethods.FillCombo(cmbBankname, dtbankname, "BANKNAME", True)
         Txtslipno.Text = Val(GetBillControlValue("CHALLANNO", tran)) + 1
@@ -164,7 +164,7 @@ Public Class frmEchallan
         strSql = "SELECT COUNT(*)CNT FROM " & cnStockDb & "..SYSOBJECTS WHERE XTYPE='U' AND NAME='CHQDEPOSITDATE'"
         If objGPack.GetSqlValue(strSql, "CNT", 0) = 0 Then
             strSql = "CREATE TABLE " & cnStockDb & "..CHQDEPOSITDATE(SLIPNO INT,DEPOSITDATE SMALLDATETIME,USERID INT,UPDATED SMALLDATETIME)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -191,7 +191,7 @@ Public Class frmEchallan
         strSql += vbCrLf + ")AS X GROUP BY ENTRYDATE,"
         strSql += vbCrLf + "CHQNO,BANK,BRANCH,HIERARCHYCODE,CODE1"
         strSql += vbCrLf + "ORDER BY HIERARCHYCODE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count = 0 Then
@@ -235,7 +235,7 @@ Public Class frmEchallan
         Dim objrepUser1 As New CrystalDecisions.Shared.ParameterDiscreteValue
         strSql = "SELECT BANKNAME,BANKACNO,ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE="
         strSql += vbCrLf + " (SELECT TOP 1 ACCODE FROM " & cnStockDb & "..ACCTRAN WHERE ISNULL(CANCEL,'')='' AND CHALLANNO=" & Val(txtViewSlipNo_NUM.Text) & " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -296,7 +296,7 @@ GenBillNo:
             strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TranNo + 1 & "'"
             strSql += " WHERE CTLID = 'CHALLANNO' AND COMPANYID = '" & strCompanyId & "'"
             strSql += " AND CONVERT(INT,CTLTEXT) = '" & TranNo & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Not cmd.ExecuteNonQuery() > 0 Then
                 GoTo GenBillNo
             End If
@@ -313,7 +313,7 @@ GenBillNo1:
                     End If
                     Dim Sno As String = .Rows(I).Cells("SNO").Value.ToString
                     strSql = "UPDATE " & cnStockDb & "..ACCTRAN SET CHALLANNO=" & TranNo & " WHERE SNO='" & Sno & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     flag = True
                 End With
@@ -327,7 +327,7 @@ GenBillNo1:
                 strSql += vbCrLf + "," & userId
                 strSql += vbCrLf + ",'" & Format(Now, "yyyy-MM-dd HH:mm:sss") & "'"
                 strSql += vbCrLf + " )"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             tran.Commit()
@@ -386,7 +386,7 @@ GenBillNo1:
         btnView.Enabled = True
         strSql = " SELECT ACNAME AS BANKNAME FROM  " & cnAdminDb & "..ACHEAD WHERE ACTYPE='B' "
         dtbankname = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtbankname)
         BrighttechPack.GlobalMethods.FillCombo(cmbBankname, dtbankname, "BANKNAME", True)
         Txtslipno.Text = Val(GetBillControlValue("CHALLANNO", tran)) + 1

@@ -65,7 +65,7 @@ Public Class Maintenance
                 If cmbCostId.Text <> "ALL" Then
                     StrSql += " AND TOID='" & cmbCostId.Text & "'"
                 End If
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 'Cmd.CommandTimeout = 500
                 Cmd.ExecuteNonQuery()
                 result = True
@@ -86,7 +86,7 @@ RECEIVE:
                 If cmbCostId.Text <> "ALL" Then
                     StrSql += " AND FROMID='" & cmbCostId.Text & "'"
                 End If
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 'Cmd.CommandTimeout = 500
                 Cmd.ExecuteNonQuery()
                 result = True

@@ -49,7 +49,7 @@ Public Class CashBookfrm
         If chkCostName <> "" Then
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & ")"
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             For cnt As Integer = 0 To dtTemp.Rows.Count - 1
                 costId += "" & dtTemp.Rows(cnt).Item("COSTID").ToString & ""
@@ -66,7 +66,7 @@ Public Class CashBookfrm
         strSql += " , @COMPANYID = '" & strCompanyId & "'"
         strSql += " , @COSTID = '" & costId & "'"
         strSql += " , @DETAILED = '" & IIf(chkDetailed.Checked, "Y", "N") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -80,7 +80,7 @@ Public Class CashBookfrm
             strSql = " SELECT * FROM MASTER..TEMPDAYBOOK ORDER BY TRANDATE,RESULT,TRANNO,PARTICULAR"
         End If
         Prop_Sets()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

@@ -52,7 +52,7 @@ Public Class DB_Detach
         strSql = " SELECT NAME FROM SYSDATABASES"
         strSql += " WHERE DBID NOT IN (1,2,3,4)"
         strSql += " ORDER BY NAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         cmbDbName.Items.Clear()
         For Each ro As DataRow In dtDb.Rows
@@ -75,7 +75,7 @@ Public Class DB_Detach
     Private Function GetSQl(ByVal str As String) As String
         Dim dtVal As New DataTable
         Dim retValue As String = Nothing
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dtVal)
         If dtVal.Rows.Count > 0 Then
             retValue = dtVal.Rows(0).Item(0).ToString
@@ -99,7 +99,7 @@ Public Class DB_Detach
         Try
             strSql = " SELECT FILENAME FROM " & cmbDbName.Text & "..SYSFILES"
             Dim dtFiles As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtFiles)
             If Not dtFiles.Rows.Count > 0 Then
                 MsgBox("SysFiles Not Found", MsgBoxStyle.Information)
@@ -108,7 +108,7 @@ Public Class DB_Detach
 
             btnDetach.Enabled = False
             strSql = "SP_DETACH_DB " + cmbDbName.Text
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             For Each ro As DataRow In dtFiles.Rows

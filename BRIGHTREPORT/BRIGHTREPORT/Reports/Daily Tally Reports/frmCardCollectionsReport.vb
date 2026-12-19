@@ -44,7 +44,7 @@ Public Class frmCardCollectionsReport
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = "SELECT DISTINCT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 chkLstCostCentre.Enabled = True
@@ -75,7 +75,7 @@ Public Class frmCardCollectionsReport
         strSql += " UNION"
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT  WHERE TRANDATE BETWEEN '" & Format(dtpFrom.Value, "yyyy-MM-dd") & "' AND '" & Format(dtpTo.Value, "yyyy-MM-dd") & "'"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkLstNodeId.Items.Clear()
@@ -155,7 +155,7 @@ Public Class frmCardCollectionsReport
         If chkCheque.Checked Then Type += "CH,"
         If Type <> "" Then Type = Mid(Type, 1, Type.Length - 1)
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPCARDCOLLECT','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPCARDCOLLECT"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " EXEC " & cnStockDb & "..SP_RPT_CARDCOLLECTION"
         strSql += vbCrLf + " @FRMDATE = '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "'"
@@ -166,8 +166,8 @@ Public Class frmCardCollectionsReport
         strSql += vbCrLf + " ,@COSTNAME = '" & CostFtr & "'"
         strSql += vbCrLf + " ,@COMPANYID = '" & SelectedCompany & "'"
         strSql += vbCrLf + " ,@WITHCHIT ='" & IIf(chkWithChit.Checked, "Y", "N") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ''strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "CARDCOLLECTION  ORDER BY PAYMODE,CARDNAME,RESULT,PARTICULAR,TRANDATE,TRANNO"
@@ -183,7 +183,7 @@ Public Class frmCardCollectionsReport
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -425,7 +425,7 @@ Public Class frmCardCollectionsReport
             dtCardCollection.Clear()
             lblTitle.Text = "TITLE"
             strSql = "select ''BATCHNO,''TRANNO,''TRANDATE,''CHQCARDREF,' 'AMOUNT,'' SYSTEMID,''CHQCARDNO,1 RESULT,''DUMMYDATE,''DUMMYNO where 1<>1"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCardCollection)
             gridView.DataSource = dtCardCollection
             funcGridStyle()
@@ -498,7 +498,7 @@ Public Class frmCardCollectionsReport
     End Function
 
     Function funcExecute() As Integer
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 

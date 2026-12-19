@@ -37,7 +37,7 @@ Public Class InterestAnalysys
         strSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         Dim dtcompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcompany)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCompany, dtcompany, "COMPANYNAME", , "ALL")
 
@@ -47,7 +47,7 @@ Public Class InterestAnalysys
             strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             Dim dtCostCentre As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , cnCostName)
             If strUserCentrailsed <> "Y" Then chkCmbCostCentre.Enabled = False
@@ -124,7 +124,7 @@ Public Class InterestAnalysys
         strSql += vbCrLf + " ,@WITHTDS = '" & IIf(chkTDS.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " ,@INCLDATE = '" & IIf(chkInclDate.Checked, "Y", "N") & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim ds As New DataSet
         Dim dtGrid As New DataTable
@@ -319,7 +319,7 @@ GenBillNo:
                     strSql += " WHERE CTLID = '" & ctrlId & "' AND COMPANYID = '" & strCompanyId & "'"
                     strSql += " AND CONVERT(INT,CTLTEXT) = '" & TranNo & "'"
                     If strBCostid <> Nothing And Isfirst Then strSql += " AND isnull(COSTID,'') = '" & strBCostid & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If Not cmd.ExecuteNonQuery() > 0 Then
                         Isfirst = False
                         GoTo GenBillNo

@@ -84,7 +84,7 @@ Public Class frmEstPurWeight
             If txtEstNo_NUM.Text <> "" Then
                 strSql += " AND ISNULL(TRANNO,'') = '" & Val(txtEstNo_NUM.Text) & "'"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If Not dtGridView.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -183,7 +183,7 @@ Public Class frmEstPurWeight
         strSql = " SELECT * FROM " & cnStockDb & "..ESTWEIGHT WHERE "
         strSql += " TRANDATE='" & billdate.ToString("yyyy-MM-dd") & "'"
         strSql += " AND TRANNO='" & billno & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtestwt)
 
         If dtestwt.Rows.Count > 0 Then

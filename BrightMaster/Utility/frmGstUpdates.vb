@@ -41,7 +41,7 @@ Public Class frmGstUpdates
         StrSql = "SELECT ITEMID,ITEMNAME AS ITEM,HSN "
         StrSql += " FROM " & cnAdminDb & "..ITEMMAST "
         StrSql += " ORDER BY ITEMID"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -67,7 +67,7 @@ Public Class frmGstUpdates
             StrSql += " AND ITEMID=(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & ItemName & "' )"
         End If
         StrSql += " ORDER BY ITEMID,SUBITEMID"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -97,7 +97,7 @@ Public Class frmGstUpdates
             StrSql += " AND ACNAME LIKE '%" & Name & "%'"
         End If
         StrSql += " ORDER BY ACNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

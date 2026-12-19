@@ -17,7 +17,7 @@ Public Class WTrialSummary
                 StrSql += " @SUMMARY='N'"
             End If
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If dt.Rows.Count < 1 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)

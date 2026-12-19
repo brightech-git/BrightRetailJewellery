@@ -42,7 +42,7 @@ Public Class frmVaultReport
         Dim HoCostId As String = objGPack.GetSqlValue(strSql, "COSTID")
         Dim TEMPTABLE As String = "TEMPTABLEDB..TEMP" & systemId & "RECLOTTAG"
         strSql = "IF OBJECT_ID('" & TEMPTABLE & "') IS NOT NULL DROP TABLE " & TEMPTABLE
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         strSql = "EXEC " & cnAdminDb & "..SP_RPT_MATERIALRECEIPTVSSTOCK"
         strSql += vbCrLf + "   @DBNAME='" & cnStockDb & "'"
         strSql += vbCrLf + "  ,@TEMPTABLE='" & TEMPTABLE & "'"
@@ -54,7 +54,7 @@ Public Class frmVaultReport
         strSql += vbCrLf + "  ,@STARTDATE='" & Format(cnTranFromDate, "yyyy-MM-dd") & "'"
         strSql += vbCrLf + "  ,@TRANNO=''"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " EXEC " & cnAdminDb & "..RPT_ITEMWISESTOCK"
         strSql += vbCrLf + " @DBNAME = '" & cnStockDb & "'"
@@ -96,7 +96,7 @@ Public Class frmVaultReport
         strSql += vbCrLf + " ,@ORDERBYIDNAME ='N'"
         strSql += vbCrLf + " ,@SPECIFICFORMAT ='0'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "RECEIPT','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "RECEIPT"
@@ -105,7 +105,7 @@ Public Class frmVaultReport
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "ISSUE','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ISSUE"
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT"
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "PENDTRANS','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "PENDTRANS"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "SELECT COSTID,TRANTYPE,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,TRFNO "
         strSql += vbCrLf + ",(SELECT SUM(CASE WHEN STONEUNIT='G' THEN  5*STNWT ELSE STNWT END) FROM " & cnStockDb & "..RECEIPTSTONE AS S WHERE S.ISSSNO=R.SNO AND STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE='D'))DIAWT "
@@ -118,7 +118,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + "AND METALID IN('" & Replace(MetalId, ",", "','") & "')"
         End If
         strSql += vbCrLf + "GROUP BY TRANTYPE,COSTID,TRFNO,R.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "SELECT COSTID,TRANTYPE,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,TRFNO "
@@ -131,7 +131,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + "AND METALID IN('" & Replace(MetalId, ",", "','") & "')"
         End If
         strSql += vbCrLf + "GROUP BY TRANTYPE,COSTID,TRFNO,R.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "SELECT COSTID,TRANTYPE,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,TRFNO "
@@ -145,7 +145,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + "AND METALID IN('" & Replace(MetalId, ",", "','") & "')"
         End If
         strSql += vbCrLf + "GROUP BY TRANTYPE,COSTID,TRFNO,R.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT COSTID"
@@ -167,7 +167,7 @@ Public Class frmVaultReport
         strSql += vbCrLf + " AND T.TRANTYPE = 'SA' AND ISNULL(T.CANCEL,'') = ''"
         strSql += vbCrLf + " AND (T.TAGPCS <> T.PCS OR T.TAGGRSWT <> T.GRSWT)"
         strSql += vbCrLf + " AND (T.TAGPCS <> 0 OR T.TAGGRSWT <> 0 )"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT COSTID,TRANTYPE "
@@ -205,7 +205,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + " AND METALID IN('" & Replace(MetalId, ",", "','") & "')"
         End If
         strSql += vbCrLf + " GROUP BY TRANTYPE,COSTID,TRFNO,TRANDATE,R.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE TABLE TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT("
@@ -214,7 +214,7 @@ Public Class frmVaultReport
         strSql += vbCrLf + ",OUT_SNO INT NULL,OUT_COSTCENTRE VARCHAR(50),OUT_PARTICULARS VARCHAR(150)"
         strSql += vbCrLf + ",OUT_GRSWT NUMERIC(20,3),OUT_NETWT NUMERIC(20,3),OUT_DIAWT NUMERIC(20,3),OUT_RESULT INT,OUT_COLHEAD VARCHAR(1)"
         strSql += vbCrLf + ",SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If cnCostId = cnHOCostId And (chkCostId.Contains(cnHOCostId) Or chkCostId.Contains("ALL")) Then
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -242,14 +242,14 @@ Public Class frmVaultReport
             strSql += vbCrLf + ",(SELECT SUM(DIAWT) FROM TEMPTABLEDB..TEMP" & systemId & "ISSUE WHERE TRANTYPE='IAP' AND COSTID='" & HoCostId & "'),3,''"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "ITEMSTK WHERE COSTCENTRE="
             strSql += vbCrLf + "(SELECT TOP 1 COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID='" & HoCostId & "')"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "SELECT NULL,'" & HoCostname & "','OPENING',SUM(IN_GRSWT),SUM(IN_NETWT),SUM(IN_DIAWT),0,'O',NULL,'',''"
             strSql += vbCrLf + ",NULL,NULL,NULL,0,'O'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE IN_SNO IN (1,2,3)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -281,28 +281,28 @@ Public Class frmVaultReport
             strSql += vbCrLf + "WHERE CDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy/MM/dd") & "' "
             strSql += vbCrLf + "AND '" & dtpFrom.Value.ToString("yyyy/MM/dd") & "' HAVING SUM(DNETWT)<0),7,''"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "RECEIPT WHERE TRANTYPE='RPU' AND COSTID='" & HoCostId & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "SELECT NULL,'" & HoCostname & "','',NULL,NULL,NULL,13,'',NULL,'" & HoCostname & "','SUB TOTAL'"
             strSql += vbCrLf + ",SUM(OUT_GRSWT),SUM(OUT_NETWT),SUM(OUT_DIAWT),0,'J'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE ISNULL(OUT_SNO,0) BETWEEN 1 AND 7 "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "SELECT 7,'" & HoCostname & "','INTERNAL RECEIPTS(MI/OG/SR/PS) FROM BRANCH'"
             strSql += vbCrLf + ",SUM(GRSWT),SUM(NETWT),SUM(DIAWT),8,'',NULL,'" & HoCostname & "','CLOSING',NULL,NULL,NULL,8,'T'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "RECEIPT WHERE TRANTYPE='RIN' AND COSTID='" & HoCostId & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "SELECT NULL,'" & HoCostname & "','SUB TOTAL',SUM(IN_GRSWT),SUM(IN_NETWT),SUM(IN_DIAWT),0,'J',NULL,'',''"
             strSql += vbCrLf + ",NULL,NULL,NULL,0,''"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE ISNULL(IN_SNO,0) BETWEEN 4 AND 7 "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -331,21 +331,21 @@ Public Class frmVaultReport
             strSql += vbCrLf + "FROM " & cnStockDb & "..TRECEIPT WHERE TRANDATE<='" & dtpFrom.Value.ToString("yyyy/MM/dd") & "'"
             strSql += vbCrLf + "UNION ALL"
             strSql += vbCrLf + "SELECT NULL,' ',' ',NULL,NULL,NULL,13,'',12,'" & HoCostname & "','IN TRANSIT, STOCK ISSUED TO BR',NULL,NULL,NULL,13,''"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "SELECT NULL,NULL,'',NULL,NULL,NULL,13,'',NULL,'" & HoCostname & "','CLOSING'"
             strSql += vbCrLf + ",SUM(OUT_GRSWT),SUM(OUT_NETWT),SUM(OUT_DIAWT),0,'C'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE ISNULL(OUT_SNO,0) BETWEEN 8 AND 12 "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "SELECT NULL,'','" & HoCostname & " TOTAL',SUM(IN_GRSWT),SUM(IN_NETWT),SUM(IN_DIAWT),13,'S',NULL,'',''"
             strSql += vbCrLf + ",SUM(OUT_GRSWT),SUM(OUT_NETWT),SUM(OUT_DIAWT),15,'S'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE IN_COLHEAD NOT IN ('V','K','O','C','J') AND OUT_COLHEAD NOT IN ('V','K','O','C','J')"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "SELECT NULL,'',' ',NULL,NULL,NULL,16,'',NULL,'','DIFF IN " & HoCostname & "'"
@@ -354,7 +354,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + ",(IN_DIAWT-OUT_DIAWT)"
             strSql += vbCrLf + ",14,'G'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE OUT_RESULT=15 "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = "SELECT C.COSTID,C.COSTNAME FROM " & cnAdminDb & "..SYNCCOSTCENTRE S JOIN " & cnAdminDb & "..COSTCENTRE C ON C.COSTID=S.COSTID WHERE MAIN<>'Y'"
@@ -362,7 +362,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + "  AND C.COSTID='" & cnCostId & "' "
         End If
         Dim dtCost As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCost)
         'If cnCostId <> cnHOCostId Then
         '    strSql = "DELETE FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -438,7 +438,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "CLOSINGRECEIPT WHERE TRANTYPE='SR' AND COSTID='" & CostId & "'"
             strSql += vbCrLf + "AND  TRANDATE<'" & dtpFrom.Value.ToString("yyyy/MM/dd") & "'"
             strSql += vbCrLf + "AND (TRFNO IN(SELECT REFNO FROM " & cnStockDb & "..ISSUE WHERE TRANDATE>='" & dtpFrom.Value.ToString("yyyy/MM/dd") & "' AND TRANTYPE='IIN' AND COSTID='" & CostId & "') OR TRFNO IS NULL)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -446,7 +446,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + ",NULL,NULL,NULL,0,'O'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "WHERE (IN_COSTCENTRE='" & CostName & "' OR  OUT_COSTCENTRE='" & CostName & "') AND ISNULL(IN_SNO,0) BETWEEN 1 AND 4"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -455,7 +455,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + ",SUM(NETWT),SUM(DIAWT),5,''"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "RECEIPTPEND WHERE TRANTYPE='SR' AND COSTID='" & CostId & "'"
             strSql += vbCrLf + "AND TRFNO IN(SELECT REFNO FROM " & cnStockDb & "..ISSUE WHERE TRANDATE='" & dtpFrom.Value.ToString("yyyy/MM/dd") & "' AND TRANTYPE='IIN' AND COSTID='" & CostId & "') "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -463,7 +463,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + ",SUM(OUT_GRSWT),SUM(OUT_NETWT),SUM(OUT_DIAWT),0,'J'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "WHERE (IN_COSTCENTRE='" & CostName & "' OR  OUT_COSTCENTRE='" & CostName & "') AND ISNULL(OUT_SNO,0) BETWEEN 1 AND 5"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -507,7 +507,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "CLOSINGRECEIPT WHERE TRANTYPE='SR' AND COSTID='" & CostId & "'"
             strSql += vbCrLf + "AND  TRANDATE<='" & dtpFrom.Value.ToString("yyyy/MM/dd") & "'"
             strSql += vbCrLf + "AND (TRFNO IN(SELECT REFNO FROM " & cnStockDb & "..ISSUE WHERE TRANDATE>'" & dtpFrom.Value.ToString("yyyy/MM/dd") & "' AND TRANTYPE='IIN' AND COSTID='" & CostId & "') OR TRFNO IS NULL)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -522,7 +522,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "WHERE (IN_COSTCENTRE='" & CostName & "' OR  OUT_COSTCENTRE='" & CostName & "') AND ISNULL(OUT_SNO,0) BETWEEN 6 AND 9 "
             strSql += vbCrLf + ")X "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -530,7 +530,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + ",SUM(OUT_GRSWT),SUM(OUT_NETWT),SUM(OUT_DIAWT),15,'S'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
             strSql += vbCrLf + "WHERE (IN_COSTCENTRE='" & CostName & "' OR  OUT_COSTCENTRE='" & CostName & "') AND IN_COLHEAD NOT IN ('V','K','O','C','J') AND OUT_COLHEAD NOT IN ('V','K','O','C','J')"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -541,14 +541,14 @@ Public Class frmVaultReport
             strSql += vbCrLf + ",16,'G'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE OUT_RESULT=15  "
             strSql += vbCrLf + "AND (IN_COSTCENTRE='" & CostName & "' OR  OUT_COSTCENTRE='" & CostName & "')"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Next
         strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
         strSql += vbCrLf + "SELECT NULL,'','GRAND TOTAL',SUM(IN_GRSWT),SUM(IN_NETWT),SUM(IN_DIAWT),17,'G',NULL,'',''"
         strSql += vbCrLf + ",SUM(OUT_GRSWT),SUM(OUT_NETWT),SUM(OUT_DIAWT),17,'G'"
         strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE IN_COLHEAD='S' AND OUT_COLHEAD='S' AND IN_COLHEAD NOT IN ('V','K','O','C','J') AND OUT_COLHEAD NOT IN ('V','K','O','C','J')"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
         strSql += vbCrLf + "SELECT NULL,'',' ',NULL,NULL,NULL,16,'',NULL,'','DIFF(INW-OUT) '"
@@ -557,7 +557,7 @@ Public Class frmVaultReport
         strSql += vbCrLf + ",(IN_DIAWT-OUT_DIAWT)"
         strSql += vbCrLf + ",18,'G'"
         strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT WHERE OUT_RESULT=17  "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
@@ -591,7 +591,7 @@ Public Class frmVaultReport
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "VAULTREPORT "
         strSql += vbCrLf + " WHERE OUT_COLHEAD='C'"
         strSql += vbCrLf + " )X "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'strSql = vbCrLf + "  SELECT  SUBSTRING(IN_COSTCENTRE,1,3) AS COSTCENTRE,"
         'strSql += vbCrLf + "  'O/P' OPENING,IN_GRSWT,IN_NETWT,IN_DIAWT,0 AS RESULT"
@@ -679,14 +679,14 @@ Public Class frmVaultReport
         If chkSummary.Checked = True Then
             strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "CREATE TABLE TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY(PARTICULARS VARCHAR(250), COSTNAME VARCHAR(25), "
             strSql += vbCrLf + "GRSWT NUMERIC(15,3), "
             strSql += vbCrLf + "NETWT NUMERIC(15,3), DIAWT NUMERIC(15,3), RESULT INT, COLHEAD VARCHAR(1))"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY"
@@ -731,7 +731,7 @@ Public Class frmVaultReport
             strSql += vbCrLf + " WHERE RESULT = 4"
 
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             Dim dt_vaultSum As New DataTable
             strSql = vbCrLf + " SELECT DISTINCT COSTNAME AS COSTNAME "
@@ -749,14 +749,14 @@ Public Class frmVaultReport
 
             strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY_FINAL','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY_FINAL"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = "CREATE TABLE TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY_FINAL(PARTICULARS VARCHAR(250),"
             strSql += vbCrLf + " " & CostName1 & "  "
             strSql += vbCrLf + " TGRSWT NUMERIC(15,3),TNETWT NUMERIC(15,3),TDIAWT NUMERIC(15,3),"
             strSql += vbCrLf + " RESULT INT, COLHEAD VARCHAR(1))"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = "SELECT * FROM TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY WHERE PARTICULARS = 'OPENING' ORDER BY RESULT,COLHEAD"
@@ -786,7 +786,7 @@ Public Class frmVaultReport
                         strSql += vbCrLf + " " & Val(dt_summaryfinal.Rows(i).Item("DIAWT").ToString) & " "
                         strSql += vbCrLf + " ,1,'F')"
                         cmd = New OleDbCommand(strSql, cn)
-                        cmd.CommandTimeout = 1000
+                        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                         'INSERTFLAG = "U"
                     Else
@@ -798,7 +798,7 @@ Public Class frmVaultReport
                             'strSql += vbCrLf + " WHERE PARTICULARS = 'OPENING'"
                             strSql += vbCrLf + " WHERE PARTICULARS = '" & dt_summaryfinal.Rows(i).Item("PARTICULARS").ToString & "'"
                             cmd = New OleDbCommand(strSql, cn)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         Else
                             strSql = "UPDATE TEMPTABLEDB..TEMPVAULT" & systemId & "REPORTSUMMARY_FINAL SET"
@@ -808,7 +808,7 @@ Public Class frmVaultReport
                             'strSql += vbCrLf + " WHERE PARTICULARS = 'OPENING'"
                             strSql += vbCrLf + " WHERE PARTICULARS = '" & dt_summaryfinal.Rows(i).Item("PARTICULARS").ToString & "'"
                             cmd = New OleDbCommand(strSql, cn)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         End If
                     End If
@@ -822,7 +822,7 @@ Public Class frmVaultReport
             dt_final.Columns("SNO").AutoIncrement = True
             'dt_final.Columns("SNO").AutoIncrementSeed = 0
             dt_final.Columns("SNO").AutoIncrementSeed = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt_final)
             gridView.DataSource = dt_final
             funcGridStyle2()
@@ -838,8 +838,8 @@ Public Class frmVaultReport
 
         Dim dtt As DataTable
         dtt = New DataTable
-        cmd.CommandTimeout = 1000
-        cmd = New OleDbCommand(strSql, cn)
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtt)
         msgTxt = ""
@@ -857,7 +857,7 @@ Public Class frmVaultReport
         strSql += vbCrLf + "  ORDER BY SNO"
         dsGridView = New DataSet
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsGridView)
         If dsGridView.Tables(0).Rows.Count > 0 Then
@@ -887,7 +887,7 @@ Public Class frmVaultReport
         strSql = " Select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'CostCentre' and ctlText = 'Y'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkCmbCostCentre.Enabled = True
@@ -906,7 +906,7 @@ Public Class frmVaultReport
         End If
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME")
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentre.Enabled = False
@@ -915,7 +915,7 @@ Public Class frmVaultReport
         strSql += " UNION ALL"
         strSql += " SELECT METALNAME FROM " & cnAdminDb & "..METALMAST ORDER BY METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbMetal, dtMetal, "METALNAME")
         btnNew_Click(Me, New EventArgs)
@@ -1321,7 +1321,7 @@ Public Class frmVaultReport
         Dim strColLen As String = objGPack.GetSqlValue(strSql)
         If Val(strColLen & "") < 4000 Then
             strSql = " ALTER TABLE BRIGHTECHSMSDB..SMSDATA ALTER COLUMN MESSAGES VARCHAR(4000)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         Dim SMSTo As String = objGPack.GetSqlValue("SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'RPTSMSNO'")
@@ -1332,7 +1332,7 @@ Public Class frmVaultReport
                 'If Len(SMS_To(i - 1).ToString) <> 10 Then Continue For
                 strSql = vbCrLf + "  INSERT INTO BRIGHTECHSMSDB..SMSDATA (MOBILENO,MESSAGES,STATUS)"
                 strSql += vbCrLf + "  SELECT '" & SMS_To(i - 1).ToString & "','" & msgTxt & "','N'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
         End If

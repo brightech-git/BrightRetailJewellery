@@ -83,7 +83,7 @@ Public Class frmCashTransactionReport
         strSql += " SELECT ACNAME NAME,ACCODE ACCODE,2 RESULT FROM " & cnAdminDb & "..ACHEAD "
         strSql += " ORDER BY RESULT,NAME"
         Dim dtItemType As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtacc)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcchead, dtacc, "NAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -95,7 +95,7 @@ Public Class frmCashTransactionReport
             lblTitle.Text = "TITLE"
             strSql = "select ''BILLNO,''BILLDATE,''TRANNAME,''RECEIPT,''PAYMENT,"
             strSql += "''PARTICULARS,''REMARKS,''SYSTEMID,''ADDRESS,''BATCHNO,''USERNAME,''RESULT WHERE 1<>1"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCashTran)
             gridView_OWN.DataSource = dtCashTran
             funcGridStyle()
@@ -216,7 +216,7 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "  ,@COMPANYID='" & SelectedCompany & "'"
             strSql += vbCrLf + "  ,@ACCODE=" & selectedaccode & ""
             strSql += vbCrLf + "  ,@COSTID='" & selectedCostId & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'Final Query 
@@ -235,7 +235,7 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "  from TEMP" & systemId & "CASHTRAN "
             strSql += vbCrLf + "  ORDER BY MTRANNAME,RESULT,BATCHNO,TRANDATE,TRANNO"
             dtCashTran = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCashTran)
             If dtCashTran.Rows.Count < 1 Then
                 MessageBox.Show("Records not found..", "Message", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -262,11 +262,11 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "  RESULT INT,"
             strSql += vbCrLf + "  COLHEAD VARCHAR(1),"
             strSql += vbCrLf + "  SNO INT IDENTITY)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " ALTER TABLE TEMP" & systemId & "CASHTRAN ADD COLHEAD VARCHAR(1)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "CASHTRAN)>0 "
@@ -276,7 +276,7 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "  UPDATE TEMP" & systemId & "CASHTRAN SET COLHEAD = 'G' WHERE RESULT IN (5)"
             strSql += vbCrLf + "  UPDATE TEMP" & systemId & "CASHTRAN SET COLHEAD = 'G' WHERE RESULT IN (6)"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "CASHTRAN)>0 "
@@ -287,7 +287,7 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "  RECEIPT,PAYMENT,PARTICULARS,REMARKS,SYSTEMID,ADDRESS,BATCHNO,USERNAME,RESULT,COLHEAD"
             strSql += vbCrLf + "  FROM TEMP" & systemId & "CASHTRAN ORDER BY MTRANNAME,TRANNAME,RESULT,BATCHNO,TRANDATE,TRANNO"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "CASHTRANSACTION)>0 "
@@ -295,7 +295,7 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "  UPDATE TEMP" & systemId & "CASHTRANSACTION SET RECEIPT = NULL WHERE RECEIPT = 0"
             strSql += vbCrLf + "  UPDATE TEMP" & systemId & "CASHTRANSACTION SET PAYMENT = NULL WHERE PAYMENT = 0"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  SELECT BILLNO,CONVERT(VARCHAR,BILLDATE,103) BILLDATE,MTRANNAME,TRANNAME,RECEIPT,PAYMENT,PARTICULARS,REMARKS,SYSTEMID,ADDRESS,BATCHNO,USERNAME,RESULT,COLHEAD,SNO,BILLDATE TRANDATE1 FROM TEMP" & systemId & "CASHTRANSACTION "
@@ -309,7 +309,7 @@ Public Class frmCashTransactionReport
                 strSql += vbCrLf + "  ORDER BY MTRANNAME,RESULT,TRANDATE1,BILLNO,TRANNAME"
             End If
             dtCashTran = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCashTran)
             'Add Title of the Report into Label lblTitle
             Dim strTitle As String = Nothing
@@ -619,7 +619,7 @@ Public Class frmCashTransactionReport
         strSql += vbCrLf + "   	SELECT 9999 BILLYEAR,99 BILLMONTH,'TOTAL' BILLMNAME,SUM(RECEIPT)RECEIPT,SUM(PAYMENT)PAYMENT FROM TEMP" & systemId & "CASHTRANSACTION "
         strSql += vbCrLf + "   	WHERE ISNULL(" & IIf(SubLedger, "TRANNAME", "MTRANNAME") & ",'')='" & mTran & "' AND RESULT=2   	   	"
         strSql += vbCrLf + "   	)X ORDER BY BILLYEAR,BILLMONTH"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtSum = New DataTable
         da.Fill(dtSum)
         If Not dtSum.Rows.Count > 0 Then Exit Function
@@ -716,7 +716,7 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "   FROM TEMP" & systemId & "CASHTRANSACTION WHERE ISNULL(MTRANNAME,'')='" & mTran & "' AND RESULT=2"
         End If
         strSql += vbCrLf + "   )X ORDER BY RESULT,TRANNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtSum = New DataTable
         da.Fill(dtSum)
         If Not dtSum.Rows.Count > 0 Then Exit Function
@@ -798,7 +798,7 @@ Public Class frmCashTransactionReport
             strSql += vbCrLf + "   FROM TEMP" & systemId & "CASHTRANSACTION WHERE ISNULL(MTRANNAME,'')='" & mTran & "' AND RESULT=2"
         End If
         strSql += vbCrLf + "   )X ORDER BY RESULT,PARTICULARS"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtSum = New DataTable
         da.Fill(dtSum)
         If Not dtSum.Rows.Count > 0 Then Exit Function

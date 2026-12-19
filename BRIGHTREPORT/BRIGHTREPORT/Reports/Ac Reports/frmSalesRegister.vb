@@ -24,7 +24,7 @@ Public Class frmSalesRegister
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl"
         strsql += vbcrlf + " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -51,8 +51,8 @@ Public Class frmSalesRegister
             strSql += vbCrLf + ",@UID='" & userId & "'"
             strSql += vbCrLf + ",@PSNO='" & IIf(selectPsno.ToString <> "" And selectPsno.ToString <> "0", selectPsno.ToString, "ALL") & "'"
             strSql += vbCrLf + ",@VIEWGRSWT_AS_DIAWT='" & IIf(STOCKVIEW_GRSWT_AS_DIAWT, "Y", "N") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             dsGridView = New DataSet()
             da.Fill(dsGridView)
@@ -68,7 +68,7 @@ Public Class frmSalesRegister
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPSALEABSTRACT_RES') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSALEABSTRACT_RES  "
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPPERSONALINFO') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPERSONALINFO"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPPERSONALINFO_RES') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPERSONALINFO_RES"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             dtGrid = dsGridView.Tables(0).Copy()
             gridView.DataSource = dtGrid
@@ -395,7 +395,7 @@ Public Class frmSalesRegister
         strSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         Dim dtcompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcompany)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCompany, dtcompany, "COMPANYNAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -403,7 +403,7 @@ Public Class frmSalesRegister
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -416,7 +416,7 @@ Public Class frmSalesRegister
         strSql += vbCrLf + " AND TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
         strSql += vbCrLf + " )) ORDER BY PNAME"
         Dim dtCust As New DataTable
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCust)
         cmbCustomer_OWN.DataSource = dtCust
@@ -562,7 +562,7 @@ Public Class frmSalesRegister
         If selectcostid <> "" And selectcostid <> "ALL" Then strSql += vbCrLf + " AND COSTID IN (" & selectcostid & ") "
         strSql += vbCrLf + " )) ORDER BY PNAME"
         Dim dtCust As New DataTable
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCust)
         cmbCustomer_OWN.DataSource = dtCust

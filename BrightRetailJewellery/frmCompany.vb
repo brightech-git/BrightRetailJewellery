@@ -5,7 +5,7 @@ Public Class frmCompany
     Dim StrSql As String = Nothing
     Dim dt As New DataTable
     Dim da As New OleDbDataAdapter
-    Dim cms As New OleDbCommand
+    Dim cms As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public Statuschange As Boolean = False
     Dim USERWISECOMPANY As Boolean = IIf(GetAdmindbSoftValue("USERWISECOMPANY", "N") = "Y", False, False)
 
@@ -31,7 +31,7 @@ Public Class frmCompany
                 StrSql = "SELECT COMPANYNAME,CASE WHEN ISNULL(SHORTKEY,'') <> '' THEN 'Ctrl + ' + SHORTKEY ELSE NULL END SHORTKEY,COMPANYID,case when ISNULL(ACTIVE,'Y')='Y' then 'Yes' else'NO' end AS ACTIVE FROM " & cnAdminDb & "..COMPANY ORDER BY DISPLAYORDER"
             End If
 
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dt = New DataTable
             da.Fill(dt)
 
@@ -118,14 +118,14 @@ Public Class frmCompany
                 If Mid(gridView.Rows(gridView.CurrentRow.Index).Cells(3).Value.ToString, 1, 1) = "Y" Then
                     If MsgBox("Deactivate the company", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
                         StrSql = "update a set a.active = 'N' from " & cnAdminDb & "..company a where companyid = '" & gridView.Rows(gridView.CurrentRow.Index).Cells(2).Value.ToString & "'"
-                        cms = New OleDbCommand(StrSql, cn)
+                        cms = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cms.ExecuteNonQuery()
                         gridView.Rows(gridView.CurrentRow.Index).Cells(3).Value = "No"
                     End If
                 Else
                     If MsgBox("Activate the company", MsgBoxStyle.YesNo) = MsgBoxResult.Yes Then
                         StrSql = "update a set a.active = 'Y' from " & cnAdminDb & "..company a where companyid = '" & gridView.Rows(gridView.CurrentRow.Index).Cells(2).Value.ToString & "'"
-                        cms = New OleDbCommand(StrSql, cn)
+                        cms = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cms.ExecuteNonQuery()
                         gridView.Rows(gridView.CurrentRow.Index).Cells(3).Value = "Yes"
                     End If

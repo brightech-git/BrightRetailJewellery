@@ -272,7 +272,7 @@ Public Class frmBillWiseReceiptPayment
                 strSql += vbCrLf + " ,@CASHID=""" & COUNTID & """"
                 strSql += vbCrLf + " ,@NODEID=""" & NODEID & """"
                 Dim ds As New DataSet
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(ds, "DATEWISE")
                 dt = New DataTable()
                 If ds.Tables.Count > 0 Then
@@ -367,7 +367,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " TOTAL VARCHAR(20),"
         strSql += vbCrLf + " COLHEAD VARCHAR(1),"
         strSql += vbCrLf + " SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ''PRINTING    
@@ -400,7 +400,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " RESULT INT,"
         strSql += vbCrLf + " COLHEAD VARCHAR(1),"
         strSql += vbCrLf + " SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "RECPAYSUMMPRINT') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "RECPAYSUMMPRINT "
@@ -412,7 +412,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " AMOUNT NUMERIC(15,2),"
         strSql += vbCrLf + " COLHEAD VARCHAR(1),"
         strSql += vbCrLf + " SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "RECPAY1')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "RECPAY1"
@@ -475,7 +475,7 @@ Public Class frmBillWiseReceiptPayment
         If OnlineAccode <> "" Then
             strSql += vbCrLf + " ,T.ACCODE"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "RECPAY') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "RECPAY "
@@ -507,7 +507,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " )X"
         strSql += vbCrLf + " GROUP BY TRANNO,TRANDATE,ITRANTYPE,RTRANTYPE,UPDATED,UPTIME"
         strSql += vbCrLf + " ORDER BY UPDATED,UPTIME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'SUBTOTAL
@@ -540,7 +540,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " SUM(TOTAL) TOTAL, 2 RESULT,'S' COLHEAD"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAY "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -566,7 +566,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAY " + vbCrLf
         strSql += vbCrLf + " ORDER BY RESULT,TRANTYPE,TRANNO" + vbCrLf
         strSql += vbCrLf + " END " + vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If OnlineAccode <> "" Then
             strSql = " SELECT TRANNO,TRANDATE, TRANTYPE, RCASH, RCHEQUE, RCREDITCARD, RONLINE, RSAVINGS, RGIFTVOUCHER,RCREDIT,RADVANCEADJ,"
@@ -578,7 +578,7 @@ Public Class frmBillWiseReceiptPayment
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "BILLRECPAYPRINT  ORDER BY SNO"
         End If
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         dt.AcceptChanges()
         If dt.Rows.Count > 0 Then
@@ -655,7 +655,7 @@ Public Class frmBillWiseReceiptPayment
         End If
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAY WHERE COLHEAD = 'S' ) X"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -667,13 +667,13 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " (CASE WHEN AMOUNT=0 THEN NULL ELSE AMOUNT END) AMOUNT, COLHEAD"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAYSUMM"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT TRANNO, TRANTYPE, HEAD, AMOUNT, COLHEAD"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAYSUMMPRINT ORDER BY SNO"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         dt.AcceptChanges()
         If dt.Rows.Count > 0 Then dsReport.Tables.Add(dt)
@@ -719,7 +719,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " COLHEAD"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAY ORDER BY RESULT, TRANDATE,TRANNO, TRANTYPE"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "RECPAYSUMMPRINT)>0 "
@@ -731,7 +731,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " CONVERT(VARCHAR(20),AMOUNT)AMOUNT, COLHEAD"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAYSUMMPRINT ORDER BY SNO"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'ALTER   
@@ -796,13 +796,13 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + "  ,'S' COLHEAD,5 RESULT FROM TEMPTABLEDB..TEMP" & systemId & "RECPAY1 GROUP BY PAYMODE)X"
         strSql += vbCrLf + "  ORDER BY PAYMODE,RESULT"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "BILLRECPAYGRID ALTER COLUMN RCASH VARCHAR(100)"
         strSql += vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "BILLRECPAYGRID ALTER COLUMN RCHEQUE VARCHAR(50)"
         strSql += vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "BILLRECPAYGRID ALTER COLUMN COLHEAD VARCHAR(2)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "RECPAY2)>0 "
@@ -814,7 +814,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += vbCrLf + " SELECT '','',PARTICULAR,CONVERT(VARCHAR(3),NOOFTRAN),CONVERT(VARCHAR(100),RECEIPT),CONVERT(VARCHAR(100),PAYMENT),CONVERT(VARCHAR(100),AMOUNT),COLHEAD"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "RECPAY2 "
         strSql += vbCrLf + " End"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         'cmd.ExecuteNonQuery()
 
         If OnlineAccode <> "" Then
@@ -827,7 +827,7 @@ Public Class frmBillWiseReceiptPayment
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "BILLRECPAYGRID ORDER BY SNO"
         End If
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count < 1 Then
             btnView_Search.Enabled = True
@@ -992,7 +992,7 @@ Public Class frmBillWiseReceiptPayment
             End If
             strSql += " ,''TOTAL"
             Dim dtHead As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtHead)
             BrightPosting.GExport.Post(Me.Name, strCompanyName, lblTitle.Text, gridView, BrightPosting.GExport.GExportType.Export)
         End If
@@ -1031,7 +1031,7 @@ Public Class frmBillWiseReceiptPayment
         If strCC = "Y" Then
             strSql = "SELECT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTID "
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             If dtCostCentre.Rows.Count > 0 Then
                 chkLstCostCentre.Items.Add("ALL", IIf(cnDefaultCostId, True, False))
@@ -1056,7 +1056,7 @@ Public Class frmBillWiseReceiptPayment
     Private Sub ProcAddCashCounter()
         strSql = "SELECT CASHID,CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER ORDER BY CASHID "
         dtCashCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCashCounter)
         If dtCashCounter.Rows.Count > 0 Then
             chkLstCashCounter.Items.Add("ALL", True)
@@ -1076,7 +1076,7 @@ Public Class frmBillWiseReceiptPayment
         strSql += " UNION"
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT WHERE COMPANYID = '" & strCompanyId & "'"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkLstNodeId.Items.Add("ALL", True)

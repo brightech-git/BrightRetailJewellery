@@ -10,7 +10,7 @@ Public Class frmChat
             strSql += " BEGIN"
             strSql += " INSERT INTO GIRI_MESSAGE(MSG,SYSTEMID)VALUES('" & txtMsg.Text & "','" & chkLstUsers.CheckedItems.Item(cnt).ToString & "')"
             strSql += " END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Next
         txtMsg.Clear()
@@ -21,7 +21,7 @@ Public Class frmChat
     Private Sub frmChat_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
         strSql = " SELECT DISTINCT SYSTEMID FROM GIRI_USERS"
         'strSql += " WHERE SYSTEMID <> '" & systemId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtUsers As New DataTable
         da.Fill(dtUsers)
         chkLstUsers.Items.Clear()

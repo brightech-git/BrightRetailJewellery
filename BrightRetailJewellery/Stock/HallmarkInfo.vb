@@ -102,8 +102,8 @@ Public Class HallmarkInfo
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then

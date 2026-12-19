@@ -100,7 +100,7 @@ Public Class frmBillDiscAuthorize
         strSql = "SELECT PASSWORD,DISCPER,DISCAMT FROM " & cnAdminDb & "..DISCAUTHORIZE WHERE EMPID = " & Val(txtEmpId_NUM.Text) & ""
         strSql += " AND PASSWORD = '" & objGPack.Encrypt(txtPassword.Text) & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             If CheckAuthrorize(Val(dt.Rows(0).Item("DISCPER").ToString), Val(dt.Rows(0).Item("DISCAMT").ToString)) = False Then

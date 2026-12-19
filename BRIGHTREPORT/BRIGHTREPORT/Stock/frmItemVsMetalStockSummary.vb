@@ -55,7 +55,7 @@ Public Class frmItemVsMetalStockSummary
             strsql += vbCrLf + ",@SYSTEMID  = '" & systemId & "'"
             strsql += vbCrLf + ",@GROUPBY  ='" & cmbGroupBy.Text & "'"
             Dim ds As New DataSet
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds)
             dt = New DataTable
@@ -108,7 +108,7 @@ Public Class frmItemVsMetalStockSummary
         strsql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         If dtCostCentre.Rows.Count > 0 Then
             cmbCostCentre.DataSource = Nothing

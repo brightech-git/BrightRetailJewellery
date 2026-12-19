@@ -68,7 +68,7 @@ Public Class DailyActivityReport
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY where ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtcompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtcompany, "COMPANYNAME", , strCompanyName)
 
@@ -77,7 +77,7 @@ Public Class DailyActivityReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtcostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcostCentre)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbCostCenter, dtcostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then ChkCmbCostCenter.Enabled = False
@@ -105,7 +105,7 @@ Public Class DailyActivityReport
 
         Dim dss As New DataSet
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dss)
         Dim dtGrid As New DataTable
         'dtGrid.Columns.Add("KEYNO", GetType(String))
@@ -183,7 +183,7 @@ Public Class DailyActivityReport
 
 
         strSql = " IF  EXISTS (SELECT * FROM TEMPTABLEDB..SYSOBJECTS WHERE XTYPE = 'U' AND NAME = '" & TABLENAME & "' ) DROP TABLE TEMPTABLEDB.." & TABLENAME & ""
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Function

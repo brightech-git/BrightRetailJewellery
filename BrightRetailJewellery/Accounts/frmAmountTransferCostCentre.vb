@@ -44,7 +44,7 @@ Public Class frmAmountTransferCostCentre
             InsertIntoAccTran(Tranno, IIf(Trfamount > 0, "C", "D"), _
                             crAccode, Trfamount, "JE", drAccode, Batchno, RefBatchno, , , , , , Remark1, , , , , "")
             strSql = " UPDATE " & cnStockDb & "..ACCTRAN SET TRANSFERED='Y' WHERE BATCHNO='" & RefBatchno & "' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             tran.Commit()
             tran = Nothing
@@ -60,7 +60,7 @@ Public Class frmAmountTransferCostCentre
     Private Sub Acctran_transfer(ByVal Tranno As String, ByVal Paymode As String, ByVal batchno As String, ByVal fromCostId As String, ByVal Tocostid As String, ByVal AMOUNT As String, ByVal drcode As String, ByVal crcode As String, ByVal Runno As String)
         strSql = " IF OBJECT_ID('" & cnStockDb & "..INS_TEMPACCTRAN', 'U') IS NOT NULL DROP TABLE " & cnStockDb & "..INS_TEMPACCTRAN"
         strSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..INS_TEMPACCTRAN FROM " & cnStockDb & "..ACCTRAN WHERE 1=2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Dim Recpay As String = "R"
         Dim Ttype As String = IIf(AMOUNT > 0, "C", "D")
@@ -92,7 +92,7 @@ Public Class frmAmountTransferCostCentre
         strSql += " ,'P'" 'FROMFLAG
         strSql += " ,'" & Paymode & "'"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Ttype = IIf(AMOUNT > 0, "D", "C")
@@ -124,7 +124,7 @@ Public Class frmAmountTransferCostCentre
         strSql += " ,'P'" 'FROMFLAG
         strSql += " ,'" & Paymode & "'"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -133,12 +133,12 @@ Public Class frmAmountTransferCostCentre
         Dim mtempqrytb As String = "TEMPQRYTB"
         strSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLENEW "
         strSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = 'INS_TEMPACCTRAN',@MASK_TABLENAME = 'ACCTRAN',@TEMPTABLE='" & mtempqrytb & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         strSql += vbCrLf + " SELECT '" & fromcostid & "','" & tocostid & "', SQLTEXT,'N' AS STATUS,'' UPDFILE FROM " & cnStockDb & ".." & mtempqrytb
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Dim costids As String = "'" & fromCostId & "','" & Tocostid & "'"
         strSql = " SELECT COUNT(*) FROM " & cnAdminDb & "..SYNCCOSTCENTRE WHERE COSTID in (" & costids & ") AND MAIN = 'Y'"
@@ -147,7 +147,7 @@ Public Class frmAmountTransferCostCentre
             Dim mainCostid As String = BrighttechPack.GlobalMethods.GetSqlValue(cn, strSql, , , tran)
             strSql = " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
             strSql += vbCrLf + " SELECT '" & fromCostId & "','" & mainCostid & "', SQLTEXT,'N' AS STATUS,'' UPDFILE FROM " & cnStockDb & ".." & mtempqrytb
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         'strSql = " DROP TABLE " & cnStockDb & "..INS_TEMPACCTRAN"
@@ -316,7 +316,7 @@ Public Class frmAmountTransferCostCentre
         strSql += vbCrLf + " AND PAYMODE IN ('JE','TR') AND TRANNO <> 9999 "
         strSql += vbCrLf + " AND TRANMODE ='D' AND ISNULL(REMARK1,'')<>'REVERSE ENTRY' "
         dtk = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtk)
         If dtk.Rows.Count > 0 Then
             Dgv.DataSource = Nothing

@@ -13,7 +13,7 @@ Public Class Denomination
         strSql = " SELECT CONVERT(VARCHAR,DEN_VALUE)DEN_VALUE,'X'as sep,CONVERT(NUMERIC(15,2),NULL) AS QTY,CONVERT(NUMERIC(15,2),NULL)AMOUNT,DEN_ID FROM " & cnAdminDb & "..DENOMMAST ORDER BY DEN_ORDER"
         Dim dtGridRec As New DataTable
         Dim dtGridPay As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridRec)
         da.Fill(dtGridPay)
         ''Receipt

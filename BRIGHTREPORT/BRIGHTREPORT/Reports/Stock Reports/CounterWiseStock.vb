@@ -46,7 +46,7 @@ Public Class CounterWiseStock
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = " Select CostName from " & cnAdminDb & "..CostCentre order by CostName"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -65,7 +65,7 @@ Public Class CounterWiseStock
     Function funcLoadItemType() As Integer
         strSql = " Select Name from " & cnAdminDb & "..itemType order by Name"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         chkLstItemType.Items.Clear()
         For i As Integer = 0 To dt.Rows.Count - 1
@@ -78,7 +78,7 @@ Public Class CounterWiseStock
         strSql += vbCrLf + " ORDER BY SGROUPNAME"
         Dim dtsubitemgrp As DataTable
         dtsubitemgrp = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsubitemgrp)
         cmbSubItemGroup.Items.Add("ALL", True)
         If dtsubitemgrp.Rows.Count > 0 Then
@@ -90,7 +90,7 @@ Public Class CounterWiseStock
     Function funcLoadCounter() As Integer
         strSql = " select itemCtrName from " & cnAdminDb & "..itemCounter WHERE ISNULL(ACTIVE,'')<>'N' order by ItemCtrName"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         chkLstCounter.Items.Clear()
         cmbCounter.Items.Clear()
@@ -118,7 +118,7 @@ Public Class CounterWiseStock
         End If
         strSql += "  order by CatName"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For i As Integer = 0 To dt.Rows.Count - 1
             chkCmbCategory.Items.Add(dt.Rows(i).Item("CATNAME").ToString)
@@ -727,7 +727,7 @@ Public Class CounterWiseStock
         End If
         strSql += vbCrLf + " ,@SUBITEMGROUP = '" & GetSelectedsubitemgrpid(cmbSubItemGroup, False) & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rbtSummary.Checked And ChkSubtotal.Checked = False Then
@@ -782,7 +782,7 @@ Public Class CounterWiseStock
         '    dt.Columns.Add("ANETWT", GetType(Integer))
         '    dt.Columns.Add("AGRSWT", GetType(Integer))
         'End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Prop_Sets()
         If Not dt.Rows.Count > 0 Then
@@ -812,7 +812,7 @@ Public Class CounterWiseStock
             strSql += vbCrLf + " ,@ITEMIDS = '" & GetSelecteditemids(cmbItemName, False) & "'"
             strSql += vbCrLf + " ,@COMPANYID = '" & IIf(chkCompanySelectAll.Checked = True, "ALL", SelectedCompany) & "'"
             strSql += vbCrLf + " ,@COSTIDS = '" & IIf(chkAllCostCentre.Checked = True, "ALL", GetSelectedCostId(chkLstCostCentre, False)) & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(psds)
             psdt = psds.Tables(0)

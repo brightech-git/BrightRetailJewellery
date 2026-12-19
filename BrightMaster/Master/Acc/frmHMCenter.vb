@@ -32,7 +32,7 @@ Public Class frmHMCenter
         strSql += " CASE WHEN DE.ACTIVE = 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE"
         strSql += " ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = DE.ACCODE)AS ACNAME"
         strSql += " FROM " & cnAdminDb & "..HALLMARK DE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("ACNAME").Width = 200
@@ -136,7 +136,7 @@ Public Class frmHMCenter
         strSql += " case when Active = 'Y' then 'YES' else 'NO' end as Active"
         strSql += " ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = DE.ACCODE)AS ACNAME"
         strSql += " from " & cnAdminDb & "..HALLMARK de where HALLMARKId = " & tempId & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

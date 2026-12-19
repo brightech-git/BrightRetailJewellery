@@ -23,7 +23,7 @@ Public Class frmSalPurWiseSummaryNew
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl"
         strsql += vbcrlf + " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -56,8 +56,8 @@ Public Class frmSalPurWiseSummaryNew
             strSql += vbCrLf + ",@METALNAME='" & selectmetal & "'"
             strSql += vbCrLf + ",@BILLSUMM='" & IIf(ChkBillwiseTotal.Checked, "Y", "N") & "'"
             strSql += vbCrLf + ",@DAYWISE='" & IIf(chkDayWise.Checked, "Y", "N") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             dsGridView = New DataSet()
             da.Fill(dsGridView)
@@ -75,7 +75,7 @@ Public Class frmSalPurWiseSummaryNew
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPSALEABSTRACT_RES') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSALEABSTRACT_RES  "
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPPERSONALINFO') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPERSONALINFO"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPPERSONALINFO_RES') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPERSONALINFO_RES"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             dtGrid = dsGridView.Tables(0).Copy()
             gridView_OWN.DataSource = dtGrid
@@ -468,7 +468,7 @@ Public Class frmSalPurWiseSummaryNew
         strSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         Dim dtcompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcompany)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCompany, dtcompany, "COMPANYNAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -476,7 +476,7 @@ Public Class frmSalPurWiseSummaryNew
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -485,7 +485,7 @@ Public Class frmSalPurWiseSummaryNew
         strSql += " SELECT CASHNAME,CONVERT(VARCHAR,CASHID),2 RESULT FROM " & cnAdminDb & "..CASHCOUNTER"
         strSql += " ORDER BY RESULT,CASHNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCashCounter, dtCostCentre, "CASHNAME", , "ALL")
 
@@ -494,7 +494,7 @@ Public Class frmSalPurWiseSummaryNew
         strSql += " SELECT ITEMNAME,CONVERT(VARCHAR,ITEMID),2 RESULT FROM " & cnAdminDb & "..ITEMMAST"
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItemName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemName)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemName, dtItemName, "ITEMNAME", , "ALL")
 
@@ -510,7 +510,7 @@ Public Class frmSalPurWiseSummaryNew
         strSql += " SELECT EMPNAME,CONVERT(VARCHAR,EMPID),2 RESULT FROM " & cnAdminDb & "..EMPMASTER"
         strSql += " ORDER BY RESULT,EMPNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbSalMan, dtCostCentre, "EMPNAME", , "ALL")
 

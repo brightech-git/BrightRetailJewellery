@@ -87,7 +87,7 @@ Public Class frmDealerWmc
             strSql += vbCrLf + " WHERE ITEMNAME = '" & ItemName & "') "
             strSql += vbCrLf + " ORDER BY SUBITEMNAME"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             chkcmbx_Ositemname.Items.Clear()
             BrighttechPack.GlobalMethods.FillCombo(chkcmbx_Ositemname, dt, "SUBITEMNAME", False)
@@ -191,7 +191,7 @@ Public Class frmDealerWmc
         strSql += vbCrLf + " ,@OGRSNET = '" & omgrsnet & "'"
         strSql += vbCrLf + " ,@SID= '" & sid & "' "
         strSql += vbCrLf + " ,@flagSave= " & flagSave & " "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MsgBox("Saved Successfully", MsgBoxStyle.Information)
     End Function
@@ -255,7 +255,7 @@ Public Class frmDealerWmc
         strSql += vbCrLf + " ,@OGRSNET = '" & omgrsnet & "'"
         strSql += vbCrLf + " ,@SID= '" & sid & "' "
         strSql += vbCrLf + " ,@flagSave= " & flagSave & " "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = " UPDATE " & cnAdminDb & "..DEALER_WMCTABLE SET"  
@@ -411,7 +411,7 @@ Public Class frmDealerWmc
             End If
             Dim dtTemp As New DataTable
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 MsgBox("Touch/Mc/Wastage Already Exist in this Party", MsgBoxStyle.Information)
@@ -428,7 +428,7 @@ Public Class frmDealerWmc
             Dim subItemId As Integer = Nothing
             strSql = " SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & cmbPartyName.Text & "'"
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 accode = dtTemp.Rows(0).Item("ACCODE").ToString
@@ -436,7 +436,7 @@ Public Class frmDealerWmc
 
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbDItem.Text & "'"
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 itemId = Val(dtTemp.Rows(0).Item("ITEMID").ToString)
@@ -444,7 +444,7 @@ Public Class frmDealerWmc
 
             strSql = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbDSubItem.Text & "' AND ITEMID = '" & itemId & "'"
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 subItemId = Val(dtTemp.Rows(0).Item("SUBITEMID").ToString)
@@ -457,7 +457,7 @@ Public Class frmDealerWmc
             If SItemId > 0 Then
                 strSql = " SELECT SUBITEMNAME,SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE itemid='" & SItemId & "' AND SUBITEMNAME IN (" & GetQryString(chkcmbx_Ositemname.Text, ",") & ") "
                 dt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     sid = ""
@@ -570,7 +570,7 @@ Public Class frmDealerWmc
                 strSql += vbCrLf + " AND w.SUBITEMID IN (ISNULL((SELECT TOP 1 SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbOpenSubItem.Text & "'),0))"
             End If
             dtGridView.Rows.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             Dim SNAME As String = Nothing
             'Dim aresult As String = ""
@@ -583,7 +583,7 @@ Public Class frmDealerWmc
                             If dtGridView.Rows.Count > 0 Then
                                 strSql = " SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID='" & a(j).ToString & "' "
                                 dt = New DataTable
-                                da = New OleDbDataAdapter(strSql, cn)
+                                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                                 da.Fill(dt)
                                 If dt.Rows.Count > 0 Then
                                     SNAME = ""
@@ -710,7 +710,7 @@ Public Class frmDealerWmc
                 End If
                 Dim dtTemp As New DataTable
                 dtTemp.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTemp)
                 If dtTemp.Rows.Count > 0 Then
                     MsgBox("Touch/Mc/Wastage Already Exist in this Party", MsgBoxStyle.Information)
@@ -760,7 +760,7 @@ Public Class frmDealerWmc
                 End If
                 Dim dtTemp As New DataTable
                 dtTemp.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTemp)
                 If dtTemp.Rows.Count > 0 Then
                     MsgBox("Touch/Mc/Wastage Already Exist in this Party", MsgBoxStyle.Information)
@@ -898,7 +898,7 @@ Public Class frmDealerWmc
                     strSql += vbCrLf + "FROM " & cnAdminDb & "..DEALER_WMCTABLE AS W  "
                     strSql += vbCrLf + " WHERE SNO = " & Val(gridView.Rows(gridView.CurrentRow.Index).Cells("SNO").Value.ToString) & ""
 
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dtTemp = New DataTable
                     da.Fill(dtTemp)
 
@@ -913,7 +913,7 @@ Public Class frmDealerWmc
                                     If dtTemp.Rows.Count > 0 Then
                                         strSql = " SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID='" & a(j).ToString & "' "
                                         dt = New DataTable
-                                        da = New OleDbDataAdapter(strSql, cn)
+                                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                                         da.Fill(dt)
                                         If dt.Rows.Count > 0 Then
                                             SNAME = ""

@@ -88,7 +88,7 @@ Public Class frmSmithBalanceRpt
         strSql += vbCrLf + ",@COMPANYID='" & SelectedCompanyId & "'"
         strSql += vbCrLf + ",@COSTID='" & SelectedCostId & "'"
          
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         ds = New DataSet()
         dt = New DataTable()
         da.Fill(ds)

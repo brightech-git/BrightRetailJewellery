@@ -56,7 +56,7 @@ Public Class frmCustomerTransactionDetail_New
         Try
 
             strsql = vbCrLf + "  IF OBJECT_ID('" & temptableName & "') IS NOT NULL DROP TABLE " & temptableName & ""
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             'Create Table Manully
             'CINFO INT IDENTITY(1,1) NOT NULL PROBLEM, SMALLDATETIME
@@ -67,7 +67,7 @@ Public Class frmCustomerTransactionDetail_New
             strsql += vbCrLf + ",BATCHNO VARCHAR(100)"
             strsql += vbCrLf + ",TRANTYPE VARCHAR(100), TRANNO VARCHAR(100), REMARKS VARCHAR(5000),"
             strsql += vbCrLf + "RESULT VARCHAR(1), COLHEAD VARCHAR(3))"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             'CrystalReportViewer1.Refresh()
 
@@ -82,7 +82,7 @@ Public Class frmCustomerTransactionDetail_New
             'strsql = "SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER"
             strsql = " SELECT NAME FROM MASTER.DBO.SYSDATABASES WHERE '[' + NAME + ']'  LIKE ('" & cnCompanyId & "T%') OR NAME  LIKE ('" & cnCompanyId & "T%') "
             strsql += vbCrLf + "  ORDER BY NAME DESC"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dt_dbmaster)
 
             If dt_dbmaster.Rows.Count > 0 Then
@@ -109,7 +109,7 @@ Public Class frmCustomerTransactionDetail_New
                     If cmbMobile.Text <> "" Then strsql += vbCrLf + " AND P.MOBILE = '" & cmbMobile.Text & "'"
                     If cmbName.Text <> "" Then strsql += vbCrLf + " AND P.PNAME = '" & cmbName.Text & "'"
                     strsql += vbCrLf + " ORDER BY I.TRANDATE DESC"
-                    cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
                     'RECEIPT
@@ -130,7 +130,7 @@ Public Class frmCustomerTransactionDetail_New
                     If cmbMobile.Text <> "" Then strsql += vbCrLf + " AND P.MOBILE = '" & cmbMobile.Text & "'"
                     If cmbName.Text <> "" Then strsql += vbCrLf + "AND P.PNAME = '" & cmbName.Text & "'"
                     strsql += vbCrLf + " ORDER BY R.TRANDATE DESC"
-                    cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 Next row
 
@@ -156,7 +156,7 @@ Public Class frmCustomerTransactionDetail_New
                 If cmbMobile.Text <> "" Then strsql += vbCrLf + "AND P.MOBILE = '" & cmbMobile.Text & " '"
                 If cmbName.Text <> "" Then strsql += vbCrLf + "AND P.PNAME = '" & cmbName.Text & "'"
                 strsql += vbCrLf + " ORDER BY O.ORDATE DESC"
-                cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 'OUTSTANDING
                 strsql = "INSERT INTO " & temptableName & ""
@@ -182,7 +182,7 @@ Public Class frmCustomerTransactionDetail_New
                 If cmbMobile.Text <> "" Then strsql += vbCrLf + " AND P.MOBILE = '" & cmbMobile.Text & "'"
                 If cmbName.Text <> "" Then strsql += vbCrLf + "AND P.PNAME = '" & cmbName.Text & "'"
                 strsql += vbCrLf + " ORDER BY OT.TRANDATE DESC"
-                cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 'CUSTOMERQUERY
                 strsql = "INSERT INTO " & temptableName & ""
@@ -198,14 +198,14 @@ Public Class frmCustomerTransactionDetail_New
                 If cmbMobile.Text <> "" Then strsql += vbCrLf + " AND P.MOBILE = '" & cmbMobile.Text & "'"
                 If cmbName.Text <> "" Then strsql += vbCrLf + "AND P.PNAME = '" & cmbName.Text & "'"
                 strsql += vbCrLf + " ORDER BY CQ.TRANDATE DESC"
-                cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
             End If
 
             strsql = "SELECT * FROM " & temptableName & ""
             strsql += vbCrLf + " ORDER BY DATE"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             dt = New DataTable
             ds = New dsCustomerTransactionDetails
             obj_CrystalReport = New CR_CustomerTransationDetails

@@ -65,7 +65,7 @@ Public Class frmSchemeOffer
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'objGPack.FillCombo(strSql, cmbCostCentre, False, False)
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , )
             chkCmbCostCentre.Enabled = True
@@ -118,7 +118,7 @@ Public Class frmSchemeOffer
 
         Dim dtscheme As New DataTable
         strSql = " SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE NAME = '" & cmbScheme.Text & "' AND CARDTYPE='C'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtscheme)
         If dtscheme.Rows.Count > 0 Then
             schemeid = Val(dtscheme.Rows(0).Item("CARDCODE").ToString)
@@ -126,7 +126,7 @@ Public Class frmSchemeOffer
 
         Dim dtitem As New DataTable
         strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & CmbItem.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         If dtitem.Rows.Count > 0 Then
             itemid = Val(dtitem.Rows(0).Item("ItemId").ToString)
@@ -135,7 +135,7 @@ Public Class frmSchemeOffer
         If cmbSubItem.Text <> "" Or cmbSubItem.Text <> "ALL" Then
             Dim dtsubItem As New DataTable
             strSql = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbSubItem.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsubItem)
             If dtsubItem.Rows.Count > 0 Then
                 subitemid = Val(dtsubItem.Rows(0).Item("SUBITEMID").ToString)
@@ -146,7 +146,7 @@ Public Class frmSchemeOffer
 
         Dim dtflatper As New DataTable
         strSql = " SELECT FLATPER FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE FLATPER= " & Val(txtFlatPer.Text)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtflatper)
         If dtflatper.Rows.Count > 0 Then
             flatper = Val(dtflatper.Rows(0).Item("FLATPER").ToString)
@@ -154,7 +154,7 @@ Public Class frmSchemeOffer
 
         Dim dtvaslab As New DataTable
         strSql = " SELECT VA_SLAB FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE VA_SLAB= '" & Val(txtVaSlab.Text) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtvaslab)
         If dtvaslab.Rows.Count > 0 Then
             vaslab = Val(dtvaslab.Rows(0).Item("VA_SLAB").ToString)
@@ -162,7 +162,7 @@ Public Class frmSchemeOffer
 
         Dim dtwastslab As New DataTable
         strSql = " SELECT WAST_SLAB FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE WAST_SLAB= '" & Val(txtWastageslab.Text) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtwastslab)
         If dtwastslab.Rows.Count > 0 Then
             wastslab = Val(dtwastslab.Rows(0).Item("WAST_SLAB").ToString)
@@ -170,7 +170,7 @@ Public Class frmSchemeOffer
 
         Dim dtmcslab As New DataTable
         strSql = " SELECT MC_SLAB FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE MC_SLAB= '" & Val(txtMcSlab.Text) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtmcslab)
         If dtmcslab.Rows.Count > 0 Then
             mcslab = Val(dtmcslab.Rows(0).Item("MC_SLAB").ToString)
@@ -181,7 +181,7 @@ Public Class frmSchemeOffer
                 If chkCmbCostCentre.Text <> "" Then
                     Dim dtcost As New DataTable
                     strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE  COSTNAME = '" & chkCmbCostCentre.CheckedItems(i).ToString() & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtcost)
                     If dtcost.Rows.Count > 0 Then
                         costid = dtcost.Rows(0).Item("COSTID").ToString
@@ -275,7 +275,7 @@ Public Class frmSchemeOffer
             strSql += vbCrLf + ",'" & Date.Now.ToLongTimeString & "'" 'UPTIME
             strSql += vbCrLf + ",'" & costid & "')" 'COSTID
             flagadd = True
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         If flagadd = True Then
@@ -352,7 +352,7 @@ Public Class frmSchemeOffer
 
         Dim dtscheme As New DataTable
         strSql = " SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE NAME = '" & cmbScheme.Text & "' AND CARDTYPE='C'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtscheme)
         If dtscheme.Rows.Count > 0 Then
             schemeid = Val(dtscheme.Rows(0).Item("CARDCODE").ToString)
@@ -361,7 +361,7 @@ Public Class frmSchemeOffer
 
         Dim dtitem As New DataTable
         strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & CmbItem.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         If dtitem.Rows.Count > 0 Then
             itemid = Val(dtitem.Rows(0).Item("ItemId").ToString)
@@ -370,7 +370,7 @@ Public Class frmSchemeOffer
         If cmbSubItem.Text <> "" Or cmbSubItem.Text <> "ALL" Then
             Dim dtsubItem As New DataTable
             strSql = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbSubItem.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsubItem)
             If dtsubItem.Rows.Count > 0 Then
                 subitemid = Val(dtsubItem.Rows(0).Item("SUBITEMID").ToString)
@@ -382,7 +382,7 @@ Public Class frmSchemeOffer
         If chkCmbCostCentre.Text <> "" Then
             Dim dtcost As New DataTable
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & chkCmbCostCentre.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtcost)
             If dtcost.Rows.Count > 0 Then
                 costid = dtcost.Rows(0).Item("COSTID").ToString
@@ -395,7 +395,7 @@ Public Class frmSchemeOffer
 
         Dim dtflatper As New DataTable
         strSql = " SELECT FLATPER FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE FLATPER= '" & Val(txtFlatPer.Text) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtflatper)
         If dtflatper.Rows.Count > 0 Then
             flatper = Val(dtflatper.Rows(0).Item("FLATPER").ToString)
@@ -403,14 +403,14 @@ Public Class frmSchemeOffer
 
         Dim dtvaslab As New DataTable
         strSql = " SELECT VA_SLAB FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE VA_SLAB= '" & Val(txtVaSlab.Text) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtvaslab)
         If dtvaslab.Rows.Count > 0 Then
             vaslab = Val(dtvaslab.Rows(0).Item("VA_SLAB").ToString)
         End If
         Dim dtwastslab As New DataTable
         strSql = " SELECT WAST_SLAB FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE WAST_SLAB= '" & Val(txtWastageslab.Text) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtwastslab)
         If dtwastslab.Rows.Count > 0 Then
             wastslab = Val(dtwastslab.Rows(0).Item("WAST_SLAB").ToString)
@@ -418,7 +418,7 @@ Public Class frmSchemeOffer
 
         Dim dtmcslab As New DataTable
         strSql = " SELECT MC_SLAB FROM " & cnAdminDb & "..SCHEMEOFFERMAST WHERE MC_SLAB= '" & Val(txtMcSlab.Text) & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtmcslab)
         If dtmcslab.Rows.Count > 0 Then
             mcslab = Val(dtmcslab.Rows(0).Item("MC_SLAB").ToString)
@@ -578,7 +578,7 @@ Public Class frmSchemeOffer
             strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..COSTCENTRE CO ON CO.COSTID=S.COSTID "
 
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
 
             If dt.Rows.Count <= 0 Then

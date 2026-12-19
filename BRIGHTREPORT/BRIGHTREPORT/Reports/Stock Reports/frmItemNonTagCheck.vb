@@ -3,7 +3,7 @@ Public Class frmItemNonTagCheck
 #Region "Variable Declaration"
     Dim strsql As String
     Dim dt As New DataTable
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim Flag As Boolean = False
     Dim CheckId As Integer = 0
@@ -18,11 +18,11 @@ Public Class frmItemNonTagCheck
     Private Sub frmItemNonTagCheck_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
         strsql = "SELECT ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ACTIVE ='Y'"
         'cmd = New OleDbCommand(strsql, cn) 
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(cmbItemcount, dt, "ITEMCTRNAME", True)
         strsql = "SELECT * FROM " & cnAdminDb & "..ITEMMAST"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(cmbItem, dt, "ITEMNAME", True)
@@ -49,7 +49,7 @@ Public Class frmItemNonTagCheck
     Private Sub cmbItem_SelectionChangeCommitted(ByVal sender As Object, ByVal e As System.EventArgs) Handles cmbItem.SelectionChangeCommitted
         strsql = " SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST "
         strsql += " WHERE ITEMID =(SELECT TOP 1 ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME ='" & cmbItem.SelectedText & "')"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(cmbSubItem, dt, "SUBITEMNAME", True)
@@ -70,7 +70,7 @@ Public Class frmItemNonTagCheck
         strsql += " FROM " & cnAdminDb & "..ITEMNONTAGSTKCHK AS T INNER JOIN " & cnAdminDb & "..ITEMCOUNTER AS IC"
         strsql += " ON T.ITEMCTRID=IC.ITEMCTRID INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID=T.ITEMID"
         strsql += " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SUB ON SUB.SUBITEMID=T.SUBITEMID"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         gridview.DataSource = Nothing
@@ -135,7 +135,7 @@ Public Class frmItemNonTagCheck
             strsql += ",(SELECT TOP 1 ITEMCTRID  FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME='" & cmbItemcount.Text & "')"
             strsql += "," & Val(txtPcs.Text) & "," & Val(txtGWt.Text) & "," & Val(txtNwt.Text) & ""
             strsql += ",'" & Format(Now, "yyyy-MM-dd") & "')"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             MsgBox("Saved Successfully", MsgBoxStyle.Information)
         Else
@@ -153,7 +153,7 @@ Public Class frmItemNonTagCheck
             strsql += ",GRSWT=" & Val(txtGWt.Text) & ""
             strsql += ",NETWT=" & Val(txtNwt.Text) & ""
             strsql += "WHERE ID=" & CheckId & ""
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             MsgBox("Updated Successfully", MsgBoxStyle.Information)
         End If

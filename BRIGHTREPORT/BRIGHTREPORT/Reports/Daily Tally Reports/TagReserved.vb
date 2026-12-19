@@ -38,7 +38,7 @@ Public Class TagReserved
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = " Select CostName from " & cnAdminDb & "..CostCentre order by CostName"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 chkLstCostCentre.Items.Add(dt.Rows(i).Item("COSTNAME").ToString)
@@ -74,8 +74,8 @@ Public Class TagReserved
         StrSql += vbCrLf + " ,@WITHDIRECT = '" & IIf(ChkInclBK.Checked, "Y", "N") & "'"
         StrSql += vbCrLf + " ,@STATUS = '" & Status & "' "
         StrSql += vbCrLf + " ,@ITEMWISE = '" & IIf(chkItemWise.Checked, "Y", "N") & "' "
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("KEYNO", GetType(String))
         dtGrid.Columns("KEYNO").AutoIncrement = True

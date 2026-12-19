@@ -27,7 +27,7 @@ Public Class EditPartyCode
         strSql += " ORDER BY ACNAME "
         'objGPack.FillCombo(strSql, cmbAcName)
         Dim Dtachead As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(Dtachead)
         cmbAcName.DataSource = Dtachead
         cmbAcName.DisplayMember = "ACNAME"
@@ -73,7 +73,7 @@ Public Class EditPartyCode
         strSql += vbCrLf + " AND ISNULL(CANCEL,'') = ''"
         strSql += vbCrLf + " ORDER BY TRANDATE,TRANNO"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -201,7 +201,7 @@ Public Class EditPartyCode
                     If NEWPSNO = "" Then
 GENNEWPSNO:
                         strSql = " SELECT * FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE='" & NewAccode & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Dim dtacchead As New DataTable
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtacchead)
@@ -293,7 +293,7 @@ GETNSNO:
         ''TAGNO INTO SOFTCONTROL
         strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
         strSql += " WHERE CTLID = 'PERSONALINFOCODE' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-        cmd = New OleDbCommand(strSql, cn, tran1)
+        cmd = New OleDbCommand(strSql, cn, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If cmd.ExecuteNonQuery() = 0 Then
             GoTo GETNSNO
         End If

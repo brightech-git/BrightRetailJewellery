@@ -116,7 +116,7 @@ Public Class frmPurchaseExcell
         If GetAdmindbSoftValue("COSTCENTRE", "N") = "Y" Then
             StrSql = "SELECT COSTNAME,COSTID FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             Dim dtCostcentre As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtCostcentre)
             cmbCostCentre.DataSource = dtCostcentre
             cmbCostCentre.AutoCompleteMode = AutoCompleteMode.SuggestAppend
@@ -138,7 +138,7 @@ Public Class frmPurchaseExcell
         StrSql += GetAcNameQryFilteration()
         StrSql += " ORDER BY ACNAME"
         Dim dtAcName As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtAcName)
         cmbAcName.DataSource = dtAcName
         cmbAcName.ValueMember = "ACCODE"
@@ -369,7 +369,7 @@ Public Class frmPurchaseExcell
             tran = cn.BeginTransaction()
             StrSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             StrSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
 
             CostCenterId = objGPack.GetSqlValue("SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre.Text & "'", , , tran)
@@ -556,7 +556,7 @@ GenBillNo:
                 StrSql = " SELECT ITEMID,METALID,SIZESTOCK,OTHCHARGE,CALTYPE,VALUEADDEDTYPE,DEFAULTCOUNTER"
                 StrSql += " ,STUDDED,STOCKTYPE,TABLECODE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & .Cells("ITEMNAME").Value.ToString & "'"
                 Dim dtItemDetail As New DataTable
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtItemDetail)
                 If dtItemDetail.Rows.Count > 0 Then
@@ -698,7 +698,7 @@ GenBillNo:
                 StrSql += " ,0" '& Val(.Cells("HEIGHT").Value.ToString) & "" 'HEIGHT
                 StrSql += " ,0" '& Val(.Cells("WIDTH").Value.ToString) & "" 'WIDTH
                 StrSql += " )"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                
                 ''ITEM PUR DETAIL
                 StrSql = vbCrLf + " INSERT INTO " & cnAdminDb & "..PURITEMTAG"
@@ -725,7 +725,7 @@ GenBillNo:
                 StrSql += vbCrLf + " ,'" & strCompanyId & "'"
                 StrSql += vbCrLf + " ,'" & cnCostId & "'"
                 StrSql += vbCrLf + " )"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
 
 
                 Dim rowTag As DataRow = Nothing
@@ -764,7 +764,7 @@ GenBillNo:
         StrSql = " SELECT CATCODE,CALTYPE,STONEUNIT"
         StrSql += " FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & stRow.Item("ITEM").ToString & "'"
         Dim dtItemDetail As New DataTable
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtItemDetail)
         If dtItemDetail.Rows.Count > 0 Then
@@ -888,7 +888,7 @@ GenBillNo:
         StrSql += " ," & Val(stRow.Item("HEIGHT").ToString) & "" 'HEIGHT
         StrSql += " ," & Val(stRow.Item("WIDTH").ToString) & "" 'WIDTH
         StrSql += " )"
-        Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
 
         'INSERT PURCHASE DETAIL
         StrSql = vbCrLf + " INSERT INTO " & cnAdminDb & "..PURITEMTAGSTONE"
@@ -916,7 +916,7 @@ GenBillNo:
         StrSql += vbCrLf + " ,'" & cnCostId & "'"
         StrSql += vbCrLf + " ,'" & stnSno & "'"
         StrSql += vbCrLf + " )"
-        Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
     End Sub
 
     Private Function Getidwithlen(ByVal CItemid As String, ByVal len As Integer) As String
@@ -982,7 +982,7 @@ GenBillNo:
     Private Sub cmbAcName_SelectedIndexChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles cmbAcName.SelectedIndexChanged
         lblAddress.Text = ""
         StrSql = " SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME ='" & cmbAcName.Text & "'"
-        Dim daAcc As New OleDbDataAdapter(StrSql, cn)
+        Dim daAcc As New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtAccode As New DataTable()
         daAcc.Fill(dtAccode)
         If dtAccode.Rows.Count > 0 Then
@@ -992,7 +992,7 @@ GenBillNo:
         StrSql = " SELECT DISTINCT ADDRESS1 as ADDRESS FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE='" & acCode & "'"
         StrSql += " UNION ALL"
         StrSql += " SELECT DISTINCT ADDRESS2 AS ADDRESS FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE='" & acCode & "'"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtAdd As New DataTable
         Da.Fill(dtAdd)
         If dtAdd.Rows.Count > 0 Then
@@ -1007,7 +1007,7 @@ GenBillNo:
 
             StrSql = " SELECT MAXWASTPER,MAXWAST,MAXMCGRM,MAXMC FROM " & cnAdminDb & "..WMCTABLE WHERE DESIGNERID = '" & designerid & "'"
             Dim dtItemDetail As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtItemDetail)
             If dtItemDetail.Rows.Count > 0 Then
@@ -1047,7 +1047,7 @@ GenBillNo:
             'MyConnection = New OleDbConnection("provider=Microsoft.Jet.OLEDB.4.0;Data Source='" & Path & "';Extended Properties=Excel 8.0;")
             MyConnection = New OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source='" & Path & "';Extended Properties=""Excel 12.0 Xml;HDR=YES;""")
             StrSql = "SELECT * FROM [SHEET1$]"
-            Da = New OleDbDataAdapter(StrSql, MyConnection)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, MyConnection))
             Dim Dt As New DataTable
             Da.Fill(Dt)
             MyConnection.Close()

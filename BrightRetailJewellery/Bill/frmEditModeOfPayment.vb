@@ -68,7 +68,7 @@ Public Class frmEditModeOfPayment
         strSql += "  ,'DP','AP','MP','HP','HG','HB','HZ','HD'"
         strSql += " )"
         Dim dtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then
             MsgBox("Invalid BillNo", MsgBoxStyle.Information)
@@ -94,7 +94,7 @@ Public Class frmEditModeOfPayment
         strSql += " AND PAYMODE IN ("
         strSql += " 'SS','CG','CB','CZ','CD'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
         Dim amt As Double = Nothing
@@ -109,7 +109,7 @@ Public Class frmEditModeOfPayment
         strSql += " ,'DU'"
         strSql += " ,'GV'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
 
@@ -145,7 +145,7 @@ Public Class frmEditModeOfPayment
         strSql += " ,AMOUNT"
         strSql += " FROM " & cnStockDb & "..ACCTRAN T"
         strSql += " WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'DI' AND ACCODE <> 'DISC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objMultiDiscount.dtGridDisc)
         objMultiDiscount.CalcGridDiscTotal()
         Dim discAmt As Double = Val(objMultiDiscount.gridDiscTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -164,7 +164,7 @@ Public Class frmEditModeOfPayment
         strSql += vbCrLf + " FROM " & cnAdminDb & "..OUTSTANDING AS O"
         strSql += vbCrLf + " WHERE BATCHNO = '" & batchNo & "' AND TRANTYPE IN ('A','C') AND RECPAY <> 'R' AND BATCHNO NOT IN ( SELECT BATCHNO  FROM " & cnAdminDb & "..ORMAST  WHERE BATCHNO = '" & batchNo & "' )"
         'changed
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objAdvance.dtGridAdvance)
         objAdvance.StyleGridAdvance(objAdvance.gridAdvance)
         objAdvance.StyleGridAdvance(objAdvance.gridAdvanceTotal)
@@ -182,7 +182,7 @@ Public Class frmEditModeOfPayment
         strSql += " ,CONVERT(VARCHAR,'')APPNO"
         strSql += " ,(SELECT COMMISSION FROM " & CNADMINDB & "..CREDITCARD WHERE CARDCODE = T.CARDID)COMMISION"
         strSql += " FROM " & CNSTOCKDB & "..ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCreditCard.dtGridCreditCard)
         objCreditCard.CalcGridCreditCardTotal()
         Dim cardAmt As Double = Val(objCreditCard.gridCreditCardTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -193,7 +193,7 @@ Public Class frmEditModeOfPayment
         strSql += " ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = T.ACCODE)AS DEFAULTBANK"
         strSql += " ,(SELECT MODENAME FROM " & cnAdminDb & "..PAYMENTMODE WHERE MODEID = T.FLAG)AS MODE"
         strSql += " FROM " & cnStockDb & "..ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CH'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCheaque.dtGridCheque)
         objCheaque.CalcGridChequeTotal()
         Dim chqAmt As Double = Val(objCheaque.gridChequeTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -208,7 +208,7 @@ Public Class frmEditModeOfPayment
         strSql += " FROM " & cnAdminDb & "..PERSONALINFO P"
         strSql += " WHERE SNO = (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = '" & batchNo & "')"
         Dim dtAddress As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAddress)
         If Not dtAddress.Rows.Count > 0 Then Exit Sub
         Dim ro As DataRow = dtAddress.Rows(0)
@@ -744,7 +744,7 @@ ReGenBillNo:
             strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & (NewBillNo + 1).ToString & "'"
             strSql += " WHERE CTLID ='GEN-CRSALESBILLNO' AND COMPANYID = '" & strCompanyId & "'"
             strSql += " AND CONVERT(INT,CTLTEXT) = '" & NewBillNo & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GetNewBillNo
             End If

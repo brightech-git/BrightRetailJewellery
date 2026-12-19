@@ -40,7 +40,7 @@ Public Class FrmStockSaleValueCheckRpt
             If ItemctrName <> "" Then
                 strSql = " SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME IN (" & ItemctrName & ")"
                 Dim dtTemp As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTemp)
                 For cnt As Integer = 0 To dtTemp.Rows.Count - 1
                     ItemCtrId += "" & dtTemp.Rows(cnt).Item("ITEMCTRID").ToString & ""
@@ -62,7 +62,7 @@ Public Class FrmStockSaleValueCheckRpt
             strSql += vbCrLf + " ,@ADMINDB='" & cnAdminDb & "'"
             strSql += vbCrLf + " ,@TAGNO='" & txtTagNo.Text.Trim & "'"
             strSql += vbCrLf + " ,@ITEMCTRID='" & ItemCtrId & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "STKSALVALCHK')"
@@ -107,12 +107,12 @@ Public Class FrmStockSaleValueCheckRpt
             strSql += vbCrLf + " PARTYSALES VARCHAR(1),"
             strSql += vbCrLf + " MULTIMETAL VARCHAR(1),"
             strSql += vbCrLf + " SNO INT IDENTITY)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " ALTER TABLE TEMP" & systemId & "FINALSTOCKSALEVALUECHECK ADD PARTICULAR VARCHAR(50)"
             strSql += " ALTER TABLE TEMP" & systemId & "FINALSTOCKSALEVALUECHECK ADD RESULT INT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If rdbBillNoWise.Checked = True Then
@@ -121,7 +121,7 @@ Public Class FrmStockSaleValueCheckRpt
                 strSql = " UPDATE TEMP" & systemId & "FINALSTOCKSALEVALUECHECK SET PARTICULAR = ITEMNAME "
             End If
             strSql += " UPDATE TEMP" & systemId & "FINALSTOCKSALEVALUECHECK SET RESULT = 1 "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "FINALSTOCKSALEVALUECHECK)>0"
@@ -151,7 +151,7 @@ Public Class FrmStockSaleValueCheckRpt
                 strSql += vbCrLf + " ORDER BY METALNAME,ITEMNAME,BILLNO,TAGNO,RESULT"
             End If
             strSql += vbCrLf + vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "STKSALVALCHK)>0"
@@ -161,7 +161,7 @@ Public Class FrmStockSaleValueCheckRpt
             strSql += vbCrLf + " SELECT DISTINCT METALNAME,METALNAME,-5 RESULT,0,0,0,0,'','','T1' COLHEAD "
             strSql += vbCrLf + " FROM TEMP" & systemId & "STKSALVALCHK WHERE RESULT=1"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If cmbGroupBy.Text = "NONE" Then
             ElseIf cmbGroupBy.Text = "ITEMCOUNTER" Then
@@ -173,7 +173,7 @@ Public Class FrmStockSaleValueCheckRpt
                 strSql += vbCrLf + " ,0 DISCOUNT,0 MINVALUE,0 MAXVALUE,'' ITEMNAME,'' SALESPERSON"
                 strSql += vbCrLf + " ,ITEMCTRID,'T2' COLHEAD FROM TEMP" & systemId & "STKSALVALCHK WHERE RESULT=1"
                 strSql += vbCrLf + " END "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "STKSALVALCHK)>0"
@@ -199,7 +199,7 @@ Public Class FrmStockSaleValueCheckRpt
                 strSql += vbCrLf + " FROM TEMP" & systemId & "STKSALVALCHK WHERE RESULT=1"
                 strSql += vbCrLf + " GROUP BY ITEMCTRNAME,ITEMCTRID"
                 strSql += vbCrLf + " END "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -211,7 +211,7 @@ Public Class FrmStockSaleValueCheckRpt
             strSql += vbCrLf + " UPDATE TEMP" + systemId + "STKSALVALCHK SET DIFFPER = NULL WHERE DIFFPER = 0 "
             strSql += vbCrLf + " UPDATE TEMP" + systemId + "STKSALVALCHK SET DISCOUNT = NULL WHERE DISCOUNT = 0 "
             strSql += vbCrLf + " UPDATE TEMP" + systemId + "STKSALVALCHK SET DISCOUNTDIFF = NULL WHERE DISCOUNTDIFF= 0 "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT * FROM TEMP" + systemId + "STKSALVALCHK "
@@ -233,7 +233,7 @@ Public Class FrmStockSaleValueCheckRpt
                 End If
             End If
             dtSalesStock = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSalesStock)
             If dtSalesStock.Rows.Count < 1 Then
                 btnView_Search.Enabled = True
@@ -271,7 +271,7 @@ Public Class FrmStockSaleValueCheckRpt
     End Sub
     Private Sub LoadItemCounter()
         strSql = " SELECT 'ALL' ITEMCTRNAME,1 ORD UNION ALL SELECT ITEMCTRNAME,2 ORD FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY ORD,ITEMCTRNAME "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtCounter As New DataTable
         da.Fill(dtCounter)
         chkcmbItemCtr.Items.Clear()

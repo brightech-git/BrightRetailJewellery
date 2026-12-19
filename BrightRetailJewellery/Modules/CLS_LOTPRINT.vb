@@ -28,7 +28,7 @@ Public Class CLS_LOTPRINT
         StrSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..DESIGNER AS DE ON DE.DESIGNERID = L.DESIGNERID"
         StrSql += vbCrLf + " WHERE L.LOTNO = " & LotNo
         StrSql += vbCrLf + " AND L.LOTDATE = '" & LotDate.ToString("yyyy-MM-dd") & "'"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtLotInfo)
         If Not DtLotInfo.Rows.Count > 0 Then
             Exit Sub

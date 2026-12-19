@@ -33,7 +33,7 @@ Public Class frmNonTagCostcentreChange
             tran = cn.BeginTransaction
             strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             strSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Dim NEWBILLNO As Integer
             strSql = "SELECT CONVERT(INT,CTLTEXT) FROM " & cnStockDb & "..BILLCONTROL WHERE CTLID = 'GEN-STKREFNO' AND COMPANYID = '" & strCompanyId & "'"
@@ -55,7 +55,7 @@ GenRefNo:
             strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
             strSql += " WHERE CTLID ='GEN-STKREFNO' AND COMPANYID = '" & strCompanyId & "'"
             'strSql += " AND CONVERT(INT,CTLTEXT) = '" & NEWBILLNO & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GenRefNo
             End If
@@ -103,7 +103,7 @@ GenRefNo:
         strSql = vbCrLf + " IF OBJECT_ID('MASTER..TEMP_" & systemId & "TRANTRANS') IS NOT NULL DROP TABLE MASTER..TEMP_" & systemId & "TRANTRANS"
         strSql += vbCrLf + " IF OBJECT_ID('MASTER..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE MASTER..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('MASTER..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE MASTER..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = vbCrLf + " SELECT CONVERT(VARCHAR(15),NULL)AS SNO"
         strSql += vbCrLf + " ,'IIN' AS TRANTYPE "
         strSql += vbCrLf + " ,SUM(T.PCS)PCS,SUM(T.GRSWT)GRSWT,SUM(T.NETWT)NETWT,SUM(T.LESSWT)LESSWT,CONVERT(NUMERIC(15,3),(SUM(T.NETWT)*ISNULL((SELECT PURITY FROM " & cnAdminDb & "..PURITYMAST WHERE PURITYID = CA.PURITYID),1))/100) AS PUREWT"
@@ -165,24 +165,24 @@ GenRefNo:
         strSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSSTONE'"
         strSql += vbCrLf + " ,@UPD_DBNAME = 'MASTER'"
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_STONE'"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         Dim DtTag As New DataTable
         strSql = "  SELECT * FROM TEMP_" & systemId & "TRANTRANS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTag)
 
         Dim DtTagStone As New DataTable
         strSql = "  SELECT * FROM TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTagStone)
 
         strSql = vbCrLf + " IF OBJECT_ID('MASTER..TEMP_" & systemId & "TRANTRANS') IS NOT NULL DROP TABLE MASTER..TEMP_" & systemId & "TRANTRANS"
         strSql += vbCrLf + " IF OBJECT_ID('MASTER..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE MASTER..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('MASTER..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE MASTER..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         Dim DtIssue As New DataTable
         Dim DtIssStone As New DataTable
@@ -208,7 +208,7 @@ GenRefNo:
         Next
         strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
         strSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         TranNo = GetBillNoValue("GEN-SM-ISS", tran)
         Batchno = GetNewBatchno(cnCostId, BillDate, tran)
@@ -268,7 +268,7 @@ GenRefNo:
         strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
         strSql += " AND ISNULL(CANCEL,'') <> 'Y'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then Exit Sub
         With dt.Rows(0)
@@ -308,7 +308,7 @@ GenRefNo:
         strSql += " AND ISNULL(T.CANCEL,'') <> 'Y'"
         strSql += " GROUP BY T.ITEMID,B.ITEMNAME,T.SUBITEMID,C.SUBITEMNAME,T.ITEMCTRID,D.ITEMCTRNAME,T.COSTID,E.COSTNAME"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then Exit Sub
         With dt.Rows(0)

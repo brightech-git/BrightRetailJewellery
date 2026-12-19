@@ -22,7 +22,7 @@ Public Class frmGiftDenom
         strSql += vbCrLf + "  GV.PREFIX,GV.AMOUNT,REGNO,"
         strSql += vbCrLf + "  CASE WHEN GV.ACTIVE = 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE"
         strSql += vbCrLf + "  FROM " & cnAdminDb & "..GVDENOMMAST GV"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("GIFTNAME").Width = 200

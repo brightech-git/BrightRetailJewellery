@@ -166,7 +166,7 @@ Public Class frmGiftChecking
             For Each ro As DataRow In dtGridView.Rows
                 strSql = "UPDATE " & cnStockDb & "..GVTRAN SET CHECKED = ''"
                 strSql += " WHERE SNO='" & ro.Item("SNO").ToString & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
             btnSearch_Click(Me, New EventArgs)
@@ -237,7 +237,7 @@ Public Class frmGiftChecking
         Dim dtTemp As New DataTable
         'dtGridView.Clear()
         gridView.DataSource = Nothing
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
 
         If Not dtTemp.Rows.Count > 0 Then
@@ -316,7 +316,7 @@ Public Class frmGiftChecking
             If txtLotNo.Text.ToString <> "" Then strSql += vbCrLf + " AND RUNNO='" & _RunNo & "'"
             Dim dtTemp As New DataTable
             gridView.DataSource = Nothing
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
 
             If Not dtTemp.Rows.Count > 0 Then
@@ -325,7 +325,7 @@ Public Class frmGiftChecking
             Else
                 strSql = "UPDATE " & cnStockDb & "..GVTRAN SET CHECKED = 'Y'"
                 strSql += " WHERE SNO='" & dtTemp.Rows(0).Item("SNO").ToString & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             For Each ro As DataRow In dtTemp.Rows

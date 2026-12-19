@@ -35,7 +35,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql = " SELECT 'ALL' ITEMNAME,1 RESULT UNION ALL "
         strSql += " SELECT ITEMNAME,2 RESULT FROM " & cnAdminDb & "..ITEMMAST ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", True, "ALL")
 
@@ -43,7 +43,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql = "SELECT 'ALL' GROUPNAME,1 RESULT UNION ALL "
         strSql += " SELECT GROUPNAME,2 RESULT FROM " & cnAdminDb & "..ITEMGROUPMAST  WHERE GROUPTYPE='I' ORDER BY RESULT,GROUPNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemgroup, dtItem, "GROUPNAME", True, "ALL")
 
@@ -51,7 +51,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql = " SELECT 'ALL' DESIGNERNAME,1 RESULT UNION ALL "
         strSql += " SELECT DESIGNERNAME,2 RESULT FROM " & cnAdminDb & "..DESIGNER ORDER BY RESULT,DESIGNERNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtItem, "DESIGNERNAME", True, "ALL")
 
@@ -70,7 +70,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItem)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostcentre, dtItem, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
             If strUserCentrailsed <> "Y" Then chkCmbCostcentre.Enabled = False
@@ -84,7 +84,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql += " SELECT DISTINCT TABLECODE,1 RESULT FROM " & cnAdminDb & "..WMCTABLE WHERE ISNULL(TABLECODE,'')<>''  "
         strSql += " ORDER BY RESULT,TABLECODE"
         dtTablecode = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTablecode)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbtablecode, dtTablecode, "TABLECODE", , "ALL")
         'objGPack.FillCombo(strSql, CmbTableCode, False)
@@ -240,7 +240,7 @@ Public Class frmAgeWiseSalesAnalysis
         Else
             strSql += vbCrLf + " AND T.ISSDATE BETWEEN '" & dtpAsOnDate.Value.Date.ToString("yyyy-MM-dd") & "'AND'" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -391,7 +391,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql += vbCrLf + " ,STONE VARCHAR(1)"
         strSql += vbCrLf + " ,COLHEAD VARCHAR(1)"
         strSql += vbCrLf + " ,SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         max = 0
 
@@ -447,7 +447,7 @@ Public Class frmAgeWiseSalesAnalysis
         If Chktablegrpwise.Checked Then strSql += vbCrLf + " ,TABLECODE"
         If chkCatGroup.Checked Then strSql += vbCrLf + " ,CATEGORYGROUP"
         strSql += vbCrLf + " ,DESIGNER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -896,7 +896,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + " ORDER BY " + IIf(ChkItemDesign.Checked, "ITEMNAME,", "") + IIf(ChkItemDesignGrp.Checked, "ITEMGROUPNAME,", "") + IIf(chkCounterWisegrp.Checked, "ITEMCTRNAME,", "") + IIf(chkitemgrp.Checked, "ITEMGROUPNAME,", "") + IIf(Chktablegrpwise.Checked, "TABLECODE,", "") + IIf(ChkDesignerGrp.Checked, "DESIGNER,", "") + "RESULT"
         End If
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkSubItem.Checked = True And rbtDetail.Checked Then
             If chkCounterWisegrp.Checked Or chkitemgrp.Checked Or Chktablegrpwise.Checked Or ChkDesignerGrp.Checked Or chkCatGroup.Checked Then
@@ -961,7 +961,7 @@ Public Class frmAgeWiseSalesAnalysis
                 If chkCatGroup.Checked Then strSql += vbCrLf + " ,CATEGORYGROUP"
                 strSql += vbCrLf + " END "
                 strSql += vbCrLf + "END "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -1100,7 +1100,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + "  ORDER BY " & IIf(chkCounterWisegrp.Checked, "ITEMCTRNAME", IIf(chkitemgrp.Checked, "ITEMGROUPNAME", IIf(Chktablegrpwise.Checked, "TABLECODE", IIf(ChkDesignerGrp.Checked, "DESIGNER", IIf(chkCatGroup.Checked, "CATEGORYGROUP", ""))))) & ""
             strSql += vbCrLf + " END "
             strSql += vbCrLf + "END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -1237,12 +1237,12 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + "  GROUP BY DISPORDER ,ITEMGROUPNAME"
             strSql += vbCrLf + " END "
             strSql += vbCrLf + "END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMP" & systemId & "AGE1(ITEMGROUPNAME,DESIGNER,RESULT,DISPORDER,STONE,COLHEAD)"
             strSql += vbCrLf + "SELECT DISTINCT ITEMGROUPNAME ,ITEMGROUPNAME,0,DISPORDER,0,'T' FROM TEMP" & systemId & "AGE1 WHERE RESULT=1"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -1382,12 +1382,12 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + "  GROUP BY DISPORDER ,ITEMNAME"
             strSql += vbCrLf + " END "
             strSql += vbCrLf + "END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMP" & systemId & "AGE1(ITEMNAME,DESIGNER,RESULT,DISPORDER,STONE,COLHEAD)"
             strSql += vbCrLf + "SELECT DISTINCT ITEMNAME ,ITEMNAME,0,DISPORDER,0,'T' FROM TEMP" & systemId & "AGE1 WHERE RESULT=1"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -1529,7 +1529,7 @@ Public Class frmAgeWiseSalesAnalysis
         'colhead <> 'S' and colhead <> 'G'
         strSql += vbCrLf + " END "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If (chkCounterWisegrp.Checked Or chkitemgrp.Checked Or Chktablegrpwise.Checked Or ChkDesignerGrp.Checked Or chkCatGroup.Checked) And rbtDetail.Checked Then
@@ -1543,7 +1543,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + " 0 RESULT" + IIf(chkSubItem.Checked, ",''", "") + ",STONE,'T'" + IIf(chkCounterWisegrp.Checked, ",ITEMCTRNAME", "") + IIf(chkitemgrp.Checked, ",ITEMGROUPNAME", "") + IIf(Chktablegrpwise.Checked, ",TABLECODE", "") + IIf(ChkDesignerGrp.Checked, ",DESIGNER", "") + IIf(chkCatGroup.Checked, ",CATEGORYGROUP", "") + " FROM TEMP" & systemId & "AGE1 WHERE RESULT = 1"
             strSql += vbCrLf + " END "
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -1557,27 +1557,27 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + " SELECT DISTINCT DISPORDER," & IIf(chkCounterWisegrp.Checked, "ITEMCTRNAME,", IIf(chkitemgrp.Checked, "ITEMGROUPNAME,", IIf(Chktablegrpwise.Checked, "TABLECODE,", IIf(ChkDesignerGrp.Checked, "DESIGNER,", IIf(chkCatGroup.Checked, "CATEGORYGROUP,", ""))))) & "0,0 RESULT" + IIf(chkSubItem.Checked, ",''", "") + ",STONE,'B'," & IIf(chkCounterWisegrp.Checked, "ITEMCTRNAME", IIf(chkitemgrp.Checked, "ITEMGROUPNAME", IIf(Chktablegrpwise.Checked, "TABLECODE", IIf(ChkDesignerGrp.Checked, "DESIGNER", IIf(chkCatGroup.Checked, "CATEGORYGROUP", ""))))) & " FROM TEMP" & systemId & "AGE1 WHERE RESULT = 4"
             strSql += vbCrLf + " END "
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
         strSql = vbCrLf + " ALTER TABLE TEMP" & systemId & "AGE1 ADD TEMPGROUPPCOLUMN VARCHAR(250)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If (chkCounterWisegrp.Checked Or chkitemgrp.Checked Or Chktablegrpwise.Checked Or ChkDesignerGrp.Checked Or chkCatGroup.Checked) And rbtDetail.Checked Then
             ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''GROUP BY TITLE ORDER''''''''''''''''
             strSql = vbCrLf + " UPDATE TEMP" & systemId & "AGE1 SET TEMPGROUPPCOLUMN = 'ZZZZZZZZZZZZZZ' "
             strSql += vbCrLf + " WHERE COLHEAD = 'Z'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " UPDATE TEMP" & systemId & "AGE1 SET TEMPGROUPPCOLUMN = 'ZZZZZZZZZZZZZZ' "
             strSql += vbCrLf + " WHERE COLHEAD = 'G'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " UPDATE TEMP" & systemId & "AGE1 SET TEMPGROUPPCOLUMN= " & IIf(chkCounterWisegrp.Checked, "ITEMCTRNAME", IIf(chkitemgrp.Checked, "ITEMGROUPNAME", IIf(Chktablegrpwise.Checked, "TABLECODE", IIf(ChkDesignerGrp.Checked, "DESIGNER", IIf(chkCatGroup.Checked, "CATEGORYGROUP", ""))))) & " "
             strSql += vbCrLf + " WHERE COLHEAD <> 'B' AND COLHEAD <> 'G'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         ''''''''''''FINAL OUTPUT'''''''''''''''''''''''''''''''
@@ -1615,7 +1615,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql += vbCrLf + " ,RESULT "
         strSql += vbCrLf + " END "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rbtDetail.Checked Then
@@ -1661,7 +1661,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + "    END "
             strSql += vbCrLf + " END "
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "AGE)>0"
@@ -1745,7 +1745,7 @@ Public Class frmAgeWiseSalesAnalysis
         End If
         strSql += vbCrLf + " END "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "SELECT PARTICULAR, " & STRQRYSTRING & IIf(chkWithStone.Checked, ",'' SAM1,'' SAM2", "") & ""
@@ -1755,7 +1755,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql += vbCrLf + " " & IIf(chkWithStone.Checked, ",TOTSTNPCS,TOTSTNWT", "") & " "
         strSql += vbCrLf + " FROM TEMP" & systemId & "AGEWISE ORDER BY SNO "
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = Nothing
         tabView.Show()
@@ -1875,7 +1875,7 @@ Public Class frmAgeWiseSalesAnalysis
         If STRQRYSTRINGHEAD <> "" Then
             strSql = " SELECT " & STRQRYSTRINGHEAD & ",'' SCROLL WHERE 1=2"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             With gridViewHead
                 .DataSource = dt
@@ -2058,7 +2058,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += " WHERE ITEMGROUP IN(SELECT GROUPID FROM " & cnAdminDb & "..ITEMGROUPMAST WHERE GROUPNAME IN ('" & chkCmbItemgroup.Text.Replace(",", "','") & "'))"
             strSql += " ORDER BY RESULT,ITEMNAME"
             dtItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItem)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", True, "ALL")
         End If
@@ -2108,7 +2108,7 @@ Public Class frmAgeWiseSalesAnalysis
         If chkCmbItem.Text <> "" And chkCmbItem.Text <> "ALL" Then strSql += " WHERE ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN ('" & chkCmbItem.Text.Replace(",", "','") & "'))"
         strSql += " ORDER BY RESULT,SUBITEMNAME"
         dtSubitem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSubitem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbSubitem, dtSubitem, "SUBITEMNAME", True, "ALL")
         grprangedetail.Visible = False
@@ -2254,7 +2254,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql += " FROMDAY INT"
         strSql += " ,TODAY INT"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = ""
         If Not chkrangefrmmaster.Checked Then
@@ -2280,7 +2280,7 @@ Public Class frmAgeWiseSalesAnalysis
             End If
         End If
         If strSql <> "" Then
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         Prop_Sets()
@@ -2374,7 +2374,7 @@ Public Class frmAgeWiseSalesAnalysis
         End If
 
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "DETAGEANALYSIS') > 0 DROP TABLE TEMP" & systemId & "DETAGEANALYSIS"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE TABLE TEMP" & systemId & "DETAGEANALYSIS"
@@ -2507,7 +2507,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql += vbCrLf + " ,SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(DIAPCS),SUM(DIAWT),SUM(PREPCS),SUM(PREWT),SUM(STNPCS),SUM(STNWT),3 RESULT,'G'COLHEAD FROM TEMP" & systemId & "DETAGE"
         strSql += vbCrLf + " END"
         strSql += vbCrLf + " "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMP" & systemId & "DETAGEANALYSIS"
@@ -2516,7 +2516,7 @@ Public Class frmAgeWiseSalesAnalysis
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -2780,7 +2780,7 @@ Public Class frmAgeWiseSalesAnalysis
         strSql += "ORDER BY FROMDAY"
         dtrange = New DataTable()
         dtrange.Columns.Add("Check", Type.GetType("System.Boolean"))
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtrange)
         If dtrange.Rows.Count > 0 Then
             gridrange.DataSource = Nothing
@@ -2819,7 +2819,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql += vbCrLf + " SELECT ITEMNAME,2 RESULT FROM " & cnAdminDb & "..ITEMMAST WHERE METALID='" & metalid & "'"
             strSql += vbCrLf + " ORDER BY RESULT,ITEMNAME"
             dtItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItem)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", True, "ALL")
 
@@ -2831,7 +2831,7 @@ Public Class frmAgeWiseSalesAnalysis
             strSql = " SELECT 'ALL'ITEMNAME,1 RESULT UNION ALL"
             strSql += " SELECT ITEMNAME,2 RESULT FROM " & cnAdminDb & "..ITEMMAST ORDER BY RESULT,ITEMNAME"
             dtItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItem)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", True, "ALL")
             'objGPack.FillCombo(strSql, cmbItem, False)

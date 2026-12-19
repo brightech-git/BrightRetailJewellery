@@ -35,7 +35,7 @@ Public Class frmBounzUpload
         Dim dtGrid As New DataTable
         dtCol.DefaultValue = True
         dtGrid.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.AcceptChanges()
         If Not dtGrid.Rows.Count > 0 Then
@@ -148,7 +148,7 @@ Public Class frmBounzUpload
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CUSTOMERINFO CI ON CI.BATCHNO=A.BATCHNO "
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..PERSONALINFO P ON P.SNO=CI.PSNO "
         strSql += vbCrLf + " WHERE A.BATCHNO='" & ro.Item("BATCHNO").ToString & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim reader As OleDbDataReader = cmd.ExecuteReader
         dtItems.Load(reader)
         If dtItems.Rows.Count > 0 And dtItems.Rows(0).Item("transaction_type").ToString <> "" Then

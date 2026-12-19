@@ -30,7 +30,7 @@ Public Class TagWiseProfitLoss
             chkLstCostCentre.Items.Clear()
             StrSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(StrSql, chkLstCostCentre)
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Dim dtCostCentre As New DataTable
             da.Fill(dtCostCentre)
             If dtCostCentre.Rows.Count > 0 Then
@@ -54,7 +54,7 @@ Public Class TagWiseProfitLoss
 
         chklistMetal.Items.Clear()
         StrSql = "SELECT METALNAME FROM " & cnAdminDb & "..METALMAST WHERE ISNULL(ACTIVE,'') <> 'N' ORDER BY DISPLAYORDER,METALNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(DTMETAL)
 
         chklistMetal.Items.Add("ALL")
@@ -124,8 +124,8 @@ Public Class TagWiseProfitLoss
         If rbtFormat3.Checked Then
             StrSql += vbCrLf + " ,@GP = '" & IIf(chkGP.Checked, "Y", "N") & "'"
         End If
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -134,7 +134,7 @@ Public Class TagWiseProfitLoss
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         StrSql = " SELECT * FROM MASTER..TEMP_TAGWISEPROFITLOSS ORDER BY KEYNO"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -198,7 +198,7 @@ Public Class TagWiseProfitLoss
         StrSql += " ,''[TRANDATE~TRANNO~TAGNO~GRSWT~NETWT~WASTPER~WASTAGE~MCHARGE~STNWT~STNAMT~AMOUNT]"
         StrSql += " ,''[PROFITPER~PROFITWEIGHT~PROFITAMOUNT]"
         StrSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = Nothing
         gridviewHead.DataSource = dtHead
@@ -268,7 +268,7 @@ Public Class TagWiseProfitLoss
         StrSql += " ,''[PURWT~PURTOUCH~PURWASTAGE~PURMC~PURSTNWT~PURSTNAMT~TOTALPURWT]"
         StrSql += " ,''[PROFITWT~PROFITAMT]"
         StrSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = Nothing
         gridviewHead.DataSource = dtHead

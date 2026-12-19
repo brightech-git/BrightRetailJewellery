@@ -166,7 +166,7 @@ Public Class MaterialIssRec
             StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST S ON D.ITEMID =S.ITEMID AND D.SUBITEMID=S.SUBITEMID  "
             StrSql += vbCrLf + " WHERE ACCODE='" & Accode & "'"
             DdtItemDet = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(DdtItemDet)
         End If
         StrSql = "SELECT PTAX FROM " & cnAdminDb & "..TAXMAST WHERE TAXCODE='GT'"
@@ -735,7 +735,7 @@ Public Class MaterialIssRec
     Private Sub LoadProcess(ByVal Cmb As ComboBox)
         StrSql = vbCrLf + " SELECT ORDSTATE_NAME,ORDSTATE_ID FROM " & cnAdminDb & "..ORDERSTATUS ORDER BY ORDSTATE_NAME"
         Dim dtMetal As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtMetal)
         Cmb.DataSource = dtMetal
         Cmb.DisplayMember = "ORDSTATE_NAME"
@@ -754,7 +754,7 @@ Public Class MaterialIssRec
         End If
         StrSql += " ORDER BY DISPLAYORDER,METALNAME"
         Dim dtMetal As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtMetal)
         Cmb.DataSource = dtMetal
         Cmb.DisplayMember = "METALNAME"
@@ -1678,7 +1678,7 @@ SKIPDEFPROCESS:
         If metaltype <> "T" And metaltype <> "" Then StrSql += " AND PURITYID IN (SELECT PURITYID FROM " & cnAdminDb & ".. PURITYMAST WHERE METALTYPE ='" & metaltype & "')"
         StrSql += " ORDER BY DISPLAYORDER,CATNAME"
         Dim dtTemp As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtTemp)
         Dim Cmb As ComboBox = Nothing
         If rbtOrnament.Checked Then
@@ -1722,7 +1722,7 @@ SKIPDEFPROCESS:
         If metaltype <> "T" And metaltype <> "" Then StrSql += " AND PURITYID IN (SELECT PURITYID FROM " & cnAdminDb & ".. PURITYMAST WHERE METALTYPE ='" & metaltype & "')"
         StrSql += " ORDER BY DISPLAYORDER,CATNAME"
 
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtTemp1)
         Dim Cmbx As ComboBox = Nothing
         If rbtOrnament.Checked Then
@@ -1755,7 +1755,7 @@ SKIPDEFPROCESS:
             StrSql += " AND ISNULL(ACTIVE,'')<>'N' "
             StrSql += " ORDER BY DISPLAYORDER,CATNAME"
             dtTemp = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtTemp)
             Dim Cmb1 As ComboBox
             If rbtOrnament.Checked Then
@@ -1953,7 +1953,7 @@ SKIPDEFPROCESS:
             StrSql += GetItemQryFilteration()
             StrSql += " AND CATCODE = '" & CatCode & "'"
             StrSql += " ORDER BY ITEMNAME"
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtTemp)
         End If
 
@@ -2099,7 +2099,7 @@ SKIPDEFPROCESS:
             StrSql += " WHERE ACTIVE = 'Y'"
             StrSql += " AND ITEMID = " & ItemId & ""
             StrSql += " ORDER BY SUBITEMNAME"
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtTemp)
         End If
         Dim CmbDest As ComboBox
@@ -2325,8 +2325,8 @@ SKIPDEFPROCESS:
             StrSql += vbCrLf + " @DBNAME='" & cnStockDb & "'"
             StrSql += vbCrLf + ",@TODATE='" & oTranDate & "'"
             StrSql += vbCrLf + ",@CATCODE='" & objGPack.GetSqlValue("SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME='" & CatName & "'", "CATCODE", "") & "'"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtGrid)
             Dim dt As New DataTable
@@ -2347,8 +2347,8 @@ SKIPDEFPROCESS:
             StrSql += vbCrLf + " @DBNAME='" & cnStockDb & "'"
             StrSql += vbCrLf + ",@TODATE='" & oTranDate & "'"
             StrSql += vbCrLf + ",@CATCODE='" & objGPack.GetSqlValue("SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME='" & cmbMCategory.Text & "'", "CATCODE", "") & "'"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtGrid)
             Dim dt As New DataTable
@@ -3912,7 +3912,7 @@ txtOthVat_AMT.GotFocus, txtOthVatPer_PER.GotFocus
                 End If
                 If StrSql = "" Then txtOOrdNo.SelectAll() : Exit Sub
                 Dim dtStk As New DataTable
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtStk)
                 Dim StkRow As DataRow
@@ -4027,7 +4027,7 @@ reciss:
                 End If
                 If StrSql = "" Then txtOOrdNo.SelectAll() : Exit Sub
                 Dim dtStk As New DataTable
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtStk)
                 Dim StkRow As DataRow
@@ -4258,7 +4258,7 @@ reciss:
                 End If
                 If StrSql = "" Then txtSOrdNo.SelectAll() : Exit Sub
                 Dim dtStk As New DataTable
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtStk)
                 Dim StkRow As DataRow
@@ -4379,7 +4379,7 @@ reciss:
                 End If
                 If StrSql = "" Then txtSOrdNo.SelectAll() : Exit Sub
                 Dim dtStk As New DataTable
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtStk)
                 Dim StkRow As DataRow
@@ -4550,7 +4550,7 @@ reciss:
                 End If
                 Dim dtStk As New DataTable
                 If StrSql = "" Then txtMOrdNo.SelectAll() : Exit Sub
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtStk)
                 Dim StkRow As DataRow
@@ -4622,7 +4622,7 @@ reciss:
                 End If
                 Dim dtStk As New DataTable
                 If StrSql = "" Then txtMOrdNo.SelectAll() : Exit Sub
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtStk)
                 Dim StkRow As DataRow
@@ -4829,12 +4829,12 @@ reciss:
                                 End If
                             End If
                         End If
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(DtOrder)
                         DtOrder.AcceptChanges()
                         Dim dTOrAdditionalDetails As New DataTable
                         StrSql = "SELECT ORSNO,(SELECT TYPENAME FROM " & cnAdminDb & "..ORADMAST WHERE TYPEID = O.TYPEID)TYPENAME,VALUENAME FROM  " & cnAdminDb & "..ORADTRAN O  WHERE ORSNO IN (" & TempOrSno & ")"
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dTOrAdditionalDetails)
                         dTOrAdditionalDetails.AcceptChanges()
                         objAddtionalDetails.DtView = dTOrAdditionalDetails
@@ -4867,7 +4867,7 @@ reciss:
                                         StrSql += vbCrLf + "LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = ST.STNITEMID AND SM.SUBITEMID = ST.STNSUBITEMID"
                                         StrSql += vbCrLf + "WHERE ST.ORSNO = '" & ORIRSNO & "'"
                                         Dim dtStone As New DataTable
-                                        Da = New OleDbDataAdapter(StrSql, cn)
+                                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                                         Da.Fill(dtStone)
                                         If objStone.dtGridStone.Rows.Count > 0 Then
                                             For i As Integer = 0 To dtStone.Rows.Count - 1
@@ -4912,7 +4912,7 @@ duplicate1:
                                         StrSql += vbCrLf + " )Y GROUP BY SIZEDESC,STNITEMID,STNSUBITEMID,STNUNIT,CALCMODE,STNPCS,STNWT,STNRATE,STNAMT,CUTID,COLORID ,CLARITYID,SETTYPEID,SHAPEID,HEIGHT,WIDTH"
                                         StrSql += vbCrLf + " ,SNO"
                                         Dim dtStone As New DataTable
-                                        Da = New OleDbDataAdapter(StrSql, cn)
+                                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                                         Da.Fill(dtStone)
                                         With dtStone.Columns
                                             .Add("KEYNO", GetType(String))
@@ -5093,7 +5093,7 @@ Skip:
                             StrSql += vbCrLf + " 	LEFT OUTER JOIN " & cnAdminDb & "..CENTSIZE AS SZ ON SZ.ITEMID = STNITEMID AND SZ.SUBITEMID = STNSUBITEMID AND WTRANGE BETWEEN FROMCENT AND TOCENT"
                             StrSql += vbCrLf + " )Y GROUP BY SIZEDESC,STNITEMID,STNSUBITEMID,STNUNIT,CALCMODE,STNPCS,STNWT,STNRATE,STNAMT"
                             MaterialStoneDia.dtGridStone.Rows.Clear()
-                            Da = New OleDbDataAdapter(StrSql, cn)
+                            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                             Da.Fill(MaterialStoneDia.dtGridStone)
                             MaterialStoneDia.dtGridStone.AcceptChanges()
                             MaterialStoneDia.StartPosition = FormStartPosition.CenterScreen
@@ -5211,7 +5211,7 @@ Skip:
             StrSql += vbCrLf + " )X"
             StrSql += vbCrLf + " GROUP BY BAGNO,METAL"
             StrSql += vbCrLf + " HAVING SUM(CASE WHEN SEP = 'R' THEN GRSWT ELSE -1*GRSWT END) > 0 "
-            Cmd = New OleDbCommand(StrSql, cn)
+            Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Dim dtStk As New DataTable
             Da.Fill(dtStk)
@@ -5371,7 +5371,7 @@ Skip:
             End If
             If mStrSql.Trim = "" Then Return True
             Dim dtStk As New DataTable
-            Cmd = New OleDbCommand(mStrSql, cn)
+            Cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtStk)
             Dim StkRow As DataRow
@@ -5534,7 +5534,7 @@ Skip:
                         If MCostId <> "" Then StrSql += vbCrLf + "  And ST.COSTID='" & MCostId & "'"
                         StrSql += vbCrLf + " )X GROUP BY RESNO,ITEM,SUBITEM,UNIT,CALC,RATE,METALID,SEIVE  HAVING SUM(WEIGHT)<>0 "
                         Dim dtStone As New DataTable
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dtStone)
                         objStone.dtGridStone.Clear()
                         For Each RoStn As DataRow In dtStone.Rows
@@ -5777,7 +5777,7 @@ Skip:
             End If
             If mStrSql.Trim = "" Then Return True
             Dim dtStk As New DataTable
-            Cmd = New OleDbCommand(mStrSql, cn)
+            Cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtStk)
             Dim StkRow As DataRow
@@ -5837,7 +5837,7 @@ Skip:
                     If MCostId <> "" Then StrSql += vbCrLf + "  AND ST.COSTID='" & MCostId & "'"
                     StrSql += vbCrLf + " )X GROUP BY RESNO,ITEM,SUBITEM,UNIT,CALC,RATE,METALID,SEIVE,STUDDEDUCT  HAVING SUM(WEIGHT)<>0 "
                     Dim dtStone As New DataTable
-                    Da = New OleDbDataAdapter(StrSql, cn)
+                    Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                     Da.Fill(dtStone)
                     objStone.dtGridStone.Clear()
                     For Each RoStn As DataRow In dtStone.Rows
@@ -5930,7 +5930,7 @@ Skip:
                         If MCostId <> "" Then StrSql += vbCrLf + "  AND ST.COSTID='" & MCostId & "'"
                         StrSql += vbCrLf + " )X GROUP BY RESNO,ITEM,SUBITEM,UNIT,CALC,RATE,METALID,SEIVE  HAVING SUM(WEIGHT)<>0 "
                         Dim dtStone As New DataTable
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dtStone)
                         objStone.dtGridStone.Clear()
                         For Each RoStn As DataRow In dtStone.Rows
@@ -6051,7 +6051,7 @@ Skip:
             StrSql += vbCrLf + " WHERE SUBSTRING(JOBNO,6,LEN(JOBNO))='" & JObno & "' "
             StrSql += vbCrLf + " ORDER BY SNO DESC"
             Dim dtJobNo As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn)
+            Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtJobNo)
             If dtJobNo.Rows.Count > 0 Then
@@ -6120,7 +6120,7 @@ Skip:
                 mStrSql += vbCrLf + " GROUP BY M.METALNAME,JOBNO,IM.ITEMNAME,SI.SUBITEMNAME,C.CATNAME,TOUCH  "
             End If
             Dim dtJob As New DataTable
-            Cmd = New OleDbCommand(mStrSql, cn)
+            Cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtJob)
 showjobs:
@@ -6181,7 +6181,7 @@ showjobs:
                     StrSql += vbCrLf + " )X GROUP BY RESNO,ITEM,SUBITEM,UNIT,CALC,RATE,METALID,SEIVE,STUDDEDUCT,STNGRPID  HAVING SUM(WEIGHT)<>0 "
                 End If
                 Dim dtStone As New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtStone)
                 objStone.dtGridStone.Clear()
                 For Each RoStn As DataRow In dtStone.Rows
@@ -6354,7 +6354,7 @@ showjobs:
                 mStrSql += vbCrLf + " )X GROUP BY DESCRIP,METAL,JOBNO,ITEM,CATEGORY,SUBITEM,TOUCH HAVING SUM(GRSWT)<>0 "
             End If
             Dim dtJob As New DataTable
-            Cmd = New OleDbCommand(mStrSql, cn)
+            Cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtJob)
 showjobs:
@@ -6736,7 +6736,7 @@ showjobs:
                             StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..CATEGORY C ON C.CATCODE= IT.CATCODE  "
                             StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..OUTSTANDING OU ON OU.BATCHNO= O.BATCHNO AND OU.RUNNO=O.ORNO  "
                             StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..CATEGORY CA ON CA.CATCODE= OU.CATCODE  WHERE O.SNO IN (" & TempOrSno & ")"
-                            Da = New OleDbDataAdapter(StrSql, cn)
+                            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                             Da.Fill(DtOrder)
                             DtOrder.AcceptChanges()
                             If DtOrder.Rows.Count > 0 Then
@@ -6826,7 +6826,7 @@ showjobs:
                             StrSql += " LEFT JOIN " & cnAdminDb & "..OUTSTANDING OU ON OU.BATCHNO= O.BATCHNO AND OU.RUNNO=O.ORNO "
                             StrSql += " LEFT JOIN " & cnAdminDb & "..CATEGORY CA ON CA.CATCODE= OU.CATCODE "
                             StrSql += " WHERE O.SNO IN (" & TempOrSno & ")"
-                            Da = New OleDbDataAdapter(StrSql, cn)
+                            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                             Da.Fill(DtOrder)
                             DtOrder.AcceptChanges()
                             If DtOrder.Rows.Count > 0 Then
@@ -6941,7 +6941,7 @@ showjobs:
                             End If
                         Next
                         Dim dtStk As New DataTable
-                        Cmd = New OleDbCommand(StrSql, cn)
+                        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Da = New OleDbDataAdapter(Cmd)
                         Da.Fill(dtStk)
                         If dtStk.Rows.Count > 0 Then
@@ -6979,7 +6979,7 @@ showjobs:
                                 StrSql += vbCrLf + " ) X WHERE ISNULL(PCS,0)<>0 OR ISNULL(WEIGHT,0)<>0 "
                                 Dim dtGrid As New DataTable
                                 dtGrid.Columns.Add("CHECK", GetType(Boolean))
-                                Da = New OleDbDataAdapter(StrSql, cn)
+                                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                                 Da.Fill(dtGrid)
                                 If Not dtGrid.Rows.Count > 0 Then
                                     StrSql = " SELECT STARTDATE-1 FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME = '" & cnStockDb & "'"
@@ -7021,7 +7021,7 @@ showjobs:
                                     StrSql += vbCrLf + " ) X WHERE ISNULL(PCS,0)<>0 OR ISNULL(WEIGHT,0)<>0 "
                                     dtGrid = New DataTable
                                     dtGrid.Columns.Add("CHECK", GetType(Boolean))
-                                    Da = New OleDbDataAdapter(StrSql, cn)
+                                    Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                                     Da.Fill(dtGrid)
                                     If Not dtGrid.Rows.Count > 0 Then
                                         txtSOrdNo.Select()
@@ -7185,7 +7185,7 @@ showjobs:
         If GstFlag Then Exit Sub
         Dim DtEd As New DataTable
         StrSql = "SELECT TAXCODE,STAX FROM " & cnAdminDb & "..TAXMAST WHERE TAXCODE IN ('" & Replace(ED_COMPONENTS, ",", "','") & "') ORDER BY DISPLAYORDER"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtEd)
         If DtEd.Rows.Count > 0 Then
             Exdutyper = Val("" & DtEd.Rows(0).Item(1).ToString)
@@ -7200,7 +7200,7 @@ showjobs:
         Dim DtEd As New DataTable
         objTds.txtActualAmount_AMT.Text = GrsAmount
         StrSql = "SELECT TAXCODE,STAX FROM " & cnAdminDb & "..TAXMAST WHERE TAXCODE IN ('" & Replace(ED_COMPONENTS, ",", "','") & "') ORDER BY DISPLAYORDER"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtEd)
         If DtEd.Rows.Count > 0 Then
             objTds.EditFlag = True
@@ -7658,7 +7658,7 @@ nextt:
             mStrSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,METAL,ITEM,CATEGORY,SUBITEM,SNO,X.TOUCH HAVING SUM(GRSWT)>0 "
         End If
         Dim dtJob As New DataTable
-        Cmd = New OleDbCommand(mStrSql, cn)
+        Cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtJob)
 showjobs:
@@ -7681,7 +7681,7 @@ showjobs:
             StrSql += vbCrLf + "  LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = ST.STNITEMID AND SM.SUBITEMID = ST.STNSUBITEMID"
             StrSql += vbCrLf + "  WHERE ST.ISSSNO = '" & JnoRow.Item("ORSNO").ToString & "'"
             Dim dtStone As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtStone)
             objStone.dtGridStone.Clear()
             For Each RoStn As DataRow In dtStone.Rows
@@ -7822,7 +7822,7 @@ showjobs:
             mStrSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,METAL,ITEM,CATEGORY,SUBITEM,SNO HAVING SUM(GRSWT)>0 "
         End If
         Dim dtJob As New DataTable
-        Cmd = New OleDbCommand(mStrSql, cn)
+        Cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtJob)
 showjobs:
@@ -7845,7 +7845,7 @@ showjobs:
             StrSql += vbCrLf + "  LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = ST.STNITEMID AND SM.SUBITEMID = ST.STNSUBITEMID"
             StrSql += vbCrLf + "  WHERE ST.ISSSNO = '" & JnoRow.Item("ORSNO").ToString & "'"
             Dim dtStone As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtStone)
             objStone.dtGridStone.Clear()
             For Each RoStn As DataRow In dtStone.Rows
@@ -7980,7 +7980,7 @@ showjobs:
             mStrSql += vbCrLf + " )X GROUP BY TRANNO,TRANDATE,METAL,ITEM,CATEGORY,SUBITEM,SNO HAVING SUM(GRSWT)>0 "
         End If
         Dim dtJob As New DataTable
-        Cmd = New OleDbCommand(mStrSql, cn)
+        Cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtJob)
 showjobs:
@@ -8256,7 +8256,7 @@ showjobs:
             StrSql += vbCrLf + "  AND T.COMPANYID='" & strCompanyId & "'"
             StrSql += vbCrLf + "  AND ISNULL(T.COSTID,'')='" & cnCostId & "'"
             StrSql += vbCrLf + "  AND ISNULL(T.APPROVAL,'') <> 'A'"
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 And MetalBasedStone Then
                 _Catname = BrighttechPack.SearchDialog.Show("MultiMetal Selection", dtTemp, cn, 1, 1)
@@ -8317,7 +8317,7 @@ showjobs:
                 StrSql += vbCrLf + "  AND T.COMPANYID='" & strCompanyId & "'"
                 StrSql += vbCrLf + "  AND ISNULL(T.COSTID,'')='" & cnCostId & "'"
                 StrSql += vbCrLf + "  AND ISNULL(T.APPROVAL,'') <> 'A'"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 dtTag = New DataTable
                 Da.Fill(dtTag)
@@ -8376,7 +8376,7 @@ showjobs:
                         StrSql += vbCrLf + "  AND T.TAGMSNO='" & dtTag.Rows(0).Item("TAGESNO").ToString & "'"
                     End If
                     ''StrSql += vbCrLf + "  AND ISNULL(T.COSTID,'')='" & cnCostId & "'"
-                    Cmd = New OleDbCommand(StrSql, cn)
+                    Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Da = New OleDbDataAdapter(Cmd)
                     Dim dtTagStn As DataTable
                     dtTagStn = New DataTable
@@ -8435,7 +8435,7 @@ showjobs:
                         If _tempitem.ToString <> "" Then
                             StrSql = "SELECT ITEMID,ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & _tempitem.ToString & "'"
                             _dtTempitem = New DataTable
-                            Da = New OleDbDataAdapter(StrSql, cn)
+                            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                             Da.Fill(_dtTempitem)
                             If _dtTempitem.Rows.Count > 0 Then
                                 cmbOItem.DataSource = Nothing
@@ -8450,7 +8450,7 @@ showjobs:
                             StrSql = " SELECT SUBITEMID,SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & _tempsubitem.ToString & "' AND"
                             StrSql += " ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & _tempitem.ToString & "')"
                             _dtTempitem = New DataTable
-                            Da = New OleDbDataAdapter(StrSql, cn)
+                            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                             Da.Fill(_dtTempitem)
                             If _dtTempitem.Rows.Count > 0 Then
                                 cmbOSubItem.DataSource = Nothing
@@ -8469,7 +8469,7 @@ showjobs:
                         If _tempitem.ToString <> "" Then
                             StrSql = "SELECT ITEMID,ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & _tempitem.ToString & "'"
                             _dtTempitem = New DataTable
-                            Da = New OleDbDataAdapter(StrSql, cn)
+                            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                             Da.Fill(_dtTempitem)
                             If _dtTempitem.Rows.Count > 0 Then
                                 cmbSItem.DataSource = Nothing
@@ -8484,7 +8484,7 @@ showjobs:
                             StrSql = " SELECT SUBITEMID,SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & _tempsubitem.ToString & "' AND"
                             StrSql += " ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & _tempitem.ToString & "')"
                             _dtTempitem = New DataTable
-                            Da = New OleDbDataAdapter(StrSql, cn)
+                            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                             Da.Fill(_dtTempitem)
                             If _dtTempitem.Rows.Count > 0 Then
                                 cmbSSubItem.DataSource = Nothing
@@ -8566,7 +8566,7 @@ showjobs:
                 StrSql += vbCrLf + " AND ISNULL(COSTID,'')='" & cnCostId & "'"
                 StrSql += vbCrLf + " )X GROUP BY SNO,ITEM,SUBITEM,RFID "
                 StrSql += vbCrLf + " HAVING SUM(STNWT)>0"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Dim dtTagStn As DataTable
                 dtTagStn = New DataTable
@@ -8631,7 +8631,7 @@ showjobs:
                 StrSql += vbCrLf + " AND RFID='" & txtRfId.Text & "'"
                 StrSql += vbCrLf + " )X GROUP BY SNO,ITEM,SUBITEM,RFID "
                 StrSql += vbCrLf + " HAVING SUM(STNWT)>0"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Dim dtTagStn As DataTable
                 dtTagStn = New DataTable
@@ -8936,7 +8936,7 @@ showjobs:
             StrSql = "SELECT * FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME='" & cmbMCategory.Text & "'"
             Dim dtcat As DataTable
             dtcat = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtcat)
             If dtcat.Rows.Count > 0 Then
                 Dim gstper As Double = Val(dtcat.Rows(0).Item("S_SGSTTAX").ToString) + Val(dtcat.Rows(0).Item("S_CGSTTAX").ToString)
@@ -8953,7 +8953,7 @@ showjobs:
             StrSql = "SELECT * FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME='" & cmbOCategory.Text & "'"
             Dim dtcat As DataTable
             dtcat = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtcat)
             If dtcat.Rows.Count > 0 Then
                 Dim gstper As Double = Val(dtcat.Rows(0).Item("S_SGSTTAX").ToString) + Val(dtcat.Rows(0).Item("S_CGSTTAX").ToString)

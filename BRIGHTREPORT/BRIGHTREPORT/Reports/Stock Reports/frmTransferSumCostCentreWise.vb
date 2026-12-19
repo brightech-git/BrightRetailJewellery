@@ -73,8 +73,8 @@ Public Class frmTransferSumCostCentreWise
             strSql += vbCrLf + " ,@MCOSTNAME = '" & txtCorpCCName.Text & "'"
             strSql += vbCrLf + " ,@MCOSTID = '" & txtCCostid.Text & "'"
             strSql += vbCrLf + " ,@CCOSTID = '" & chktoCostName & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             MsgBox("Check At Least One Cost Name  ", MsgBoxStyle.Information)
@@ -87,7 +87,7 @@ Public Class frmTransferSumCostCentreWise
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then

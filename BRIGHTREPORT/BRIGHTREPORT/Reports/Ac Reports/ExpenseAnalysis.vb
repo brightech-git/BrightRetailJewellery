@@ -21,7 +21,7 @@ Public Class ExpenseAnalysis
             StrSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(StrSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -76,7 +76,7 @@ Public Class ExpenseAnalysis
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
             If Not dtGrid.Rows.Count > 0 Then
@@ -136,7 +136,7 @@ Public Class ExpenseAnalysis
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
             If Not dtGrid.Rows.Count > 1 Then
@@ -211,7 +211,7 @@ Public Class ExpenseAnalysis
             End If
             StrSql += " ORDER BY RESULT,COSTID"
             cdt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(cdt)
             'cdt = getData(StrSql)
             If cdt.Rows.Count > 0 Then
@@ -228,7 +228,7 @@ Public Class ExpenseAnalysis
             End If
 
             StrSql = "SELECT DISTINCT MNAME FROM TEMPTABLEDB..TMPRES1"
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dttype)
             'dttype = getData(StrSql)
             For i As Integer = 0 To hro.Length - 1

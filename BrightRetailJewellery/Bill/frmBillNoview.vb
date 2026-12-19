@@ -31,7 +31,7 @@ Public Class frmBillNoview
         strSql += " WHERE CTLMODE  <> 'N' AND CTLMODULE ='P' AND CTLTEXT NOT IN ('Y','N')"
         strSql += " AND COMPANYID = '" & strCompanyId & "'"
         strSql += " ORDER BY CTLNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("PARTICULAR").Width = 250

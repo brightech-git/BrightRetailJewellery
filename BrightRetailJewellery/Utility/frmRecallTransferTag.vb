@@ -37,7 +37,7 @@ Public Class frmRecallTransferTag
         StrSql += vbCrLf + " AND I.COSTID='" & frmCostid & "'"
         StrSql += vbCrLf + " AND I.TCOSTID='" & toCostid & "'"
         Dim dtTagDet As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtTagDet)
         If dtTagDet.Rows.Count > 0 Then
             gridView_OWN.DataSource = dtTagDet
@@ -82,18 +82,18 @@ Public Class frmRecallTransferTag
                     'Local Execution only
                     StrSql = " SELECT STATUS,UID,UPDFILE FROM " & Syncdb & "..SENDSYNC WHERE SQLTEXT LIKE'%" & Refno & "%' ORDER BY UID"
                     Dim DtSendSync As New DataTable
-                    Cmd = New OleDbCommand(StrSql, cn, tran)
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Da = New OleDbDataAdapter(Cmd)
                     Da.Fill(DtSendSync)
                     For v As Integer = 0 To DtSendSync.Rows.Count - 1
                         StrSql = " UPDATE " & Syncdb & "..SENDSYNC SET STATUS='Y' WHERE UID='" & DtSendSync.Rows(v).Item("UID").ToString & "'"
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                     Next
 
                     StrSql = " UPDATE " & cnStockDb & "..ISSUE SET CANCEL='Y' WHERE TRANTYPE='IIN' AND TRANDATE='" & Format(gridView_OWN.Rows(0).Cells("TRANSFERDATE").Value, "yyyy-MM-dd") & "' AND REFNO='" & Refno & "'"
                     StrSql += vbCrLf + " UPDATE " & cnStockDb & "..ACCTRAN SET CANCEL='Y' WHERE TRANDATE='" & Format(gridView_OWN.Rows(0).Cells("TRANSFERDATE").Value, "yyyy-MM-dd") & "' AND REFNO='" & Refno & "'"
-                    Cmd = New OleDbCommand(StrSql, cn, tran)
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 Else
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..PURITEMTAGMETAL WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
@@ -101,62 +101,62 @@ Public Class frmRecallTransferTag
                         StrSql = " DELETE FROM " & cnAdminDb & "..TPURITEMTAGMETAL WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..PURITEMTAGMISCCHAR WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                         Qry = ""
                         StrSql = " DELETE FROM " & cnAdminDb & "..TPURITEMTAGMISCCHAR WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..PURITEMTAGSTONE WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                         Qry = ""
                         StrSql = " DELETE FROM " & cnAdminDb & "..TPURITEMTAGSTONE WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..PURITEMTAG WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                         Qry = ""
                         StrSql = " DELETE FROM " & cnAdminDb & "..TPURITEMTAG WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..ITEMTAGMETAL WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                         Qry = ""
                         StrSql = " DELETE FROM " & cnAdminDb & "..TITEMTAGMETAL WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..ITEMTAGHALLMARK WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                         Qry = ""
                         StrSql = " DELETE FROM " & cnAdminDb & "..TITEMTAGHALLMARK WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..ADDINFOITEMTAG WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                         Qry = ""
                         StrSql = " DELETE FROM " & cnAdminDb & "..TADDINFOITEMTAG WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..ITEMTAGSTONE WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                         Qry = ""
                         StrSql = " DELETE FROM " & cnAdminDb & "..TITEMTAGSTONE WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "')"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                        Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     End If
                     Qry = ""
                     StrSql = " DELETE FROM " & cnAdminDb & "..TITEMTAG WHERE TRANINVNO='" & Refno & "'"
                     Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                     Qry += vbCrLf + " SELECT '" & FrmCostid & "','" & ToCostid & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                    Cmd = New OleDbCommand(Qry, cn, tran) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(Qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     Qry = ""
 
                     StrSql = " UPDATE " & cnStockDb & "..ISSUE SET CANCEL='Y' WHERE TRANTYPE='IIN' AND TRANDATE='" & Format(gridView_OWN.Rows(0).Cells("TRANSFERDATE").Value, "yyyy-MM-dd") & "' AND REFNO='" & Refno & "'"
@@ -166,17 +166,17 @@ Public Class frmRecallTransferTag
 
                 StrSql = " UPDATE C SET C.ISSDATE=NULL FROM " & cnAdminDb & "..CTRANSFER AS C," & cnAdminDb & "..ITEMTAG AS I"
                 StrSql += vbCrLf + " WHERE C.TAGSNO=I.SNO AND C.ISSDATE=I.ISSDATE AND I.TRANINVNO='" & Refno & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
 
                 StrSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET ISSDATE = NULL,TCOSTID=COSTID,TOFLAG='' WHERE TRANINVNO='" & Refno & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
 
                 If Val(objGPack.GetSqlValue("SELECT 1 FROM " & cnAdminDb & "..PITEMTAGSTONE WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..PITEMTAG WHERE TRANINVNO='" & Refno & "')", "", "", tran)) = 1 Then
                     StrSql = " DELETE FROM " & cnAdminDb & "..PITEMTAGSTONE WHERE TAGSNO IN(SELECT SNO FROM " & cnAdminDb & "..PITEMTAG WHERE TRANINVNO='" & Refno & "')"
-                    Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 End If
                 StrSql = " DELETE FROM " & cnAdminDb & "..PITEMTAG WHERE TRANINVNO='" & Refno & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
 
                 tran.Commit()
                 MsgBox("Tag recall Successfully completed for Refno-" & Refno & ".", MsgBoxStyle.Information)

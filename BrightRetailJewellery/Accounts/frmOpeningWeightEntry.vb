@@ -147,7 +147,7 @@ Public Class frmOpeningWeightEntry
         strSql = " SELECT PURITY FROM " & cnAdminDb & "..PURITYMAST WHERE PURITYID = "
         strSql += " (SELECT PURITYID FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "')"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             purity = Val(dtTemp.Rows(0).Item("Purity").ToString)
@@ -168,7 +168,7 @@ Public Class frmOpeningWeightEntry
         ''FIND PURITY
         strSql = " select PURITY from " & CNADMINDB & "..puritymast WHERE PURITYID = (SELECT PURITYID FROM " & CNADMINDB & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "')"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             purity = Val(dtTemp.Rows(0).Item("PURITY").ToString)
@@ -177,7 +177,7 @@ Public Class frmOpeningWeightEntry
         ''find CatCode
         strSql = " SELECT CATCODE FROM " & CNADMINDB & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "'"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             catCode = dtTemp.Rows(0).Item("CATCODE").ToString
@@ -186,7 +186,7 @@ Public Class frmOpeningWeightEntry
         ''find AcCode
         strSql = " SELECT ACCODE FROM " & CNADMINDB & "..ACHEAD WHERE ACNAME = '" & cmbSupplier_MAN.Text & "'"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             acCode = dtTemp.Rows(0).Item("ACCODE").ToString
@@ -196,7 +196,7 @@ Public Class frmOpeningWeightEntry
         If cmbItem_MAN.Enabled Then
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem_MAN.Text & "'"
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 ITEMID = dtTemp.Rows(0).Item("ITEMID").ToString
@@ -209,7 +209,7 @@ Public Class frmOpeningWeightEntry
             strSql = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbSubItem_MAN.Text & "'"
             strSql += " AND ITEMID = " & ITEMID & ""
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 SUBITEMID = dtTemp.Rows(0).Item("SUBITEMID").ToString
@@ -227,7 +227,7 @@ Public Class frmOpeningWeightEntry
         strSql += "  AND ISNULL(SUBITEMID,0) = " & SUBITEMID & "" 'SUBITEMID
         If Val(txtAppGrsWeight_WET.Text) <> 0 Or Val(txtAppNetWeight_WET.Text) Then strSql += " AND APPROVAL='A' "
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             MsgBox("This is Duplicate entries. If you change do modified. ", MsgBoxStyle.Critical)
@@ -323,7 +323,7 @@ Public Class frmOpeningWeightEntry
         ''FIND PURITY
         strSql = " select PURITY from " & cnAdminDb & "..puritymast WHERE PURITYID = (SELECT PURITYID FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "')"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             purity = Val(dtTemp.Rows(0).Item("PURITY").ToString)
@@ -332,7 +332,7 @@ Public Class frmOpeningWeightEntry
         ''find CatCode
         strSql = " SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "'"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             catCode = dtTemp.Rows(0).Item("CATCODE").ToString
@@ -341,7 +341,7 @@ Public Class frmOpeningWeightEntry
         ''find AcCode
         strSql = " SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & cmbSupplier_MAN.Text & "'"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             acCode = dtTemp.Rows(0).Item("ACCODE").ToString
@@ -350,7 +350,7 @@ Public Class frmOpeningWeightEntry
         ''FIND ITEMID
         strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem_MAN.Text & "'"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             ITEMID = dtTemp.Rows(0).Item("ITEMID").ToString
@@ -359,7 +359,7 @@ Public Class frmOpeningWeightEntry
         ''FIND SUBITEMID
         strSql = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbSubItem_MAN.Text & "' AND ITEMID = " & ITEMID & ""
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             SUBITEMID = dtTemp.Rows(0).Item("SUBITEMID").ToString
@@ -548,7 +548,7 @@ Public Class frmOpeningWeightEntry
         strSql += " FROM " & CNSTOCKDB & "..OPENWEIGHT AS O"
         strSql += " WHERE 1<>1"
         dtOpenView.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtOpenView)
         gridView.DataSource = dtOpenView
         dtOpenView.Rows.Clear()
@@ -733,7 +733,7 @@ Public Class frmOpeningWeightEntry
             strSql += " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbOpenCostCentre.Text & "')"
         End If
         dtOpenView.Rows.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtOpenView)
         If dtOpenView.Rows.Count > 0 Then
             gridView.Focus()
@@ -766,7 +766,7 @@ Public Class frmOpeningWeightEntry
     Private Sub cmbMetal_MAN_LostFocus(ByVal sender As Object, ByVal e As System.EventArgs) Handles cmbMetal_MAN.LostFocus
         strSql = " SELECT 1 FROM " & cnAdminDb & "..METALMAST WHERE METALNAME = '" & cmbMetal_MAN.Text & "' AND METALID IN ('D','T') "
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             pnlStone.Visible = True
@@ -789,7 +789,7 @@ Public Class frmOpeningWeightEntry
 
         strSql = " SELECT 1 FROM " & cnAdminDb & "..METALMAST WHERE METALNAME = '" & cmbMetal_MAN.Text & "' AND METALID IN ('D','T') "
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             pnlStone.Visible = True
@@ -813,7 +813,7 @@ Public Class frmOpeningWeightEntry
 
         strSql = " SELECT METALTYPE FROM " & cnAdminDb & "..PURITYMAST WHERE PURITYID = (SELECT PURITYID FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "')"
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             If StrComp(dtTemp.Rows(0).Item("METALTYPE").ToString, "M", CompareMethod.Text) = 0 Then
@@ -832,7 +832,7 @@ Public Class frmOpeningWeightEntry
 
         strSql = " SELECT 1 FROM " & cnAdminDb & "..METALMAST WHERE METALID = (SELECT METALID FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "') AND METALID IN ('D','T') "
         dtTemp.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             pnlStone.Visible = True

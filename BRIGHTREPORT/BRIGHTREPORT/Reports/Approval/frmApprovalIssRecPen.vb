@@ -96,7 +96,7 @@ Public Class frmApprovalIssRecPen
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -118,7 +118,7 @@ Public Class frmApprovalIssRecPen
         strSql += " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompanyName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompanyName)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbCompany, dtCompanyName, "COMPANYNAME", , "ALL")
 
@@ -160,7 +160,7 @@ Public Class frmApprovalIssRecPen
             strSql += " SELECT DISTINCT SYSTEMID,2 RESULT FROM " & cnStockDb & "..ISSUE UNION "
             strSql += " SELECT DISTINCT SYSTEMID,2 RESULT FROM " & cnStockDb & "..RECEIPT)X ORDER BY RESULT,SYSTEMID"
             dtNodeId = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtNodeId)
             If dtNodeId.Rows.Count > 0 Then
                 BrighttechPack.GlobalMethods.FillCombo(chkCmbNodeId, dtNodeId, "SYSTEMID", , "ALL")
@@ -514,13 +514,13 @@ Public Class frmApprovalIssRecPen
             'strSql += " ORDER BY NAME,CONVERT(INT,SUBSTRING(RUNNO,6,20)),TRANDATE"
 
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE  TEMPTABLEDB..TEMPAPPROVAL SET DIAWT=GRSWT,DIAPCS=PCS,GRSWT=NULL,PCS=NULL,NETWT=NULL,AMOUNT=NULL WHERE "
             strSql += vbCrLf + " ITEMNAME IN(SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE METALID='D')"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPAPPROVAL)>0"
@@ -642,7 +642,7 @@ Public Class frmApprovalIssRecPen
             strSql += " where Result = 1"
             strSql += " End"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT *"
@@ -669,7 +669,7 @@ Public Class frmApprovalIssRecPen
             End If
             strSql += " RESULT"
             'dtGridView.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
 
             If Not dtGridView.Rows.Count > 0 Then
@@ -730,7 +730,7 @@ Public Class frmApprovalIssRecPen
                 gridView.Select()
             Else
                 strSql = " ALTER TABLE TEMPTABLEDB..TEMPAPPROVAL ALTER COLUMN TMPIMG VARBINARY(MAX)"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Dim defaultPic As String = objGPack.GetSqlValue("SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'PICPATH'")
                 If Not defaultPic.EndsWith("\") Then defaultPic = defaultPic + "\"
@@ -738,13 +738,13 @@ Public Class frmApprovalIssRecPen
                 strSql += vbCrLf + " SELECT @DEFPATH='" & defaultPic & "' "
                 strSql += vbCrLf + " UPDATE E SET IMAGEPATH=(@defpath + I.PCTFILE)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPAPPROVAL E LEFT JOIN " & cnAdminDb & "..ITEMTAG I ON E.TAGNO = I.TAGNO "
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 Dim strSq As String
                 Dim dtImage As New DataTable
                 strSq = " SELECT PRUNNO,TAGNO,IMAGEPATH FROM TEMPTABLEDB..TEMPAPPROVAL"
-                da = New OleDbDataAdapter(strSq, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSq, cn))
                 da.Fill(dtImage)
                 If dtImage.Rows.Count > 0 Then
                     For Each ro As DataRow In dtImage.Rows
@@ -785,7 +785,7 @@ Public Class frmApprovalIssRecPen
                                 fileStr.Read(reslt, 0, reslt.Length)
                                 fileStr.Close()
                                 strSql = " UPDATE TEMPTABLEDB..TEMPAPPROVAL SET TMPIMG = ? WHERE PRUNNO = '" & ro!PRUNNO.ToString & "' AND TAGNO = '" & ro!TAGNO.ToString & "'"
-                                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                                 cmd.Parameters.AddWithValue("@image", reslt)
                                 cmd.ExecuteNonQuery()
                             End If

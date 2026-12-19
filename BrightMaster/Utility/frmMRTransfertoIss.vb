@@ -21,7 +21,7 @@ Public Class frmMRTransfertoIss
         StrSql += GetAcNameQryFilteration()
         StrSql += " ORDER BY ACNAME"
         Dim dtAcName As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtAcName)
         cmbAcName.DataSource = dtAcName
         cmbAcName.ValueMember = "ACCODE"
@@ -60,7 +60,7 @@ Public Class frmMRTransfertoIss
         StrSql += vbCrLf + " ,PAYMODE VARCHAR(10),CTLID VARCHAR(50),RESULT INT"
         StrSql += vbCrLf + " ,TYPE VARCHAR(12)"
         StrSql += vbCrLf + " )"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " INSERT INTO MASTER..TEMP_ACC"
         StrSql += vbCrLf + " (TRANNO,TRANDATE,ITEMID,SUBITEMID,TAGNO,CATNAME,PCS,GRSWT"
@@ -87,7 +87,7 @@ Public Class frmMRTransfertoIss
         If txtTranNo.Text.Trim <> "" Then StrSql += vbCrLf + " AND T.TRANINVNO='" & txtTranNo.Text & "'"
         StrSql += vbCrLf + " AND T.TRANINVNO NOT IN(SELECT REFNO FROM " & cnStockDb & "..ISSUE WHERE TRANTYPE='MI' AND COSTID='" & cnCostId & "')"
         StrSql += vbCrLf + " GROUP BY T.SNO,T.TAGNO,T.ITEMID,T.SUBITEMID,T.TRANINVNO"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " IF(SELECT COUNT(*) FROM MASTER..TEMP_ACC)>0"
         StrSql += vbCrLf + " BEGIN"
         StrSql += vbCrLf + "    INSERT INTO MASTER..TEMP_ACC"
@@ -98,7 +98,7 @@ Public Class frmMRTransfertoIss
         StrSql += vbCrLf + "    FROM MASTER..TEMP_ACC"
         StrSql += vbCrLf + " END"
         Cmd = New OleDbCommand(StrSql, cn)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " UPDATE MASTER..TEMP_ACC SET PCS=NULL WHERE PCS=0"
         StrSql += vbCrLf + " UPDATE MASTER..TEMP_ACC SET STNPCS=NULL WHERE STNPCS=0"
@@ -109,7 +109,7 @@ Public Class frmMRTransfertoIss
         StrSql += vbCrLf + " UPDATE MASTER..TEMP_ACC SET DIAWT=NULL WHERE DIAWT=0"
         StrSql += vbCrLf + " UPDATE MASTER..TEMP_ACC SET STNWT=NULL WHERE STNWT=0"
         StrSql += vbCrLf + " UPDATE MASTER..TEMP_ACC SET PREWT=NULL WHERE PREWT=0"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " SELECT * FROM MASTER..TEMP_ACC"
         StrSql += vbCrLf + " ORDER BY RESULT,TRANDATE,SUBSTRING(BATCHNO,8,10),TRANNO,ORD,TAGNO"
         Dim dtGrid As New DataTable
@@ -118,7 +118,7 @@ Public Class frmMRTransfertoIss
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -249,7 +249,7 @@ Public Class frmMRTransfertoIss
             batchno = GetNewBatchno(cnCostId, dtpTransfer.Value.ToString("yyyy-MM-dd"), tran)
             StrSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             StrSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             'GenBillNo:
             TranNo = GetBillNoValue("GEN-MISCISSBILLNO", tran)
@@ -359,7 +359,7 @@ Public Class frmMRTransfertoIss
                         StrSql = " SELECT * FROM " & cnAdminDb & "..ITEMTAGSTONE WHERE TAGNO='" & .Item("TAGNO").ToString & "'"
                         StrSql += " AND STNITEMID IN(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE='S')"
                         Dim dtStn As New DataTable
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Da = New OleDbDataAdapter(Cmd)
                         Da.Fill(dtStn)
                         If dtStn.Rows.Count > 0 Then
@@ -385,7 +385,7 @@ Public Class frmMRTransfertoIss
                         StrSql = " SELECT * FROM " & cnAdminDb & "..ITEMTAGSTONE WHERE TAGNO='" & .Item("TAGNO").ToString & "'"
                         StrSql += " AND STNITEMID IN(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE='D')"
                         Dim dtStn As New DataTable
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Da = New OleDbDataAdapter(Cmd)
                         Da.Fill(dtStn)
                         If dtStn.Rows.Count > 0 Then
@@ -411,7 +411,7 @@ Public Class frmMRTransfertoIss
                         StrSql = " SELECT * FROM " & cnAdminDb & "..ITEMTAGSTONE WHERE TAGNO='" & .Item("TAGNO").ToString & "'"
                         StrSql += " AND STNITEMID IN(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE='P')"
                         Dim dtStn As New DataTable
-                        Cmd = New OleDbCommand(StrSql, cn, tran)
+                        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Da = New OleDbDataAdapter(Cmd)
                         Da.Fill(dtStn)
                         If dtStn.Rows.Count > 0 Then

@@ -123,7 +123,7 @@ Public Class frmAddressDia
         End If
 
         'timestr = timestr & vbCrLf & Now
-        cmd = New OleDbCommand(strSql, cn) ': cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} ': cmd.CommandTimeout = 1000
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -161,7 +161,7 @@ Public Class frmAddressDia
 
 
         strSql = " EXEC " & cnAdminDb & "..SP_GETADDRESS @DBNAME='" & cnAdminDb & "',@MERGE='Y',@EMPTYROW='" + GetAdmindbSoftValuefromDt(dtSoftKeyss, "HIDE-NAMESEARCH", "Y") + "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim dps As New DataSet
         da.Fill(dps)
@@ -258,7 +258,7 @@ Public Class frmAddressDia
         End If
 
         'timestr = timestr & vbCrLf & Now
-        cmd = New OleDbCommand(strSql, cn) ': cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} ': cmd.CommandTimeout = 1000
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -316,7 +316,7 @@ Public Class frmAddressDia
             strSql = " SELECT ACCODE,PREVILEGEID,TITLE,INITIAL,ACNAME as PNAME,CONVERT(VARCHAR(100),'') AS MNAME,CONVERT(VARCHAR(100),'') AS SNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3"
             strSql += vbCrLf + " ,AREA,CITY,STATE,COUNTRY,PINCODE,PHONENO PHONERES,MOBILE,EMAILID,'0' AS SNO FROM " & cnAdminDb & "..ACHEAD AS H WHERE  ACTYPE IN('" & xActype & "')"
             dtpersonal = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtpersonal)
             PersonlaInfoF1 = False
         End If
@@ -402,7 +402,7 @@ Public Class frmAddressDia
         strSql += vbCrLf + " ,AREA,CITY,STATE,COUNTRY,PINCODE,PHONENO PHONERES,MOBILE,EMAILID,'0' AS SNO,DOBIRTH AS DOB,ANNIVERSARY FROM " & cnAdminDb & "..ACHEAD "
         strSql += vbCrLf + "UNION ALL SELECT  ACCODE,PREVILEGEID,TITLE,INITIAL,PNAME,MNAME,SNAME,DOORNO"
         strSql += vbCrLf + " ,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,SNO,DOB AS DOB,ANNIVERSARY FROM " & cnAdminDb & "..PERSONALINFO WHERE ISNULL(AREA,'') <> ''"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtachead)
         Dim dtarea As DataTable = dtachead.DefaultView.ToTable(True, "AREA")
         objGPack.FillCombonew(dtarea, cmbAddressArea_OWN, , False)
@@ -488,7 +488,7 @@ Public Class frmAddressDia
         End If
 
         'timestr = timestr & vbCrLf & Now
-        cmd = New OleDbCommand(strSql, cn) ': cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} ': cmd.CommandTimeout = 1000
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -518,7 +518,7 @@ Public Class frmAddressDia
             strSql = " SELECT ACCODE,PREVILEGEID,TITLE,INITIAL,ACNAME as PNAME,CONVERT(VARCHAR(100),'') AS MNAME,CONVERT(VARCHAR(100),'') AS SNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3"
             strSql += vbCrLf + " ,AREA,CITY,STATE,COUNTRY,PINCODE,PHONENO PHONERES,MOBILE,EMAILID,'0' AS SNO FROM " & cnAdminDb & "..ACHEAD AS H WHERE  ACTYPE IN('" & xActype & "')"
             dtpersonal = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtpersonal)
             PersonlaInfoF1 = False
         End If
@@ -616,7 +616,7 @@ GETNSNO:
             ''TAGNO INTO SOFTCONTROL
             strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
             strSql += vbCrLf + " WHERE CTLID = 'ACCODE' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-            cmd = New OleDbCommand(strSql, cn, tran1)
+            cmd = New OleDbCommand(strSql, cn, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GETNSNO
             End If
@@ -664,7 +664,7 @@ GETNSNO:
             ''TAGNO INTO SOFTCONTROL
             strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
             strSql += vbCrLf + " WHERE CTLID = 'PRE-NO' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-            cmd = New OleDbCommand(strSql, cn, tran1)
+            cmd = New OleDbCommand(strSql, cn, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GETNSNO
             End If
@@ -692,7 +692,7 @@ GETNSNO:
         ''TAGNO INTO SOFTCONTROL
         strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
         strSql += vbCrLf + " WHERE CTLID = 'PERSONALINFOCODE' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-        cmd = New OleDbCommand(strSql, cn, tran1)
+        cmd = New OleDbCommand(strSql, cn, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If cmd.ExecuteNonQuery() = 0 Then
             GoTo GETNSNO
         End If
@@ -889,7 +889,7 @@ GETNSNO:
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P"
                 strSql += vbCrLf + " WHERE SNO = '" & obj.sno & "'"
                 Dim dtAdd As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtAdd)
                 If Not dtAdd.Rows.Count > 0 Then Exit Sub
                 With dtAdd.Rows(0)
@@ -963,7 +963,7 @@ GETNSNO:
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD A WHERE ACCODE = '" & txtAddressPartyCode.Text & "'"
                 strSql += GetAcNameQryFilteration()
                 Dim dt As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     With dt.Rows(0)
@@ -1205,7 +1205,7 @@ GETNSNO:
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD A WHERE ACCODE = '" & txtAddressPartyCode.Text & "'"
             strSql += GetAcNameQryFilteration()
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 With dt.Rows(0)
@@ -1331,7 +1331,7 @@ GETNSNO:
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD A WHERE ISNULL(PREVILEGEID,'') = '" & txtAddressPrevilegeId.Text & "'"
             strSql += GetAcNameQryFilteration()
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 With dt.Rows(0)
@@ -1519,7 +1519,7 @@ GETNSNO:
                 strSql += vbCrLf + " WHERE T.COSTID = '" & editCostId & "' "
                 strSql += vbCrLf + " AND RUNNO ='" & txtGvNo.Text & "'"
                 Dim dGdt As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dGdt)
                 If dGdt.Rows.Count > 0 Then
                     cardcode = dGdt.Rows(0).Item("CARDCODE").ToString
@@ -1943,7 +1943,7 @@ NewGen:
         strSql += vbCrLf + "GROUP BY TRANNO,I.TRANDATE"
         strSql += vbCrLf + "ORDER BY I.TRANDATE,TRANNO"
         Dim Baldt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(Baldt)
         If Baldt.Rows.Count > 0 Then
             dtBalance.DataSource = Baldt
@@ -1996,7 +1996,7 @@ NewGen:
         strSql += vbCrLf + " ) X "
         strSql += vbCrLf + " GROUP BY X.TYPE "
         Dim Baldt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(Baldt)
         If Baldt.Rows.Count > 0 Then
             Dim tot As Decimal = Val(Baldt.Compute("SUM(BALANCE)", "TYPE IN('ORD','ADV')").ToString) - Val(Baldt.Compute("SUM(BALANCE)", "TYPE IN('DUE','JND')").ToString)
@@ -2035,7 +2035,7 @@ NewGen:
         strSql += vbCrLf + " ) X "
         strSql += vbCrLf + " GROUP BY X.TYPE "
         Dim Baldt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(Baldt)
         If Baldt.Rows.Count > 0 Then
             Dim tot As Decimal = Val(Baldt.Compute("SUM(BALANCE)", "").ToString)
@@ -2145,7 +2145,7 @@ ACCODE_GEN: tempAcCode += 1
         strSql = " Update " & cnAdminDb & "..SoftControl "
         strSql += vbCrLf + " Set CtlText = '" & tempAcCode & "' "
         strSql += vbCrLf + " where CtlId = 'ACCODE' "
-        cmd = New OleDbCommand(strSql, cn, tran1)
+        cmd = New OleDbCommand(strSql, cn, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         ''Finding GroupCode
@@ -2441,7 +2441,7 @@ ACCODE_GEN: tempAcCode += 1
         Dim cmb As ComboBox = CType(Sender, ComboBox)
         If clear = True Then cmb.Items.Clear()
         Dim G_DAdapter As OleDbDataAdapter
-        G_DAdapter = New OleDbDataAdapter(str, cn)
+        G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         Dim G_DTable As DataTable
         G_DTable = New DataTable
         G_DAdapter.Fill(G_DTable)
@@ -2461,7 +2461,7 @@ ACCODE_GEN: tempAcCode += 1
             strSql += vbCrLf + " ,ISNULL(RELIGION,'')RELIGION,GSTNO"
             strSql += vbCrLf + " ,(SELECT TOP 1 STATENAME FROM " & cnAdminDb & "..STATEMAST WHERE STATEID=P.STATEID)STATEID"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD P WHERE ACCODE = '" & tAccode & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtpersonal)
         Else
             strSql = "SELECT SNO,ACCODE,PREVILEGEID,TITLE,INITIAL,PNAME,MNAME,SNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,PINCODE,STATE,COUNTRY,"
@@ -2469,7 +2469,7 @@ ACCODE_GEN: tempAcCode += 1
             strSql += vbCrLf + " ,'' RELIGION,GSTNO"
             strSql += vbCrLf + " ,(SELECT TOP 1 STATENAME FROM " & cnAdminDb & "..STATEMAST WHERE STATEID=P.STATEID)STATEID"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P WHERE SNO = '" & tempAcCode & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtpersonal)
         End If
 
@@ -2544,7 +2544,7 @@ ACCODE_GEN: tempAcCode += 1
         strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..CUSTOMERINFO C ON C.PSNO = P.SNO "
         strSql += vbCrLf + " WHERE C.BATCHNO = '" & editBatchno & "'"
         Dim dtAdd As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAdd)
         If Not dtAdd.Rows.Count > 0 Then Exit Sub
         With dtAdd.Rows(0)
@@ -2680,7 +2680,7 @@ ACCODE_GEN: tempAcCode += 1
                             strSql = vbCrLf + "SELECT TRANNO,ITEMID,SUBITEMID,GRSWT,NETWT,AMOUNT AS GROSSAMT,'Y' ENTFLAG,'SA' TRANTYPE,(FIN_DISCOUNT+DISCOUNT) DISCOUNT,RESNO  FROM " & cnStockDb & "..ISSUE WHERE TRANTYPE = 'SA' AND BATCHNO = '" & editBatchno & "' AND ISNULL(cANCEL,'') = ''"
                             strSql += vbCrLf + "UNION ALL"
                             strSql += vbCrLf + "SELECT TRANNO,ITEMID,SUBITEMID,GRSWT,NETWT,AMOUNT AS GROSSAMT,'Y' ENTFLAG, 'SR' TRANTYPE,(FIN_DISCOUNT+DISCOUNT) DISCOUNT,JOBISNO FROM " & cnStockDb & "..RECEIPT WHERE TRANTYPE = 'SR' AND BATCHNO = '" & editBatchno & "' AND ISNULL(CANCEL,'') = ''"
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             da.Fill(dtprevil)
                             TRANNO = dtprevil.Rows(0).Item("TRANNO").ToString
                             If Val(dtprevil.Compute("SUM(DISCOUNT)", "TRANTYPE='SA'").ToString) > 0 Then
@@ -2699,7 +2699,7 @@ ACCODE_GEN: tempAcCode += 1
                 Dim dtcradv As New DataTable
                 strSql = " select 1 from " & cnAdminDb & "..OUTSTANDING WHERE PAYMODE IN ('DU','AR','MP','MR') AND BATCHNO = '" & editBatchno & "' "
                 strSql += vbCrLf + " AND ACCODE <> '" & txtAddressPartyCode.Text & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtcradv)
                 If dtcradv.Rows.Count > 0 Then
                     If dtcradv.Rows(0).Item(0) > 0 Then cradv = True
@@ -2971,7 +2971,7 @@ ACCODE_GEN: tempAcCode += 1
             strSql += vbCrLf + " WHERE MOBILE = '" & txtMobile.Text & "' OR PHONERES = '" & txtMobile.Text & "' "
             strSql += vbCrLf + " ORDER BY TRANDATE DESC"
             Dim dtcnt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtcnt)
             If Not dtcnt.Rows.Count > 0 Then
                 sno = "-1"
@@ -3002,7 +3002,7 @@ ACCODE_GEN: tempAcCode += 1
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P"
                 strSql += vbCrLf + " WHERE SNO = '" & sno & "'"
                 Dim dtAdd As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtAdd)
                 If Not dtAdd.Rows.Count > 0 Then Exit Sub
                 With dtAdd.Rows(0)
@@ -3088,7 +3088,7 @@ ACCODE_GEN: tempAcCode += 1
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD"
                 strSql += vbCrLf + " WHERE PHONENO = '" & txtMobile.Text & "' OR MOBILE = '" & txtMobile.Text & "'"
                 dtcnt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtcnt)
                 If Not dtcnt.Rows.Count > 0 Then
                     accode = "-1"
@@ -3104,7 +3104,7 @@ ACCODE_GEN: tempAcCode += 1
                     strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD A"
                     strSql += vbCrLf + " WHERE ACCODE = '" & accode & "'"
                     Dim dtAdd As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtAdd)
                     If Not dtAdd.Rows.Count > 0 Then Exit Sub
                     With dtAdd.Rows(0)
@@ -3274,7 +3274,7 @@ ACCODE_GEN: tempAcCode += 1
             If Flag.Contains("A") And cmbAddressArea_OWN.Text.Trim <> "" Then strSql += vbCrLf + " AND AREANAME= '" & cmbAddressArea_OWN.Text & "'"
             strSql += vbCrLf + " ORDER BY AREANAME "
             Dim dtAdd As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAdd)
             If Not dtAdd.Rows.Count > 0 Then
                 strSql = " SELECT AREANAME,B.CITYNAME,C.STATENAME,C.COUNTRYNAME,PINCODE"
@@ -3283,7 +3283,7 @@ ACCODE_GEN: tempAcCode += 1
                 strSql += vbCrLf + " WHERE 1=1 "
                 If txtAddressPincode_NUM.Text.Trim <> "" Then strSql += vbCrLf + " AND PINCODE= '" & txtAddressPincode_NUM.Text & "'"
                 If Flag.Contains("A") And cmbAddressArea_OWN.Text.Trim <> "" Then strSql += vbCrLf + " AND AREANAME= '" & cmbAddressArea_OWN.Text & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtAdd)
                 ' Exit Sub
             End If

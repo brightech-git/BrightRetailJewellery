@@ -28,7 +28,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
             strSql += " WHERE ISNULL(LEDPRINT,'') <> 'N' AND ACTYPE IN ('G','D','I')"
             strSql += " ORDER BY ACNAME"
             Dim dt As New DataTable()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 For i As Integer = 0 To dt.Rows.Count - 1
@@ -44,7 +44,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         ElseIf cmbSmith_MAN.Text <> "" Then
             Dim sql As String = "SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME IN (" & GetQryString(cmbSmith_MAN.Text) & ")"
             Dim dtAcname As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtAcname)
             If dtAcname.Rows.Count > 0 Then
                 For i As Integer = 0 To dtAcname.Rows.Count - 1
@@ -69,7 +69,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         strSql += vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "GSSTOCK_1' AND XTYPE = 'U')>0 DROP TABLE TEMP" & systemId & "GSSTOCK_1"
         strSql += vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ISS' AND XTYPE = 'V')>0 DROP VIEW TEMP" & systemId & "ISS"
         strSql += vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "REC' AND XTYPE = 'V')>0 DROP VIEW TEMP" & systemId & "REC"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         Dim acfilter As String = ""
         acfilter = " WHERE ISNULL(LEDPRINT,'') <> 'N'"
@@ -105,7 +105,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         strSql += vbCrLf + " group by I.TRANDATE"
         If chkCatName.Checked Then strSql += vbCrLf + " ,CATCODE"
         strSql += vbCrLf + " ,i.ACCODE,ACNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " CREATE VIEW TEMP" & systemId & "REC"
         strSql += vbCrLf + " AS"
@@ -134,12 +134,12 @@ Public Class frmSmithBalanceDetailedCategoryWise
         strSql += vbCrLf + " group by I.TRANDATE"
         If chkCatName.Checked Then strSql += vbCrLf + ",CATCODE"
         strSql += vbCrLf + ",i.ACCODE,ACNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " SELECT DISTINCT BATCHNO INTO TEMP" & systemId & "ORDREP_DEL "
         strSql += vbCrLf + " FROM " & cnStockDb & "..ISSUE AS I"
         strSql += vbCrLf + " WHERE TRANTYPE IN ('OD') AND ISNULL(CANCEL,'') = ''"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " CREATE TABLE TEMP" & systemId & "GSSTOCK"
         strSql += " ("
@@ -156,7 +156,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         strSql += vbCrLf + " ,TRANDATE SMALLDATETIME,ACNAME VARCHAR(200)"
         strSql += vbCrLf + " ,RESULT INT,COLHEAD VARCHAR(3)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " CREATE TABLE TEMP" & systemId & "GSSTOCK_1"
         strSql += vbCrLf + " ("
@@ -168,7 +168,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         strSql += vbCrLf + ",METAL VARCHAR(100),GS VARCHAR(100)"
         strSql += vbCrLf + " ,TRANDATE SMALLDATETIME,ACNAME VARCHAR(200)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " /** INSERTING OPENING FROM OPENWEIGHT **/"
         strSql += vbCrLf + " INSERT INTO TEMP" & systemId & "GSSTOCK_1"
@@ -209,7 +209,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
             strSql += vbCrLf + ",CA.CATNAME"
             strSql += vbCrLf + ",CA.GS11,CA.GS12,ME.METALNAME"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         'InsGsIssRecPrint("O", "I", False, "INSERTING OPENING FROM ISSUE WITHOUT ORDREP INFO")
         'InsGsIssRecPrint("O", "R", False, "INSERTING OPENING FROM RECEIPT WITHOUT ORDREP INFO")
@@ -290,7 +290,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
             strSql += vbCrLf + ",TRANDATE"
             strSql += vbCrLf + " ,[RECEIPT GRSWT] DESC"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Else
             strSql = " INSERT INTO TEMP" & systemId & "GSSTOCK"
             strSql += " (PARTICULAR "
@@ -335,7 +335,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
             strSql += vbCrLf + ",TRANDATE"
             strSql += vbCrLf + " ,[RECEIPT GRSWT] DESC"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
 
@@ -442,7 +442,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
             End If
         End If
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMP" & systemId & "GSSTOCK SET PARTICULAR = '   '+'OPENING..' WHERE RESULT = 1 AND TRANDATE IS NULL"
@@ -457,7 +457,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         strSql += vbCrLf + "  UPDATE TEMP" & systemId & "GSSTOCK SET [CLOSING NETWT] = NULL WHERE [CLOSING NETWT] = 0"
         strSql += vbCrLf + "  UPDATE TEMP" & systemId & "GSSTOCK SET [CLOSING PUREWT] = NULL WHERE [CLOSING PUREWT] = 0"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Prop_Sets()
 
@@ -475,7 +475,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         If chkCatName.Checked Then strSql += vbCrLf + ",CATNAME"
         strSql += vbCrLf + ",TRANDATE,RESULT"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGrid.Rows.Clear()
 
         da.Fill(dtGrid)
@@ -713,11 +713,11 @@ Public Class frmSmithBalanceDetailedCategoryWise
             End If
             strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..ACHEAD AS HE ON HE.ACCODE = I.ACCODE"
             strSql += vbCrLf + " WHERE I.TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Else 'O'
             strSql = " /** " & InsComments & "**/"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPDB..#OPETRAN" & IIf(RecIss = "I", "ISS", "REC") & "','U') IS NOT NULL DROP TABLE #OPETRAN" & IIf(RecIss = "I", "ISS", "REC") & ""
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT "
             strSql += vbCrLf + " GRSWT"
             strSql += vbCrLf + " ,NETWT"
@@ -758,7 +758,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
                 'strSql += vbCrLf + " GS,METAL"
             End If
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
     End Sub
@@ -792,11 +792,11 @@ Public Class frmSmithBalanceDetailedCategoryWise
             strSql += vbCrLf + " AND S.COMPANYID = '" & strCompanyId & "'"
             strSql += vbCrLf + " AND S.TRANTYPE NOT IN ('IPU','RPU')"
             'If chkCostName <> "" Then strSql += vbCrLf + " AND S.COSTID IN (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & "))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Else 'O'
             strSql = " /** " & InsComments & "**/"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPDB..#OPESTUD" & IIf(RecIss = "I", "ISS", "REC") & "') IS NOT NULL DROP TABLE #OPESTUD" & IIf(RecIss = "I", "ISS", "REC") & ""
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT "
             strSql += vbCrLf + " 'OP'TRANTYPE"
             strSql += vbCrLf + " ,GRSWT"
@@ -841,7 +841,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
                 'Else
                 '    strSql += vbCrLf + "METAL,GS"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
 
     End Sub
@@ -906,7 +906,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         Dim dtHead As New DataTable
         strSql = "SELECT ''[TTRANDATE],''[PARTICULAR]"
         strSql += " ,''[RECEIPT],''[ISSUE],''RUNBAL,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("TTRANDATE").HeaderText = ""
@@ -997,7 +997,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -1019,7 +1019,7 @@ Public Class frmSmithBalanceDetailedCategoryWise
         strSql += " ORDER BY RESULT,ACNAME"
 
         Dim dtAcc As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcc)
         BrighttechPack.GlobalMethods.FillCombo(cmbSmith_MAN, dtAcc, "ACNAME", , "ALL")
 

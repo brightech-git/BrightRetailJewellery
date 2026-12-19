@@ -29,7 +29,7 @@ Public Class frmPMMast
         strSql += " FROM " & cnAdminDb & "..PMMAST A INNER JOIN " & cnAdminDb & "..PMGROUP G ON A.PMGROUPID = G.PMGROUPID"
         strSql += " WHERE PMID = " & sgroupId & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtGroupId.Text = dt.Rows(0).Item("PMID").ToString
@@ -59,7 +59,7 @@ Public Class frmPMMast
     Function funcCallGrid() As Integer
         strSql = " SELECT A.PMGROUPID,G.PMGROUPNAME,A.PMID,A.PMNAME,case A.ACTIVE WHEN 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE FROM " & cnAdminDb & "..PMMAST A INNER JOIN " & cnAdminDb & "..PMGROUP G ON A.PMGROUPID = G.PMGROUPID ORDER BY PMGROUPNAME,PMNAME"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("PMgroupid").Visible = False

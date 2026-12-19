@@ -33,7 +33,7 @@ Public Class FRM_TALLYBILLDIFFERENCE
 
 
         StrSql = " SELECT DISTINCT ACNAME,ACCODE FROM " & cnAdminDb & "..ACHEAD ORDER BY ACNAME "
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbacname.DataSource = Nothing
@@ -71,7 +71,7 @@ Public Class FRM_TALLYBILLDIFFERENCE
             StrSql = "SELECT * FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO='" & batchno & "' and tranno='" & txttranno.Text.ToString & "'"
             StrSql += vbCrLf + " AND TRANDATE='" & trandate.ToString("yyyy/MM/dd") & "' AND AMOUNT='" & amt & "' "
             acdt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(acdt)
             If acdt.Rows.Count < 0 Then Exit Sub
             tran = Nothing

@@ -43,7 +43,7 @@ Public Class frmStockCheckManual
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
 
@@ -70,7 +70,7 @@ Public Class frmStockCheckManual
 
         strSql = " Select ''itemId,''TagNo,''Pcs,''GrsWt,''NetWt,''Rate,''Salvalue,''itemName,''subITemName,''CounterName,''Approval,''chkTray,''PicFileName"
         Dim dtEmpty As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtEmpty)
         gridStockChecked.DataSource = dtEmpty
         funcStockGridStyle()
@@ -79,7 +79,7 @@ Public Class frmStockCheckManual
 
         strSql = " Select ''itemName,''subItemName,''stnPcs,''stnWt,''stnType"
         dtStoneEmpty.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStoneEmpty)
         gridStone.DataSource = dtStoneEmpty
         funcStoneStyle()
@@ -243,7 +243,7 @@ Public Class frmStockCheckManual
         If cmbCostCentre_MAN.Enabled Then
             strSql += " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             MsgBox("Invalid TagNo", MsgBoxStyle.Exclamation)
@@ -277,7 +277,7 @@ Public Class frmStockCheckManual
             End If
             strSql += " where itemid = " & Val(txtItemCode.Text) & ""
             strSql += " and TagNo = '" & txtTagNo.Text & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If dtStockChecked.Rows.Count > 0 Then
                 dtStockChecked.Rows.RemoveAt(dtStockChecked.Rows.Count - 1)
@@ -432,7 +432,7 @@ Public Class frmStockCheckManual
             Dim dt As New DataTable
             dt.Clear()
             strSql = " Select itemId from " & cnAdminDb & "..itemMast where itemName = '" & cmbItemName.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode.Text = dt.Rows(0).Item("itemId")
@@ -528,7 +528,7 @@ Public Class frmStockCheckManual
         strSql += " where itemId = '" & gridStockChecked.Item("itemId", gridStockChecked.CurrentRow.Index).Value & "'"
         strSql += " and tagNo = '" & gridStockChecked.Item("TagNo", gridStockChecked.CurrentRow.Index).Value & "'"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStone)
         gridStone.DataSource = dtStone
         If Not dtStone.Rows.Count > 0 Then
@@ -670,7 +670,7 @@ Public Class frmStockCheckManual
             End If
             strSql += " where itemid = '" & .Item("itemId", index).Value & "'"
             strSql += " and TagNo = '" & .Item("TagNo", index).Value & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End With
     End Sub
@@ -817,7 +817,7 @@ Public Class frmStockCheckManual
         Try
             tran = cn.BeginTransaction
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             tran.Commit()
         Catch ex As Exception
@@ -875,7 +875,7 @@ CheckItem:
             ElseIf PRODTAGSEP <> "" Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(ScanStr).Replace(PRODTAGSEP, "") & "'"
                 Dim dtItemDet As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemCode.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -885,7 +885,7 @@ CheckItem:
             ElseIf txtItemCode.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtItemCode.Text) & "'") = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtItemCode.Text) & "'"
                 Dim dtItemDet As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemCode.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -986,7 +986,7 @@ LoadItemInfo:
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & txtcmbItemid_NUM.Text & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 cmbUncheckItem.Text = dt.Rows(0).Item("itemName")

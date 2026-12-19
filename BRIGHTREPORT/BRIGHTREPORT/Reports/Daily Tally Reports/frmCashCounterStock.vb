@@ -6,7 +6,7 @@ Public Class frmCashCounterStock
     Dim SelectedCompanyId As String = ""
     Dim DT As New DataTable()
     Dim temptable As String
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim dtMergeHeader As DataTable
 
     Dim strprint As String
@@ -47,7 +47,7 @@ Public Class frmCashCounterStock
         cmbCounterID_own.Items.Add("ALL")
         strSql = "SELECT CASHNAME,CASHID FROM " & cnAdminDb & "..CASHCOUNTER ORDER BY CASHID"
         DT = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             cmbCounterID_own.DataSource = DT
@@ -72,7 +72,7 @@ Public Class frmCashCounterStock
         strSql += vbCrLf + " ,@BILLCOUNTID = '" & cmbCounterID_own.SelectedValue.ToString() & "'"
         strSql += vbCrLf + " ,@COMPANYID = '" & SelectedCompanyId & "'"
         strSql += vbCrLf + " ,@COSTID='" & cmbCostCentre.Text & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
 
         Dim dss As New DataSet

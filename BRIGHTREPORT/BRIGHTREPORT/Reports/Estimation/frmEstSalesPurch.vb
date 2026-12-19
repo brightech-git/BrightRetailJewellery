@@ -5,7 +5,7 @@ Public Class frmEstSalesPurch
 #Region "Varaible Declarations"
     Dim strSql As String = ""
     Dim dtOtherDetails As New DataTable
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
 #End Region
     Private Sub frmEstSalesPurch_KeyDown(ByVal sender As Object, ByVal e As System.Windows.Forms.KeyEventArgs) Handles Me.KeyDown
         If e.KeyCode = Keys.Return Then
@@ -68,7 +68,7 @@ Public Class frmEstSalesPurch
         strSql += vbCrLf + "   UNION ALL"
         strSql += vbCrLf + "   Select 'SC'Col1,''Col2,''Col3,''Col4"
         dtOtherDetails.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtOtherDetails)
         gridDetail.DataSource = dtOtherDetails
         funcSetOtherDetailsStyle()
@@ -177,7 +177,7 @@ Public Class frmEstSalesPurch
         If cmbMetal.Text <> "" And cmbMetal.Text <> "ALL" Then strSql += " AND IT.METALID=(SELECT TOP 1 METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME='" & cmbMetal.Text & "')"
         strSql += vbCrLf + " ) AS X  "
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count = 0 Then MsgBox("No records found", MsgBoxStyle.Information) : Exit Sub
         lblTitle.Text = "SALES AND PURCHASE ESTIMATION VIEW ON " + dtpFrom.Value
@@ -193,7 +193,7 @@ Public Class frmEstSalesPurch
         strSql += vbCrLf + "  ,'" & Format(Val(IIf(IsDBNull(dt.Compute("SUM(RNETWT)", "")), 0, dt.Compute("SUM(RNETWT)", ""))), "0.00") & "'RNETWT"
         strSql += vbCrLf + "  ,'" & Format(Val(IIf(IsDBNull(dt.Compute("SUM(RAMOUNT)", "")), 0, dt.Compute("SUM(RAMOUNT)", ""))), "0.00") & "'RAMOUNT "
         Dim dtTot As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTot)
         'pnlTotGrid.Visible = True
         gridTot.DataSource = dtTot
@@ -295,7 +295,7 @@ Public Class frmEstSalesPurch
         dtHead.Clear()
         gridHead.DataSource = Nothing
         strSql = " SELECT ''ISSUE,''RECEIPT WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridHead.DataSource = dtHead
         With gridHead
@@ -433,7 +433,7 @@ Public Class frmEstSalesPurch
                 strSql += vbCrLf + "   UNION ALL"
                 strSql += vbCrLf + "   Select 'SC'Col1,'" & .Cells("SC").Value & "'Col2,''Col3,''Col4"
                 dtOtherDetails.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtOtherDetails)
                 gridDetail.DataSource = dtOtherDetails
                 funcSetOtherDetailsStyle()

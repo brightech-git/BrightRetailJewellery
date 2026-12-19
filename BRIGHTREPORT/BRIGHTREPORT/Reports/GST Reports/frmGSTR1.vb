@@ -17,7 +17,7 @@ Public Class frmGSTR1
         strSql += vbCrLf + " ,@METALNAME = '" & cmbMetal.Text & "'"
         strSql += vbCrLf + " ,@COSTNAME = '" & GetQryString(chkCmbCostCentre.Text).Replace("'", "") & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " EXEC " & cnAdminDb & "..PROC_GSTR2"
@@ -29,7 +29,7 @@ Public Class frmGSTR1
         strSql += vbCrLf + " ,@COSTNAME = '" & GetQryString(chkCmbCostCentre.Text).Replace("'", "") & "'"
         strSql += vbCrLf + " ,@STATE = '" & CompanyState & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "SELECT SUM(CNT)CNT,SUM(TAXABLE)TAXABLE"
@@ -50,7 +50,7 @@ Public Class frmGSTR1
         strSql += vbCrLf + ",ISNULL(SUM(IGSTTAX),0)+ISNULL(SUM(CGSTTAX),0)+ISNULL(SUM(SGSTTAX),0) AS TOTALTAXABLE"
         strSql += vbCrLf + "FROM TEMPTABLEDB..TEMPGSTRPT2 )X"
         Dim dtB2B As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtB2B)
         Dim Sql As String
         Dim TotRcCnt As Integer = 0
@@ -101,7 +101,7 @@ Public Class frmGSTR1
         Sql += vbCrLf + "WHERE A='R- Regular B2C Invoices'"
         Sql += vbCrLf + "AND TOTALVALUE>=250000"
         dtB2B = New DataTable
-        da = New OleDbDataAdapter(Sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Sql, cn))
         da.Fill(dtB2B)
         If dtB2B.Rows.Count > 0 Then
             With dtB2B.Rows(0)
@@ -145,7 +145,7 @@ Public Class frmGSTR1
         Sql += vbCrLf + "WHERE A='R- Regular B2C Invoices'"
         Sql += vbCrLf + "AND TOTALVALUE<250000"
         dtB2B = New DataTable
-        da = New OleDbDataAdapter(Sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Sql, cn))
         da.Fill(dtB2B)
         If dtB2B.Rows.Count > 0 Then
             With dtB2B.Rows(0)
@@ -196,7 +196,7 @@ Public Class frmGSTR1
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -247,7 +247,7 @@ Public Class frmGSTR1
             strSql += vbCrLf + " ,@METALNAME = '" & cmbMetal.Text & "'"
             strSql += vbCrLf + " ,@COSTNAME = '" & GetQryString(chkCmbCostCentre.Text).Replace("'", "") & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkCountSumm.Checked Then
                 strSql = " EXEC " & cnAdminDb & "..PROC_GSTR2"
@@ -259,7 +259,7 @@ Public Class frmGSTR1
                 strSql += vbCrLf + " ,@COSTNAME = '" & GetQryString(chkCmbCostCentre.Text).Replace("'", "") & "'"
                 strSql += vbCrLf + " ,@STATE = '" & CompanyState & "'"
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + "SELECT GSTNO,COUNT(*)CNT"
@@ -313,7 +313,7 @@ Public Class frmGSTR1
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -829,7 +829,7 @@ Public Class frmGSTR1
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' "
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -977,43 +977,43 @@ Public Class frmGSTR1
         Dim dtGst As New DataTable
         Dim gridTemp As New DataGridView
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_6 ORDER BY TRANDATE,TRANNO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst6)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_7"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst7)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_8 ORDER BY TRANDATE,TRANNO,TRANTYPE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGstCRDR)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_12 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst12)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_9 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst9)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_10 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst10)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_11 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst11)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_13 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst13)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT1_14 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst14)
 
         strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT ORDER BY INVDATE,INVNO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGst)
 
 

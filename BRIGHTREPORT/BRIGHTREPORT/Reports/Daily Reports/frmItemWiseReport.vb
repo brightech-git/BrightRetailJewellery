@@ -43,7 +43,7 @@ Public Class frmItemWiseReport
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcostcentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         btnNew_Click(Me, New EventArgs)
@@ -54,7 +54,7 @@ Public Class frmItemWiseReport
             strSql += vbCrLf + "union"
             strSql += vbCrLf + "select METALID,METALNAME from " & cnAdminDb & "..METALMAST where 1=1 and ACTIVE = 'Y'"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             cmbMetal.DataSource = Nothing
             cmbMetal.DataSource = dt
@@ -91,7 +91,7 @@ Public Class frmItemWiseReport
         strSql += vbCrLf + " ,@SUMMARY = '" & IIf(rbtSum.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " ,@METALID = '" & cmbMetal.SelectedValue & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim dtGrid As New DataTable
         If rbtSum.Checked Then
@@ -103,7 +103,7 @@ Public Class frmItemWiseReport
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then

@@ -3,7 +3,7 @@ Public Class frmOrderStaus
 
     Dim strSql As String
     Dim da As New OleDbDataAdapter
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim tran As OleDbTransaction
     Dim OrStateId As String
     Dim AutoGen As Boolean
@@ -90,7 +90,7 @@ Public Class frmOrderStaus
         strSql += vbCrLf + " 	,CASE WHEN SMITH = 'Y' THEN 'YES' ELSE 'NO' END SMITH"
         strSql += vbCrLf + " 	,CASE WHEN INCHARGE = 'Y' THEN 'YES' ELSE 'NO' END INCHARGE,AUTOGEN,DISPORDER"
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ORDERSTATUS"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable
         da.Fill(dt)
         gridView.DataSource = dt

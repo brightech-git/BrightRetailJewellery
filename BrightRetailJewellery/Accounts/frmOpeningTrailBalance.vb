@@ -44,17 +44,17 @@ Public Class frmOpeningTrailBalance
             strSql += " AND T.DEBIT <> 0 OR T.CREDIT <> 0"
         End If
         strSql += GetAcNameQryFilteration("H")
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " INSERT INTO TEMPTABLEDB..TEMPOPENTBAL(ACNAME,ACGRPNAME,RESULT)"
         strSql += " SELECT DISTINCT ACGRPNAME,ACGRPNAME,0 RESULT FROM TEMPTABLEDB..TEMPOPENTBAL"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " INSERT INTO TEMPTABLEDB..TEMPOPENTBAL(ACGRPNAME,ACNAME,RESULT)"
         strSql += " SELECT 'ZZZZZ'ACGRPNAME,'TOTAL'ACNAME,2 RESULT"
         strSql += " UNION ALL"
         strSql += " SELECT 'ZZZZZ'ACGRPNAME,'BALANCE'ACNAME,3 RESULT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -70,7 +70,7 @@ Public Class frmOpeningTrailBalance
             strSql += " OR RESULT IN (0,2,3))"
         End If
         strSql += " ORDER BY ACGRPNAME,RESULT,ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGridView = New DataTable
         da.Fill(dtGridView)
         gridView_OWN.DataSource = dtGridView

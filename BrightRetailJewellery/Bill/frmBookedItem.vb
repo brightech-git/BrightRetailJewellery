@@ -140,7 +140,7 @@ Public Class frmBookedItem
 
         strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
         strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ''strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
@@ -150,7 +150,7 @@ Public Class frmBookedItem
         strSql = ""
         strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
         strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT COMPANYID,SUBSTRING(RUNNO,6,20)RUNNO "
@@ -341,7 +341,7 @@ Public Class frmBookedItem
                 txtRunNO.Select()
             Else
                 Dim dt As New DataTable
-                da = New OleDbDataAdapter(getHelpStr(txtRunNO.Text), cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(getHelpStr(txtRunNO.Text), cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     returnRow = dt.Rows(0)
@@ -490,7 +490,7 @@ Public Class frmBookedItem
             End If
             Dim dt As New DataTable
             dt.Rows.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For Each ro As DataRow In dt.Rows
                 dtReservedItem.ImportRow(ro)

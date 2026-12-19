@@ -118,7 +118,7 @@ Public Class frmTagDiscount
         strSql += " ,CASE DISCWITHWAST WHEN 'Y' THEN 'YES' ELSE 'NO' END WITHWAST"
         strSql += " FROM " & cnAdminDb & "..TAGDISCMASTER D"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         gridView.Columns("COSTNAME").Visible = chkLstCostcentre.Enabled
@@ -301,7 +301,7 @@ Public Class frmTagDiscount
         End If
         chkLstCostcentre.Items.Clear()
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLstCostcentre.Items.Add(ro.Item(0))
@@ -360,7 +360,7 @@ Public Class frmTagDiscount
                 strSql += " ,(SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID = D.SUBITEMID)AS SUBITEM"
                 strSql += " FROM " & cnAdminDb & "..TAGDISCMASTER AS D WHERE DISCID = " & _DiscId & ""
                 _DtTemp = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(_DtTemp)
                 cmbItemName_Man.Text = _DtTemp.Rows(0).Item("ITEM").ToString
                 cmbSubItem.Text = _DtTemp.Rows(0).Item("SUBITEM").ToString
@@ -369,7 +369,7 @@ Public Class frmTagDiscount
                 strSql += " DISTINCT (SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID = D.COSTID)AS COSTNAME"
                 strSql += " FROM " & cnAdminDb & "..TAGDISCMASTER AS D WHERE DISCID = " & _DiscId & ""
                 _DtTemp = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(_DtTemp)
                 For Each ro As DataRow In _DtTemp.Rows
                     chkLstCostcentre.Items.Add(ro("COSTNAME").ToString)

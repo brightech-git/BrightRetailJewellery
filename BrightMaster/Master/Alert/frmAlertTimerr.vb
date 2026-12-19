@@ -10,7 +10,7 @@ Public Class frmAlertTimerr
         strSql += " A.GROUPID,G.GROUPNAME,ALERT_DESC,ALERT_PROC,ALERT_TIME,CASE WHEN A.ACTIVE = 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE"
         strSql += " FROM " & cnAdminDb & "..ALERTTIMER A INNER JOIN " & cnAdminDb & "..ALERTGROUP AS G ON A.GROUPID=G.GROUPID"
         Dim _dt As New DataTable
-        _da = New OleDbDataAdapter(strSql, cn)
+        _da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         _da.Fill(_dt)
         gridView.DataSource = _dt
         gridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
@@ -29,7 +29,7 @@ Public Class frmAlertTimerr
         strSql = "Select groupid from " & cnAdminDb & "..ALERTGROUP where GroupName = '" & cmbCostCentre.Text & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CostId = dt.Rows(0).Item("gROUPID")

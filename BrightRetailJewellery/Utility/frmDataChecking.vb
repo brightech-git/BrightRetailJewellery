@@ -343,7 +343,7 @@ Public Class frmDataChecking
             strSql += vbCrLf + " ABS(SUM(CONVERT(NUMERIC(20,2),COLLECTION))-SUM(CONVERT(NUMERIC(20,2),TRANSACT)))<>0 "
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK)>0"
         strSql += vbCrLf + " BEGIN"
@@ -351,7 +351,7 @@ Public Class frmDataChecking
         strSql += vbCrLf + " SELECT DISTINCT CONVERT(VARCHAR(15),TRANDATE1,105),TRANDATE1,0,'' FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK "
         strSql += vbCrLf + " END"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK)>0"
         strSql += vbCrLf + " BEGIN"
@@ -361,7 +361,7 @@ Public Class frmDataChecking
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK GROUP BY TRANDATE1"
         strSql += vbCrLf + " END"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim DaysDiffer As Integer
         DaysDiffer = DateDiff(DateInterval.Day, dtpFrom.Value, dtpTo.Value)
@@ -372,7 +372,7 @@ Public Class frmDataChecking
             strSql += vbCrLf + " SELECT 'SUMMARY','2059-01-01',0"
             strSql += vbCrLf + " END"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK)>0"
             strSql += vbCrLf + " BEGIN"
@@ -380,7 +380,7 @@ Public Class frmDataChecking
             strSql += vbCrLf + " SELECT DISTINCT NAME,'2059-01-01',NAME,ACCODE,SUM(COLLECTION),SUM(TRANSACT),SUM(ACCOUNTS),SUM(LEDGER),SUM(LEDGER1),SUM(TRANDIFF),SUM(COLLECTDIFF),SUM(SCCLOSED),SUM(ACCLOSED),SUM(CHQRETURN),SUM(CLOSEDIFF),SUM(TOTAL), 4 FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK WHERE RESULT=1 GROUP BY NAME,ACCODE"
             strSql += vbCrLf + " END"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK)>0"
             strSql += vbCrLf + " BEGIN"
@@ -388,7 +388,7 @@ Public Class frmDataChecking
             strSql += vbCrLf + " SELECT 'TOTAL','2059-01-01',SUM(COLLECTION),SUM(TRANSACT),SUM(ACCOUNTS),SUM(LEDGER1),SUM(LEDGER),SUM(TRANDIFF),SUM(COLLECTDIFF),SUM(SCCLOSED),SUM(ACCLOSED),SUM(CHQRETURN),SUM(CLOSEDIFF),SUM(TOTAL),6 FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK WHERE RESULT=4 "
             strSql += vbCrLf + " END"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK SET COLLECTDIFF=NULL WHERE COLLECTDIFF=0"
@@ -404,7 +404,7 @@ Public Class frmDataChecking
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK SET CHQRETURN=NULL WHERE CHQRETURN=0"
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK SET TOTAL=NULL WHERE TOTAL=0"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub CheckTranDetail(ByVal Trandate As String, ByVal Trandate1 As String, ByVal Accode As String)
@@ -501,19 +501,19 @@ Public Class frmDataChecking
             strSql += vbCrLf + " HAVING SUM(COLLECT)-SUM(TRANSACT)<>0 "
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK3(GROUPCODE,TRANDATE,RESULT)"
         strSql += "SELECT DISTINCT CONVERT(VARCHAR(15),TRANDATE,105),TRANDATE,0 FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK3"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK3(TRANDATE,GROUPCODE,RESULT,DIFF,COLLECT,TRANSACT,CCANCEL,CCHQRETURN,TCANCEL,TCHQRETURN)"
         strSql += vbCrLf + " SELECT TRANDATE,'DIFF',3,SUM(DIFF),SUM(COLLECT),SUM(TRANSACT),SUM(CCANCEL),SUM(CCHQRETURN),SUM(TCANCEL),SUM(TCHQRETURN) FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK3 WHERE RESULT=1 GROUP BY TRANDATE"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If TranDateD = "2059-01-01" Then
             Dim DaysDiffer As Integer
@@ -522,7 +522,7 @@ Public Class frmDataChecking
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK3(TRANDATE,GROUPCODE,RESULT,DIFF,COLLECT,TRANSACT,CCANCEL,CCHQRETURN,TCANCEL,TCHQRETURN)"
                 strSql += vbCrLf + " SELECT '2059-01-01','GRAND DIFF',3,SUM(DIFF),SUM(COLLECT),SUM(TRANSACT),SUM(CCANCEL),SUM(CCHQRETURN),SUM(TCANCEL),SUM(TCHQRETURN) FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK3 WHERE RESULT=1"
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -535,13 +535,13 @@ Public Class frmDataChecking
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK3 SET TCHQRETURN=NULL WHERE TCHQRETURN=0"
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK3 SET DIFF=NULL WHERE DIFF=0"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK3 "
         strSql += vbCrLf + "ORDER BY TRANDATE,RESULT"
         Dim dtGridView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -774,17 +774,17 @@ Public Class frmDataChecking
         End If
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK1(MODEPAY,NAME,RESULT)"
         strSql += vbCrLf + " SELECT DISTINCT NAME,NAME,0 FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK1"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK1(MODEPAY,NAME,RESULT,DIFF,COLLECT,CANCEL,ACCOUNTS)"
         strSql += vbCrLf + " SELECT 'DIFF','ZZZZZ',3,SUM(DIFF),SUM(COLLECT),SUM(CANCEL),SUM(ACCOUNTS) FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK1 WHERE RESULT=1"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK1 SET COLLECT=NULL WHERE COLLECT=0"
@@ -792,13 +792,13 @@ Public Class frmDataChecking
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK1 SET CANCEL=NULL WHERE CANCEL=0"
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK1 SET DIFF=NULL WHERE DIFF=0"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK1 "
         strSql += vbCrLf + "ORDER BY NAME,RESULT"
         Dim dtGridView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -885,21 +885,21 @@ Public Class frmDataChecking
         strSql += vbCrLf + " GROUP BY GROUPCODE,REGNO,BILLNO,DOCLOSE,TRANNO,TRANDATE"
         strSql += vbCrLf + " ORDER BY TRANDATE ,TRANNO,GROUPCODE , REGNO"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
         strSql = "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK2(BILLNO,DOCLOSE,BILLDATE,RESULT,CLOSEDBY)"
         strSql += "SELECT DISTINCT DOCLOSE,DOCLOSE,BILLDATE,0,'' FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK2"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK2(BILLNO,DOCLOSE,BILLDATE,COLLECT,ACCOUNTS,DIFF,RESULT,CLOSEDBY)"
         strSql += "SELECT 'DIFF',DOCLOSE,BILLDATE,SUM(COLLECT),SUM(ACCOUNTS),SUM(DIFF),3 ,'' FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK2 WHERE RESULT=1"
         strSql += "GROUP BY DOCLOSE,BILLDATE"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If TranDateD = "2059-01-01" Then
             Dim DaysDiffer As Integer
@@ -908,7 +908,7 @@ Public Class frmDataChecking
                 strSql = "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK2(BILLNO,DOCLOSE,BILLDATE,COLLECT,ACCOUNTS,DIFF,RESULT,CLOSEDBY)"
                 strSql += "SELECT 'GRAND DIFF','2059-01-01','2059-01-01',SUM(COLLECT),SUM(ACCOUNTS),SUM(DIFF),4 ,'' FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK2 WHERE RESULT=1"
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -917,16 +917,16 @@ Public Class frmDataChecking
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK2 SET ACCOUNTS=NULL WHERE ACCOUNTS=0"
         strSql += "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK2 SET DIFF=NULL WHERE DIFF=0"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "UPDATE T SET CLOSEDBY=M.CLOSEDBY FROM " & Mid(ChitDb, 1, 3) & "SAVINGS..SCHEMEMAST M,TEMPTABLEDB..TEMP" & systemId & "DATACHECK2 T WHERE T.GROUPCODE=M.GROUPCODE AND T.REGNO=M.REGNO"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK2 ORDER BY BILLDATE,RESULT"
         Dim dtGridView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -1096,7 +1096,7 @@ Public Class frmDataChecking
         strSql += " GROUP BY TRANNO,TRANDATE,BATCHNO,CATCODE,PAYMODE /**/"
         strSql += " )X"
         strSql += " ORDER BY TRANDATE,BATCHNO,TRANNO /**/"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -1262,7 +1262,7 @@ Public Class frmDataChecking
         strSql += vbCrLf + " 	GROUP BY TRANNO,TRANDATE,BATCHNO,CATCODE /**/"
         strSql += vbCrLf + " )Y /**/"
         strSql += vbCrLf + " ORDER BY TRANDATE,BATCHNO,TRANNO /**/"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -1394,7 +1394,7 @@ Public Class frmDataChecking
                 btnUpdate.Enabled = False
             End If
             Dim dtGridView As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtGridView.Columns.Add("KEYNO", GetType(Integer))
             dtGridView.Columns("KEYNO").AutoIncrement = True
             dtGridView.Columns("KEYNO").AutoIncrementSeed = 0
@@ -1695,7 +1695,7 @@ Public Class frmDataChecking
         strSql += vbCrLf + " AND TRANNO =9999 AND TRANMODE ='D' AND FROMFLAG ='C'"
         strSql += vbCrLf + " GROUP BY AC.ACNAME,AC.ACCODE,TRANDATE ,COSTID )X"
         strSql += vbCrLf + " GROUP BY ACNAME,ACCODE,TRANDATE,COSTID   ORDER BY ACNAME "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -1703,7 +1703,7 @@ Public Class frmDataChecking
         strSql += vbCrLf + " SELECT DISTINCT CC.COSTID,COSTNAME ,TRANDATE1,0,'' FROM "
         strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "DATACHECK T1"
         strSql += vbCrLf + " JOIN " & cnAdminDb & "..COSTCENTRE CC ON CC.COSTID=T1.COSTID "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK(COSTID,TRANDATE,TRANDATE1,RESULT,ACCODE)"
         'strSql += vbCrLf + " SELECT DISTINCT COSTID,CONVERT(VARCHAR(15),TRANDATE1,105),TRANDATE1,1,'' FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK "
@@ -1712,15 +1712,15 @@ Public Class frmDataChecking
         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DATACHECK(TRANDATE,TRANDATE1,ACCODE,COLLECTION,ACCOUNTS,DIFF,RESULT,COSTID)"
         strSql += vbCrLf + " SELECT 'TOTAL',TRANDATE1,'',SUM(COLLECTION),SUM(ACCOUNTS),SUM(DIFF),3,COSTID  "
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK GROUP BY TRANDATE1,COSTID"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "DATACHECK SET DIFF=NULL WHERE DIFF=0"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DATACHECK ORDER BY TRANDATE1,COSTID,RESULT"
         Dim dtGridView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -1839,7 +1839,7 @@ Public Class frmDataChecking
                     Grp = dt.Rows(Cnt).Item("GROUPCODE").ToString
                     Regno = dt.Rows(Cnt).Item("REGNO").ToString
                     strSql = "SELECT COSTID,TRANNO,TRANDATE,BATCHNO FROM " & cnStockDb & "..ACCTRAN WHERE CHQCARDREF='" & Grp & "' AND CHQCARDNO='" & Regno & "' AND ISNULL(CANCEL,'')='' ORDER BY TRANDATE"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     dtAcc = New DataTable
                     da.Fill(dtAcc)
@@ -1882,7 +1882,7 @@ Public Class frmDataChecking
                             Else
                                 strSql = "SELECT * FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO='" & dtAcc.Rows(0).Item("BATCHNO") & "' AND PAYMODE='SS'"
                                 Dim dtAccTran As New DataTable
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 da = New OleDbDataAdapter(cmd)
                                 da.Fill(dtAccTran)
                                 If dtAccTran.Rows.Count > 0 Then
@@ -1932,7 +1932,7 @@ Public Class frmDataChecking
                             Else
                                 strSql = "SELECT * FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO='" & dtAcc.Rows(0).Item("BATCHNO") & "' AND PAYMODE='SS'"
                                 Dim dtAccTran As New DataTable
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 da = New OleDbDataAdapter(cmd)
                                 da.Fill(dtAccTran)
                                 If dtAccTran.Rows.Count > 0 Then
@@ -2089,7 +2089,7 @@ Public Class frmDataChecking
         strSql += " ,'" & fLAG & "'" 'FLAG
         strSql += " )"
         'ExecQuery(SyncMode.Transaction, strSql, cn, tran, CCostId)
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         cmd = Nothing

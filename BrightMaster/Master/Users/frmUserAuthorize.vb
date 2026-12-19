@@ -21,7 +21,7 @@ Public Class frmUserAuthorize
         funcCmboLoad()
         Dim DTOP As New DataTable
         strSql = "SELECT OPTIONID,OPTIONNAME FROM " & cnAdminDb & "..PRJPWDOPTION where active='Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtOP = New DataTable()
         da.Fill(dtOP)
         If dtOP.Rows.Count > 0 Then
@@ -71,7 +71,7 @@ Public Class frmUserAuthorize
 
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 MsgBox(E0002, MsgBoxStyle.Information)
@@ -89,7 +89,7 @@ Public Class frmUserAuthorize
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " select Userid from " & cnAdminDb & "..UserMaster where UserName = '" & cmbEmplyeeName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "Empid")
         If ds.Tables("EmpId").Rows.Count > 0 Then
             EmpId = ds.Tables("Empid").Rows(0).Item("UserId")
@@ -145,7 +145,7 @@ Public Class frmUserAuthorize
         strSql += " Where AUserid = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

@@ -22,7 +22,7 @@ Public Class frmWeightDayBook
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -32,7 +32,7 @@ Public Class frmWeightDayBook
             strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         Else
@@ -127,7 +127,7 @@ Public Class frmWeightDayBook
         strSql += "     WHERE TRANDATE <=  '" + dtpTo.Value.Date.ToString("yyyy-MM-dd") + "'"
         strSql += CompanyFilt
         strSql += "  )X,TEMP" & systemId & "DAYOPENING"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  UPDATE TEMP" & systemId & "DAYSTOCKOPENING1 SET"
@@ -145,7 +145,7 @@ Public Class frmWeightDayBook
         strSql += " 		    	+ "
         strSql += "  		   ISNULL((SELECT SUM(GRSWT) FROM " & cnStockDb & "..RECEIPT WHERE CATCODE = T1.CATCODE " & CompanyFilt & " AND TRANDATE <= T1.TRANDATE AND ISNULL(CANCEL,'') != 'Y'),0))"
         strSql += "  FROM TEMP" & systemId & "DAYSTOCKOPENING1 AS T1"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  SELECT   	 "
@@ -197,7 +197,7 @@ Public Class frmWeightDayBook
         strSql += "  	,'STOCK BALANCE' HEAD,4 ORDBY,'8' COLSEP,'5' TOTSEP,CONTRANAME CATNAME,NULL ACNAME,TRANDATE,'' COLHEAD,NULL PAGEBREAK"
         strSql += "  FROM TEMP" & systemId & "DAYSTOCKOPENING1 WHERE (OPENING <> 0 OR RECEIPT <> 0 OR ISSUE <> 0 OR CLOSING <> 0)"
         strSql += "  ORDER BY TRANDATE,ORDBY,HEAD,TOTSEP,CATNAME,COLSEP,ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -250,7 +250,7 @@ Public Class frmWeightDayBook
         strSql += " ,''[RGRSWT~RTOUCH~RNETWT~RAMOUNT]"
         strSql += " ,''[IGRSWT~ITOUCH~INETWT~IAMOUNT]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("RGRSWT~RTOUCH~RNETWT~RAMOUNT").HeaderText = "RECEIVED"
@@ -318,7 +318,7 @@ Public Class frmWeightDayBook
         strSql += " ,RGRSWT NUMERIC(15,3),RTOUCH NUMERIC(15,3),RNETWT NUMERIC(15,3),RAMOUNT NUMERIC(15,2)"
         strSql += " ,IGRSWT NUMERIC(15,3),ITOUCH NUMERIC(15,3),INETWT NUMERIC(15,3),IAMOUNT NUMERIC(15,2)"
         strSql += " ,HEAD VARCHAR(250),ORDBY VARCHAR(1),COLSEP VARCHAR(1),TOTSEP VARCHAR(1),TRANDATE SMALLDATETIME,COLHEAD VARCHAR(2))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "DAYOPENING')"
         strSql += " 	DROP TABLE TEMP" & systemId & "DAYOPENING"
@@ -332,7 +332,7 @@ Public Class frmWeightDayBook
         strSql += " 	(TRANDATE)VALUES(@RUNDATE)"
         strSql += " 	SELECT @RUNDATE = DATEADD(DAY,1,@RUNDATE)"
         strSql += " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "DAYOPENING1')"
         strSql += " 	DROP TABLE TEMP" & systemId & "DAYOPENING1"
@@ -352,7 +352,7 @@ Public Class frmWeightDayBook
         strSql += CompanyFilt
         strSql += " )X,TEMP" & systemId & "DAYOPENING"
         strSql += " WHERE ISNULL(X.ACCODE,'') IN (SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACGRPCODE IN ('1','2'))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " UPDATE TEMP" & systemId & "DAYOPENING1 SET"
         strSql += " 	 CONTRANAME = ' OPENING BALANCE'"
@@ -364,12 +364,12 @@ Public Class frmWeightDayBook
         strSql += " 		   ISNULL((SELECT SUM(CASE WHEN TRANMODE = 'C' THEN AMOUNT END) FROM " & cnStockDb & "..ACCTRAN WHERE ACCODE = T1.ACCODE " & CompanyFilt & " AND TRANDATE < T1.TRANDATE AND ISNULL(CANCEL,'') != 'Y'),0))"
         strSql += " 	,ACNAME = (SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = T1.ACCODE)"
         strSql += " FROM TEMP" & systemId & "DAYOPENING1 AS T1"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " UPDATE TEMP" & systemId & "DAYOPENING1 SET "
         strSql += " 	 DEBIT  = CASE WHEN ISNULL(DEBIT,0) > ISNULL(CREDIT,0) THEN ISNULL(DEBIT,0) - ISNULL(CREDIT,0) END"
         strSql += " 	,CREDIT = CASE WHEN ISNULL(CREDIT,0) > ISNULL(DEBIT,0) THEN ISNULL(CREDIT,0) - ISNULL(DEBIT,0) END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "PURSALES')"
         strSql += " 	DROP TABLE TEMP" & systemId & "PURSALES"
@@ -377,7 +377,7 @@ Public Class frmWeightDayBook
         strSql += " (ACCODE VARCHAR(250),ITEMID VARCHAR(50),GRSWT NUMERIC(15,3),TOUCH NUMERIC(15,3)"
         strSql += " ,NETWT NUMERIC(15,3),AMOUNT NUMERIC(15,2),MODE VARCHAR(3),TRANDATE SMALLDATETIME,COSTID VARCHAR(10)"
         strSql += " ,COMPANYID VARCHAR(10),TRANNO VARCHAR(25),SNO VARCHAR(25),BATCHNO VARCHAR(25))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " INSERT INTO TEMP" & systemId & "PURSALES"
         strSql += " (ACCODE,ITEMID,GRSWT,TOUCH,NETWT,AMOUNT,MODE,TRANDATE,COSTID,COMPANYID,TRANNO,SNO,BATCHNO)"
@@ -396,7 +396,7 @@ Public Class frmWeightDayBook
         strSql += " 	,'S' MODE,TRANDATE,COSTID,COMPANYID,TRANNO,SNO,BATCHNO"
         strSql += " FROM " & cnStockDb & "..ISSUE AS I"
         strSql += " WHERE TRANDATE BETWEEN '" + dtpFrom.Value.Date.ToString("yyyy-MM-dd") + "' AND '" + dtpTo.Value.Date.ToString("yyyy-MM-dd") + "' " & CompanyFilt & " AND ISNULL(CANCEL,'') != 'Y'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "PURSALES1')"
         strSql += " 	DROP TABLE TEMP" & systemId & "PURSALES1"
@@ -416,7 +416,7 @@ Public Class frmWeightDayBook
         strSql += " 	,TRANDATE,TRANNO,SNO"
         strSql += " INTO TEMP" & systemId & "PURSALES1"
         strSql += " FROM TEMP" & systemId & "PURSALES AS T"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ACCVALUES')"
         strSql += " 	DROP TABLE TEMP" & systemId & "ACCVALUES"
@@ -430,7 +430,7 @@ Public Class frmWeightDayBook
         strSql += " FROM " & cnStockDb & "..ACCTRAN AS A"
         strSql += " WHERE ACCODE IN (SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACGRPCODE IN ('1','2'))"
         strSql += " AND TRANDATE BETWEEN '" + dtpFrom.Value.Date.ToString("yyyy-MM-dd") + "' AND '" + dtpTo.Value.Date.ToString("yyyy-MM-dd") + "' " & CompanyFilt & " AND ISNULL(CANCEL,'') != 'Y'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " INSERT INTO TEMP" & systemId & "DAYBOOKSUMMARY" & vbCrLf
         strSql += " (" & vbCrLf
@@ -504,7 +504,7 @@ Public Class frmWeightDayBook
         strSql += "  	,'4' COLSEP,1 TOTSEP,TRANDATE,'S1' COLHEAD" & vbCrLf
         strSql += "  FROM TEMP" & systemId & "PURSALES1" & vbCrLf
         strSql += "  GROUP BY CATNAME,HEAD,TRANDATE" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
     End Sub

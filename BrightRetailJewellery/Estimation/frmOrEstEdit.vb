@@ -61,7 +61,7 @@ Public Class frmOrEstEdit
                 strsql += "  AND ISNULL(ODBATCHNO,'') = ''"
                 If objSoftKey.HasEstPost Then strsql += " AND ORDATE = '" & BillDate.Date & "'"
                 Dim dtEstbatch As New DataTable
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 da.Fill(dtEstbatch)
                 If dtEstbatch.Rows.Count > 0 Then EstBatchno = dtEstbatch.Rows(0).Item("BATCHNO") : estSaNo = Val(txtEstimate_Num.Text)
                 If EstBatchno <> "" Then Exit Sub

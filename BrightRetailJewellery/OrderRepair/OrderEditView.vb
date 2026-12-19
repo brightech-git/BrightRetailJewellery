@@ -60,7 +60,7 @@ Public Class OrderEditView
         StrSql += vbCrLf + " AND O.COMPANYID = '" & strCompanyId & "'"
         StrSql += vbCrLf + " ORDER BY O.ORDATE"
         Dim dtGrid As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -91,7 +91,7 @@ Public Class OrderEditView
 
     Private Sub EstimateView(ByVal OrNo As String, ByVal CostId As String)
         StrSql = vbCrLf + " IF OBJECT_ID('TEMP" & SYSTEMID & "ORSTATUS','U') IS NOT NULL DROP TABLE TEMP" & SYSTEMID & "ORSTATUS"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " DECLARE @ORNO VARCHAR(15)"
         StrSql += vbCrLf + " DECLARE @COSTID VARCHAR(2)"
         StrSql += vbCrLf + " SET @ORNO = '" & OrNo & "'"
@@ -158,7 +158,7 @@ Public Class OrderEditView
         StrSql += vbCrLf + "  FROM TEMP" & systemId & "ORSTATUS AS T"
         StrSql += vbCrLf + " "
         StrSql += vbCrLf + " UPDATE TEMP" & systemId & "ORSTATUS SET VALUE = CASE WHEN ISNULL(SALVALUE,0) <> 0 THEN SALVALUE WHEN ISNULL(TAGVALUE,0) <> 0 THEN TAGVALUE ELSE ORVALUE END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT ITEM,TAGNO,PCS,GRSWT,NETWT,WEIGHT,CONVERT(NUMERIC(15,2),VALUE)VALUE,EMPNAME,1 RESULT FROM TEMP" & SYSTEMID & "ORSTATUS"
         StrSql += vbCrLf + " UNION ALL"
@@ -168,7 +168,7 @@ Public Class OrderEditView
         StrSql += vbCrLf + " ORDER BY RESULT,ITEM"
 
         Dim objGridShower As New frmGridDispDia
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(objGridShower.dsGrid, "SUMMARY")
         If Not objGridShower.dsGrid.Tables("SUMMARY").Rows.Count > 0 Then
             MsgBox("There is no record", MsgBoxStyle.Information)
@@ -277,7 +277,7 @@ Public Class OrderEditView
             Dim DtOrMast As New DataTable
             StrSql = " SELECT * FROM " & cnadmindb & "..ORMAST"
             StrSql += " WHERE SNO = '" & gridView.Rows(RowIndex).Cells("SNO").Value.ToString & "'"
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(DtOrMast)
             If Not DtOrMast.Rows.Count > 0 Then
                 MsgBox("Order info not found", MsgBoxStyle.Information)
@@ -470,7 +470,7 @@ Public Class OrderEditView
                     StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = O.ITEMID AND SM.SUBITEMID = O.SUBITEMID"
                     StrSql += vbCrLf + " WHERE O.SNO = '" & gridView.CurrentRow.Cells("SNO").Value.ToString & "'"
                     Dim dt As New DataTable
-                    Da = New OleDbDataAdapter(StrSql, cn)
+                    Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                     Da.Fill(dt)
                     If Not dt.Rows.Count > 0 Then
                         MsgBox("Record not found", MsgBoxStyle.Information)
@@ -510,7 +510,7 @@ Public Class OrderEditView
                         StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = S.STNITEMID AND SM.SUBITEMID = S.STNSUBITEMID"
                         StrSql += vbCrLf + " WHERE S.ORSNO = '" & gridView.CurrentRow.Cells("SNO").Value.ToString & "'"
                         Dim dtSt As New DataTable
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dtSt)
                         Dim RoStDia As DataRow = Nothing
                         For Each RoSt As DataRow In dtSt.Rows
@@ -534,7 +534,7 @@ Public Class OrderEditView
                         dCol.AutoIncrementStep = 1
                         dtad.Columns.Add(dCol)
                         StrSql = "SELECT (SELECT TYPENAME FROM " & cnAdminDb & "..ORADMAST WHERE TYPEID = T.TYPEID  ) TYPENAME,VALUENAME  FROM " & cnAdminDb & "..ORADTRAN T WHERE ORSNO = '" & gridView.CurrentRow.Cells("SNO").Value.ToString & "'"
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dtad)
                         If dtad.Rows.Count > 0 Then
                             .objAddtionalDetails.dtOrAdditionalDetails = dtad.Copy
@@ -589,7 +589,7 @@ Public Class OrderEditView
                     StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = O.ITEMID AND SM.SUBITEMID = O.SUBITEMID"
                     StrSql += vbCrLf + " WHERE O.SNO = '" & gridView.CurrentRow.Cells("SNO").Value.ToString & "'"
                     Dim dt As New DataTable
-                    Da = New OleDbDataAdapter(StrSql, cn)
+                    Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                     Da.Fill(dt)
                     If Not dt.Rows.Count > 0 Then
                         MsgBox("Record not found", MsgBoxStyle.Information)
@@ -630,7 +630,7 @@ Public Class OrderEditView
                         StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = S.STNITEMID AND SM.SUBITEMID = S.STNSUBITEMID"
                         StrSql += vbCrLf + " WHERE S.ORSNO = '" & gridView.CurrentRow.Cells("SNO").Value.ToString & "'"
                         Dim dtSt As New DataTable
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dtSt)
                         Dim RoStDia As DataRow = Nothing
                         For Each RoSt As DataRow In dtSt.Rows
@@ -653,7 +653,7 @@ Public Class OrderEditView
                         dCol.AutoIncrementStep = 1
                         dtad.Columns.Add(dCol)
                         StrSql = "SELECT (SELECT TYPENAME FROM " & cnAdminDb & "..ORADMAST WHERE TYPEID = T.TYPEID  ) TYPENAME,VALUENAME  FROM " & cnAdminDb & "..ORADTRAN T WHERE ORSNO = '" & gridView.CurrentRow.Cells("SNO").Value.ToString & "'"
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dtad)
                         If dtad.Rows.Count > 0 Then
                             .objAddtionalDetails.dtOrAdditionalDetails = dtad.Copy

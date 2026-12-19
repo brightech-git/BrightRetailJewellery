@@ -31,7 +31,7 @@ Public Class frmGSTcategory
         strSql += " GSTPER,DISPLAYORDER as [OID],GSTCATID "
         strSql += " FROM	" & cnAdminDb & "..GSTCATEGORY TC ORDER BY DISPLAYORDER,GSTCATNAME"
         Try
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
         Catch ex As Exception
             MsgBox(ex.Message + vbCrLf + ex.StackTrace)
@@ -128,14 +128,14 @@ Public Class frmGSTcategory
         Try
             tran = cn.BeginTransaction()
             strSql = " select max(substring(accode,4,10)) as Accode from " & cnAdminDb & "..achead where Acgrpcode=12 and substring(accode,1,3) ='GST' and accode <>'GSTIN'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "Accode")
             CardCode = Val(ds.Tables("Accode").Rows(0).Item("Accode").ToString) + 1
             AcCode = "GST" + Replace(Space(4 - Len(CardCode)), " ", 0) & CardCode
 
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & txtCardName__Man.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "AcCodeExist")
             If ds.Tables("AcCodeExist").Rows.Count > 0 Then
@@ -147,7 +147,7 @@ Public Class frmGSTcategory
 
             'CGST ACCODE
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & cmbCGSTDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultCgstAcCode")
             If ds.Tables("DefaultCgstAcCode").Rows.Count > 0 Then                
@@ -155,7 +155,7 @@ Public Class frmGSTcategory
             End If
             'SGST ACCODE
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & cmbSGSTDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultSgstAcCode")
             If ds.Tables("DefaultSgstAcCode").Rows.Count > 0 Then                
@@ -163,7 +163,7 @@ Public Class frmGSTcategory
             End If
             'IGST ACCODE
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & cmbIGSTDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultIgstAcCode")
             If ds.Tables("DefaultIgstAcCode").Rows.Count > 0 Then                
@@ -172,7 +172,7 @@ Public Class frmGSTcategory
 
             'RCM CGST ACCODE
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & cmbRCGSTDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultRCgstAcCode")
             If ds.Tables("DefaultRCgstAcCode").Rows.Count > 0 Then
@@ -180,7 +180,7 @@ Public Class frmGSTcategory
             End If
             'RCM SGST ACCODE
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & cmbRSGSTDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultRSgstAcCode")
             If ds.Tables("DefaultRSgstAcCode").Rows.Count > 0 Then
@@ -188,7 +188,7 @@ Public Class frmGSTcategory
             End If
             'RCM IGST ACCODE
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & cmbRGSTDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultRIgstAcCode")
             If ds.Tables("DefaultRIgstAcCode").Rows.Count > 0 Then
@@ -198,7 +198,7 @@ Public Class frmGSTcategory
 
 
             strSql = " select 1 as Accode from " & cnAdminDb & "..GSTcategory where GSTcatname='" & Trim(txtCardName__Man.Text) & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "Accode")
             If ds.Tables("Accode").Rows.Count > 0 Then
@@ -208,7 +208,7 @@ Public Class frmGSTcategory
             End If
 
             strSql = " select isnull(max(GSTcatid),0) + 1 as GSTcatid from " & cnAdminDb & "..GSTcategory "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "GSTcat")
             If ds.Tables("GSTcat").Rows.Count > 0 Then
@@ -276,7 +276,7 @@ Public Class frmGSTcategory
             tran = cn.BeginTransaction()
 
             strSql = " select GSTCATNAME as AcCode from " & cnAdminDb & "..GSTCATEGORY where GSTCATNAME = '" & txtCardName__Man.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultAcCode")
             If ds.Tables("DefaultAcCode").Rows.Count > 0 Then
@@ -323,7 +323,7 @@ Public Class frmGSTcategory
         dt.Clear()
         Dim QRY As String
         QRY = " Select CtlText from " & cnAdminDb & "..Softcontrol where ctlId = 'ChitDb' and ctlText = 'Y'"
-        da = New OleDbDataAdapter(QRY, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(QRY, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False
@@ -334,7 +334,7 @@ Public Class frmGSTcategory
         Dim dt As New DataTable
         dt.Clear()
         strSql = " Select Name from " & cnAdminDb & "..CreditCard where Name = '" & txtCardName__Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False
@@ -348,7 +348,7 @@ Public Class frmGSTcategory
         cmbCGSTDefaultAcCode.Items.Clear()
         cmbCGSTDefaultAcCode.Text = ""
         strSql = " SELECT ACNAME AS NAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE='O'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -370,7 +370,7 @@ Public Class frmGSTcategory
         cmbSGSTDefaultAcCode.Items.Clear()
         cmbSGSTDefaultAcCode.Text = ""
         strSql = " SELECT ACNAME AS NAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE='O'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -391,7 +391,7 @@ Public Class frmGSTcategory
         cmbIGSTDefaultAcCode.Items.Clear()
         cmbIGSTDefaultAcCode.Text = ""
         strSql = " SELECT ACNAME AS NAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE='O'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -412,7 +412,7 @@ Public Class frmGSTcategory
         cmbRCGSTDefaultAcCode.Items.Clear()
         cmbRCGSTDefaultAcCode.Text = ""
         strSql = " SELECT ACNAME AS NAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE='O'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -434,7 +434,7 @@ Public Class frmGSTcategory
         cmbRSGSTDefaultAcCode.Items.Clear()
         cmbRSGSTDefaultAcCode.Text = ""
         strSql = " SELECT ACNAME AS NAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE='O'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -455,7 +455,7 @@ Public Class frmGSTcategory
         cmbRGSTDefaultAcCode.Items.Clear()
         cmbRGSTDefaultAcCode.Text = ""
         strSql = " SELECT ACNAME AS NAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE='O'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -510,7 +510,7 @@ Public Class frmGSTcategory
         dt.Clear()
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl where ctlId = 'ChitDbPrefix'"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cnChitCompanyid = dt.Rows(0).Item("ctlText").ToString
@@ -589,7 +589,7 @@ Public Class frmGSTcategory
             strSql += " GSTPER,DISPLAYORDER "
             strSql += " FROM	" & cnAdminDb & "..GSTCATEGORY TC where GSTCATNAME = '" & tempCardCode & "'"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 Return 0
@@ -693,7 +693,7 @@ Public Class frmGSTcategory
                     Dim dt As New DataTable
                     dt.Clear()
                     strSql = " Select DISPLAYORDER from " & cnAdminDb & "..GSTCATEGORY where DISPLAYORDER = '" & txtorderid.Text & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
                         MsgBox("This Display Orderid Alredy Exist")

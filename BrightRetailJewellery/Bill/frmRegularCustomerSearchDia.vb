@@ -57,7 +57,7 @@ Public Class frmRegularCustomerSearchDia
             STRSQL1 += vbCrLf + "  CREATE TABLE TEMPTABLEDB..TEMP_SNO (SNO VARCHAR(15))"
             STRSQL1 += vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP_SNO "
             STRSQL1 += vbCrLf + "  SELECT '" & sno & "'SNO"
-            cmd = New OleDbCommand(STRSQL1, cn)
+            cmd = New OleDbCommand(STRSQL1, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             If sno <> "-1" Then

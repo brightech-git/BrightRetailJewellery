@@ -122,7 +122,7 @@
         StrSql += vbCrLf + " ORDER BY DATE,NAME"
 
         Dim Dt As DataTable = New DataTable()
-        Dim Da As OleDb.OleDbDataAdapter = New OleDb.OleDbDataAdapter(StrSql, cn)
+        Dim Da As OleDb.OleDbDataAdapter = New OleDb.OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dt.Columns.Add("SNO")
         Dt.Columns("SNO").AutoIncrement = True
         Dt.Columns("SNO").AutoIncrementSeed = 1

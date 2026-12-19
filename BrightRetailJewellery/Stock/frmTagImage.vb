@@ -161,7 +161,7 @@ Public Class frmTagImage
         End If
         dtTemp.Clear()
         Qry = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & str & ")"
-        da = New OleDbDataAdapter(Qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, cn))
         dtTemp = New DataTable
         da.Fill(dtTemp)
         str = Nothing
@@ -188,7 +188,7 @@ Public Class frmTagImage
         End If
         dtTemp.Clear()
         Qry = " SELECT DESIGNERID FROM " & cnAdminDb & "..DESIGNER WHERE DESIGNERNAME IN (" & str & ")"
-        da = New OleDbDataAdapter(Qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, cn))
         dtTemp = New DataTable
         da.Fill(dtTemp)
         str = Nothing
@@ -215,7 +215,7 @@ Public Class frmTagImage
         End If
         dtTemp.Clear()
         Qry = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & str & ")"
-        da = New OleDbDataAdapter(Qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, cn))
         dtTemp = New DataTable
         da.Fill(dtTemp)
         str = Nothing
@@ -258,7 +258,7 @@ Public Class frmTagImage
     Function funcLoadCheckedList(ByRef obj As CheckedListBox, ByVal Qry As String) As Integer
         obj.Items.Clear()
         Dim dtList As New DataTable
-        da = New OleDbDataAdapter(Qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, cn))
         da.Fill(dtList)
         If Not dtList.Rows.Count > 0 Then
             Exit Function
@@ -406,7 +406,7 @@ Public Class frmTagImage
             'dtImagePath.Columns.Add("CHK", GetType(Boolean))
             'dtImagePath.Columns.Add("TAGIMAGE", GetType(Image))
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtImagePath)
             If Not dtImagePath.Rows.Count > 0 Then
                 btnSearch.Enabled = True
@@ -627,7 +627,7 @@ Public Class frmTagImage
                 strSql += " ORDER BY ITEMID "
             End If
             ProgressBarStep("Loading..")
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtImagePath)
             If Not dtImagePath.Rows.Count > 0 Then
                 btnSearch.Enabled = True
@@ -1431,7 +1431,7 @@ Public Class frmTagImage
             End If
             ProgressBarStep("Loading..")
             dtchk = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtImagePath)
             da.Fill(dtchk)
             gridtagimageview.DataSource = Nothing

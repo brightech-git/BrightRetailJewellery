@@ -55,7 +55,7 @@ Public Class frmStaxTdsReport
         strSql += vbCrLf + ",@VIEWTYPE  ='" & viewtype & "'"
 
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dsGridView = New DataSet
         da.Fill(dsGridView)
         dtGrid = dsGridView.Tables(0)
@@ -165,7 +165,7 @@ Public Class frmStaxTdsReport
         strSql = " Select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'CostCentre' and ctlText = 'Y'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkCmbCostCentre.Visible = True
@@ -177,7 +177,7 @@ Public Class frmStaxTdsReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -186,7 +186,7 @@ Public Class frmStaxTdsReport
         strSql += " SELECT ACNAME,CONVERT(VARCHAR,ACCODE),2 RESULT FROM " & cnAdminDb & "..ACHEAD WHERE ACTIVE='Y'"
         strSql += " ORDER BY RESULT,ACNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtacname)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbacname, dtacname, "ACNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -430,7 +430,7 @@ Public Class frmStaxTdsReport
             strSql += vbCrLf + "  AND COSTID IN ( " & GetSelectedCostId(chkCmbCostCentre, True) & ") "
         End If
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -465,7 +465,7 @@ Public Class frmStaxTdsReport
         End If
         strSql += vbCrLf + " AND PAYMODE IN ('JE','TR')"
         strSql += vbCrLf + " ORDER BY TRANDATE,TRANNO "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO " & cnStockDb & "..TAXTRAN"
@@ -479,7 +479,7 @@ Public Class frmStaxTdsReport
         strSql += vbCrLf + " WHERE ISNULL(TAXAMOUNT,0)=0 "
         strSql += vbCrLf + " AND BATCHNO NOT IN (SELECT BATCHNO FROM  " & cnStockDb & "..TAXTRAN )"
         strSql += vbCrLf + " AND BATCHNO NOT IN (SELECT DISTINCT BATCHNO FROM TEMPTABLEDB..TEMP999TDSTAXTRAN WHERE ISNULL(TAXAMOUNT,0)<>0)"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO " & cnStockDb & "..TAXTRAN"
@@ -495,7 +495,7 @@ Public Class frmStaxTdsReport
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP999TDSTAXTRAN AS T"
         strSql += vbCrLf + " WHERE ISNULL(TAXAMOUNT,0)<>0 "
         strSql += vbCrLf + " AND BATCHNO NOT IN (SELECT BATCHNO FROM  " & cnStockDb & "..TAXTRAN )"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "SELECT COUNT(*)CNT FROM TEMPTABLEDB..TEMP999TDSTAXTRAN WHERE BATCHNO NOT IN (SELECT BATCHNO FROM " & cnStockDb & "..TAXTRAN)"
         Dim cntUnPassed As Double = 0
@@ -521,7 +521,7 @@ Public Class frmStaxTdsReport
             strSql += " AND BATCHNO NOT IN(SELECT BATCHNO FROM " & cnStockDb & "..ACCTRAN WHERE ACCODE='EXDUTY')"
             strSql += " GROUP BY BATCHNO ORDER BY BATCHNO"
             Dim dt As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -536,7 +536,7 @@ Public Class frmStaxTdsReport
                         strSql += " IN(SELECT CATCODE FROM " & cnStockDb & "..ISSUE WHERE BATCHNO='" & Batchno & "' AND ISNULL(ED,0)<>0))"
                         strSql += " AND TRANMODE='C'"
                         Dim dtAcc As New DataTable
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtAcc)
                         If dtAcc.Rows.Count > 0 Then
@@ -545,11 +545,11 @@ Public Class frmStaxTdsReport
                             , , , , , , , , dtAcc.Rows(0).Item("CASHID").ToString, dtAcc.Rows(0).Item("BATCHNO").ToString)
 
                             strSql = "UPDATE " & cnStockDb & "..ACCTRAN SET ENTREFNO=AMOUNT WHERE  SNO='" & dtAcc.Rows(0).Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                             strSql = "UPDATE " & cnStockDb & "..ACCTRAN SET AMOUNT=AMOUNT-" & ED & " WHERE  SNO='" & dtAcc.Rows(0).Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             Dim balAmt As Double = Val(objGPack.GetSqlValue("SELECT SUM(CASE WHEN TRANMODE = 'C' THEN isnull(AMOUNT,0) ELSE isnull(AMOUNT,0)*(-1) END) AS BALANCE FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO = '" & Batchno & "'", , "0", tran))
                             If Math.Abs(balAmt) > minVal Then
@@ -648,7 +648,7 @@ Optional ByVal Batchno As String = Nothing)
         strSql += " ,'EDREVERSE'" 'APPVER
         strSql += " ,'" & strCompanyId & "'" 'COMPANYID
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         cmd = Nothing
         strSql = ""

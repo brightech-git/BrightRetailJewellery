@@ -149,7 +149,7 @@ Public Class frmSchemeOfferNew
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -227,7 +227,7 @@ Public Class frmSchemeOfferNew
         Dim Costid As String = ""
         Dim dtscheme As New DataTable
         strSql = " SELECT CARDCODE FROM " & cnAdminDb & "..CREDITCARD WHERE NAME ='" & cmbScheme_MAN.Text & "' AND CARDTYPE='C'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtscheme)
         If dtscheme.Rows.Count > 0 Then
             schemeid = Val(dtscheme.Rows(0).Item("CARDCODE").ToString)
@@ -244,7 +244,7 @@ Public Class frmSchemeOfferNew
                 strSql = " SELECT C.COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE C "
                 strSql += " JOIN " & cnAdminDb & "..SYNCCOSTCENTRE S ON S.COSTID=C.COSTID "
                 strSql += " WHERE ISNULL(C.ACTIVE,'Y')<>'N' ORDER BY COSTNAME"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtCost)
                 For I As Integer = 0 To IIf(Costid = "" And cmbCostcentre_MAN.Enabled = True, dtCost.Rows.Count - 1, 0)
                     If Costid = "" Then
@@ -493,7 +493,7 @@ Public Class frmSchemeOfferNew
         strSql += " WHERE ISNULL(C.ACTIVE,'Y')<>'N' "
         strSql += " AND S.COSTID<>'" & cnCostId & "'"
         strSql += " ORDER BY COSTNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCost)
 
         strSql = "DELETE FROM " & cnAdminDb & "..SCHEMEOFFERMAST "
@@ -508,7 +508,7 @@ Public Class frmSchemeOfferNew
             Sql += " AND COSTID='" & Costid & "'"
         End If
         Dim dtSchOffer As New DataTable
-        da = New OleDbDataAdapter(Sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Sql, cn))
         da.Fill(dtSchOffer)
         If dtSchOffer.Rows.Count > 0 Then
             Try
@@ -537,7 +537,7 @@ Public Class frmSchemeOfferNew
                 If Costid <> "" Then
                     Sql += " AND COSTID='" & Costid & "'"
                 End If
-                cmd = New OleDbCommand(Sql, cn, tran)
+                cmd = New OleDbCommand(Sql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 For I As Integer = 0 To IIf(Costid = "" And cmbCostcentre_MAN.Enabled = True, dtCost.Rows.Count - 1, 0)
                     If Costid = "" Then
@@ -567,26 +567,26 @@ Public Class frmSchemeOfferNew
         strSql += vbCrLf + " FROM " & dbname & ".." & TableName & " WHERE 1=1 "
         strSql += vbCrLf + " AND " & CondColName1 & " ='" & CondColVal1 & "'"
         If CondColName2 <> "" And CondColVal2 <> "" Then strSql += vbCrLf + " AND " & CondColName2 & " ='" & CondColVal2 & "'"
-        cmd = New OleDbCommand(strSql, _Cn, _Tran)
+        cmd = New OleDbCommand(strSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim mtempqrytb As String = "TEMPQRYTB"
         strSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLENEW "
         strSql += vbCrLf + " @DBNAME = '" & dbname & "',@TABLENAME = 'INS_" & TableName & "',@MASK_TABLENAME = '" & TableName & "',@TEMPTABLE='" & mtempqrytb & "'"
-        cmd = New OleDbCommand(strSql, _Cn, _Tran)
+        cmd = New OleDbCommand(strSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         strSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "', SQLTEXT,'N' AS STATUS,'' UPDFILE FROM " & cnStockDb & ".." & mtempqrytb
-        cmd = New OleDbCommand(strSql, _Cn, _Tran)
+        cmd = New OleDbCommand(strSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = " DROP TABLE " & cnStockDb & "..INS_" & TableName & ""
-        cmd = New OleDbCommand(strSql, _Cn, _Tran)
+        cmd = New OleDbCommand(strSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " DROP TABLE " & cnStockDb & ".." & mtempqrytb & ""
-        cmd = New OleDbCommand(strSql, _Cn, _Tran)
+        cmd = New OleDbCommand(strSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 End Class

@@ -56,7 +56,7 @@ Public Class frmEstPay
         strSql += " AND PAYMODE IN ("
         strSql += " 'SS','CG','CB','CZ','CD'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
         Dim amt As Double = Nothing
@@ -71,7 +71,7 @@ Public Class frmEstPay
         strSql += " ,'DU'"
         strSql += " ,'GV'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
 
@@ -100,7 +100,7 @@ Public Class frmEstPay
         strSql += " ,AMOUNT"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN T"
         strSql += " WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'DI' AND ACCODE <> 'DISC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objMultiDiscount.dtGridDisc)
         objMultiDiscount.CalcGridDiscTotal()
         Dim discAmt As Double = Val(objMultiDiscount.gridDiscTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -116,7 +116,7 @@ Public Class frmEstPay
         strsql += vbcrlf + "  ,AMOUNT"
         strSql += vbCrLf + "  FROM MASTER..TEMP" & RndId & "OUTSTANDING AS O"
         strSql += vbCrLf + "  WHERE BATCHNO = '" & batchNo & "' AND TRANTYPE = 'A' AND PAYMODE = 'AA'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objAdvance.dtGridAdvance)
         objAdvance.CalcGridAdvanceTotal()
         Dim advAmt As Double = Val(objAdvance.gridAdvanceTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -131,7 +131,7 @@ Public Class frmEstPay
         strSql += " ,CONVERT(VARCHAR,'')APPNO"
         strSql += " ,(SELECT COMMISSION FROM " & CNADMINDB & "..CREDITCARD WHERE CARDCODE = T.CARDID)COMMISION"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCreditCard.dtGridCreditCard)
         objCreditCard.CalcGridCreditCardTotal()
         Dim cardAmt As Double = Val(objCreditCard.gridCreditCardTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -141,7 +141,7 @@ Public Class frmEstPay
         strSql = " SELECT CHQCARDREF BANKNAME,CHQDATE DATE,CHQCARDNO CHEQUENO,AMOUNT"
         strSql += " ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = T.ACCODE)aS DEFAULTBANK"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CH'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCheaque.dtGridCheque)
         objCheaque.CalcGridChequeTotal()
         Dim chqAmt As Double = Val(objCheaque.gridChequeTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -155,7 +155,7 @@ Public Class frmEstPay
         strsql += vbcrlf + "  FROM " & cnAdminDb & "..PERSONALINFO"
         strsql += vbcrlf + "  WHERE SNO = (SELECT top 1 PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = '" & batchNo & "')"
         Dim dtAddress As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAddress)
         If Not dtAddress.Rows.Count > 0 Then Exit Sub
         Dim ro As DataRow = dtAddress.Rows(0)
@@ -206,7 +206,7 @@ Public Class frmEstPay
             strSql += " WHERE TRANMODE = 'D' and PAYMODE = 'CH'"
             If Estpaybatch <> "" Then strSql += " AND ESTBATCHNO ='" & Estpaybatch & "'"
             strSql += " AND TRANDATE = '" & BillDate.Date & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(objCheaque.dtGridCheque)
             objCheaque.CalcGridChequeTotal()
         End If
@@ -216,7 +216,7 @@ Public Class frmEstPay
             strSql += " WHERE TRANMODE = 'D' and PAYMODE = 'CC'"
             If Estpaybatch <> "" Then strSql += " AND ESTBATCHNO ='" & Estpaybatch & "'"
             strSql += " AND TRANDATE = '" & BillDate.Date & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(objCreditCard.dtGridCreditCard)
             objCreditCard.CalcGridCreditCardTotal()
         End If
@@ -225,7 +225,7 @@ Public Class frmEstPay
             strSql += " WHERE TRANTYPE = 'A' and PAYMODE = 'AA'"
             If Estpaybatch <> "" Then strSql += " AND BATCHNO ='" & Estpaybatch & "'"
             strSql += " AND TRANDATE = '" & BillDate.Date & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(objAdvance.dtGridAdvance)
             objAdvance.CalcGridAdvanceTotal()
         End If
@@ -332,7 +332,7 @@ Public Class frmEstPay
                         strSql += " AND S.REGNO = '" & objChitCard.gridCHITCard.Rows(0).Cells("REGNO").Value.ToString & "'"
                         strSql += " AND P.PERSONALID = S.SNO"
                         Dim dtChitInfo As New DataTable
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         da.Fill(dtChitInfo)
                         If dtChitInfo.Rows.Count > 0 Then
                             With dtChitInfo.Rows(0)
@@ -665,13 +665,13 @@ Public Class frmEstPay
         strSql += " FROM " & cnStockDb & "..ESTACCTRAN AS T"
         strSql += " WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND ESTBATCHNO = '" & batchNo & "' AND TRANMODE = 'D' AND ISNULL(CONTRA,'') = ''"
         'ExecQuery(SyncMode.Transaction, strSql, cn, tran, BillCostId)
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " UPDATE " & cnStockDb & "..ESTACCTRAN SET CONTRA = "
         strSql += " (SELECT TOP 1 ACCODE FROM " & cnStockDb & "..ESTACCTRAN WHERE ESTBATCHNO = T.ESTBATCHNO AND TRANMODE = 'D'  AND ACCODE <> T.ACCODE ORDER BY SNO)"
         strSql += " FROM " & cnStockDb & "..ESTACCTRAN AS T"
         strSql += " WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND ESTBATCHNO = '" & batchNo & "' AND TRANMODE = 'C' AND ISNULL(CONTRA,'') = ''"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'ExecQuery(SyncMode.Transaction, strSql, cn, tran, BillCostId)
     End Function
@@ -757,7 +757,7 @@ Public Class frmEstPay
         strSql += " ," & Math.Abs(GstVal) & "" 'GSTVAL
         strSql += " )"
         'ExecQuery(SyncMode.Transaction, strSql, cn, tran, BillCostId)
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -832,7 +832,7 @@ Public Class frmEstPay
         strSql += " ,'" & VERSION & "'" 'APPVER
         strSql += " ,'" & strCompanyId & "'" 'COMPANYID
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'ExecQuery(SyncMode.Transaction, strSql, cn, tran, BillCostId)
         strSql = ""

@@ -10,7 +10,7 @@ Public Class frmUserRole
         strSql += " ,(SELECT top 1 USERNAME FROM " & cnAdminDb & "..USERMASTER WHERE USERID = U.USERID)AS USERNAME"
         strSql += " FROM " & cnadmindb & "..USERROLE AS U"
         Dim _dt As New DataTable
-        _da = New OleDbDataAdapter(strSql, cn)
+        _da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         _da.Fill(_dt)
         gridView.DataSource = _dt
         gridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill

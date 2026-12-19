@@ -44,7 +44,7 @@ Public Class frmMIMRAcnameWiseDetailReport
         strsql += vbCrLf + ",@ADMINDB ='" & cnAdminDb & "'"
         strsql += vbCrLf + ",@SYSTEMID ='" & systemId & "'"
         strsql += vbCrLf + ",@BATCHNO ='" & Batchno & "'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         ds = New DataSet
         da.Fill(ds)

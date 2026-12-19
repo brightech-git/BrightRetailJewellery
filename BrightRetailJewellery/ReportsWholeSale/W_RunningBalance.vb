@@ -2,7 +2,7 @@ Imports System.Data.OleDb
 
 Public Class W_RunningBalance
     Dim objGridShower As frmGridDispDia
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim strSql As String = Nothing
     Dim dtDetailView As New DataTable
@@ -172,8 +172,8 @@ Public Class W_RunningBalance
             strSql += vbCrLf + " END /**/"
             strSql += vbCrLf + " CLOSE RBCUR /**/"
             strSql += vbCrLf + " DEALLOCATE RBCUR /**/ "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMP" & systemId & "RUNBAL SET IWT = NULL WHERE IWT = 0"
@@ -182,7 +182,7 @@ Public Class W_RunningBalance
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "RUNBAL SET IAMT = NULL WHERE IAMT = 0"
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "RUNBAL SET RAMT = NULL WHERE RAMT = 0"
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "RUNBAL SET BAMT = NULL WHERE BAMT = 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  SELECT "
@@ -197,7 +197,7 @@ Public Class W_RunningBalance
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
             If Not dtGrid.Rows.Count > 0 Then

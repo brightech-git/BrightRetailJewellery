@@ -134,7 +134,7 @@ Public Class frmCancelReport
             gridView.DataSource = Nothing
             strSql = "select ''BATCHNO,''BILLTYPE,''BILLNO,''BILLDATE,''USERNAME,''UPDATED,''UPTIME,"
             strSql += "''PCS,''GRSWT,''NETWT,''AMOUNT,''TAX,''SC,''ADSC,''TOTAL,''DUMMYDATE WHERE 1<>1"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCancelRpt)
             gridView.DataSource = dtCancelRpt
             funcGridStyle()
@@ -214,7 +214,7 @@ Public Class frmCancelReport
                 strSql += " ,@SystemID='" & systemId & "',@cnAdminDB='" & cnAdminDb & "',@cnStockDB='" & cnStockDb & "'"
                 strSql += " ,@CNCOMPANYID='" & strCompanyId & "'"
 
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "CANCELREPORT"
@@ -226,7 +226,7 @@ Public Class frmCancelReport
                     strSql += " Order By BILLNO,BATCHNO,DUMMYDATE"
                 End If
                 dtCancelRpt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtCancelRpt)
                 If dtCancelRpt.Rows.Count < 1 Then
                     MessageBox.Show("Records not found..", "Message", MessageBoxButtons.OK, MessageBoxIcon.Information)
@@ -259,16 +259,16 @@ Public Class frmCancelReport
                 strSql += " COLHEAD VARCHAR(1),"
                 strSql += " RESULT INT,"
                 strSql += " SNO INT IDENTITY)"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "CANCELREPORT ADD COLHEAD VARCHAR(1)"
                 strSql += " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "CANCELREPORT ADD RESULT INT"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "CANCELREPORT SET RESULT = 1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "CANCELREPORT)>0 "
@@ -278,7 +278,7 @@ Public Class frmCancelReport
                 strSql += " SUM(TAX)TAX,SUM(SC)SC,SUM(ADSC)ADSC,SUM(TOTAL)TOTAL,'G'COLHEAD,2"
                 strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "CANCELREPORT"
                 strSql += " END"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "CANCELREPORT)>0 "
@@ -296,7 +296,7 @@ Public Class frmCancelReport
                     strSql += " ORDER BY RESULT,BILLNO,BATCHNO,DUMMYDATE"
                 End If
                 strSql += " END"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
 
@@ -308,7 +308,7 @@ Public Class frmCancelReport
                 strSql += " UPDATE TEMPTABLEDB..TEMP" & systemId & "CANCELREP SET SC =NULL WHERE SC = 0 "
                 strSql += " UPDATE TEMPTABLEDB..TEMP" & systemId & "CANCELREP SET ADSC =NULL WHERE ADSC = 0 "
                 strSql += " UPDATE TEMPTABLEDB..TEMP" & systemId & "CANCELREP SET TOTAL =NULL WHERE TOTAL = 0 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 If ChkBillSummary.Checked Then
@@ -336,7 +336,7 @@ Public Class frmCancelReport
                 End If
 
                 dtCancelRpt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtCancelRpt)
 
                 'Add Title of Report into label lbltitle
@@ -370,7 +370,7 @@ Public Class frmCancelReport
                 'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
                 'cmd.ExecuteNonQuery()
                 dtCancelRpt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtCancelRpt)
                 Dim strTitle As String = Nothing
                 strTitle = "CANCEL REPORT FOR ACCOUNTS"

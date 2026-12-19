@@ -26,7 +26,7 @@ Public Class frmItemMastePosting
             StrSql += " AND  S.SUBITEMNAME IN (" & GetQryString(chkcmbSubItemName.Text) & ")"
         End If
         strsql += vbCrLf + "  ORDER BY METALNAME,CATNAME,ITEMNAME,SUBITEMNAME "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         dt = New DataTable
         da.Fill(dt)
@@ -95,7 +95,7 @@ Public Class frmItemMastePosting
         End If
         StrSql += "  ORDER BY CATNAME"
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         For i As Integer = 0 To dt.Rows.Count - 1
             chkcmbCategory.Items.Add(dt.Rows(i).Item("CATNAME").ToString)
@@ -115,7 +115,7 @@ Public Class frmItemMastePosting
         End If
         StrSql += "  ORDER BY ITEMID"
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         For i As Integer = 0 To dt.Rows.Count - 1
             chkcmbItemName.Items.Add(dt.Rows(i).Item("ITEMNAME").ToString)
@@ -131,7 +131,7 @@ Public Class frmItemMastePosting
         End If
         StrSql += "  ORDER BY SUBITEMID"
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         For i As Integer = 0 To dt.Rows.Count - 1
             chkcmbSubItemName.Items.Add(dt.Rows(i).Item("SUBITEMNAME").ToString)
@@ -143,7 +143,7 @@ Public Class frmItemMastePosting
         chkcmbMetal.Items.Add("ALL")
         StrSql = " SELECT METALNAME FROM " & cnAdminDb & "..METALMAST ORDER BY METALNAME"
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         For i As Integer = 0 To dt.Rows.Count - 1
             chkcmbMetal.Items.Add(dt.Rows(i).Item("METALNAME").ToString)

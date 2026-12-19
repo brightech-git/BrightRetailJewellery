@@ -34,7 +34,7 @@ Public Class frmTrading
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -42,7 +42,7 @@ Public Class frmTrading
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", True)
         btnView.Focus()
@@ -179,7 +179,7 @@ Public Class frmTrading
         strSql += vbCrLf + "  CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
         strSql += vbCrLf + "  (COMPANYID VARCHAR(3),COSTID VARCHAR(3),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)"
         strSql += vbCrLf + "  ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
@@ -199,7 +199,7 @@ Public Class frmTrading
         'strSql += vbCrLf + " (COMPANYID,COSTID,CATCODE,CLOSING,RATE,VALUE,UPDATED,UPTIME)"
         'strSql += vbCrLf + " SELECT"
         'strSql += vbCrLf + " COMPANYID,'CL"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "TRADE2')"
@@ -249,12 +249,12 @@ Public Class frmTrading
                     Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
                     Qry += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
                     cmd = New OleDbCommand(Qry, cn)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     Qry = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCSTKVALUE4" & DtCostid.Rows(K).Item(0).ToString.Trim & "')"
                     Qry += vbCrLf + "  DROP TABLE TEMPTABLEDB..TEMPCSTKVALUE4" & DtCostid.Rows(K).Item(0).ToString.Trim & ""
                     Qry += vbCrLf + "  SELECT *,'" & DtCostid.Rows(K).Item(0).ToString.Trim & "' COSTID INTO TEMPTABLEDB..TEMPCSTKVALUE4" & DtCostid.Rows(K).Item(0).ToString.Trim & " FROM TEMPTABLEDB..TEMPCSTKVALUE4" & SYSTEMID & ""
-                    cmd = New OleDbCommand(Qry, cn)
+                    cmd = New OleDbCommand(Qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strSql += vbCrLf + " UNION ALL"
@@ -315,12 +315,12 @@ Public Class frmTrading
                     Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
                     Qry += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
                     cmd = New OleDbCommand(Qry, cn)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     Qry = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCSTKVALUE4" & DtCostid.Rows(K).Item(0).ToString.Trim & "')"
                     Qry += vbCrLf + "  DROP TABLE TEMPTABLEDB..TEMPCSTKVALUE4" & DtCostid.Rows(K).Item(0).ToString.Trim & ""
                     Qry += vbCrLf + "  SELECT *,'" & DtCostid.Rows(K).Item(0).ToString.Trim & "' COSTID INTO TEMPTABLEDB..TEMPCSTKVALUE4" & DtCostid.Rows(K).Item(0).ToString.Trim & " FROM TEMPTABLEDB..TEMPCSTKVALUE4" & SYSTEMID & ""
-                    cmd = New OleDbCommand(Qry, cn)
+                    cmd = New OleDbCommand(Qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strSql += vbCrLf + " UNION ALL"
@@ -337,7 +337,7 @@ Public Class frmTrading
                 Next
             End If
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ProgressBarHide()
         'Dim DtCostid As New DataTable
@@ -364,7 +364,7 @@ Public Class frmTrading
             strSql += vbCrLf + "  ,EXPACID VARCHAR(50),EXPACNAME VARCHAR(250),EXPACGROUPNAME VARCHAR(250),EXPACMAINGRPNAME VARCHAR(250)"
             strSql += vbCrLf + "  ,INCACID VARCHAR(50),INCACNAME VARCHAR(250),INCACGROUPNAME VARCHAR(250),INCACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2),COSTID VARCHAR(2)"
             strSql += vbCrLf + "  )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If summary Then
 
@@ -387,7 +387,7 @@ Public Class frmTrading
                 strSql += vbCrLf + "  GROUP BY ACGRPNAME,ACGRPCODE,ACMAINGRPNAME,ACMAINCODE,COSTID"
                 strSql += vbCrLf + "  HAVING (ISNULL(SUM(DEBIT),0) - ISNULL(SUM(CREDIT),0)) >0"
                 strSql += vbCrLf + "  ORDER BY EXPACMAINGRPNAME,SEP,EXPACGROUPNAME,RESULT,EXPACNAME,COSTID"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE4" & DtCostid.Rows(K).Item(0).ToString.Trim & ""
@@ -410,7 +410,7 @@ Public Class frmTrading
                 strSql += vbCrLf + "  GROUP BY ACGRPNAME,ACGRPCODE,ACMAINGRPNAME,ACMAINCODE,COSTID"
                 strSql += vbCrLf + "  HAVING (ISNULL(SUM(CREDIT), 0) - ISNULL(SUM(DEBIT), 0))>0"
                 strSql += vbCrLf + "  ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME,COSTID"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE3" & DtCostid.Rows(K).Item(0).ToString.Trim & ""
@@ -560,7 +560,7 @@ Public Class frmTrading
                 'CALNO 290414
                 strSql += vbCrLf + "  ORDER BY EXPACMAINGRPNAME,SEP,EXPACGROUPNAME,RESULT,EXPACNAME,COSTID"
 
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE4" & DtCostid.Rows(K).Item(0).ToString.Trim & ""
@@ -703,7 +703,7 @@ Public Class frmTrading
                 strSql += vbCrLf + "  HAVING (ISNULL(SUM(CREDIT), 0) - ISNULL(SUM(DEBIT), 0))>0"
                 'CALNO 290414
                 strSql += vbCrLf + "  ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME,COSTID"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -744,7 +744,7 @@ Public Class frmTrading
                 If ChkCount > MaxCount Then MaxCount = ChkCount : joinTbl = "T4" & j.ToString
             End If
         Next
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT DISTINCT "
@@ -815,7 +815,7 @@ Public Class frmTrading
             End If
         Next
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count <= 2 Then
             dt = New DataTable()
@@ -828,7 +828,7 @@ Public Class frmTrading
         strSql += vbCrLf + " CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1"
         strSql += vbCrLf + " (COMPANYID VARCHAR(3),COSTID VARCHAR(2),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)"
         strSql += vbCrLf + " ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1"
@@ -846,7 +846,7 @@ Public Class frmTrading
         strSql += vbCrLf + " ,TRANDATE,PAYMODE,TRANNO,'T' SEP"
         strSql += vbCrLf + " FROM " & cnStockDb & "..ACCTRAN WHERE ISNULL(COMPANYID,'') = '" & strcompid & "' AND TRANDATE >= '" & cnTranFromDate & "' AND TRANDATE <= '" & dtpDate.Value.Date.ToString("yyyy-MM-dd") & "' AND ISNULL(CANCEL,'') != 'Y'"
         strSql += strCostId
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS2')"
@@ -863,7 +863,7 @@ Public Class frmTrading
             strSql += vbCrLf + "  INNER JOIN " & cnAdminDb & "..ACGROUP AS SG ON SG.ACGRPCODE = A.ACGRPCODE"
             strSql += vbCrLf + "  AND (SG.GRPLEDGER IN ('P') OR G.GRPLEDGER IN ('P')) "
             strSql += vbCrLf + "  GROUP BY G.ACGRPCODE,SG.ACGRPNAME,G.ACMAINCODE,SG.GRPLEDGER,SG.GRPTYPE,COSTID"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
 
@@ -875,7 +875,7 @@ Public Class frmTrading
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1 AS T INNER JOIN " & cnAdminDb & "..ACHEAD AS A"
             strSql += vbCrLf + " ON T.ACID = A.ACCODE INNER JOIN " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE"
             strSql += vbCrLf + " AND GRPLEDGER IN ('P')"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS0')"
@@ -914,7 +914,7 @@ Public Class frmTrading
             strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS0"
         End If
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         For K As Integer = 0 To DtCostid.Rows.Count - 1
@@ -937,7 +937,7 @@ Public Class frmTrading
             strSql += vbCrLf + " ,EXPACID VARCHAR(50),EXPACNAME VARCHAR(250),EXPACGROUPNAME VARCHAR(250),EXPACMAINGRPNAME VARCHAR(250)"
             strSql += vbCrLf + " ,INCACID VARCHAR(50),INCACNAME VARCHAR(250),INCACGROUPNAME VARCHAR(250),INCACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2),COSTID VARCHAR(2)"
             strSql += vbCrLf + " )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If summary Then
@@ -969,7 +969,7 @@ Public Class frmTrading
                 strSql += vbCrLf + " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME,COSTID"
                 strSql += vbCrLf + " HAVING(ISNULL(SUM(DEBIT), 0) - ISNULL(SUM(CREDIT), 0) > 0)"
                 'CALNO 290414
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS3" & DtCostid.Rows(K).Item(0).ToString.Trim & ""
@@ -1018,7 +1018,7 @@ Public Class frmTrading
                 strSql += vbCrLf + " HAVING(ISNULL(SUM(DEBIT), 0) - ISNULL(SUM(CREDIT), 0) > 0)"
                 'CALNO 290414
                 strSql += vbCrLf + " ORDER BY EXPACGROUP,SEP,RESULT,INCACNAME,COSTID"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1053,7 +1053,7 @@ Public Class frmTrading
                 strSql += vbCrLf + " HAVING(ISNULL(SUM(CREDIT), 0) - ISNULL(SUM(DEBIT), 0) > 0)"
                 'CALNO 290414
                 strSql += vbCrLf + " ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME,COSTID"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS4" & DtCostid.Rows(K).Item(0).ToString.Trim & ""
@@ -1100,7 +1100,7 @@ Public Class frmTrading
                 strSql += vbCrLf + " HAVING(ISNULL(SUM(CREDIT), 0) - ISNULL(SUM(DEBIT), 0) > 0)"
                 'CALNO 290414
                 strSql += vbCrLf + " ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME,COSTID"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         Next
@@ -1136,7 +1136,7 @@ Public Class frmTrading
                 If ChkCount > MaxCount Then MaxCount = ChkCount : joinTbl = "T4" & J.ToString
             End If
         Next
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT DISTINCT "
@@ -1213,7 +1213,7 @@ Public Class frmTrading
             End If
         Next
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
     End Sub
 
@@ -1233,17 +1233,17 @@ Public Class frmTrading
                 strCostId += "(SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & "))"
 
                 strSql = "SELECT DISTINCT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & ") ORDER BY COSTID"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 DtCostid = New DataTable
                 da.Fill(DtCostid)
             Else
                 strSql = "SELECT DISTINCT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTID"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 DtCostid = New DataTable
                 da.Fill(DtCostid)
                 If DtCostid.Rows.Count = 0 Then
                     strSql = "SELECT '' COSTID,'' COSTNAME "
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     DtCostid = New DataTable
                     da.Fill(DtCostid)
                 End If
@@ -1477,7 +1477,7 @@ Public Class frmTrading
 
         strSql = vbCrLf + " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCATSTOCK')>0"
         strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMPCATSTOCK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1787,19 +1787,19 @@ Public Class frmTrading
         strSql += vbCrLf + " ) X"
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY AS C ON C.CATCODE=X.CATCODE"
         strSql += vbCrLf + " /*INNER JOIN " & cnAdminDb & "..PURITYMAST AS P ON C.PURITYID=C.PURITYID*/"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMPCATSTOCK SET RATE=RRATE WHERE ISNULL(RATE,0)=0 AND ISNULL(RRATE,0)<>0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMPCATSTOCK SET RATE=BOARDRATE WHERE ISNULL(RATE,0)=0 AND ISNULL(BOARDRATE,0)<>0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMPCATSTOCK SET RATE=CONVERT(NUMERIC(15,2),AMOUNT/GRSWT) WHERE ISNULL(RATE,0)=0 AND ISNULL(AMOUNT,0)<>0 AND ISNULL(GRSWT,0)<>0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE A"
@@ -1807,7 +1807,7 @@ Public Class frmTrading
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPCATSTOCK AS A "
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY AS C ON C.CATCODE=A.CATCODE"
         strSql += vbCrLf + " WHERE ISNULL(RATE,0)=0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE A"
@@ -1815,7 +1815,7 @@ Public Class frmTrading
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPCATSTOCK AS A "
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY AS C ON C.CATCODE=A.CATCODE"
         strSql += vbCrLf + " WHERE ISNULL(RATE,0)=0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE A"
@@ -1823,36 +1823,36 @@ Public Class frmTrading
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPCATSTOCK AS A "
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CATEGORY AS C ON C.CATCODE=A.CATCODE"
         strSql += vbCrLf + " WHERE ISNULL(RATE,0)=0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMPCATSTOCK SET AMOUNT=CONVERT(NUMERIC(15,2),GRSWT*RATE) WHERE ISNULL(AMOUNT,0)=0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMPCATSTOCK SET AMOUNT=CONVERT(NUMERIC(15,2),AMOUNT) WHERE ISNULL(RATE,0)=0 AND ISNULL(GRSWT,0)=0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
         Dim dtTran As New DataTable
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPCATSTOCK WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTran)
 
         Dim dtCat As New DataTable
         strSql = " SELECT DISTINCT CATNAME FROM TEMPTABLEDB..TEMPCATSTOCK "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCat)
         For Each dr As DataRow In dtCat.Rows
             strSql = "SELECT * FROM TEMPTABLEDB..TEMPCATSTOCK AS A WHERE SEP LIKE 'REC%' AND CATNAME='" + dr("CATNAME").ToString + "' ORDER BY TRANDATE,TRANNO"
             Dim dtRec As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtRec)
 
             strSql = "SELECT * FROM TEMPTABLEDB..TEMPCATSTOCK AS A WHERE SEP LIKE 'ISS%' AND CATNAME='" + dr("CATNAME").ToString + "' ORDER BY TRANDATE,TRANNO"
             Dim dtIss As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtIss)
 
             For Each drr As DataRow In dtRec.Rows
@@ -1909,11 +1909,11 @@ nxtIss:
 
         strSql = vbCrLf + " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCATSTOCKFINAL')>0"
         strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMPCATSTOCKFINAL"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * INTO TEMPTABLEDB..TEMPCATSTOCKFINAL FROM TEMPTABLEDB..TEMPCATSTOCK WHERE 1<>1"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Try
@@ -1923,7 +1923,7 @@ nxtIss:
             cn_Sql.Open()
 
             'Dim sqlBK As New SqlBulkCopy(cn_Sql.ConnectionString, SqlBulkCopyOptions.Default)
-            Dim sqlBK As New SqlBulkCopy(cn_Sql.ConnectionString, SqlBulkCopyOptions.KeepNulls)
+            Dim sqlBK As New SqlBulkCopy(cn_Sql.ConnectionString, SqlBulkCopyOptions.KeepNulls) With {.BulkCopyTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             sqlBK.DestinationTableName = "TEMPCATSTOCKFINAL"
             sqlBK.WriteToServer(dtTran)
 
@@ -1934,17 +1934,17 @@ nxtIss:
 
         strSql = vbCrLf + " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCLSSTOCK')>0"
         strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMPCLSSTOCK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT CATCODE,CATNAME,CONVERT(NUMERIC(15,3),SUM(CASE WHEN ISNULL(SEP,'') LIKE 'REC%' THEN ISNULL(GRSWT,0) ELSE -1*ISNULL(GRSWT,0) END))GRSWT"
         strSql += vbCrLf + " ,CONVERT(NUMERIC(15,2),AVG(RATE))AVGRATE,CONVERT(NUMERIC(15,2),(SELECT AVG(RATE)RATE FROM TEMPTABLEDB..TEMPCATSTOCKFINAL WHERE ISNULL(RESULT,'')='' AND CATNAME=A.CATNAME))WTRATE"
         strSql += vbCrLf + " ,CONVERT(NUMERIC(15,2),NULL)VALUE,'" + strCompanyId + "' COMPANYID INTO TEMPTABLEDB..TEMPCLSSTOCK FROM TEMPTABLEDB..TEMPCATSTOCK AS A GROUP BY CATCODE,CATNAME ORDER BY CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..TEMPCLSSTOCK SET VALUE=CONVERT(NUMERIC(15,2),ISNULL(GRSWT,0)*ISNULL(WTRATE,0))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -1958,7 +1958,7 @@ TTTT:
             strSql += vbCrLf + "  CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
             strSql += vbCrLf + "  (COMPANYID VARCHAR(3),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)"
             strSql += vbCrLf + "  ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql += vbCrLf + " (COMPANYID,COSTID,CATCODE,CLOSING,RATE,VALUE,UPDATED,UPTIME)"
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
@@ -1982,7 +1982,7 @@ TTTT:
             'strSql +=VBCRLF + " (COMPANYID,COSTID,CATCODE,CLOSING,RATE,VALUE,UPDATED,UPTIME)"
             'strSql +=VBCRLF + " SELECT"
             'strSql +=VBCRLF + "     COMPANYID,'CL"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             Dim StrNew As String
@@ -2065,7 +2065,7 @@ TTTT:
                     Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
                     Qry += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
                     cmd = New OleDbCommand(Qry, cn)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql += vbCrLf + " UNION ALL"
@@ -2152,7 +2152,7 @@ TTTT:
                     Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
                     Qry += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
                     cmd = New OleDbCommand(Qry, cn)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
 
@@ -2183,17 +2183,17 @@ TTTT:
                 End If
             End If
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
             strSql = " UPDATE A SET ACGRPCODE=(SELECT TOP 1 ACGRPCODE FROM " & cnAdminDb & "..ACGROUP WHERE ACGRPNAME=A.ACMAINGRPNAME) FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 AS A WHERE ISNULL(ACGRPCODE,0)=0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
             strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 SET ACMAINCODE=ACGRPCODE WHERE ISNULL(ACMAINCODE, 0)=0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             ProgressBarHide()
@@ -2220,7 +2220,7 @@ TTTT:
             strSql += vbCrLf + "  ,EXPACID VARCHAR(50),EXPACNAME VARCHAR(250),EXPACGROUPNAME VARCHAR(250),EXPACMAINGRPNAME VARCHAR(250)"
             strSql += vbCrLf + "  ,INCACID VARCHAR(50),INCACNAME VARCHAR(250),INCACGROUPNAME VARCHAR(250),INCACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2)"
             strSql += vbCrLf + "  )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE3"
@@ -2316,7 +2316,7 @@ TTTT:
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 WHERE ISNULL(GRPTYPE,'') = 'E'"
             strSql += vbCrLf + "  GROUP BY ACMAINGRPNAME,ACMAINCODE"
             strSql += vbCrLf + "  ORDER BY EXPACMAINCODE,EXPACMAINGRPNAME,SEP,EXPACGROUPNAME,RESULT,EXPACNAME"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE4"
@@ -2415,7 +2415,7 @@ TTTT:
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 WHERE ISNULL(GRPTYPE,'') = 'I'"
             strSql += vbCrLf + "  GROUP BY ACMAINGRPNAME,ACMAINCODE"
             strSql += vbCrLf + "  ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  IF EXISTS(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "TRADE5')"
@@ -2426,7 +2426,7 @@ TTTT:
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE3 AS T3 FULL JOIN TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE4 AS T4 "
             strSql += vbCrLf + "  ON T3.SNO = T4.SNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
@@ -2448,7 +2448,7 @@ TTTT:
             strSql += vbCrLf + " , CASE WHEN SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT3 IN ('0','7') THEN EXPENSES ELSE '0' END))"
             strSql += vbCrLf + " - SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT4 IN ('0','7') THEN INCOME ELSE '0' END)) > 0 THEN '9' END RESULT4"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT "
@@ -2495,7 +2495,7 @@ TTTT:
             'strSql += vbCrLf + "  ,CONVERT(VARCHAR,CASE WHEN SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT4 IN ('0','7') THEN INCOME ELSE '0' END)) - SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT3 IN ('0','7') THEN EXPENSES ELSE '0' END)) > 0 THEN " & cnStockDb & ".[DBO].FUNC_RUPEES_WITHCOMMA(SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT4 IN ('0','7') THEN INCOME ELSE '0' END)) - SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT3 IN ('0','7') THEN EXPENSES ELSE '0' END)),'D','Y') END) INCOME,'G' COLHEAD3,'G' COLHEAD4"
             'strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
             If ForPL = False Then
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count <= 2 Then
                     dt = New DataTable()
@@ -2518,7 +2518,7 @@ TTTT:
         strSql += " CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1" & vbCrLf
         strSql += " (COMPANYID VARCHAR(3),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)" & vbCrLf
         strSql += " ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1" & vbCrLf
@@ -2536,7 +2536,7 @@ TTTT:
         strSql += " ,TRANDATE,PAYMODE,TRANNO,'T' SEP" & vbCrLf
         strSql += " FROM " & cnStockDb & "..ACCTRAN WHERE ISNULL(COMPANYID,'') = '" & strcompid & "' AND TRANDATE >= '" & cnTranFromDate & "' AND TRANDATE <= '" & dtpDate.Value.Date.ToString("yyyy-MM-dd") & "' AND ISNULL(CANCEL,'') != 'Y'" & vbCrLf
         strSql += strCostId
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS2')" & vbCrLf
@@ -2554,7 +2554,7 @@ TTTT:
             strSql += "  INNER JOIN " & cnAdminDb & "..ACGROUP AS SG ON SG.ACGRPCODE = A.ACGRPCODE"
             strSql += "  AND (SG.GRPLEDGER IN ('P') OR G.GRPLEDGER IN ('P')) " & vbCrLf
             strSql += "  GROUP BY G.ACGRPCODE,SG.ACGRPNAME,G.ACMAINCODE,SG.GRPLEDGER,SG.GRPTYPE"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql += " SELECT " & vbCrLf
@@ -2566,7 +2566,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1 AS T INNER JOIN " & cnAdminDb & "..ACHEAD AS A" & vbCrLf
             strSql += " ON T.ACID = A.ACCODE INNER JOIN " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE" & vbCrLf
             strSql += " AND GRPLEDGER IN ('P')" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS0')" & vbCrLf
@@ -2588,7 +2588,7 @@ TTTT:
         strSql += vbCrLf + "UNION ALL"
         strSql += vbCrLf + "SELECT SUM(CONVERT(NUMERIC(15,2),ISNULL(EXPENSES,0)))*-1 AMOUNT"
         strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5 WHERE RESULT3 IN ('0','7'))X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS3')" & vbCrLf
@@ -2610,7 +2610,7 @@ TTTT:
         strSql += " ,EXPACID VARCHAR(50),EXPACNAME VARCHAR(250),EXPACGROUPNAME VARCHAR(250),EXPACMAINGRPNAME VARCHAR(250)" & vbCrLf
         strSql += " ,INCACID VARCHAR(50),INCACNAME VARCHAR(250),INCACGROUPNAME VARCHAR(250),INCACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2)" & vbCrLf
         strSql += " )" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -2638,7 +2638,7 @@ TTTT:
             strSql += " ,''INCACID,''INCACNAME,''INCACGROUPNAME,'' INCACMAINGRPNAME,'' COLHEAD" & vbCrLf
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'E'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS3" & vbCrLf
@@ -2676,7 +2676,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'E'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
             strSql += " ORDER BY EXPACGROUP,SEP,RESULT,INCACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -2705,7 +2705,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'I'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
             strSql += " ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS4" & vbCrLf
@@ -2745,7 +2745,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'I'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
             strSql += " ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -2757,7 +2757,7 @@ TTTT:
         strSql += " INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5" & vbCrLf
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS3 AS T3 FULL JOIN TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS4 AS T4 " & vbCrLf
         strSql += " ON T3.SNO = T4.SNO" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5"
@@ -2769,7 +2769,7 @@ TTTT:
         strSql += " ,CONVERT(VARCHAR,CASE WHEN ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) > 0 "
         strSql += " THEN ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) END) INCOME"
         strSql += " ,'G' COLHEAD3,'G' COLHEAD4 FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT " & vbCrLf
@@ -2803,7 +2803,7 @@ TTTT:
         'strSql += " ,CASE WHEN ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) > 0 THEN 'GROSS PROFIT' END INCACGROUPNAME1 ,'' INCOME1,'' INCOME2 " & vbCrLf
         'strSql += " ,CONVERT(VARCHAR,CASE WHEN ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) > 0 THEN " & cnStockDb & ".[DBO].FUNC_RUPEES_WITHCOMMA(ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0),'D','Y') END) INCOME,'G' COLHEAD3,'G' COLHEAD4" & vbCrLf
         'strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5" & vbCrLf
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
 
     End Sub
@@ -2829,7 +2829,7 @@ TTTT:
             strSql += vbCrLf + "  CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
             strSql += vbCrLf + "  (COMPANYID VARCHAR(3),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)"
             strSql += vbCrLf + "  ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql += vbCrLf + " (COMPANYID,COSTID,CATCODE,CLOSING,RATE,VALUE,UPDATED,UPTIME)"
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
@@ -2851,7 +2851,7 @@ TTTT:
             strSql += vbCrLf + "  AND TRANDATE <= '" & Format(Fromdate, "yyyy-MM-dd") & "' AND ISNULL(CANCEL,'') != 'Y' "
             strSql += vbCrLf + "  AND ISNULL(COMPANYID,'') = '" & strcompid & "' "
             strSql += strCostId
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -2925,7 +2925,7 @@ TTTT:
             '    strSql += vbCrLf + " HAVING SUM(CAMOUNT) <> 0"
             'End If
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT SUM(CASE WHEN GRPTYPE='I' THEN AMOUNT ELSE -1*AMOUNT END)TRADING FROM ( "
@@ -2949,7 +2949,7 @@ TTTT:
             strSql += vbCrLf + "  CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
             strSql += vbCrLf + "  (COMPANYID VARCHAR(3),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)"
             strSql += vbCrLf + "  ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql += vbCrLf + " (COMPANYID,COSTID,CATCODE,CLOSING,RATE,VALUE,UPDATED,UPTIME)"
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE1"
@@ -2975,7 +2975,7 @@ TTTT:
             'strSql +=VBCRLF + " (COMPANYID,COSTID,CATCODE,CLOSING,RATE,VALUE,UPDATED,UPTIME)"
             'strSql +=VBCRLF + " SELECT"
             'strSql +=VBCRLF + "     COMPANYID,'CL"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -3068,7 +3068,7 @@ TTTT:
                     Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
                     Qry += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
                     cmd = New OleDbCommand(Qry, cn)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql += vbCrLf + " UNION ALL"
@@ -3178,7 +3178,7 @@ TTTT:
                     Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
                     Qry += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
                     cmd = New OleDbCommand(Qry, cn)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
 
@@ -3218,17 +3218,17 @@ TTTT:
                 End If
             End If
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
             strSql = " UPDATE A SET ACGRPCODE=(SELECT TOP 1 ACGRPCODE FROM " & cnAdminDb & "..ACGROUP WHERE ACGRPNAME=A.ACMAINGRPNAME) FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 AS A WHERE ISNULL(ACGRPCODE,0)=0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
             strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 SET ACMAINCODE=ACGRPCODE WHERE ISNULL(ACMAINCODE, 0)=0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             ProgressBarHide()
@@ -3255,7 +3255,7 @@ TTTT:
             strSql += vbCrLf + "  ,EXPACID VARCHAR(50),EXPACNAME VARCHAR(250),EXPACGROUPNAME VARCHAR(250),EXPACMAINGRPNAME VARCHAR(250)"
             strSql += vbCrLf + "  ,INCACID VARCHAR(50),INCACNAME VARCHAR(250),INCACGROUPNAME VARCHAR(250),INCACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2)"
             strSql += vbCrLf + "  )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE3"
@@ -3351,7 +3351,7 @@ TTTT:
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 WHERE ISNULL(GRPTYPE,'') = 'E'"
             strSql += vbCrLf + "  GROUP BY ACMAINGRPNAME,ACMAINCODE"
             strSql += vbCrLf + "  ORDER BY EXPACMAINCODE,EXPACMAINGRPNAME,SEP,EXPACGROUPNAME,RESULT,EXPACNAME"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE4"
@@ -3450,7 +3450,7 @@ TTTT:
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE2 WHERE ISNULL(GRPTYPE,'') = 'I'"
             strSql += vbCrLf + "  GROUP BY ACMAINGRPNAME,ACMAINCODE"
             strSql += vbCrLf + "  ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  IF EXISTS(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "TRADE5')"
@@ -3461,7 +3461,7 @@ TTTT:
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE3 AS T3 FULL JOIN TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE4 AS T4 "
             strSql += vbCrLf + "  ON T3.SNO = T4.SNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
@@ -3483,7 +3483,7 @@ TTTT:
             strSql += vbCrLf + " , CASE WHEN SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT3 IN ('0','7') THEN EXPENSES ELSE '0' END))"
             strSql += vbCrLf + " - SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT4 IN ('0','7') THEN INCOME ELSE '0' END)) > 0 THEN '9' END RESULT4"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT "
@@ -3530,7 +3530,7 @@ TTTT:
             'strSql += vbCrLf + "  ,CONVERT(VARCHAR,CASE WHEN SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT4 IN ('0','7') THEN INCOME ELSE '0' END)) - SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT3 IN ('0','7') THEN EXPENSES ELSE '0' END)) > 0 THEN " & cnStockDb & ".[DBO].FUNC_RUPEES_WITHCOMMA(SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT4 IN ('0','7') THEN INCOME ELSE '0' END)) - SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT3 IN ('0','7') THEN EXPENSES ELSE '0' END)),'D','Y') END) INCOME,'G' COLHEAD3,'G' COLHEAD4"
             'strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5"
             If ForPL = False Then
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count <= 2 Then
                     dt = New DataTable()
@@ -3562,7 +3562,7 @@ TTTT:
         strSql += " CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1" & vbCrLf
         strSql += " (COMPANYID VARCHAR(3),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)" & vbCrLf
         strSql += " ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1" & vbCrLf
@@ -3582,7 +3582,7 @@ TTTT:
         strSql += " ,TRANDATE,PAYMODE,TRANNO,'T' SEP" & vbCrLf
         strSql += " FROM " & cnStockDb & "..ACCTRAN WHERE ISNULL(COMPANYID,'') = '" & strcompid & "' AND TRANDATE >= '" & cnTranFromDate & "' AND TRANDATE <= '" & Format(Fromdate, "yyyy-MM-dd") & "' AND ISNULL(CANCEL,'') != 'Y'" & vbCrLf
         strSql += strCostId
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS2')" & vbCrLf
@@ -3602,7 +3602,7 @@ TTTT:
         strSql += "  INNER JOIN " & cnAdminDb & "..ACGROUP AS SG ON SG.ACGRPCODE = A.ACGRPCODE"
         strSql += "  AND (SG.GRPLEDGER IN ('P') OR G.GRPLEDGER IN ('P')) " & vbCrLf
         strSql += "  GROUP BY G.ACGRPCODE,SG.ACGRPNAME,G.ACMAINCODE,SG.GRPLEDGER,SG.GRPTYPE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -3621,7 +3621,7 @@ TTTT:
         strSql += " CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1" & vbCrLf
         strSql += " (COMPANYID VARCHAR(3),ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)" & vbCrLf
         strSql += " ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1" & vbCrLf
@@ -3641,7 +3641,7 @@ TTTT:
         strSql += " ,TRANDATE,PAYMODE,TRANNO,'T' SEP" & vbCrLf
         strSql += " FROM " & cnStockDb & "..ACCTRAN WHERE ISNULL(COMPANYID,'') = '" & strcompid & "' AND TRANDATE >= '" & dtpDate.Value.Date.ToString("yyyy-MM-dd") & "' AND TRANDATE <= '" & dtpToDate.Value.Date.ToString("yyyy-MM-dd") & "' AND ISNULL(CANCEL,'') != 'Y'" & vbCrLf
         strSql += strCostId
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS2')" & vbCrLf
@@ -3659,7 +3659,7 @@ TTTT:
             strSql += "  INNER JOIN " & cnAdminDb & "..ACGROUP AS SG ON SG.ACGRPCODE = A.ACGRPCODE"
             strSql += "  AND (SG.GRPLEDGER IN ('P') OR G.GRPLEDGER IN ('P')) " & vbCrLf
             strSql += "  GROUP BY G.ACGRPCODE,SG.ACGRPNAME,G.ACMAINCODE,SG.GRPLEDGER,SG.GRPTYPE"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql += " SELECT " & vbCrLf
@@ -3671,7 +3671,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS1 AS T INNER JOIN " & cnAdminDb & "..ACHEAD AS A" & vbCrLf
             strSql += " ON T.ACID = A.ACCODE INNER JOIN " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE" & vbCrLf
             strSql += " AND GRPLEDGER IN ('P')" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS0')" & vbCrLf
@@ -3693,7 +3693,7 @@ TTTT:
         strSql += vbCrLf + "UNION ALL"
         strSql += vbCrLf + "SELECT SUM(CONVERT(NUMERIC(15,2),ISNULL(EXPENSES,0)))*-1 AMOUNT"
         strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "TRADE5 WHERE RESULT3 IN ('0','7'))X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "PROFITLOSS3')" & vbCrLf
@@ -3715,7 +3715,7 @@ TTTT:
         strSql += " ,EXPACID VARCHAR(50),EXPACNAME VARCHAR(250),EXPACGROUPNAME VARCHAR(250),EXPACMAINGRPNAME VARCHAR(250)" & vbCrLf
         strSql += " ,INCACID VARCHAR(50),INCACNAME VARCHAR(250),INCACGROUPNAME VARCHAR(250),INCACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2)" & vbCrLf
         strSql += " )" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -3752,7 +3752,7 @@ TTTT:
             strSql += " ,''INCACID,''INCACNAME,''INCACGROUPNAME,'' INCACMAINGRPNAME,'' COLHEAD" & vbCrLf
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'E'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS3" & vbCrLf
@@ -3799,7 +3799,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'E'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
             strSql += " ORDER BY EXPACGROUP,SEP,RESULT,INCACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -3837,7 +3837,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'I'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
             strSql += " ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS4" & vbCrLf
@@ -3886,7 +3886,7 @@ TTTT:
             strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS2 WHERE ISNULL(GRPTYPE,'') = 'I'" & vbCrLf
             strSql += " GROUP BY ACMAINGRPNAME,ACGRPNAME,ACMAINCODE,ACGRPCODE,ACID,ACNAME" & vbCrLf
             strSql += " ORDER BY INCACMAINGRPNAME,SEP,INCACGROUPNAME,RESULT,INCACNAME" & vbCrLf
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -3898,7 +3898,7 @@ TTTT:
         strSql += " INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5" & vbCrLf
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS3 AS T3 FULL JOIN TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS4 AS T4 " & vbCrLf
         strSql += " ON T3.SNO = T4.SNO" & vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5"
@@ -3910,7 +3910,7 @@ TTTT:
         strSql += " ,CONVERT(VARCHAR,CASE WHEN ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) > 0 "
         strSql += " THEN ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) END) INCOME"
         strSql += " ,'G' COLHEAD3,'G' COLHEAD4 FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT " & vbCrLf
@@ -3944,7 +3944,7 @@ TTTT:
         'strSql += " ,CASE WHEN ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) > 0 THEN 'GROSS PROFIT' END INCACGROUPNAME1 ,'' INCOME1,'' INCOME2 " & vbCrLf
         'strSql += " ,CONVERT(VARCHAR,CASE WHEN ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0) > 0 THEN " & cnStockDb & ".[DBO].FUNC_RUPEES_WITHCOMMA(ISNULL(SUM(CONVERT(NUMERIC(15,2),INCOME)),0) - ISNULL(SUM(CONVERT(NUMERIC(15,2),EXPENSES)),0),'D','Y') END) INCOME,'G' COLHEAD3,'G' COLHEAD4" & vbCrLf
         'strSql += " FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "PROFITLOSS5" & vbCrLf
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
 
     End Sub
@@ -3969,7 +3969,7 @@ TTTT:
         Dim Enddate As Date = Nothing
         Dim dt As New DataTable
         strSql = "SELECT ENDDATE FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME = '" & cnStockDb & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Enddate = dt.Rows(0).Item(0).ToString
         If Enddate < DateTime.Today.Date Then
@@ -4113,7 +4113,7 @@ TTTT:
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
             If Not dtGrid.Rows.Count > 0 Then

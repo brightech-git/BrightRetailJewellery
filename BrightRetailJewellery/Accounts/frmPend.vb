@@ -92,15 +92,15 @@ Public Class frmPend
             strSql += " AND (TAGSTNPCS - STNPCS <> 0 OR TAGSTNWT - STNWT <> 0)"
             strSql += " AND COSTID = ISNULL((SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "'),'')"
             strSql += " AND COMPANYID = '" & strCompanyId & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " "
             strSql += " UPDATE TEMP" & systemId & "PENDTRANS SET DIAPCS = (SELECT SUM(STNPCS) FROM TEMP" & systemId & "PENDTRANSSTUD WHERE SNO = T.SNO)"
             strSql += " ,DIAWT = (SELECT SUM(STNWT) FROM TEMP" & systemId & "PENDTRANSSTUD WHERE SNO = T.SNO)"
             strSql += " FROM TEMP" & systemId & "PENDTRANS AS T"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If CTRITEMTRF = "N" Then
                 strSql = " SELECT TRANDATE,METALNAME,SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(DIAPCS)DIAPCS,SUM(DIAWT) AS DIAWT"
@@ -147,15 +147,15 @@ Public Class frmPend
                 strSql += " AND STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE = 'D')"
                 strSql += " AND COSTID = ISNULL((SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "'),'')"
                 strSql += " AND COMPANYID = '" & strCompanyId & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " "
                 strSql += " UPDATE TEMP" & systemId & "PENDTRANS SET DIAPCS = (SELECT SUM(STNPCS) FROM TEMP" & systemId & "PENDTRANSSTUD WHERE SNO = T.SNO)"
                 strSql += " ,DIAWT = (SELECT SUM(STNWT) FROM TEMP" & systemId & "PENDTRANSSTUD WHERE SNO = T.SNO)"
                 strSql += " FROM TEMP" & systemId & "PENDTRANS AS T"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If CTRITEMTRF = "N" Then
@@ -204,15 +204,15 @@ Public Class frmPend
                 strSql += " AND STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE = 'D')"
                 strSql += " AND COSTID = ISNULL((SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "'),'')"
                 strSql += " AND COMPANYID = '" & strCompanyId & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " "
                 strSql += " UPDATE TEMP" & systemId & "PENDTRANS SET DIAPCS = (SELECT SUM(STNPCS) FROM TEMP" & systemId & "PENDTRANSSTUD WHERE SNO = T.SNO)"
                 strSql += " ,DIAWT = (SELECT SUM(STNWT) FROM TEMP" & systemId & "PENDTRANSSTUD WHERE SNO = T.SNO)"
                 strSql += " FROM TEMP" & systemId & "PENDTRANS AS T"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 'strSql = " SELECT TRANDATE,(SELECT METALNAME FROM " & cnAdminDb & "..METALMAST WHERE METALID = (SELECT METALID FROM " & cnAdminDb & "..CATEGORY WHERE CATCODE = T.CATCODE))AS METALNAME"
                 'strSql += " ,SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(ISNULL(DIAPCS,0))DIAPCS,SUM(ISNULL(DIAWT,0))DIAWT"
@@ -231,7 +231,7 @@ Public Class frmPend
             End If
             Try
                 Dim dtGrid As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGrid)
                 If Not dtGrid.Rows.Count > 0 Then
                     MsgBox("Record not found", MsgBoxStyle.Information)

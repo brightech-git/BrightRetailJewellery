@@ -25,7 +25,7 @@ Public Class frmDateWiseStock
         strsql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtcompany, "COMPANYNAME", , "ALL")
         strsql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -33,7 +33,7 @@ Public Class frmDateWiseStock
         strsql += vbCrLf + " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -42,7 +42,7 @@ Public Class frmDateWiseStock
         strsql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         strsql += vbCrLf + " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbMetalType, dtMetal, "METALNAME", , "ALL")
         btnNew_Click(Me, New System.EventArgs)
@@ -80,7 +80,7 @@ Public Class frmDateWiseStock
         Qry += vbCrLf + Metal
         Qry += vbCrLf + " ORDER BY RESULT,CATNAME"
         dtcategory = New DataTable
-        da = New OleDbDataAdapter(Qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, cn))
         da.Fill(dtcategory)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCategory, dtcategory, "CATNAME", , "ALL")
     End Sub
@@ -122,7 +122,7 @@ Public Class frmDateWiseStock
             strsql += vbCrLf + " @METALID='" & StrMetal & "',"
             strsql += vbCrLf + " @COSTID='" & StrCost & "' ,"
             strsql += vbCrLf + " @catid='" & StrCat & "'"
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dt)
             If dt.Rows.Count = 0 Then MsgBox("No Record found", MsgBoxStyle.Information) : gridView.DataSource = Nothing : Exit Sub
             Dim ObjGrouper As New BrighttechPack.DataGridViewGrouper(gridView, dt)

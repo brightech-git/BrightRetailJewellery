@@ -2,7 +2,7 @@ Imports System.IO
 Imports System.Data.OleDb
 Public Class frmTagStockView
     Dim strSql As String
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim dt As New DataTable
     Dim dtDesigner As New DataTable
@@ -54,7 +54,7 @@ Public Class frmTagStockView
         strSql += " WHERE ACTIVE = 'Y'"
         strSql += " ORDER BY RESULT,ITEMNAME"
         Dim dtItem As DataTable = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -81,7 +81,7 @@ Public Class frmTagStockView
         If chkCmbItem.Text <> "ALL" And chkCmbItem.Text <> "" Then
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & GetQryString(chkCmbItem.Text) & ")"
             Dim dtitemid As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtitemid)
             itemids = ""
             For cnt As Integer = 0 To dtitemid.Rows.Count - 1
@@ -102,7 +102,7 @@ Public Class frmTagStockView
         strSql += vbCrLf + " ,@ITEMIDS='" & itemids.ToString & "'"
         strSql += vbCrLf + " ,@STOCKONLY='" & IIf(chkStockOnly.Checked, "Y", "N") & "'"
         Cmd = New OleDbCommand(strSql, cn)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         da = New OleDbDataAdapter(Cmd)
         Dim ds As New DataSet
@@ -162,7 +162,7 @@ Public Class frmTagStockView
         strSql += " SELECT DESIGNERNAME,CONVERT(VARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(CmbDesigner, dtDesigner, "DESIGNERNAME", )
         CmbDesigner.Text = "ALL"

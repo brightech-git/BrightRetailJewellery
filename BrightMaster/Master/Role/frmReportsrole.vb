@@ -33,7 +33,7 @@ Public Class frmReportsrole
             strSql += " AND A.ROLEID IN (" & ROLEID & ")"
         End If
         strSql += " ORDER BY MM.MENUTEXT"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGridView = New DataTable
         da.Fill(dtGridView)
         gridView_OWN.DataSource = dtGridView

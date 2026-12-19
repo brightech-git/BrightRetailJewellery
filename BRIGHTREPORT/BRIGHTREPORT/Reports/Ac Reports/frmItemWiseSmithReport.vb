@@ -134,7 +134,7 @@ Public Class frmItemWiseSmithReport
         strSql += vbCrLf + ",@WITHWAST='" & IIf(ChkwithWast.Checked, "Y", "N") & "'"
         strSql += vbCrLf + ",@RPTTYPE='" & IIf(rbtDetailed.Checked, "D", "S") & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Dim da As New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -320,7 +320,7 @@ Public Class frmItemWiseSmithReport
         strSql += " ,''[IGRSWT~INETWT~IPUREWT]"
         strSql += " ,''[CGRSWT~CNETWT~CPUREWT]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHdr.DataSource = Nothing
         gridviewHdr.DataSource = dtHead
@@ -391,7 +391,7 @@ Public Class frmItemWiseSmithReport
         strSql += "  AND ACTYPE IN (" & Actype & ")"
         strSql += " ORDER BY RESULT,ACNAME"
         Dim DtAcname As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtAcname)
         CmbAcname.Items.Clear()
         BrighttechPack.FillCombo(CmbAcname, DtAcname, "ACNAME", True)
@@ -516,7 +516,7 @@ Public Class frmItemWiseSmithReport
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then

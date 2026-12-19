@@ -54,7 +54,7 @@ Public Class ReSend_Master
         StrSql = " SELECT NAME AS TABLENAME FROM " & cnAdminDb & "..SYSOBJECTS WHERE XTYPE='U' AND NAME NOT LIKE'TEMP%'  AND NAME NOT LIKE'%TAG%' AND NAME NOT LIKE'OR%' AND NAME NOT LIKE'OUTST%' "
         StrSql += " AND NAME IN (SELECT TABLENAME FROM " & cnAdminDb & "..SYNCMAST WHERE SYNC='Y') AND NAME NOT IN ('ACHEAD')"
         StrSql += " ORDER BY NAME "
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtGridView)
         gridView_OWN.DataSource = dtGridView
@@ -93,7 +93,7 @@ Public Class ReSend_Master
                         If SelCostid = True Then StrSql += " WHERE COSTID='" & toCostId & "'"
                         Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                         Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                        Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                        Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
 
                         InsertQry(cnAdminDb, gridView_OWN.Rows(i).Cells("TABLENAME").Value.ToString, frmCostId, toCostId)
@@ -127,7 +127,7 @@ Public Class ReSend_Master
         StrSql = " SELECT NAME FROM " & dbname & "..SYSCOLUMNS  WHERE ID IN(SELECT ID FROM " & dbname & "..SYSOBJECTS WHERE XTYPE='U' AND NAME='" & TableName & "' ) "
         StrSql += vbCrLf + " AND COLSTAT<>1 ORDER BY COLID "
         Dim dtColname As New DataTable
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtColname)
         If dtColname.Rows.Count > 0 Then
@@ -145,26 +145,26 @@ Public Class ReSend_Master
         End If
 
         If SelCostid = True Then StrSql += vbCrLf + " WHERE COSTID='" & ToCostId & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
 
         Dim mtempqrytb As String = "TEMPQRYTB"
         StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLENEW "
         StrSql += vbCrLf + " @DBNAME = '" & dbname & "',@TABLENAME = 'INS_" & TableName & "',@MASK_TABLENAME = '" & TableName & "',@TEMPTABLE='" & mtempqrytb & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "', SQLTEXT,'N' AS STATUS,'' UPDFILE FROM " & cnStockDb & ".." & mtempqrytb
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = " DROP TABLE " & cnStockDb & "..INS_" & TableName & ""
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = " DROP TABLE " & cnStockDb & ".." & mtempqrytb & ""
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
 

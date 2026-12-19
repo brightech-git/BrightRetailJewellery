@@ -14,7 +14,7 @@ Public Class frmMultiDiscount
 
     Private Sub LoadGrid()
         strSql = "SELECT DISCNAME,DISCAUTHCODE,DISCAUTHAMT,DISCID FROM " & cnAdminDb & "..MULTIDISCOUNT ORDER BY DISCNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtGrid As New DataTable
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid

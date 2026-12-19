@@ -9,7 +9,7 @@ Public Class frmSignatureDia
     Private thispath As New System.Drawing.Drawing2D.GraphicsPath
     Private pathlist As New List(Of Drawing2D.GraphicsPath)
     Public Cn1 As New SqlConnection
-    Public cmd1 As New SqlCommand
+    Public cmd1 As New SqlCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public dt As New DataTable
     Public Strsql As String
     Public SIGNPATH As String
@@ -100,7 +100,7 @@ GETNSNO:
     Function Getdata(ByVal qry As String, ByVal cn As OleDbConnection) As DataTable
         dt = New DataTable
         Dim dtt As New DataTable
-        da = New OleDbDataAdapter(qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
         da.Fill(dtt)
         Return dtt
     End Function

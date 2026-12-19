@@ -170,7 +170,7 @@ Public Class frmStockCheckLoading
         strSql += VBCRLF + " from " & cnAdminDb & "..ITEMTAGSTONE as s"
         strSql += VBCRLF + " where itemId = '" & itemId & "'"
         strSql += VBCRLF + " and tagNo = '" & tagNo & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             If picPath <> "" Then
@@ -271,7 +271,7 @@ Public Class frmStockCheckLoading
             Dim dt As New DataTable
             dt.Clear()
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItemName.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode.Text = dt.Rows(0).Item("itemId")
@@ -318,7 +318,7 @@ Public Class frmStockCheckLoading
         gridStone.DataSource = dtEmpty
         gridFullView.DataSource = dtEmpty
         strSql = " IF OBJECT_ID('TEMP" & systemId & "STOCKCHECK') IS NOT NULL DROP TABLE TEMP" & systemId & "STOCKCHECK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " DECLARE @DEFPATH VARCHAR(200)"
@@ -386,7 +386,7 @@ Public Class frmStockCheckLoading
             strSql += vbCrLf + " AND T.GRSWT BETWEEN R.FROMWEIGHT AND R.TOWEIGHT)='" & cmbRange.Text.ToString & "'"
         End If
         strSql += vbCrLf + " AND ISSDATE IS NULL"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT ITEMID,TAGNO,PCS,GRSWT,NETWT,RECDATE,ITEMNAME,SUBITEMNAME,COUNTERNAME,ITEMTYPENAME,SIZENAME,DESIGNER,APPROVAL,CONVERT(VARCHAR,CHKTRAY) CHKTRAY"
@@ -406,7 +406,7 @@ Public Class frmStockCheckLoading
         strSql += vbCrLf + " ORDER BY RESULT ASC,CHKTRAY DESC,ITEMNAME ASC"
         dtFullView.Clear()
         dtFullView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFullView)
         gridFullView.DataSource = dtFullView
         If Not dtFullView.Rows.Count > 0 Then
@@ -499,7 +499,7 @@ Public Class frmStockCheckLoading
                     End If
 
                     strSql = " IF OBJECT_ID('" & cnAdminDb & "..TEMPTRGNAME') IS NOT NULL DROP TABLE " & cnAdminDb & "..TEMPTRGNAME"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql = " EXEC " & cnAdminDb & "..DISABLEENABLE_AUDITTRG 'ITEMTAG','DISABLE','UPD'"
@@ -511,7 +511,7 @@ Public Class frmStockCheckLoading
                     End If
                     'strSql += VBCRLF + " AND COMPANYID = '" & GetStockCompId() & "'"
                     strSql += " EXEC " & cnAdminDb & "..DISABLEENABLE_AUDITTRG 'ITEMTAG','ENABLE','UPD'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     'dtFullView.Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
                     CType(gridFullView.DataSource, DataTable).Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
@@ -606,7 +606,7 @@ Public Class frmStockCheckLoading
                     strSql += vbCrLf + " and TagNo = '" & gridFullView.Item("tagNo", gridFullView.CurrentRow.Index).Value & "'"
                     'strSql += VBCRLF + " AND COMPANYID = '" & GetStockCompId() & "'"
                     gridFullView.Item("chkTray", gridFullView.CurrentRow.Index).Value = ""
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     Dim rwIndex As Integer = gridFullView.CurrentRow.Index
@@ -718,7 +718,7 @@ Public Class frmStockCheckLoading
         strSql += vbCrLf + " ,''APPROVAL"
         strSql += vbCrLf + " ,''CHKTRAY"
         strSql += vbCrLf + " ,''PICFILENAME,'' RESULT,''SIZENAME,''EXTRAWT"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtLastView = New DataTable
         da.Fill(dtLastView)
         gridLastView.DataSource = dtLastView
@@ -785,7 +785,7 @@ Public Class frmStockCheckLoading
         strSql += vbCrLf + " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += vbCrLf + " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
 
@@ -997,7 +997,7 @@ CheckItem:
                     strSql += vbCrLf + " AND ITEMID='" & _ItemId & "' "
                 End If
                 Dim dtItemDet As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemCode.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -1011,7 +1011,7 @@ CheckItem:
             ElseIf txtItemCode.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtItemCode.Text) & "'") = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtItemCode.Text) & "'"
                 Dim dtItemDet As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemCode.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -1084,13 +1084,13 @@ LoadItemInfo:
         gridStone.DataSource = dtEmpty
         gridFullView.DataSource = dtEmpty
         strSql = " IF OBJECT_ID('TEMP" & systemId & "STOCKCHECK') IS NOT NULL DROP TABLE TEMP" & systemId & "STOCKCHECK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql += vbCrLf + " select  itemId,TagNo,Pcs,GrsWt,NetWt,CONVERT(VARCHAR(50),'') as itemName,CONVERT(VARCHAR(50),'') as subItemName,CONVERT(VARCHAR(50),'') as CounterName"
         strSql += vbCrLf + " ,Approval,chkTray,CONVERT(VARCHAR(50),'') AS picFileName,0 RESULT"
         strSql += vbCrLf + " INTO TEMP" & systemId & "STOCKCHECK"
         strSql += vbCrLf + " from " & cnAdminDb & "..ITEMTAG as t where 1 =2 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim startat As Integer = chkimportdataarry(2)
         Dim seperatorcol As String = chkimportdataarry(3)
@@ -1143,7 +1143,7 @@ LoadItemInfo:
             If cmbCostCentre_MAN.Text <> "" And cmbCostCentre_MAN.Text <> "ALL" Then
                 strSql += vbCrLf + " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 nextloop:
         Loop
@@ -1152,7 +1152,7 @@ nextloop:
         strSql += vbCrLf + " ORDER BY RESULT ASC,CHKTRAY DESC,itemName ASC"
         dtFullView.Clear()
         dtFullView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFullView)
         gridFullView.DataSource = dtFullView
         If Not dtFullView.Rows.Count > 0 Then
@@ -1180,7 +1180,7 @@ nextloop:
                 If cmbCostCentre_MAN.Text <> "" And cmbCostCentre_MAN.Text <> "ALL" Then
                     strSql += vbCrLf + " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 'dtFullView.Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
                 CType(gridFullView.DataSource, DataTable).Rows(rwIndex).Item("CHKTRAY") = IIf(txtTrayNo.Text <> "", txtTrayNo.Text, 1)

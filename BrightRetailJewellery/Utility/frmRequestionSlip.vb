@@ -18,7 +18,7 @@ Public Class frmRequestionSlip
         strsql += "  UNION ALL SELECT ITEMCTRNAME,CONVERT(VARCHAR,ITEMCTRID),2 RESULT FROM"
         strsql += " " & cnAdminDb & "..ITEMCOUNTER ORDER BY RESULT,ITEMCTRNAME "
         dtOptions = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtOptions)
         BrighttechPack.GlobalMethods.FillCombo(cmbCountername, dtOptions, "ITEMCTRNAME", )
         cmbCountername.SelectedText = "ALL"
@@ -30,7 +30,7 @@ Public Class frmRequestionSlip
         strsql += " SELECT ITEMNAME,CONVERT(VARCHAR,ITEMID),2 RESULT FROM " & cnAdminDb & "..ITEMMAST"
         strsql += " ORDER BY RESULT,ITEMNAME"
         dtitName = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtitName)
         BrighttechPack.GlobalMethods.FillCombo(chkItemName, dtitName, "ITEMNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkItemName.Enabled = False
@@ -100,7 +100,7 @@ Public Class frmRequestionSlip
             strsql += ",[" & i & "GMS] DECIMAL(15,3)"
         Next
         strsql += " ,RESULT INT,COLHEAD VARCHAR(1),TOTAL DECIMAL(18,3))"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "REQUIREMENT"
@@ -128,20 +128,20 @@ Public Class frmRequestionSlip
         Else
             strsql += " WHERE IM.ITEMNAME IS NOT NULL AND IC.ITEMCTRNAME IS NOT NULL"
         End If
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "REQUIREMENT(PARTICULAR,COUNTERNAME,RESULT,COLHEAD)"
         strsql += " SELECT DISTINCT COUNTERNAME,COUNTERNAME,1 RESULT,'G' "
         strsql += "  COLHEAD FROM  TEMPTABLEDB..TEMP" & systemId & "REQUIREMENT"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = " SELECT DISTINCT * FROM TEMPTABLEDB..TEMP" & systemId & "REQUIREMENT ORDER BY COUNTERNAME,RESULT"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Dim ds As New DataSet
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(ds)
         If ds.Tables(0).Rows.Count > 0 Then
             dGrid.DataSource = ds.Tables(0)

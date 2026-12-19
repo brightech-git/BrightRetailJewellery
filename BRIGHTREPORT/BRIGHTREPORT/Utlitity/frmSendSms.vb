@@ -7,7 +7,7 @@ Public Class frmSendSms
     Dim strConn As String
     Dim da As New OleDbDataAdapter
     Dim dt As New DataTable
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim SmsVia As String = "Web"
     Dim SmsFlag As Boolean = False
     Dim SMSURL As String
@@ -38,7 +38,7 @@ Public Class frmSendSms
         Dim ds As New Data.DataSet
         ds.Clear()
         Strsql = " SELECT NAME FROM MASTER..SYSDATABASES WHERE NAME = '" & dbname & "'"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return 1
@@ -49,7 +49,7 @@ Public Class frmSendSms
         Dim ds As New Data.DataSet
         ds.Clear()
         Strsql = " SELECT NAME FROM " & dbname & "..SYSOBJECTS WHERE NAME = '" & TblName & "' AND XTYPE='U'"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return 1
@@ -65,7 +65,7 @@ Public Class frmSendSms
             Else
                 Strsql = "INSERT INTO BRIGHTECHSMSDB..SMSDATA(MOBILENO,MESSAGES,STATUS,UPDATED)VALUES('" & str(0) & "',N'" & txtMsg_OWN.Text & "','','" & Date.Now & "') "
             End If
-            Cmd = New OleDbCommand(Strsql, cn)
+            Cmd = New OleDbCommand(Strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             SmsFlag = True
         Next
@@ -158,7 +158,7 @@ Public Class frmSendSms
                     Try
                         If OnCon.State = ConnectionState.Closed Then OnCon.Open()
                         Strsql = "SELECT COUNT(*)CNT FROM CLIENTSMS WHERE SENDERID='" & SenderId & "' AND ISNULL(" & IIf(Gen, "TRAN", "PROMO") & "SMS,'Y')<>'N'"
-                        Dim da As New OleDbDataAdapter(Strsql, OnCon)
+                        Dim da As New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, OnCon))
                         Dim dt As New DataTable
                         da.Fill(dt)
                         If OnCon.State = ConnectionState.Open Then OnCon.Close()
@@ -227,7 +227,7 @@ Public Class frmSendSms
             myWorkBook = myExcel.Workbooks.Open(openDia.FileName)
             strConn = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & openDia.FileName & ";Extended Properties=""Excel 8.0;"""
             Strsql = "SELECT * FROM [SHEET1$]"
-            da = New OleDbDataAdapter(Strsql, strConn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, strConn))
             da.Fill(dsExceelDatas)
             For I As Integer = 0 To dsExceelDatas.Rows.Count - 1
                 If lstToMobileNo_OWN.Items.Contains(dsExceelDatas.Rows(I).Item(0)) Then Continue For
@@ -257,7 +257,7 @@ Public Class frmSendSms
             Strsql += " UNION "
             Strsql += " SELECT DISTINCT MOBILE FROM " & chitMaindb & "..PERSONALINFO "
         End If
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Dim dtCustInfo As New DataTable
         da.Fill(dtCustInfo)
         If dtCustInfo.Rows.Count > 0 Then
@@ -285,7 +285,7 @@ Public Class frmSendSms
             myWorkBook = myExcel.Workbooks.Open(openDia.FileName)
             strConn = "Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" & openDia.FileName & ";Extended Properties=""Excel 8.0;"""
             Strsql = "SELECT * FROM [SHEET1$]"
-            da = New OleDbDataAdapter(Strsql, strConn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, strConn))
             da.Fill(dsExceelDatas)
             For I As Integer = 0 To dsExceelDatas.Rows.Count - 1
                 If lstToMobileNo_OWN.Items.Contains(dsExceelDatas.Rows(I).Item(0) & ":" & dsExceelDatas.Rows(I).Item(1)) Then Continue For

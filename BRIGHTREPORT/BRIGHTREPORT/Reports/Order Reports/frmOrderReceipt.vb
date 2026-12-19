@@ -154,7 +154,7 @@ Public Class frmOrderReceipt
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -162,7 +162,7 @@ Public Class frmOrderReceipt
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -222,11 +222,11 @@ Public Class frmOrderReceipt
             TEMPORSNO = GetSqlValue(cn, strSql)
             strSql = " EXEC " & cnAdminDb & "..SP_ORDERDETILS @DBNAME='" & cnStockDb & "',@ORNO='" & TEMPORNO & "',@ORSNO='" & TEMPORSNO & "'"
             Cmd = New OleDbCommand(strSql, cn)
-            Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             Dim dtImage As New DataTable
             strSql = " SELECT ORNO,PICTFILE,SNO FROM MASTER..TEMPORDERITEM"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtImage)
             If Not dtImage.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -271,7 +271,7 @@ Public Class frmOrderReceipt
                         fileStr.Read(result, 0, result.Length)
                         fileStr.Close()
                         strSql = " UPDATE MASTER..TEMPORDERITEM SET ORIMAGE = ? WHERE ORNO = '" & ro!ORNO.ToString & "' and SNO='" & ro!SNO.ToString & "'"
-                        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
+                        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         Cmd.Parameters.AddWithValue("@image", result)
                         Cmd.ExecuteNonQuery()
                     End If
@@ -358,7 +358,7 @@ Public Class frmOrderReceipt
         End If
         strSql += vbCrLf + "  AND ISNULL(OM.CANCEL,'') = ''"
         strSql += vbCrLf + "  ORDER BY om.ORDATE,convert(int,SUBSTRING(ORNO,9,LEN(ORNO)))"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " update TEMPTABLEDB..TEMPORRECEIPT SET ADVWT = X.WT,ADVAMT = X.AMT"
@@ -369,7 +369,7 @@ Public Class frmOrderReceipt
         strSql += vbCrLf + " FROM " & cnAdminDb & "..OUTSTANDING AS O INNER JOIN (SELECT DISTINCT BATCHNO FROM TEMPTABLEDB..TEMPORRECEIPT) AS OM ON OM.BATCHNO = O.BATCHNO"
         strSql += vbCrLf + " GROUP BY OM.BATCHNO"
         strSql += vbCrLf + " )X ON X.BATCHNO = T.BATCHNO AND X.ROWID = T.ROWID"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'STRSQL += VBCRLF + "  ,(SELECT sum(GRSWT) FROM " & cnAdminDb & "..OUTSTANDING WHERE BATCHNO = OM.BATCHNO)ADVWT" + vbCrLf
         'STRSQL += VBCRLF + "  ,(SELECT sum(AMOUNT) FROM " & cnAdminDb & "..OUTSTANDING WHERE BATCHNO = OM.BATCHNO)ADVAMT" + vbCrLf
@@ -387,7 +387,7 @@ Public Class frmOrderReceipt
             strSql += vbCrLf + "  WHERE BATCHNO IN (SELECT OM.BATCHNO FROM " & cnAdminDb & "..OUTSTANDING AS O INNER JOIN (SELECT DISTINCT BATCHNO FROM TEMPTABLEDB..TEMPORRECEIPT) AS OM ON OM.BATCHNO = O.BATCHNO)"
             strSql += vbCrLf + "  AND TRANMODE='D'"
             strSql += vbCrLf + "  GROUP BY A.PAYMODE,A.BATCHNO "
-            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             strSql = "  DECLARE @PAYMODE AS VARCHAR(10)"
             strSql += vbCrLf + "  DECLARE @QRY VARCHAR(2000)"
@@ -409,7 +409,7 @@ Public Class frmOrderReceipt
             strSql += vbCrLf + "  END"
             strSql += vbCrLf + "  CLOSE CUR"
             strSql += vbCrLf + "  DEALLOCATE CUR"
-            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         End If
 
         strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPORRECEIPT)>0"
@@ -422,11 +422,11 @@ Public Class frmOrderReceipt
         strSql += vbCrLf + "  UPDATE TEMPTABLEDB..TEMPORRECEIPT SET ADVWT = CASE WHEN ADVWT = 0 THEN NULL ELSE ADVWT END"
         strSql += vbCrLf + "  ,ADVAMT = CASE WHEN ADVAMT = 0 THEN NULL ELSE ADVAMT END"
         strSql += vbCrLf + "  END"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPORRECEIPT ORDER BY RESULT,convert(int,SUBSTRING(ORNO,9,LEN(ORNO)))"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGridView = New DataTable
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
@@ -460,7 +460,7 @@ Public Class frmOrderReceipt
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'U') > 0 DROP TABLE TEMPTABLEDB..TEMPORSTATUS"
         strSql += " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'V') > 0 DROP VIEW TEMPORSTATUS"
         Cmd = New OleDbCommand(strSql, cn)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         strSql = " SELECT DISTINCT CONVERT(VARCHAR(500),NULL)PARTICULAR,O.STYLENO,SUBSTRING(O.ORNO,6,20)ORNO,ORDATE,REMDATE,O.DUEDATE"
@@ -555,7 +555,7 @@ Public Class frmOrderReceipt
         'ElseIf rbtDeliveryRate.Checked = True Then
         'strSql += vbCrLf + " AND O.ORRATE = 'D'"
         'End If
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
 
         If chkpaymode.Checked Then
@@ -573,7 +573,7 @@ Public Class frmOrderReceipt
             strSql += vbCrLf + "  INNER JOIN (SELECT DISTINCT BATCHNO FROM TEMPTABLEDB..TEMPORSTATUS) AS OM ON OM.BATCHNO = O.BATCHNO)"
             strSql += vbCrLf + "  And TRANMODE='D'"
             strSql += vbCrLf + "  GROUP BY A.PAYMODE,A.BATCHNO "
-            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             strSql = "  DECLARE @PAYMODE AS VARCHAR(10)"
             strSql += vbCrLf + "  DECLARE @QRY VARCHAR(2000)"
@@ -595,14 +595,14 @@ Public Class frmOrderReceipt
             strSql += vbCrLf + "  END"
             strSql += vbCrLf + "  CLOSE CUR"
             strSql += vbCrLf + "  DEALLOCATE CUR"
-            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         End If
 
 
         strSql = " UPDATE TEMPTABLEDB..TEMPORSTATUS SET ADV_WT = NULL,ADV_AMT = NULL"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPORSTATUS AS T"
         strSql += vbCrLf + " WHERE ROWID NOT IN (SELECT MIN(ROWID) FROM TEMPTABLEDB..TEMPORSTATUS GROUP BY ORNO)"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         strSql = " IF (sELECT COUNT(*) FROM TEMPTABLEDB..TEMPORSTATUS)>0"
         strSql += vbCrLf + " BEGIN"
@@ -612,10 +612,10 @@ Public Class frmOrderReceipt
         strSql += vbCrLf + " )"
         strSql += vbCrLf + " SELECT 'GRAND TOTAL ('+CAST(COUNT(PCS) AS VARCHAR) +')','G',2 RESULT,SUM(ISNULL(PCS,0)),SUM(ISNULL(GRSWT,0)),SUM(ISNULL(NETWT,0)),SUM(MCGRM),SUM(MC),SUM(WASTPER),SUM(WAST),SUM(STNPCS),SUM(STNWT),SUM(DIAPCS),SUM(DIAWT),SUM(ISNULL(ADV_AMT,0)),SUM(ISNULL(ADV_WT,0)) FROM TEMPTABLEDB..TEMPORSTATUS WHERE RESULT = 1"
         strSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPORSTATUS ORDER BY RESULT,convert(int,SUBSTRING(ORNO,4,LEN(ORNO)))"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGridView = New DataTable
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
@@ -671,7 +671,7 @@ Public Class frmOrderReceipt
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'U') > 0 DROP TABLE TEMPTABLEDB..TEMPORSTATUS"
         strSql += " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPORSTATUS' AND XTYPE = 'V') > 0 DROP VIEW TEMPORSTATUS"
         Cmd = New OleDbCommand(strSql, cn)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         strSql = " SELECT DISTINCT CONVERT(VARCHAR(500),NULL)PARTICULAR,O.STYLENO,SUBSTRING(O.ORNO,6,20)ORNO,ORDATE,REMDATE,O.DUEDATE"
@@ -763,15 +763,15 @@ Public Class frmOrderReceipt
         If txtSalesMan_NUM.Text <> "ALL" And txtSalesMan_NUM.Text <> "" Then strSql += vbCrLf + " AND O.EMPID = " & txtSalesMan_NUM.Text.ToString & " "
 
         'strSql += vbCrLf + "  AND ISNULL(T.ORDREPNO,'') != '' AND ISNULL(T.ORSNO,'') != ''"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         strSql = " DELETE FROM TEMPTABLEDB..TEMPORSTATUS WHERE"
         strSql += vbCrLf + "  STATUS NOT IN ('PENDING WITH US')"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         strSql = " UPDATE TEMPTABLEDB..TEMPORSTATUS SET ADV_GRSWT = NULL,ADV_NETWT = NULL,ADV_AMT = NULL"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPORSTATUS AS T"
         strSql += vbCrLf + " WHERE ROWID NOT IN (SELECT MIN(ROWID) FROM TEMPTABLEDB..TEMPORSTATUS GROUP BY ORNO)"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         'Total
         strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPORSTATUS)>0"
@@ -784,7 +784,7 @@ Public Class frmOrderReceipt
         strSql += vbCrLf + " ,'G',1 GRESULT,SUM(ISNULL(PCS,0)),SUM(ISNULL(GRSWT,0)),SUM(ISNULL(NETWT,0)),SUM(MCGRM),SUM(MC),SUM(WASTPER),SUM(WAST),SUM(STNPCS),SUM(STNWT),SUM(DIAPCS),SUM(DIAWT),SUM(ISNULL(ADV_AMT,0)),SUM(ISNULL(ADV_GRSWT,0)),SUM(ISNULL(ADV_NETWT,0)) FROM TEMPTABLEDB..TEMPORSTATUS WHERE RESULT = 1"
         strSql += vbCrLf + " END"
         Cmd = New OleDbCommand(strSql, cn)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -792,7 +792,7 @@ Public Class frmOrderReceipt
         strSql += vbCrLf + "  ORDER BY GRESULT "
         strSql += " ,convert(int,SUBSTRING(ORNO,4,LEN(ORNO)))"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -894,7 +894,7 @@ Public Class frmOrderReceipt
         strSql += ",''[SCROLL] WHERE 1<>1"
         'strSql = " SELECT 'ORDER'ORD,'ADVANCE'ADVANCE,'USERNAME'USERNAME WHERE 1<>1"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridViewHeader1.DataSource = dt
         gridViewHeader1.Size = New System.Drawing.Size(1, gridViewHeader1.ColumnHeadersHeight)

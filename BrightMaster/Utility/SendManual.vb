@@ -61,7 +61,7 @@ Public Class SendManual
         StrSql += " AND TOID = '" & cmbCostId.Text & "'"
         StrSql += " ORDER BY UID"
         Dim ds As New DataSet
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(ds, TblName)
         If Not ds.Tables(0).Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -91,7 +91,7 @@ Public Class SendManual
             StrSql = " UPDATE " & Syncdb & "..SENDSYNC SET STATUS = 'M',UPDFILE = '" & fInfo.Name & "'"
             StrSql += " WHERE FROMID = '" & frmCostId & "' AND STATUS = 'N'"
             StrSql += " AND TOID = '" & cmbCostId.Text & "'"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             MsgBox("Successfully File Generated", MsgBoxStyle.Information)

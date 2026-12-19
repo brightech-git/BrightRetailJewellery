@@ -34,7 +34,7 @@ Public Class FrmAuditReport
             End If
 
             dtview = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtview)
             If dtview.Rows.Count > 0 Then
                 gridView.DataSource = dtview

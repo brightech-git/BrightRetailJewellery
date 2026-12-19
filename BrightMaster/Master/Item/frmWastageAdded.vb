@@ -72,7 +72,7 @@ Public Class frmWastageAdded
         strSql += " ," & Val(txtTouch_Amt.Text) & "" 'TOUCH
         strSql += " ," & Val(txtMc_Amt.Text) & "" 'MCGRM
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MsgBox("Saved Successfully", MsgBoxStyle.Information)
     End Function
@@ -84,7 +84,7 @@ Public Class frmWastageAdded
         strSql += " ,TOUCH = " & Val(txtTouch_Amt.Text) & ""
         strSql += " ,MAXMC = " & Val(txtMc_Amt.Text) & ""
         strSql += " WHERE SLNO = " & Val(txtSno.Text) & ""
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MsgBox("Updated  Successfully", MsgBoxStyle.Information)
     End Function
@@ -143,7 +143,7 @@ Public Class frmWastageAdded
             End If
             Dim dtTemp As New DataTable
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 MsgBox("Touch/Mc/Wastage Already Exist in this Party", MsgBoxStyle.Information)
@@ -160,7 +160,7 @@ Public Class frmWastageAdded
             Dim subItemId As Integer = Nothing
             strSql = " SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & cmbPartyName.Text & "'"
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 accode = dtTemp.Rows(0).Item("ACCODE").ToString
@@ -168,7 +168,7 @@ Public Class frmWastageAdded
 
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem.Text & "'"
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 itemId = Val(dtTemp.Rows(0).Item("ITEMID").ToString)
@@ -176,7 +176,7 @@ Public Class frmWastageAdded
 
             strSql = " SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbSubItem.Text & "'"
             dtTemp.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
                 subItemId = Val(dtTemp.Rows(0).Item("SUBITEMID").ToString)
@@ -264,7 +264,7 @@ Public Class frmWastageAdded
                 End If
                 Dim dtTemp As New DataTable
                 dtTemp.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTemp)
                 If dtTemp.Rows.Count > 0 Then
                     MsgBox("Touch/Mc/Wastage Already Exist in this Party", MsgBoxStyle.Information)
@@ -311,7 +311,7 @@ Public Class frmWastageAdded
                 End If
                 Dim dtTemp As New DataTable
                 dtTemp.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtTemp)
                 If dtTemp.Rows.Count > 0 Then
                     MsgBox("Touch/Mc/Wastage Already Exist in this Party", MsgBoxStyle.Information)
@@ -382,7 +382,7 @@ Public Class frmWastageAdded
             End If
 
             dtGridView.Rows.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If dtGridView.Rows.Count > 0 Then
                 gridView.Focus()
@@ -408,7 +408,7 @@ Public Class frmWastageAdded
                     strSql += " FROM " & cnAdminDb & "..WMCTABLE AS W"
                     strSql += " WHERE SLNO = " & Val(gridView.Rows(gridView.CurrentRow.Index).Cells("SLNO").Value.ToString) & ""
                     Dim dtTemp As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtTemp)
                     If dtTemp.Rows.Count > 0 Then
                         With dtTemp.Rows(0)

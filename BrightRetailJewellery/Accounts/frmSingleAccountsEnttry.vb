@@ -176,14 +176,14 @@ Public Class frmSingleAccountsEnttry
         strSql += " ,CONVERT(NUMERIC(15,2),NULL)VATPER,CONVERT(NUMERIC(15,2),NULL)VATAMT,CONVERT(VARCHAR(10),NULL)VATCATID"
         strSql += " ,CONVERT(NUMERIC(15,2),NULL)DEBIT,CONVERT(NUMERIC(15,2),NULL)CREDIT"
         strSql += " ,CONVERT(VARCHAR,NULL)GENBY WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
 
         strSql = " SELECT " & cnAdminDb & ".DBO.WORDCAPS(ACNAME)ACNAME,ACGRPCODE,ACTYPE FROM " & cnAdminDb & "..ACHEAD WHERE 1=1"
         strSql += " AND ISNULL(MACCODE,'') = ''"
         strSql += GetAcNameQryFilteration()
         strSql += " ORDER BY ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAccNames)
         DgvSearch.DataSource = dtAccNames
         DgvSearch.Columns("ACGRPCODE").Visible = False
@@ -418,7 +418,7 @@ Public Class frmSingleAccountsEnttry
         strSql = "SELECT NARRATION FROM " & cnAdminDb & "..NARRATION WHERE MODULEID='F'"
         'objGPack.FillCombo(strSql, cmbNarration, , False)
         narration = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(narration)
         'BrighttechPack.GlobalMethods.FillCombo(chklstAcname, dtAccNames, "ACNAME", , "ALL")
         If narration.Rows.Count > 0 Then
@@ -1042,7 +1042,7 @@ CheckLastRow:
         If OS_ADJ_COSTCENTRE Then strSql += " AND COSTID = '" & costid & "'"
         strSql += " HAVING ISNULL(SUM(CASE WHEN TRANMODE = 'D' THEN AMOUNT ELSE -1 * AMOUNT END),0) <> 0"
         Dim dtPend As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtPend)
         If dtPend.Rows.Count > 0 Then
             lblPendAmt.Text = "Pending Amount : " & IIf(Val(dtPend.Rows(0).Item("BALANCE").ToString) > 0, Val(dtPend.Rows(0).Item("BALANCE").ToString).ToString + " Dr", Math.Abs(Val(dtPend.Rows(0).Item("BALANCE").ToString)).ToString + " Cr")
@@ -1265,7 +1265,7 @@ CheckLastRow:
                     strSql += " ORDER BY TRANDATE"
             End Select
             Dim dtGrid As New DataTable(gridView_OWN.CurrentRow.Cells("DESCRIPTION").Value.ToString)
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If dtGrid.Rows.Count > 0 Then
                 dsOutStDtCol.Tables.Add(dtGrid)
@@ -1669,12 +1669,12 @@ CheckLastRow:
             tran = cn.BeginTransaction()
             strSql = " IF (SELECT COUNT(*) FROM " & cnStockDb & "..SYSOBJECTS WHERE NAME = '" & mtempacctran & "')> 0"
             strSql += " DROP TABLE " & cnStockDb & ".." & mtempacctran
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT  SNO, TRANNO, TRANDATE, TRANMODE, ACCODE, SACCODE, AMOUNT, BALANCE, PCS, GRSWT, NETWT, PUREWT, REFNO, REFDATE, PAYMODE, CHQCARDNO, CARDID, CHQCARDREF, CHQDATE, BRSFLAG, RELIASEDATE, FROMFLAG, REMARK1, REMARK2, CONTRA, BatchNo, userId, UPDATED, UPTIME, systemId, CANCEL, CASHID, COSTID, SCOSTID, APPVER, COMPANYID, TRANSFERED, WT_ENTORDER, Rate, TRANFLAG, PCODE, Disc_EmpId, CASHPOINTID, TDSCATID, TDSPER, TDSAMOUNT, FLAG, ENTREFNO, ESTBATCHNO"
             strSql += " INTO " & cnStockDb & ".." & mtempacctran & " FROM " & cnStockDb & "..ACCTRAN WHERE 1=2"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             'If editFlag Then
@@ -1698,7 +1698,7 @@ GenBillNo:
             strSql += " WHERE CTLID = '" & ctrlId & "' AND COMPANYID = '" & strCompanyId & "'"
             If Isfirst And strBCostid <> Nothing Then strSql += " AND COSTID ='" & strBCostid & "'"
             strSql += " AND CONVERT(INT,CTLTEXT) = '" & TranNo & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Not cmd.ExecuteNonQuery() > 0 Then
                 If strBCostid <> Nothing Then MsgBox("Tran No. empty. Please check Bill control") : tran.Rollback() : tran.Dispose() : tran = Nothing : Exit Sub
                 Isfirst = False
@@ -1793,11 +1793,11 @@ InsertEntry:
                     Else
                         strSql = " UPDATE " & cnStockDb & ".." & mtempacctran & " SET CONTRA  = (SELECT TOP 1 ACCODE FROM " & cnStockDb & ".." & mtempacctran & " WHERE TRANDATE = T.TRANDATE AND AMOUNT = T.AMOUNT AND BATCHNO = T.BATCHNO AND TRANMODE = 'D' AND ACCODE <> T.ACCODE AND COMPANYID = '" & strCompanyId & "' ORDER BY SNO)"
                         strSql += " FROM " & cnStockDb & ".." & mtempacctran & " AS T WHERE TRANDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & BatchNo & "' AND  TRANMODE = 'C' AND COMPANYID = '" & strCompanyId & "' AND ISNULL(CONTRA,'') = ''"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         strSql = " UPDATE " & cnStockDb & ".." & mtempacctran & " SET CONTRA  = (SELECT TOP 1 ACCODE FROM " & cnStockDb & ".." & mtempacctran & " WHERE TRANDATE = T.TRANDATE AND AMOUNT =T.AMOUNT AND BATCHNO = T.BATCHNO AND TRANMODE = 'C' AND ACCODE <> T.ACCODE AND COMPANYID = '" & strCompanyId & "' ORDER BY SNO)"
                         strSql += " FROM " & cnStockDb & ".." & mtempacctran & " AS T WHERE TRANDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & BatchNo & "' AND TRANMODE = 'D' AND COMPANYID = '" & strCompanyId & "' AND ISNULL(CONTRA,'') = ''"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -1816,12 +1816,12 @@ InsertEntry:
                 Else
                     strSql = " UPDATE " & cnStockDb & ".." & mtempacctran & " SET CONTRA  = (SELECT TOP 1 ACCODE FROM " & cnStockDb & ".." & mtempacctran & " WHERE BATCHNO = T.BATCHNO AND TRANDATE = T.TRANDATE AND TRANMODE = 'D' AND ACCODE <> T.ACCODE AND COMPANYID = '" & strCompanyId & "' ORDER BY SNO)"
                     strSql += " FROM " & cnStockDb & ".." & mtempacctran & " AS T WHERE BATCHNO = '" & BatchNo & "' AND TRANDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "' AND TRANMODE = 'C' AND COMPANYID = '" & strCompanyId & "' AND ISNULL(CONTRA,'') = ''"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strSql = " UPDATE " & cnStockDb & ".." & mtempacctran & " SET CONTRA  = (SELECT TOP 1 ACCODE FROM " & cnStockDb & ".." & mtempacctran & " WHERE BATCHNO = T.BATCHNO AND TRANDATE = T.TRANDATE AND TRANMODE = 'C' AND ACCODE <> T.ACCODE AND COMPANYID = '" & strCompanyId & "' ORDER BY SNO)"
                     strSql += " FROM " & cnStockDb & ".." & mtempacctran & " AS T WHERE BATCHNO = '" & BatchNo & "' AND TRANDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "' AND TRANMODE = 'D' AND COMPANYID = '" & strCompanyId & "' AND ISNULL(CONTRA,'') = ''"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -1830,7 +1830,7 @@ InsertEntry:
                 strSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
                 strSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = '" & mtempacctran & "',@MASK_TABLENAME = '" & IIf(Approval, "TACCTRAN", "ACCTRAN") & "'"
                 Dim DtTempQry As New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(DtTempQry)
                 For Each ro As DataRow In DtTempQry.Rows
@@ -1856,7 +1856,7 @@ InsertEntry:
             'End If
             strSql = " IF (SELECT COUNT(*) FROM " & cnStockDb & "..SYSOBJECTS WHERE NAME = '" & mtempacctran & "')> 0"
             strSql += " DROP TABLE " & cnStockDb & ".." & mtempacctran
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             tran.Commit()
             tran = Nothing
@@ -1995,7 +1995,7 @@ InsertEntry:
         If editFlag Then
             ExecQuery(SyncMode.Transaction, strSql, cn, tran, CostId)
         Else
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = ""
@@ -2178,7 +2178,7 @@ InsertEntry:
         strSql += GetAcNameQryFilteration()
         strSql += " ORDER BY ACNAME"
         dtAccNames = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAccNames)
         LoadAcc()
     End Sub

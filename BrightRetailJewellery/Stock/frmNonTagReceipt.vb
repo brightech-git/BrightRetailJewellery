@@ -34,7 +34,7 @@ Public Class frmNonTagReceipt
         Dim dt As New DataTable
         ''CostCentre Checking..
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             cmbCostCentre_MAN.Text = ""
@@ -100,7 +100,7 @@ Public Class frmNonTagReceipt
         strSql += " FROM " & cnAdminDb & "..ITEMNONTAG I "
         strSql += " WHERE RECISS = 'R' AND SNO = '" & ISSsno & "' "
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With dt.Rows(0)
@@ -156,7 +156,7 @@ Public Class frmNonTagReceipt
         strSql += " ,STNPCS TAGSTNPCS,STNWT TAGSTNWT,TAGSNO"
         strSql += " FROM " & cnAdminDb & "..ITEMNONTAGSTONE"
         strSql += " WHERE TAGSNO = '" & ISSsno & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objStone.dtGridStone)
         objStone._EditLock = False
         objStone._DelLock = False
@@ -551,7 +551,7 @@ nextnos:
                 strSql += " ,CGRSWT = ISNULL(CGRSWT,0) + " & Val(txtWeight_Wet.Text) & ""
                 strSql += " ,CNETWT = ISNULL(CNETWT,0) + " & Val(txtNetWeight_Wet.Text) & ""
                 strSql += " WHERE SNO = '" & SNO & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 If packetNoDupFlag = False Then
                     Dim billcontrolid As String = "PACKETNO"
@@ -561,13 +561,13 @@ nextnos:
                         strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET "
                         strSql += " CTLTEXT = " & Val(txtPacketNo__Man.Text) & ""
                         strSql += " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Else
                         strSql = " UPDATE " & cnAdminDb & "..ITEMMAST SET "
                         strSql += " CURRENTTAGNO = '" & txtPacketNo__Man.Text & "'"
                         strSql += " WHERE ITEMNAME = '" & txtItem_Man.Text & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                 End If
@@ -718,7 +718,7 @@ nextnos:
         strSql += " AND RDATE = (SELECT TOP 1 RDATE FROM " & cnAdminDb & "..RATEMAST ORDER BY SNO DESC)"
         strSql += " AND RATEGROUP = (SELECT TOP 1 RATEGROUP FROM " & cnAdminDb & "..RATEMAST AS LR WHERE LR.RDATE = M.RDATE ORDER BY RATEGROUP DESC)"
         strSql += " ORDER BY SNO DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Dim rate As Double = Nothing
         If dt.Rows.Count > 0 Then
@@ -758,7 +758,7 @@ nextnos:
             Dim dt As New DataTable
             dt.Clear()
             strSql = " SELECT CURRENTTAGNO FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & txtItem_Man.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 Return ""
@@ -814,7 +814,7 @@ nextnos:
         strSql += vbCrLf + " LEFT OUTER JOIN " & cnAdminDb & "..ITEMLOT AS L ON L.SNO = T.LOTSNO"
         strSql += vbCrLf + " WHERE T.SNO = '" & ISSsno1 & "'"
         Dim dtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then
             MsgBox("Edit info not found", MsgBoxStyle.Information)
@@ -955,7 +955,7 @@ nextnos:
         strSql += vbCrLf + " ORDER BY ITEMNAME"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             AssignLotValues()
@@ -1141,7 +1141,7 @@ nextnos:
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             strSql += " ORDER BY LOTNO "
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 If dt.Rows.Count = 1 Then
@@ -1163,7 +1163,7 @@ nextnos:
 
             strSql = "SELECT B.ITEMID,B.ALLOWZEROPCS FROM " & cnAdminDb & "..ITEMLOT A," & cnAdminDb & "..ITEMMAST B  WHERE LOTNO='" & txtLotNo_Num_Man.Text & "' AND A.ITEMID =B.ITEMID"
             Dim dta As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dta)
             If dta.Rows.Count > 0 Then
                 If dta.Rows.Item(0).Item("ALLOWZEROPCS").ToString = "Y" Then
@@ -1182,7 +1182,7 @@ nextnos:
         End If
         strSql = "SELECT FOCUSPIECE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & txtItem_Man.Text & "'"
         Dim dta As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dta)
         If dta.Rows.Count > 0 Then
             If dta.Rows.Item(0).Item("FOCUSPIECE").ToString = "N" Then
@@ -1280,7 +1280,7 @@ nextnos:
 
             strSql = "SELECT isnull(ALLOWZEROPCS,'N') ALLOWZEROPCS FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & txtItem_Man.Text & "'"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 If dt.Rows.Item(0).Item("ALLOWZEROPCS").ToString = "Y" Then

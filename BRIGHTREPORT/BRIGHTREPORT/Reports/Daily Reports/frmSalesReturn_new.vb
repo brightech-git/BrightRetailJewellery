@@ -25,7 +25,7 @@ Public Class frmSalesReturn_new
         gridView.DataSource = Nothing
         Dim CAT As String = GetSqlValue(cn, "SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME='" & cmbcategory.Text & "'")
         strSql = "IF OBJECT_ID('TEMPTABLEDB..COUNTERSRTN','U')IS NOT NULL DROP TABLE  TEMPTABLEDB..COUNTERSRTN "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "SELECT "
         strSql += vbCrLf + "CONVERT(VARCHAR(15),TRANDATE,103)TRANDATE,GRSWT,NETWT,CONVERT(NUMERIC(15,2),RATE)RATE,AMOUNT,TAX,NETAMT,"
@@ -71,30 +71,30 @@ Public Class frmSalesReturn_new
         strSql += vbCrLf + ")"
         strSql += vbCrLf + "X"
         strSql += vbCrLf + "ORDER BY TRANDATE "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "ALTER TABLE TEMPTABLEDB..COUNTERSRTN ALTER COLUMN TRANDATE VARCHAR(25)"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If rbtCounter.Checked Then
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..COUNTERSRTN(TRANDATE,ITEMCOUNTER,GRSWT ,NETWT ,RESULT )"
             strSql += vbCrLf + "SELECT DISTINCT ITEMCOUNTER,ITEMCOUNTER,NULL AS GRSWT ,NULL  AS NETWT,0 AS RESULT FROM TEMPTABLEDB..COUNTERSRTN WHERE RESULT ='1'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..COUNTERSRTN(TRANDATE,ITEMCOUNTER ,GRSWT,NETWT,AMOUNT,TAX,NETAMT  ,RESULT )"
             strSql += vbCrLf + "Select  DISTINCT 'SUB TOTAL' AS ITEMCOUNTER, ITEMCOUNTER,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT,SUM(TAX)TAX,SUM(NETAMT)NETAMT,2 AS RESULT FROM TEMPTABLEDB..COUNTERSRTN WHERE RESULT ='1'"
             strSql += vbCrLf + "GROUP BY ITEMCOUNTER"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..COUNTERSRTN(TRANDATE,ITEMCOUNTER,GRSWT,NETWT,AMOUNT,TAX,NETAMT ,RESULT )"
             strSql += vbCrLf + "SELECT 'GRAND TOTAL' AS TRANDATE, 'ZZZZ' AS ITEMCOUNTER,SUM(GRSWT)PCS,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT,SUM(TAX)TAX,SUM(NETAMT)NETAMT,3 AS RESULT FROM TEMPTABLEDB..COUNTERSRTN WHERE RESULT ='1'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         If rbtCounter.Checked = False Then
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..COUNTERSRTN(TRANDATE,GRSWT,NETWT,AMOUNT,TAX,NETAMT ,RESULT )"
             strSql += vbCrLf + "SELECT 'GRAND TOTAL' AS TRANDATE, SUM(GRSWT)PCS,SUM(NETWT)NETWT,SUM(AMOUNT)AMOUNT,SUM(TAX)TAX,SUM(NETAMT)NETAMT,3 AS RESULT FROM TEMPTABLEDB..COUNTERSRTN WHERE RESULT ='1'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         If rbtCounter.Checked Then
@@ -103,7 +103,7 @@ Public Class frmSalesReturn_new
             strSql = vbCrLf + "SELECT * FROM TEMPTABLEDB..COUNTERSRTN ORDER BY  RESULT "
         End If
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count - 1 > 0 Then
@@ -265,7 +265,7 @@ Public Class frmSalesReturn_new
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT CATNAME,CONVERT(VARCHAR,CATCODE),2 RESULT FROM " & cnAdminDb & "..CATEGORY"
         strSql += vbCrLf + " ORDER BY RESULT,CATNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         cmbcategory.Items.Clear()
         For Each Row As DataRow In dt.Rows

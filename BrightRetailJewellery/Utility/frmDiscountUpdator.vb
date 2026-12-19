@@ -69,7 +69,7 @@ Public Class frmDiscountUpdator
         dtCol.DefaultValue = True
         dtGrid.Columns.Add(dtCol)
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.AcceptChanges()
         If Not dtGrid.Rows.Count > 0 Then
@@ -170,7 +170,7 @@ Public Class frmDiscountUpdator
             tran = cn.BeginTransaction
             For Each ro As DataRow In dr
                 strSql = GenUpdateQry(ro)
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
             tran.Commit()

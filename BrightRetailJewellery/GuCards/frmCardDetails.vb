@@ -84,14 +84,14 @@ Public Class frmCardDetails
             strSql += estwt
             strSql += estmm
             strSql += ")"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
             strSql = "INSERT INTO TEMPGURCARDPRINT(TAGNO,DESCART,SHAPE,ESTTWT,COLORGRADE,CLARITYGRADE,TYPEOFFINISH,PICFILENAME)"
             strSql += " SELECT TAGNO,DESCART,SHAPE,ESTTWT,COLORGRADE,CLARITYGRADE,TYPEOFFINISH,PICFILENAME"
             strSql += " FROM " & cnAdminDb & "..GURANTECARD WHERE ISNULL(TAGNO,'') = '" & cmbTagNo.Text & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -104,10 +104,10 @@ Public Class frmCardDetails
                 If chkLstWt.GetItemCheckState(cnt) = CheckState.Checked Then
                     cntUpdate += 1
                     strSql = " UPDATE TEMPGURCARDPRINT SET ESTWT" & cntUpdate & " = '± " & chkLstWt.Items.Item(cnt).ToString & " Carat'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " UPDATE TEMPGURCARDPRINT SET ESTMM" & cntUpdate & " = '± " & strSize.GetValue(cntUpdate - 1) & " mm'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             Next
@@ -124,7 +124,7 @@ Public Class frmCardDetails
             'End If
 
             strSql = "ALTER TABLE TEMPGURCARDPRINT ADD TAGIMAGE IMAGE"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -144,7 +144,7 @@ Public Class frmCardDetails
                     Filest.Read(arrByte, 0, arrByte.Length)
                     Filest.Close()
                     strSql = " UPDATE TEMPGURCARDPRINT SET TAGIMAGE = ? WHERE TAGNO = '" & cmbTagNo.Text & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.Parameters.AddWithValue("@image", arrByte)
                     cmd.ExecuteNonQuery()
                     'strSql = " UPDATE TEMPGURCARDPRINT SET TAGIMAGE = @IMAGE WHERE TAGNO = '" & cmbTagNo.Text & "'"
@@ -227,7 +227,7 @@ Public Class frmCardDetails
         chkLstWt.Items.Clear()
         strSql = " SELECT WT,MM FROM " & cnAdminDb & "..GCARDWTVSMM ORDER BY WT,MM"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             For cnt As Integer = 0 To dt.Rows.Count - 1
@@ -244,7 +244,7 @@ Public Class frmCardDetails
         strSql = "                     SELECT DESCART,SHAPE,ESTWTEACH,ESTTWT,COLORGRADE,CLARITYGRADE,TYPEOFFINISH"
         strSql += "                     FROM " & cnAdminDb & "..GURANTECARD WHERE ISNULL(TAGNO,'') ='" & cmbTagNo.Text & "'"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtDescription.Text = dt.Rows(0).Item("DESCART").ToString
@@ -271,7 +271,7 @@ Public Class frmCardDetails
             strSql += " SELECT @DEFPATH = '" & defaultPic & "'"
             strSql += " SELECT @DEFPATH+PCTFILE AS PICFILENAME FROM " & cnAdminDb & "..ITEMTAG WHERE ISNULL(TAGNO,'') ='" & cmbTagNo.Text & "'"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 If dt.Rows(0).Item("PICFILENAME").ToString = "" Then
@@ -299,7 +299,7 @@ Public Class frmCardDetails
             strSql += "                     FROM " & cnAdminDb & "..ITEMTAG AS T"
             strSql += "                     WHERE ISNULL(TAGNO,'') ='" & cmbTagNo.Text & "'"
             Dim dtView As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtView)
             If dtView.Rows.Count > 0 Then
                 txtTotWt.Text = IIf(Val(dtView.Rows(0).Item("DIAWT").ToString) > 0, Val(dtView.Rows(0).Item("DIAWT").ToString), "")
@@ -335,7 +335,7 @@ Public Class frmCardDetails
                 If chkLstWt.GetItemChecked(cnt) = True Then
                     strSql = " SELECT MM FROM " & cnAdminDb & "..GCARDWTVSMM WHERE WT = '" & chkLstWt.Items(cnt).ToString & "'"
                     Dim dtSize As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtSize)
                     If txtSize.Text <> "" Then
                         txtSize.Text = txtSize.Text & vbCrLf & dtSize.Rows(0).Item("mm").ToString()
@@ -385,7 +385,7 @@ Public Class frmCardDetails
             strSql = "                     SELECT DESCART,SHAPE,ESTWTEACH,ESTTWT,COLORGRADE,CLARITYGRADE,TYPEOFFINISH"
             strSql += "                     FROM " & cnAdminDb & "..GURANTECARD WHERE ISNULL(TAGNO,'') ='" & cmbTagNo.Text & "'"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtDescription.Text = dt.Rows(0).Item("DESCART").ToString
@@ -410,7 +410,7 @@ Public Class frmCardDetails
                 cmbTypeOfFinish_Own.Text = dt.Rows(0).Item("TYPEOFFINISH").ToString
                 strSql = " SELECT PICFILENAME FROM " & cnAdminDb & "..ITEMTAG WHERE ISNULL(TAGNO,'') ='" & cmbTagNo.Text & "'"
                 dt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     If dt.Rows(0).Item("PICFILENAME").ToString = "" Then
@@ -438,7 +438,7 @@ Public Class frmCardDetails
                 'strSql += "                     FROM " & cnAdminDb & "..ITEMTAG AS T"
                 'strSql += "                     WHERE ISNULL(TAGNO,'') ='" & cmbTagNo.Text & "'"
                 Dim dtView As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtView)
                 If dtView.Rows.Count > 0 Then
                     txtTotWt.Text = IIf(Val(dtView.Rows(0).Item("DIAWT").ToString) <> 0, Val(dtView.Rows(0).Item("DIAWT").ToString), "")

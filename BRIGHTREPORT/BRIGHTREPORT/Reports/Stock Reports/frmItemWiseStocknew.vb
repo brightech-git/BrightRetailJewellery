@@ -67,7 +67,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " END"
             strSql += vbCrLf + " CLOSE CURCAT"
             strSql += vbCrLf + " DEALLOCATE CURCAT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End Function
 
@@ -128,7 +128,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " END"
             strSql += vbCrLf + " CLOSE CURCAT"
             strSql += vbCrLf + " DEALLOCATE CURCAT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End Function
 
@@ -173,7 +173,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CATSTOCK"
             strSql += vbCrLf + " GROUP BY METALNAME,CATNAME,CATCODE,RESULT,RATE,VALUE,FRM"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End Function
         Function funcstkTypeWise() As Integer
@@ -188,7 +188,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " INTO " & Temptable & "..TEMP" & systemId & "CATSTOCKSUMMARY"
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CATSTOCK"
         strSql += vbCrLf + " GROUP BY METALNAME,CATNAME,CATCODE,RESULT,RATE,VALUE,FRM,STOCKTYPE,ITEMID,SUBITEMID,ITEMNAME,SUBITEMNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End Function
 
@@ -207,7 +207,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CATSTOCK"
         strSql += vbCrLf + " GROUP BY CATNAME,CATCODE,RESULT,RATE,VALUE,FRM,TRANDATE,ITEMID,SUBITEMID,ITEMNAME,SUBITEMNAME"
         strSql += vbCrLf + " ORDER BY CATNAME,TRANDATE"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = ""
@@ -248,7 +248,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " END"
             strSql += vbCrLf + " CLOSE CURCAT"
             strSql += vbCrLf + " DEALLOCATE CURCAT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End Function
 
@@ -256,11 +256,11 @@ Public Class frmItemWiseStocknew
             '--TRANDATE WISE CATSTOCK
 
             strSql = "UPDATE " & Temptable & "..TEMP" & systemId & "CATSTOCK SET TRANDATE='" & dtpFrom.Value.Date.ToString("yyyy-MM-dd") & "' WHERE TRANDATE<'" & dtpFrom.Value.Date.ToString("yyyy-MM-dd") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & Temptable & "..TEMP" & systemId & "CATSTOCK SET FRM=''"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT 1 FROM " & Temptable & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "CATSTOCKTRANDATE')>0"
@@ -319,7 +319,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " END"
             strSql += vbCrLf + " CLOSE CURCAT"
             strSql += vbCrLf + " DEALLOCATE CURCAT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End Function
 
@@ -1387,14 +1387,14 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " ,STOCKTYPE"
         End If
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "delete from " & Temptable & "..TEMP" & systemId & "CATSTOCK where opening = 0 and issue = 0 and receipt = 0 and closing = 0 and value = 0"
         If CATSTOCK_PCS_VALUE Then
             strSql += vbCrLf + " AND ISNULL(METALNAME,'')='' AND ISNULL(CATNAME,'')=''"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT 1 FROM " & Temptable & "..SYSOBJECTS WHERE XTYPE = 'U' "
@@ -1430,7 +1430,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " STOCKTYPE VARCHAR(25),"
         End If
         strSql += vbCrLf + " SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rbtSummary.Checked = True Then
@@ -1483,7 +1483,7 @@ Public Class frmItemWiseStocknew
             End If
             strSql += vbCrLf + " ) X"
             strSql += vbCrLf + " ORDER BY METALNAME,RESULT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP)>0 "
@@ -1511,7 +1511,7 @@ Public Class frmItemWiseStocknew
 
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP WHERE RESULT =1"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT COUNT(*) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP)>0 "
             strSql += vbCrLf + " BEGIN "
@@ -1520,7 +1520,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " WHEN RESULT = -1 THEN SPACE(50)+ STOCKTYPE "
             strSql += vbCrLf + " ELSE '  '+ CATNAME END"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT COUNT(*) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP)>0 "
             strSql += vbCrLf + " BEGIN "
@@ -1541,7 +1541,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP"
             strSql += vbCrLf + " ORDER BY STOCKTYPE,METALNAME,RESULT"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         ElseIf rbtMetalDateWise.Checked Then
             strSql = " IF (SELECT 1 FROM " & Temptable & "..SYSOBJECTS WHERE XTYPE = 'U' AND "
@@ -1589,7 +1589,7 @@ Public Class frmItemWiseStocknew
             End If
             strSql += vbCrLf + " ) X"
             strSql += vbCrLf + " ORDER BY METALNAME,RESULT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -1597,25 +1597,25 @@ Public Class frmItemWiseStocknew
             strSql = " UPDATE A"
             strSql += vbCrLf + " SET OPENING=(SELECT TOP 1 OPENING FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP WHERE RESULT=1 AND METALNAME=A.METALNAME ORDER BY TRANDATE)"
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP AS A WHERE RESULT=2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE A"
             strSql += vbCrLf + " SET CLOSING=(SELECT TOP 1 CLOSING FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP WHERE RESULT=1 AND METALNAME=A.METALNAME ORDER BY TRANDATE DESC)"
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP AS A WHERE RESULT=2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE A"
             strSql += vbCrLf + " SET RECEIPT=(SELECT SUM(RECEIPT) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP WHERE RESULT=1 AND METALNAME=A.METALNAME)"
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP AS A WHERE RESULT=2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE A"
             strSql += vbCrLf + " SET ISSUE=(SELECT SUM(ISSUE) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP WHERE RESULT=1 AND METALNAME=A.METALNAME)"
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP AS A WHERE RESULT=2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -1642,7 +1642,7 @@ Public Class frmItemWiseStocknew
             End If
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP WHERE RESULT =1"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "CTRSTOCKTEMP)>0 "
@@ -1676,7 +1676,7 @@ Public Class frmItemWiseStocknew
                 strSql += vbCrLf + " ORDER BY RESULT"
             End If
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
             cmd.ExecuteNonQuery()
 
@@ -1741,7 +1741,7 @@ Public Class frmItemWiseStocknew
             End If
             strSql += vbCrLf + " ) X"
             strSql += vbCrLf + " ORDER BY CATNAME,RESULT,METALNAME"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP)>0 "
@@ -1785,7 +1785,7 @@ Public Class frmItemWiseStocknew
             End If
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP WHERE RESULT =1"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP)>0 "
@@ -1804,7 +1804,7 @@ Public Class frmItemWiseStocknew
                 strSql += vbCrLf + " CATNAME WHEN RESULT = 2 THEN 'SUB TOTAL' ELSE CONVERT(VARCHAR,TRANNO) END"
             End If
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP)>0 "
@@ -1837,7 +1837,7 @@ Public Class frmItemWiseStocknew
                 strSql += vbCrLf + " ORDER BY CATNAME,RESULT,METALNAME"
             End If
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If chkWithValue.Checked = True Then funcRateValUpdation()
@@ -1858,7 +1858,7 @@ Public Class frmItemWiseStocknew
         strSql += vbCrLf + " UPDATE " & Temptable & "..TEMP" & systemId & "CATSUMM SET VALUE = CONVERT(VARCHAR,(SELECT CONVERT(VARCHAR,SUM(CONVERT(NUMERIC(15,2),CASE WHEN ISNULL(VALUE,'') = '' THEN '0' ELSE VALUE END))) FROM " & Temptable & "..TEMP" & systemId & "CATSUMM WHERE METALNAME = T.METALNAME))"
         strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CATSUMM AS T WHERE RESULT = 2"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtMetalDateWise.Checked Then
             strSql = " IF (SELECT COUNT(*) FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP)>0 "
@@ -1877,7 +1877,7 @@ Public Class frmItemWiseStocknew
             'strSql += vbCrLf + " UPDATE TEMP" & systemId & "CTRSTOCKTEMP SET VALUE = CONVERT(VARCHAR,(SELECT CONVERT(VARCHAR,SUM(CONVERT(NUMERIC(15,2),CASE WHEN ISNULL(VALUE,'') = '' THEN '0' ELSE VALUE END))) FROM TEMP" & systemId & "CTRSTOCKTEMP WHERE METALNAME = T.METALNAME))"
             'strSql += vbCrLf + " FROM TEMP" & systemId & "CTRSTOCKTEMP AS T WHERE RESULT = 2"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " SELECT * FROM " & Temptable & "..TEMP" & systemId & "CTRSTOCKTEMP ORDER BY METALNAME,RESULT,TRANDATE"
         Else
@@ -1899,7 +1899,7 @@ Public Class frmItemWiseStocknew
 
         Prop_Sets()
         dtGridView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         gridView.DataSource = Nothing
         If Not dtGridView.Rows.Count > 0 Then
@@ -2163,7 +2163,7 @@ Public Class frmItemWiseStocknew
 
                     strsql = " IF OBJECT_ID('TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]','U') IS NOT NULL "
                     strsql += vbCrLf + " DROP TABLE TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strsql = " CREATE TABLE TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
@@ -2178,12 +2178,12 @@ Public Class frmItemWiseStocknew
                     strsql += " ,COLHEAD VARCHAR(1)"
                     strsql += " ,RESULT INT"
                     strsql += " ) "
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strsql = vbCrLf + " INSERT INTO TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
                     strsql += vbCrLf + " (CATNAME,RESULT) VALUES('RECEIPT',0)"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
 
@@ -2244,7 +2244,7 @@ Public Class frmItemWiseStocknew
                         strsql += vbCrLf + " And COSTID IN(SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & SelectedCostCentre & "))"
                     End If
                     strsql += vbCrLf + " GROUP BY R.CATCODE,TRANDATE,TRANNO,TRANSTATUS,M.STUDDED,R.TRANTYPE"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strsql = vbCrLf + " INSERT INTO TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
@@ -2259,12 +2259,12 @@ Public Class frmItemWiseStocknew
                     If rbtPurewt.Checked = True Then strsql += vbCrLf + " , SUM(PUREWT) PUREWT "
                     strsql += vbCrLf + " ,2 RESULT"
                     strsql += vbCrLf + " FROM TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "] WHERE RESULT = 1"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strsql = vbCrLf + " INSERT INTO TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
                     strsql += vbCrLf + " (CATNAME,RESULT) VALUES('ISSUE',3)"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strsql = " INSERT INTO TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
@@ -2327,7 +2327,7 @@ Public Class frmItemWiseStocknew
                     End If
 
                     strsql += vbCrLf + " GROUP BY I.CATCODE,TRANDATE,TRANNO,TRANSTATUS,M.STUDDED,I.TRANTYPE"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strsql = vbCrLf + " INSERT INTO TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
@@ -2342,13 +2342,13 @@ Public Class frmItemWiseStocknew
                     If rbtPurewt.Checked = True Then strsql += vbCrLf + " , SUM(PUREWT) PUREWT "
                     strsql += vbCrLf + " ,5 RESULT"
                     strsql += vbCrLf + " FROM TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "] WHERE RESULT = 4"
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
 
                     strsql = "SELECT * FROM TEMPTABLEDB..[TEMPCATISSUERECEIPT" & systemName & "]"
                     Dim dtGrid As New DataTable
-                    da = New OleDbDataAdapter(strsql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                     da.Fill(dtGrid)
                     objGridShower.dsGrid.Tables.Add(dtGrid)
                     objGridShower.gridView.DataSource = objGridShower.dsGrid.Tables(0)
@@ -2451,7 +2451,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
             strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
             dtCompany = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCompany)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
             strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -2459,7 +2459,7 @@ Public Class frmItemWiseStocknew
             strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
             If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -2529,14 +2529,14 @@ Public Class frmItemWiseStocknew
             strSql = " UPDATE " & Temptable & "..TEMP" & systemId & "CATSUMM SET RATE = C.RATE,VALUE = CONVERT(NUMERIC(15,2),ISNULL(C.CLOSING,0) * ISNULL(C.RATE ,0))"
             strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CATSUMM AS T INNER JOIN " + cnStockDb + "..CLOSINGVAL AS C ON ISNULL(T.CATCODE,'') = ISNULL(C.CATCODE,'')"
             strSql += vbCrLf + " WHERE C.COMPANYID = '" + strCompId + "' AND C.COSTID = '" + strCostId + "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If CATSTOCK_PCS_VALUE Then
                 strSql = " UPDATE " & Temptable & "..TEMP" & systemId & "CATSUMM SET RATE = C.RATE,VALUE = C.VALUE"
                 strSql += vbCrLf + " FROM " & Temptable & "..TEMP" & systemId & "CATSUMM AS T INNER JOIN " + cnStockDb + "..CLOSINGVAL AS C ON ISNULL(T.CATCODE,'') = ISNULL(C.CATCODE,'')"
                 strSql += vbCrLf + " WHERE C.COMPANYID = '" + strCompId + "' AND C.COSTID = '" + strCostId + "' AND ISNULL(OPENING,0)=0 AND ISNULL(RECEIPT,0)=0 AND ISNULL(ISSUE,0)=0 AND ISNULL(T.CLOSING,0)=0"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End Sub
@@ -2603,7 +2603,7 @@ Public Class frmItemWiseStocknew
                     For cnt As Integer = 0 To gridView.Rows.Count - 1
                         If gridView.Rows(cnt).Cells("CATCODE").Value.ToString().Trim <> "" Then
                             strSql = " DELETE FROM " & cnStockDb & "..CLOSINGVAL WHERE COMPANYID = '" + strCompId + "' AND COSTID = '" + strCostId + "' AND CATCODE = '" + gridView.Rows(cnt).Cells("CATCODE").Value.ToString + "'"
-                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
 
                             strSql = " INSERT INTO " & cnStockDb & "..CLOSINGVAL"
@@ -2618,7 +2618,7 @@ Public Class frmItemWiseStocknew
                             strSql += " ,'" + DateTime.Today.Date.ToString("yyyy-MM-dd") + "'"
                             strSql += " ,'" + DateTime.Now.ToShortTimeString + "'"
                             strSql += " )"
-                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         End If
                     Next cnt

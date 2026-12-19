@@ -5,7 +5,7 @@ Public Class frmCostcentreSelection
     Dim StrSql As String = Nothing
     Dim dt As New DataTable
     Dim da As New OleDbDataAdapter
-    Dim cms As New OleDbCommand
+    Dim cms As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public Usercostids As String = ""
 
     Public Sub New()
@@ -23,7 +23,7 @@ Public Class frmCostcentreSelection
             If strCompanyId <> "" Then StrSql += " AND (ISNULL(COMPANYID,'')='' OR ISNULL(COMPANYID,'') LIKE '%" & strCompanyId & "%')"
             StrSql += " AND ISNULL(ACTIVE,'Y')<>'N'"
             StrSql += " ORDER BY DISPORDER"
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then

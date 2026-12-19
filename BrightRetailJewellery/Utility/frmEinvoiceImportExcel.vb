@@ -216,7 +216,7 @@ Public Class frmEinvoiceImportExcel
             End If
             If MyConnection.State = ConnectionState.Closed Then MyConnection.Open()
             StrSql = "SELECT * FROM [" & cmbSheetName.Text & "$]"
-            Da = New OleDbDataAdapter(StrSql, MyConnection)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, MyConnection))
             Dim Dt As New DataTable
             Da.Fill(Dt)
             MyConnection.Close()
@@ -301,7 +301,7 @@ Public Class frmEinvoiceImportExcel
             End If
             If MyConnection.State = ConnectionState.Closed Then MyConnection.Open()
             StrSql = "SELECT * FROM [" & cmbSheetName.Text & "$]"
-            Da = New OleDbDataAdapter(StrSql, MyConnection)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, MyConnection))
             Dim Dt As New DataTable
             Da.Fill(Dt)
             MyConnection.Close()

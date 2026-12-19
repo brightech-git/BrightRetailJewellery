@@ -97,7 +97,7 @@ Public Class frmBillPrintCustDesign
         If txtlinespc_NUM.Text = "" Then MsgBox("Enter the Line Space") : txtlinespc_NUM.Focus() : Exit Sub
 
         strsql = vbCrLf + " DELETE FROM " & cnAdminDb & "..BILLPRINT_LAYOUT "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strsql = vbCrLf + " INSERT INTO " & cnAdminDb & "..BILLPRINT_LAYOUT (NAME, XPOS) VALUES('START_POS','" + Txtstratpos_NUM.Text + "')"
         'strsql += vbCrLf + " INSERT INTO " & cnAdminDb & "..BILLPRINT_LAYOUT (NAME,XPOS)VALUES('H1','" + TxtBoxH1_NUM.Text + "')"
@@ -115,7 +115,7 @@ Public Class frmBillPrintCustDesign
 
         strsql += vbCrLf + " INSERT INTO " & cnAdminDb & "..BILLPRINT_LAYOUT (NAME,XPOS)VALUES('BOTTOM_POS','" + TxtBtmPos_NUM.Text + "')"
         strsql += vbCrLf + " INSERT INTO " & cnAdminDb & "..BILLPRINT_LAYOUT (NAME,XPOS)VALUES('LINE_SPACE','" + txtlinespc_NUM.Text + "')"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MessageBox.Show("Insert Sucessfully ")
         cmbload()
@@ -128,7 +128,7 @@ Public Class frmBillPrintCustDesign
 #Region " Form Load"
     Private Sub frmBillPrintCustDesign_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         strsql = vbCrLf + "SELECT NAME,HEADER,XPOS FROM " & cnAdminDb & "..BILLPRINT_LAYOUT "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
 
@@ -235,7 +235,7 @@ Public Class frmBillPrintCustDesign
     Private Sub Button1_Click(sender As Object, e As EventArgs)
         'btnreset_NUM.Visible = False
         strsql = vbCrLf + "SELECT * FROM " & cnAdminDb & "..TEMPBILLPRINT_LAYOUT "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count Then
@@ -261,7 +261,7 @@ Public Class frmBillPrintCustDesign
         strsql += vbCrLf + " OR NAME = 'C9'"
         strsql += vbCrLf + " OR NAME = 'C10'"
 
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtGrid)
         GridViewbillprint.DataSource = Nothing

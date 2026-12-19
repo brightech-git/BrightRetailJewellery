@@ -42,7 +42,7 @@ Public Class frmValueAddedNew
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             chkLstCostcentre.Items.Clear()
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For Each ro As DataRow In dt.Rows
                 chkLstCostcentre.Items.Add(ro.Item(0))
@@ -450,7 +450,7 @@ Public Class frmValueAddedNew
         If flagSave = True Then
             str += vbCrLf + "  and VID <> '" & sno & "'"
         End If
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True ''Already Exist
@@ -478,7 +478,7 @@ Public Class frmValueAddedNew
         If flagSave = True Then
             str += vbCrLf + "  and VID <> '" & sno & "'"
         End If
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True ''Already Exist
@@ -507,7 +507,7 @@ Public Class frmValueAddedNew
         If flagSave = True Then
             str += vbCrLf + "  and VID <> '" & sno & "'"
         End If
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True ''Already Exist
@@ -589,7 +589,7 @@ Public Class frmValueAddedNew
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -651,7 +651,7 @@ Public Class frmValueAddedNew
             strSql += " AND D.COSTID=(SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME ='" & gridView.Rows(gridView.CurrentRow.Index).Cells("COSTNAME").Value & "')"
         End If
         Dim _DtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(_DtTemp)
         For Each ro As DataRow In _DtTemp.Rows
             chkLstCostcentre.Items.Add(ro("COSTNAME").ToString)
@@ -866,7 +866,7 @@ Public Class frmValueAddedNew
             strSql += vbCrLf + " 	WHEN ISNULL(ITEMTYPE,'') <> '' THEN 'TAG'"
         End If
         strSql += vbCrLf + " 	ELSE 'O' END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " SELECT * FROM MASTER..TEMP_WMCTABLE"
         If cmbOpenType.Text = "ITEM" Then
@@ -1276,7 +1276,7 @@ Public Class frmValueAddedNew
         Dim MyConnection As System.Data.OleDb.OleDbConnection
         MyConnection = New OleDbConnection("provider=Microsoft.Jet.OLEDB.4.0;Data Source='" & strpath & "';Extended Properties=Excel 8.0;")
         strSql = "SELECT * FROM [SHEET1$] "
-        da = New OleDbDataAdapter(strSql, MyConnection)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, MyConnection))
         Dt = New DataTable
         da.Fill(Dt)
 

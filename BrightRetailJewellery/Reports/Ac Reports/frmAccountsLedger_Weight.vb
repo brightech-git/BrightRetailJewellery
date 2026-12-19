@@ -63,7 +63,7 @@ Public Class frmAccountsLedger_Weight
         strSql += vbCrLf + " GROUP BY TRANMODE,ACCODE,REMARK1,REMARK2,CHQCARDNO,CHQDATE,CHQCARDREF,WT_ENTORDER,FLAG,TRANDATE,BATCHNO"
         strSql += vbCrLf + " ORDER BY WT_ENTORDER"
         Dim dtAcc As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcc)
         If Not dtAcc.Rows.Count > 0 Then
 Acc_NotFound:
@@ -76,7 +76,7 @@ Acc_NotFound:
             strSql += vbCrLf + " AND COMPANYID = '" & strCompanyId & "'"
             strSql += vbCrLf + " AND PAYMODE IN (SELECT PAYMODE FROM " & cnAdminDb & "..ACCENTRYMASTER WHERE ACTIVE = 'Y')"
             Dim dtAccDet As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAccDet)
             If Not dtAccDet.Rows.Count > 0 Then
                 GoTo Acc_NotFound
@@ -396,7 +396,7 @@ Acc_NotFound:
         'strSql += " GROUP BY ACCODE,TRANNO,TRANDATE"
         'strSql += " )X"
         dtBillView.Rows.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtBillView)
         If dtBillView.Rows.Count > 0 Then
             grpBillView.Visible = True
@@ -575,14 +575,14 @@ Acc_NotFound:
         strSql += " FROM TEMP" & systemId & "ACCLEDGER"
         strSql += " WHERE RESULT = 1"
         strSql += " GROUP BY ACNAME,CONTRA"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkCmbAcName.Text = "ALL" Then
             strSql = " INSERT INTO TEMP" & systemId & "ACCLEDGER_CONTSUMMARY(ACNAME,CONTRA,RESULT)"
             strSql += " SELECT DISTINCT ACNAME,ACNAME,0 RESULT FROM TEMP" & systemId & "ACCLEDGER_CONTSUMMARY"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = " "
@@ -598,11 +598,11 @@ Acc_NotFound:
         strSql += " ,4 RESULT"
         strSql += " FROM TEMP" & systemId & "ACCLEDGER_CONTSUMMARY WHERE RESULT = 3"
         strSql += " GROUP BY ACNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " SELECT * FROM TEMP" & systemId & "ACCLEDGER_CONTSUMMARY ORDER BY ACNAME,RESULT"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtContraSummary)
         If Not dtContraSummary.Rows.Count > 0 Then Exit Function
         objContraSummary = New frmGridDispDia
@@ -795,8 +795,8 @@ Acc_NotFound:
         strSql += vbCrLf + " )X"
         'strSql += vbCrLf + " ORDER BY ACCODE,TRANDATE,TRANNO"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = ""
@@ -816,8 +816,8 @@ Acc_NotFound:
         strSql += vbCrLf + " ,CASE WHEN I.METALID NOT IN('G','S','P') THEN GRSWT ELSE 0 END OTHWT "
         strSql += vbCrLf + " FROM " & cnStockDb & "..ISSUE I WHERE BATCHNO IN (SELECT BATCHNO FROM TEMP" & systemId & "ACC WHERE PAYMODE ='DU') "
         strSql += vbCrLf + " )Y GROUP BY BATCHNO ) Z , TEMP" & systemId & "ACC T WHERE Z.BATCHNO =T.BATCHNO AND  PAYMODE ='DU' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ProgressBarStep("Calculating Total", 10)
@@ -843,12 +843,12 @@ Acc_NotFound:
         strSql += vbCrLf + "  	WHERE RESULT IN(1,2)"
         strSql += vbCrLf + "  	GROUP BY ISNULL(ACCODE,'')"
         strSql += vbCrLf + "  )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ProgressBarStep("", 10)
         strSql = " SELECT * FROM TEMP" & systemId & "ACCTOTAL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtViewTotal)
         ProgressBarStep("", 10)
         strSql = " INSERT INTO TEMP" & systemId & "ACC(RESULT,ACCODE,CONTRA,DEBIT,CREDIT,RECEIPT,ISSUE,ACNAME)"
@@ -863,13 +863,13 @@ Acc_NotFound:
         strSql += vbCrLf + " SELECT * "
         strSql += vbCrLf + " ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = T.ACCODE)"
         strSql += vbCrLf + " FROM TEMP" & systemId & "ACCTOTAL T"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ProgressBarStep("Generate Ledger Table", 10)
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ACCLEDGER')>0 DROP TABLE TEMP" & systemId & "ACCLEDGER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " CREATE TABLE TEMP" & systemId & "ACCLEDGER"
         strSql += vbCrLf + " (TRANNO INT,TRANDATE SMALLDATETIME,PAYMODE VARCHAR (3),CONTRA VARCHAR (1000)"
@@ -880,8 +880,8 @@ Acc_NotFound:
         strSql += vbCrLf + " ,PCS INT,GRSWT NUMERIC(15,3),NETWT NUMERIC(15,3),RECEIPT NUMERIC(15,3),ISSUE NUMERIC(15,3)"
         strSql += vbCrLf + " ,RUNTOTALWT VARCHAR(20),RUNTOTWT NUMERIC (20,2),ACNAME VARCHAR(55),SUBLEDGER VARCHAR(55)"
         strSql += vbCrLf + " ,SNO INT IDENTITY(1,1),FROMFLAG VARCHAR(2),COSTID VARCHAR(3),UPDATED VARCHAR(25),COSTNAME VARCHAR(50),USERNAME VARCHAR(50),COMPANYID VARCHAR(50),COMPANYNAME VARCHAR(500))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " INSERT INTO TEMP" & systemId & "ACCLEDGER"
         strSql += vbCrLf + " (TRANNO,TRANDATE,PAYMODE,CONTRA,DEBIT,CREDIT,ACCODE,BATCHNO,REFNO"
@@ -901,8 +901,8 @@ Acc_NotFound:
             strSql += vbCrLf + " ORDER BY ACNAME,ACCODE,RESULT,TRANDATE,DEBIT DESC,TRANNO"
         End If
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         With objMoreOption
@@ -941,8 +941,8 @@ Acc_NotFound:
                     If .chkRemark2.Checked Then
                         strSql += vbCrLf + " + CASE WHEN ISNULL(REMARK2,'') <> '' THEN  CHAR(13)+'  ' +REMARK2 ELSE '' END"
                     End If
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                    cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -991,8 +991,8 @@ Acc_NotFound:
         strSql += vbCrLf + "  END"
         strSql += vbCrLf + "  CLOSE RUNCUR"
         strSql += vbCrLf + "  DEALLOCATE RUNCUR"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ProgressBarStep("", 10)
     End Function
@@ -1072,7 +1072,7 @@ Acc_NotFound:
         cmbAcName.Location = chkCmbAcName.Location
         strSql = " SELECT PAYMODE FROM " & cnAdminDb & "..ACCENTRYMASTER WHERE ACTIVE = 'Y'"
         Dim dtAccEnt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAccEnt)
         For Each ro As DataRow In dtAccEnt.Rows
             AccEntry.Add(ro!PAYMODE.ToString)
@@ -1145,21 +1145,21 @@ Acc_NotFound:
                 strSql += " ,COMPANYID,RESULT"
                 strSql += " )X"
                 strSql += " ORDER BY TRANDATE"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "LEDGER SET CONTRA='EXCLUDING OPENING' WHERE RESULT=3"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "LEDGER SET CONTRA='TOTAL' WHERE RESULT=4"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "LEDGER SET CONTRA='BALANCE' WHERE RESULT=5"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT "
@@ -1178,7 +1178,7 @@ Acc_NotFound:
                 strSql += " ORDER BY SNO"
             End If
             dtGridView = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If Not dtGridView.Rows.Count > 0 Then
                 MsgBox("RECORD NOT FOUND")
@@ -1216,7 +1216,7 @@ Acc_NotFound:
                 gridView_OWN.Visible = False
                 gridSummary.Visible = False
                 dt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If Not dt.Rows.Count > 0 Then
                     MsgBox("RECORD NOT FOUND")
@@ -1249,7 +1249,7 @@ Acc_NotFound:
             funcGridViewStyle()            
             strSql = " SELECT ACCODE,SUM(ISNULL(PCS,0))TOTPCS,SUM(ISNULL(GRSWT,0))TOTGRSWT,SUM(ISNULL(NETWT,0))TOTNETWT FROM TEMP" & systemId & "ACCLEDGER"
             strSql += " GROUP BY ACCODE"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtTotPcsWt.Clear()
             da.Fill(dtTotPcsWt)
             ProgressBarStep("", 10)
@@ -1312,13 +1312,13 @@ Acc_NotFound:
         Dim dt2 As New DataTable
         Dim dtTemp As New DataTable
         Dim da As New OleDbDataAdapter
-        Dim cmd As New OleDbCommand
+        Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         strSql = " SELECT *"
         strSql += " FROM TEMP" & systemId & "ACCLEDGER"
         strSql += " ORDER BY SNO"
         'strsql += " where SNO"
         dtGridView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt2)
         'dt = ugridView.DataSource
         'dtTemp = dt2.Copy
@@ -1714,7 +1714,7 @@ Acc_NotFound:
                 strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
                 strSql += " WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' ORDER BY RESULT,COSTNAME"
                 dtCostCentre = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtCostCentre)
                 BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
 
@@ -1731,7 +1731,7 @@ Acc_NotFound:
             strSql += " SELECT COMPANYNAME,CONVERT(vARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
             strSql += " ORDER BY RESULT,COMPANYNAME"
             dtCompany = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCompany)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -1742,7 +1742,7 @@ Acc_NotFound:
             strSql += " SELECT ACGRPNAME,CONVERT(vARCHAR,ACGRPCODE),2 RESULT FROM " & cnAdminDb & "..ACGROUP"
             strSql += " ORDER BY RESULT,ACGRPNAME"
             dtAcGroup = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAcGroup)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbAcGroup, dtAcGroup, "ACGRPNAME", , "ALL")
             strSql = " SELECT 'ALL' ACGRPNAME,'ALL' ACGRPCODE,'1' RESULT"
@@ -1752,7 +1752,7 @@ Acc_NotFound:
             objGPack.FillCombo(strSql, cmbAcGroup)
 
             strSql = " SELECT ' 'COL1,' 'COL2,' 'COL3,' 'COL4,' 'COL5,' 'COL6,' 'COL7 ,' 'COL8 where  1<>1"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSummary)
             dtSummary.Rows.Add()
             dtSummary.Rows.Add()
@@ -1765,7 +1765,7 @@ Acc_NotFound:
             funcSummaryGridStyle()
 
             strSql = "SELECT ' 'TRANNO,' 'TRANDATE,' 'ACNAME,' 'DEBIT,' 'CREDIT,' 'REMARK WHERE 1<>1"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtBillView)
             dtBillView.Rows.Clear()
             gridBillView.DataSource = dtBillView
@@ -2183,7 +2183,7 @@ Acc_NotFound:
         strSql += vbCrLf + " WHERE T.BATCHNO = '" & gridView_OWN.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
         strSql += vbCrLf + " AND T.TRANDATE = '" & Format(gridView_OWN.CurrentRow.Cells("TRANDATE").Value, "yyyy-MM-dd") & "'"
         Dim dtChequeCheck As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtChequeCheck)
         If dtChequeCheck.Rows.Count > 0 Then
             If Val(dtChequeCheck.Rows(0).Item(0).ToString) > 0 Then
@@ -2220,7 +2220,7 @@ Acc_NotFound:
         strSql += vbCrLf + " WHERE T.BATCHNO = '" & gridView_OWN.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
         strSql += vbCrLf + " AND T.TRANDATE = '" & Format(gridView_OWN.CurrentRow.Cells("TRANDATE").Value, "yyyy-MM-dd") & "'"
         Dim dtChequeCheck As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtChequeCheck)
         If dtChequeCheck.Rows.Count > 0 Then
             If Val(dtChequeCheck.Rows(0).Item(0).ToString) > 0 Then
@@ -2280,7 +2280,7 @@ Acc_NotFound:
         End If
         strSql += " ORDER BY RESULT,ACNAME"
         dtAcName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcName)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcName, dtAcName, "ACNAME", , "ALL")
     End Sub
@@ -2407,7 +2407,7 @@ Acc_NotFound:
             strSql += " FROM TEMP" & systemId & "ACCLEDGER"
             strSql += " WHERE BATCHNO='" & pBatchno & "'"
             Dim dtchqamt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtchqamt)
             If dtchqamt.Rows.Count > 0 Then pChqamt = dtchqamt.Rows(0).Item("Credit").ToString
 
@@ -2480,21 +2480,21 @@ Acc_NotFound:
         strSql += " union  "
         strSql += " select  acname AS LEDGER,count(*) AS LINES,0 as pageno  from master..TEMP" & systemId & "ACCLEDGER where remark2 <> '' group by acname"
         strSql += " order by acname"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim mtemptable1 As String = "TEMP" & systemId & "ACCINDEX1"
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ACCINDEX1')>0 DROP TABLE TEMP" & systemId & "ACCINDEX1"
         strSql += " select LEDGER,SUM(LINES) LINES,0 as pageno into master.." & mtemptable1 & " from master.." & mtemptable & " group by LEDGER"
         strSql += " order by LEDGER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " update a set a.pageno = CEILING(lines/63) from master.." & mtemptable1 & " a where isnull(Ledger,'')<>'' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM master.." & mtemptable1 & " ORDER BY LEDGER"
@@ -2503,7 +2503,7 @@ Acc_NotFound:
         _ledgerName = ""
         _pageNo = ""
         _sNo = ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
 
         dt1.Columns.Add("Pgno", Type.GetType("System.Int32"))
@@ -2539,7 +2539,7 @@ Acc_NotFound:
         strSql += " WHERE ISNULL(c.ACTIVE,'')<>'N'"
         strSql += " ORDER BY A.SNO"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
 
@@ -2627,26 +2627,26 @@ Acc_NotFound:
         strSql += " union  "
         strSql += " select  acname AS LEDGER,count(*) AS LINES,0 as pageno  from master..TEMP" & systemId & "ACCLEDGER where remark2 <> '' group by acname"
         strSql += " order by acname"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim mtemptable1 As String = "TEMP" & systemId & "ACCINDEX1"
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ACCINDEX1')>0 DROP TABLE TEMP" & systemId & "ACCINDEX1"
         strSql += " select LEDGER,SUM(LINES) LINES,0 as pageno into master.." & mtemptable1 & " from master.." & mtemptable & " group by LEDGER"
         strSql += " order by LEDGER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " update a set a.pageno = CEILING(lines/63) from master.." & mtemptable1 & " a where isnull(Ledger,'')<>'' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM master.." & mtemptable1 & " ORDER BY LEDGER"
         Dim dt1 As New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         dt1.Columns.Add("Pgno", Type.GetType("System.Int32"))
         dt1.Columns.Add("Sno", Type.GetType("System.Int32"))
@@ -2671,7 +2671,7 @@ Acc_NotFound:
         strSql += " WHERE ISNULL(C.ACTIVE,'')<>'N'"
         strSql += " ORDER BY SNO"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         CompanyName = dt.Rows(1).Item("COMPANYNAME").ToString
         Address1 = dt.Rows(1).Item("ADDRESS1").ToString

@@ -277,7 +277,7 @@ Public Class CLS_MAXMINVALUES
                 If Accode <> "" Then StrSql += vbCrLf + " AND ISNULL(ACCODE,'') = '" & Accode & "'"
                 StrSql += vbCrLf + " ORDER BY ITEMID DESC,SUBITEMID DESC,ITEMTYPE DESC"
         End Select
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(DtWmc)
         If DtWmc.Rows.Count > 0 Then
             With DtWmc.Rows(0)
@@ -317,7 +317,7 @@ Public Class CLS_MAXMINVALUES
         StrSql += vbCrLf + " AND (SUBITEMID = " & SubItemId & " OR SUBITEMID = 0)"
         StrSql += vbCrLf + " AND " & Weight & " BETWEEN FROMWEIGHT AND TOWEIGHT"
         If CostId <> "" Then StrSql += " AND ISNULL(COSTID,'') = '" & CostId & "'"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(DtWmc)
         If DtWmc.Rows.Count > 0 Then
             With DtWmc.Rows(0)

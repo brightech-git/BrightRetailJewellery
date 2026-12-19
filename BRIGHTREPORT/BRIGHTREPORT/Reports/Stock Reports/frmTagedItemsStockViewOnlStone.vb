@@ -80,7 +80,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         STRSQL = " SELECT 1 FROM " & CNADMINDB & "..SOFTCONTROL WHERE CTLTEXT = 'Y' AND CTLID = 'COSTCENTRE'"
         Dim DT As New DATATABLE
         DT.CLEAR()
-        DA = New OLEDBDATAADAPTER(STRSQL, CN)
+        DA = New OLEDBDATAADAPTER(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, CN))
         DA.FILL(DT)
         'IF DT.ROWS.COUNT > 0 THEN
         '    CMBCOSTCENTER.ENABLED = TRUE
@@ -98,7 +98,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         STRSQL += " SELECT METALNAME,METALID,2 RESULT FROM " & CNADMINDB & "..METALMAST "
         STRSQL += " ORDER BY RESULT,METALNAME"
         DTMETAL = New DATATABLE
-        DA = New OLEDBDATAADAPTER(STRSQL, CN)
+        DA = New OLEDBDATAADAPTER(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, CN))
         DA.FILL(DTMETAL)
         BrighttechPack.GLOBALMETHODS.FILLCOMBO(CHKCMBMETAL, DTMETAL, "METALNAME", , "ALL")
 
@@ -108,7 +108,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         STRSQL += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         STRSQL += " ORDER BY RESULT,COMPANYNAME"
         DTCOMPANY = New DataTable
-        DA = New OleDbDataAdapter(STRSQL, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
         DA.Fill(DTCOMPANY)
 
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, DTCOMPANY, "COMPANYNAME", , strCompanyName)
@@ -118,7 +118,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         STRSQL += " SELECT ITEMNAME,ITEMID,2 RESULT FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(ACTIVE,'')<>'N'"
         STRSQL += " ORDER BY RESULT,ITEMNAME"
         DTITEMNAME = New DataTable
-        DA = New OleDbDataAdapter(STRSQL, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
         DA.Fill(DTITEMNAME)
 
         BrighttechPack.GlobalMethods.FillCombo(chkcmbItemName, DTITEMNAME, "ITEMNAME", True, "ALL")
@@ -128,7 +128,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         STRSQL += " SELECT SUBITEMNAME,SUBITEMID,2 RESULT FROM " & cnAdminDb & "..SUBITEMMAST WHERE ISNULL(ACTIVE,'')<>'N'"
         STRSQL += " ORDER BY RESULT,SUBITEMNAME"
         DTSUBITEMNAME = New DataTable
-        DA = New OleDbDataAdapter(STRSQL, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
         DA.Fill(DTSUBITEMNAME)
 
         BrighttechPack.GlobalMethods.FillCombo(chkcmbSubItemName, DTSUBITEMNAME, "SUBITEMNAME", True, "ALL")
@@ -199,8 +199,8 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
                 STRSQL += vbCrLf + " WHERE SUBITEMID IN (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & GetQryString(chkcmbSubItemName.Text) & ")))"
             End If
             STRSQL += vbCrLf + " ORDER BY TAGNO"
-            CMD = New OleDbCommand(STRSQL, cn) : CMD.CommandTimeout = 1000
-            CMD.CommandTimeout = 1000
+            CMD = New OleDbCommand(STRSQL, cn) : CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            CMD.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             CMD.ExecuteNonQuery()
 
 
@@ -208,22 +208,22 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
 
             STRSQL = "INSERT INTO TEMP" & systemId & "ONLSTONE (TAGNO,STNITEMID,STNCRTWT,STNCRTRATE,STNGRMWT,STNGRMRATE,DIAPCS,DIAWT,DIARATE,STNAMT,COLHEAD,ISSDATE,DESCRIP) "
             STRSQL += vbCrLf + "SELECT 'TOTAL','',SUM(STNCRTWT),SUM(STNCRTRATE),SUM(STNGRMWT),SUM(STNGRMRATE),SUM(DIAPCS),SUM(DIAWT),SUM(DIARATE),SUM(STNAMT),'G',NULL,'' FROM TEMP" & systemId & "ONLSTONE "
-            CMD = New OleDbCommand(STRSQL, cn)
+            CMD = New OleDbCommand(STRSQL, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             CMD.ExecuteNonQuery()
 
             STRSQL = "alter table TEMP" & systemId & "ONLSTONE alter column STNITEMID varchar(20)"
-            CMD = New OleDbCommand(STRSQL, cn)
+            CMD = New OleDbCommand(STRSQL, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             CMD.ExecuteNonQuery()
 
             STRSQL = "UPDATE  TEMP" & systemId & "ONLSTONE SET STNITEMID='' WHERE STNITEMID=0 "
-            CMD = New OleDbCommand(STRSQL, cn)
+            CMD = New OleDbCommand(STRSQL, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             CMD.ExecuteNonQuery()
 
             STRSQL = "SELECT * FROM TEMP" & systemId & "ONLSTONE ORDER BY TAGNO,COLHEAD "
-            CMD = New OleDbCommand(STRSQL, cn)
+            CMD = New OleDbCommand(STRSQL, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             CMD.ExecuteNonQuery()
             DT = New DataTable
-            DA = New OleDbDataAdapter(STRSQL, cn)
+            DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
             DA.Fill(DT)
             If Not DT.Rows.Count > 1 Then
                 btnView_Search.Enabled = True
@@ -318,7 +318,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
 
             Dim DT As New DATATABLE
             DT.CLEAR()
-            DA = New OLEDBDATAADAPTER(STRSQL, CN)
+            DA = New OLEDBDATAADAPTER(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, CN))
             DA.FILL(DT)
             If DT.ROWS.COUNT > 0 Then
                 TXTITEMCODE_NUM.TEXT = ITEMID
@@ -335,7 +335,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
             End If
             Dim DT As New DATATABLE
             DT.CLEAR()
-            DA = New OLEDBDATAADAPTER(STRSQL, CN)
+            DA = New OLEDBDATAADAPTER(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, CN))
             DA.FILL(DT)
             If DT.ROWS.COUNT > 0 Then
                 TXTITEMNAME.TEXT = DT.ROWS(0).ITEM("ITEMNAME")
@@ -357,7 +357,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
             CMBSUBITEMNAME.ITEMS.ADD("ALL")
             STRSQL = " SELECT SUBITEMNAME FROM " & CNADMINDB & "..SUBITEMMAST WHERE ITEMID = '" & TXTITEMCODE_NUM.TEXT & "' ORDER BY SUBITEMNAME"
             DTSITEM = New DATATABLE
-            DA = New OLEDBDATAADAPTER(STRSQL, CN)
+            DA = New OLEDBDATAADAPTER(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, CN))
             DA.FILL(DTSITEM)
             BrighttechPack.GLOBALMETHODS.FILLCOMBO(CMBSUBITEMNAME, DTSITEM, "SUBITEMNAME", False)
             'OBJGPACK.FILLCOMBO(STRSQL, CMBSUBITEMNAME, FALSE)
@@ -417,7 +417,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
             STRSQL += VBCRLF + " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & CNADMINDB & "..COSTCENTRE"
             STRSQL += VBCRLF + " ORDER BY RESULT,COSTNAME"
             DTCOSTCENTRE = New DATATABLE
-            DA = New OLEDBDATAADAPTER(STRSQL, CN)
+            DA = New OLEDBDATAADAPTER(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, CN))
             DA.FILL(DTCOSTCENTRE)
             BrighttechPack.GLOBALMETHODS.FILLCOMBO(CHKCMBCOSTCENTRE, DTCOSTCENTRE, "COSTNAME", , IIF(CNDEFAULTCOSTID, "ALL", CNCOSTNAME))
             If STRUSERCENTRAILSED <> "Y" And CNDEFAULTCOSTID = False Then CHKCMBCOSTCENTRE.ENABLED = False
@@ -429,7 +429,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         STRSQL = VBCRLF + " SELECT DISTINCT ITEMNAME FROM " & CNADMINDB & "..ITEMMAST WHERE ISNULL(METALID,'') IN ('T','D')"
         STRSQL += VBCRLF + " ORDER BY ITEMNAME"
         Dim DTITEM As New DATATABLE
-        DA = New OLEDBDATAADAPTER(STRSQL, CN)
+        DA = New OLEDBDATAADAPTER(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, CN))
         DA.FILL(DTITEM)
         'IF DTITEM.ROWS.COUNT > 0 THEN
         '    CHKCMBSTONENAME.ITEMS.ADD("ALL", TRUE)
@@ -619,7 +619,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         End If
         STRSQL += " ORDER BY RESULT,SUBITEMNAME"
         DTSUBITEMNAME = New DataTable
-        DA = New OleDbDataAdapter(STRSQL, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
         DA.Fill(DTSUBITEMNAME)
 
         BrighttechPack.GlobalMethods.FillCombo(chkcmbSubItemName, DTSUBITEMNAME, "SUBITEMNAME", , "ALL")
@@ -634,7 +634,7 @@ Public Class FRMTAGEDITEMSSTOCKVIEWONLSTONE
         End If
         STRSQL += " ORDER BY RESULT,SUBITEMNAME"
         DTSUBITEMNAME = New DataTable
-        DA = New OleDbDataAdapter(STRSQL, cn)
+        DA = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STRSQL, cn))
         DA.Fill(DTSUBITEMNAME)
 
         BrighttechPack.GlobalMethods.FillCombo(chkcmbSubItemName, DTSUBITEMNAME, "SUBITEMNAME", , "ALL")

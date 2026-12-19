@@ -4,7 +4,7 @@ Public Class frmFinalEstSalesPurRetRpt
     Dim SelectedCompanyId As String = ""
     Dim StrUseridFtr As String = ""
     Dim DT As New DataTable()
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public Sub New()
         ' This call is required by the Windows Form Designer.
         InitializeComponent()
@@ -174,7 +174,7 @@ Public Class frmFinalEstSalesPurRetRpt
             strSql += vbCrLf + " )X"
             strSql += vbCrLf + " GROUP BY TRANDATE,METALID,TTYPE,RESULT"
             strSql += vbCrLf + " ORDER BY TRANDATE,RESULT,(SELECT DISPLAYORDER FROM " & cnAdminDb & "..METALMAST WHERE METALID=X.METALID)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -183,7 +183,7 @@ Public Class frmFinalEstSalesPurRetRpt
             strSql += vbCrLf + " SELECT DISTINCT CONVERT(VARCHAR(12),TRANDATE,105) PARTICULAR,TRANDATE TTRANDATE FROM "
             strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM "
             strSql += vbCrLf + " )X ORDER BY TTRANDATE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF OBJECT_ID ('TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES') IS NOT NULL"
@@ -193,7 +193,7 @@ Public Class frmFinalEstSalesPurRetRpt
             strSql += vbCrLf + "        INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES (PARTICULAR,TTRANDATE) VALUES ('TOTAL',NULL) "
             strSql += vbCrLf + "    END"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF OBJECT_ID ('TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES') IS NOT NULL"
@@ -260,13 +260,13 @@ Public Class frmFinalEstSalesPurRetRpt
             strSql += vbCrLf + " 	CLOSE CUR_COLLECTWT"
             strSql += vbCrLf + " 	DEALLOCATE CUR_COLLECTWT"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES ORDER BY TSNO,TTRANDATE"
             DT = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DT)
             If DT.Rows.Count <= 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)

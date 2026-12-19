@@ -170,7 +170,7 @@ Public Class frmSmithBalSummery_F1
         'dtheader = gridViewHeader.DataSource
 
         strSql = "SELECT COMPANYNAME,ADDRESS1,ADDRESS2,ADDRESS3,ADDRESS4 FROM " & cnAdminDb & "..COMPANY"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
 
         CompanyName = dt.Rows(1).Item("COMPANYNAME").ToString

@@ -289,7 +289,7 @@ Public Class frmPMIssue
         Strsql += vbCrLf + "(SELECT TOP 1 PMSUBNAME FROM " & cnAdminDb & "..PMSUBMAST WHERE PMSUBID=V.PMSUBID)PMSUBNAME"
         Strsql += vbCrLf + "FROM " & cnAdminDb & "..PMVALIDATE AS V WHERE '" & Val(txtAmount.Text.ToString) & "' BETWEEN FROM_AMT AND TO_AMT"
         DtPmtran = New DataTable
-        cmd = New OleDbCommand(Strsql, cn)
+        cmd = New OleDbCommand(Strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtPmtran)
         If DtPmtran.Rows.Count > 0 Then

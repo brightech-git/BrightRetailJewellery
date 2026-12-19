@@ -41,7 +41,7 @@ Public Class frmCreditCard
         End If
         strSql += " FROM " & cnAdminDb & "..CREDITCARD C"
         Try
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
         Catch ex As Exception
             MsgBox(ex.Message + vbCrLf + ex.StackTrace)
@@ -97,7 +97,7 @@ Public Class frmCreditCard
         strSql = " Select SchemeName from " & cnChitCompanyid & "Savings..Scheme where Companyid = "
         strSql += " (select CompanyId from " & cnChitCompanyid & "Savings..Company where CName = '" & cmbCompany.Text & "')"
         strSql += " order by SchemeName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim cnt As Integer
@@ -113,7 +113,7 @@ Public Class frmCreditCard
         dt.Clear()
         cmbCompany.Items.Clear()
         strSql = " Select CName from " & cnChitCompanyid & "Savings..Company order by CName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim cnt As Integer
@@ -159,20 +159,20 @@ Public Class frmCreditCard
             tran = cn.BeginTransaction()
             If cmbCompany.Visible = True Then
                 strSql = " select CompanyId from " & cnChitCompanyid & "Savings..company where CName = '" & cmbCompany.Text & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(ds, "CompanyId")
                 CompanyId = ds.Tables("CompanyId").Rows(0).Item("CompanyId").ToString
 
                 strSql = " select SchemeId from " & cnChitCompanyid & "Savings..scheme where SchemeName = '" & cmbScheme.Text & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(ds, "SchemeId")
                 SchemeId = ds.Tables("SchemeId").Rows(0).Item("SchemeId").ToString
             End If
 
             strSql = " select isnull(max(CardCode),0)+1 as CardCode from " & cnAdminDb & "..creditcard"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "CardCode")
             CardCode = ds.Tables("CardCode").Rows(0).Item("CardCode").ToString
@@ -182,7 +182,7 @@ Public Class frmCreditCard
                 'Dim IsCardbank As String = GetAdmindbSoftValue("POS_INCL_CCBANK", "N")
                 '' accode generate
                 strSql = " SELECT CONVERT(INT,MAX(CTLTEXT))AS ACCODE FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'ACCODE'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(ds, "AcCode")
                 tempAcCode = ds.Tables("AcCode").Rows(0).Item("AcCode").ToString
@@ -200,7 +200,7 @@ ACCODE_GEN:     tempAcCode += 1
                 strSql = " Update " & cnAdminDb & "..SoftControl "
                 strSql += " Set CtlText = '" & tempAcCode & "' "
                 strSql += " where CtlId = 'ACCODE' "
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 'AcCode = "CC" + CardCode
             End If
@@ -211,7 +211,7 @@ ACCODE_GEN:     tempAcCode += 1
                 strSql = " Select AcCode from " & cnAdminDb & "..CreditCard where Name = '" & cmbDefaultAcCode_OWN.Text & "'"
             End If
             'strSql = " select AcCode from " & cnAdminDb & "..CreditCard where Name = '" & cmbDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultAcCode")
             If ds.Tables("DefaultAcCode").Rows.Count > 0 Then
@@ -436,13 +436,13 @@ ACCODE_GEN:     tempAcCode += 1
 
             If cmbCompany.Visible = True Then
                 strSql = " select CompanyId from " & cnChitCompanyid & "Savings..company where CName = '" & cmbCompany.Text & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(ds, "CompanyId")
                 CompanyId = ds.Tables("CompanyId").Rows(0).Item("CompanyId").ToString
 
                 strSql = " select SchemeId from " & cnChitCompanyid & "Savings..scheme where SchemeName = '" & cmbScheme.Text & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(ds, "SchemeId")
                 SchemeId = ds.Tables("SchemeId").Rows(0).Item("SchemeId").ToString
@@ -455,7 +455,7 @@ ACCODE_GEN:     tempAcCode += 1
             End If
 
             'strSql = " select AcCode from " & cnAdminDb & "..CreditCard where Name = '" & cmbDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultAcCode")
             If ds.Tables("DefaultAcCode").Rows.Count > 0 Then
@@ -518,7 +518,7 @@ ACCODE_GEN:     tempAcCode += 1
         'QRY = " Select CtlText from " & cnAdminDb & "..Softcontrol where ctlId = 'ChitDb' and ctlText = 'Y'"
         QRY = "select * from sysdatabases where name = '" & cnChitCompanyid & "Savings'"
         'strSql = "select * from sysdatabases where name = '" & cnChitCompanyId & "Savings'"
-        da = New OleDbDataAdapter(QRY, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(QRY, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False
@@ -532,7 +532,7 @@ ACCODE_GEN:     tempAcCode += 1
         '    Return False
         'End If
         strSql = " Select Name from " & cnAdminDb & "..CreditCard where CardType = '" & funcGetCardType(cmbCardType) & "' and Name = '" & txtCardName__Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False
@@ -550,7 +550,7 @@ ACCODE_GEN:     tempAcCode += 1
         Else
             strSql = " SELECT NAME FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE = '" & funcGetCardType(cmbCardType) & "' ORDER BY NAME"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -658,7 +658,7 @@ ACCODE_GEN:     tempAcCode += 1
         dt.Clear()
         strSql = " SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'CHITDBPREFIX'"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cnChitCompanyid = dt.Rows(0).Item("ctlText").ToString
@@ -778,7 +778,7 @@ ACCODE_GEN:     tempAcCode += 1
                 strSql += vbCrLf + " ,''CNAME,''SCHEMENAME"
             End If
             strSql += vbCrLf + " from " & cnAdminDb & "..CreditCard as C where CardCode = '" & tempCardCode & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 Return 0
@@ -893,7 +893,7 @@ ACCODE_GEN:     tempAcCode += 1
 
         strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER"
         Dim dtDb As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
         If dtDb.Rows.Count > 0 Then
             For cnt As Integer = 0 To dtDb.Rows.Count - 1

@@ -140,7 +140,7 @@ weight_rate:
         strSql += vbCrLf + "WHERE T.TAGNO = '" & tagNo & "' AND T.ITEMID = " & itemId & ""
         If Not cnCentStock Then strSql += vbCrLf + " AND T.COMPANYID = '" & GetStockCompId() & "'"
         strSql += vbCrLf + " ORDER BY R.TRANTYPE DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With dt.Rows(0)
@@ -301,10 +301,10 @@ weight_rate:
         strSql += vbCrLf + "		CASE WHEN P.PURGRSNET = 'N' THEN 'NET WEIGHT' WHEN P.PURGRSNET = 'G' THEN 'GROSS WEIGHT' END AS P_PARTICULAR,CASE WHEN P.PURGRSNET ='N' THEN P.PURNETWT  WHEN P.PURGRSNET ='G' THEN T.GRSWT END AS PWEIGHT,P.PURWASTAGE,P.PURMC,P.PURTOUCH,' 'COLHEAD"
         strSql += vbCrLf + "		,SALEMODE,SALVALUE INTO TEMPRESULT FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " AS T LEFT OUTER JOIN " & cnAdminDb & "..PURITEMTAG AS P ON P.TAGSNO = T.SNO"
         strSql += vbCrLf + "        WHERE T.TAGNO ='" & tagNo & "' AND T.ITEMID = " & itemId & ""
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " ALTER TABLE TEMPRESULT ADD EMPTY VARCHAR(250)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPSALEVALUE')>0 DROP TABLE TEMPSALEVALUE"
@@ -332,7 +332,7 @@ weight_rate:
         strSql += vbCrLf + " 	)X GROUP BY SALESTAX"
         strSql += vbCrLf + " )Y"
         strSql += vbCrLf + " FULL JOIN (SELECT * FROM " & cnAdminDb & "..PURITEMTAG WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ")AS P ON P.TAGNO = '" & tagNo & "' AND P.ITEMID = " & itemId & ""
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim salValue As Decimal = Val(objGPack.GetSqlValue("SELECT SVALUE FROM TEMPSALEVALUE"))
@@ -374,7 +374,7 @@ weight_rate:
         strSql += vbCrLf + " LEFT OUTER JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = T.STNITEMID AND SM.SUBITEMID = T.STNSUBITEMID"
         strSql += vbCrLf + " WHERE T.TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ") "
         strSql += vbCrLf + " SET CONCAT_NULL_YIELDS_NULL ON"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "		IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='TEMPFINAL') > 0 DROP TABLE TEMPFINAL"
@@ -426,7 +426,7 @@ weight_rate:
         strSql += vbCrLf + "            LEFT OUTER JOIN " & cnAdminDb & "..PURITEMTAGMISCCHAR AS P ON P.MISSNO = T.SNO"
         strSql += vbCrLf + "            WHERE T.TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ") "
         strSql += vbCrLf + "            )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + ""
@@ -463,7 +463,7 @@ weight_rate:
         strSql += vbCrLf + "		PWEIGHT = CASE WHEN PWEIGHT = 0 THEN NULL ELSE PWEIGHT END,"
         strSql += vbCrLf + "		PRATE =  CASE WHEN PRATE = 0 THEN NULL ELSE PRATE END,"
         strSql += vbCrLf + "		PAMOUNT = CASE WHEN PAMOUNT = 0 THEN NULL ELSE PAMOUNT END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT ISNULL(SAMOUNT,0) FROM TEMPFINAL WHERE SPARTICULAR='LABOUR')=0"
         strSql += vbCrLf + "		BEGIN  "
@@ -472,7 +472,7 @@ weight_rate:
         strSql += vbCrLf + "		WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & "))"
         strSql += vbCrLf + "		WHERE SPARTICULAR ='LABOUR'"
         strSql += vbCrLf + "		END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = ""
@@ -483,7 +483,7 @@ weight_rate:
         dtStone.Columns("KEYNO").AutoIncrement = True
         dtStone.Columns("KEYNO").AutoIncrementSeed = 0
         dtStone.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDb.OleDbDataAdapter(strSql, cn)
+        da = New OleDb.OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStone)
 
         dtStone.Columns("KEYNO").SetOrdinal(dtStone.Columns.Count - 1)
@@ -602,7 +602,7 @@ weight_rate:
         strSql += " ,GRSWT AS WEIGHT,RATE ,AMOUNT,WAST AS WASTAGE,MC "
         strSql += " FROM " & cnAdminDb & "..ITEMTAGMETAL AS M"
         strSql += " WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ")"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMultiMetal)
         gridMultiMetal.DataSource = dtMultiMetal
         gridMultiMetal.BackgroundColor = Color.WhiteSmoke
@@ -780,7 +780,7 @@ weight_rate:
 
         strSql = " SELECT '' AS SALESDETAILS,'' AS EMPTY,'' AS PURCHASEDETAILS"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtdgvViewHeader)
         dgvHeader.DataSource = dtdgvViewHeader
 
@@ -957,7 +957,7 @@ weight_rate:
         strSql += vbCrLf + " WHERE ISNULL(SEP,'')<>''  "
         strSql += vbCrLf + " ORDER BY RESULT, ORDNO,TRANDATE   "
 
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim DttagHis As New DataTable
         da.Fill(DttagHis)
@@ -1034,7 +1034,7 @@ weight_rate:
         strSql += vbCrLf + " SELECT CASE WHEN PCTFILE <> '' THEN @DEFPATH + PCTFILE END AS PCTFILE"
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG AS T "
         strSql += vbCrLf + "WHERE T.TAGNO = '" & tagNo & "' AND T.ITEMID = " & itemId & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtimage As DataTable
         dtimage = New DataTable
         da.Fill(dtimage)
@@ -1648,7 +1648,7 @@ weight_rate:
         strSql += vbCrLf + "WHERE T.TAGNO = '" & tagNo & "' AND T.ITEMID = " & itemId & ""
         If Not cnCentStock Then strSql += vbCrLf + " AND T.COMPANYID = '" & GetStockCompId() & "'"
         strSql += vbCrLf + " ORDER BY R.TRANTYPE DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -1813,10 +1813,10 @@ weight_rate:
         strSql += vbCrLf + "		CASE WHEN P.PURGRSNET = 'N' THEN 'NET WEIGHT' WHEN P.PURGRSNET = 'G' THEN 'GROSS WEIGHT' END AS P_PARTICULAR,CASE WHEN P.PURGRSNET ='N' THEN P.PURNETWT  WHEN P.PURGRSNET ='G' THEN T.GRSWT END AS PWEIGHT,P.PURWASTAGE,P.PURMC,P.PURTOUCH,' 'COLHEAD"
         strSql += vbCrLf + "		,SALEMODE,SALVALUE INTO TEMPRESULT FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " AS T LEFT OUTER JOIN " & cnAdminDb & "..PURITEMTAG AS P ON P.TAGSNO = T.SNO"
         strSql += vbCrLf + "        WHERE T.TAGNO ='" & tagNo & "' AND T.ITEMID = " & itemId & ""
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " ALTER TABLE TEMPRESULT ADD EMPTY VARCHAR(250)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPSALEVALUE')>0 DROP TABLE TEMPSALEVALUE"
@@ -1846,7 +1846,7 @@ weight_rate:
         strSql += vbCrLf + " )Y"
         strSql += vbCrLf + " FULL JOIN (SELECT * FROM " & cnAdminDb & "..PURITEMTAG WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ")AS P ON P.TAGNO = '" & tagNo & "' AND P.ITEMID = " & itemId & ""
         'strSql += vbCrLf + " GROUP BY P.PURVALUE,P.PURTAX"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim salValue As Decimal = Val(objGPack.GetSqlValue("SELECT SVALUE FROM TEMPSALEVALUE"))
@@ -1891,7 +1891,7 @@ weight_rate:
         strSql += vbCrLf + " LEFT OUTER JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = T.STNITEMID AND SM.SUBITEMID = T.STNSUBITEMID"
         strSql += vbCrLf + " WHERE T.TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ") "
         strSql += vbCrLf + " SET CONCAT_NULL_YIELDS_NULL ON"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "		IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='TEMPFINAL') > 0 DROP TABLE TEMPFINAL"
@@ -1943,7 +1943,7 @@ weight_rate:
         strSql += vbCrLf + "            LEFT OUTER JOIN " & cnAdminDb & "..PURITEMTAGMISCCHAR AS P ON P.MISSNO = T.SNO"
         strSql += vbCrLf + "            WHERE T.TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ") "
         strSql += vbCrLf + "            )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + ""
@@ -1980,7 +1980,7 @@ weight_rate:
         strSql += vbCrLf + "		PWEIGHT = CASE WHEN PWEIGHT = 0 THEN NULL ELSE PWEIGHT END,"
         strSql += vbCrLf + "		PRATE =  CASE WHEN PRATE = 0 THEN NULL ELSE PRATE END,"
         strSql += vbCrLf + "		PAMOUNT = CASE WHEN PAMOUNT = 0 THEN NULL ELSE PAMOUNT END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT ISNULL(SAMOUNT,0) FROM TEMPFINAL WHERE SPARTICULAR='LABOUR')=0"
         strSql += vbCrLf + "		BEGIN  "
@@ -1989,7 +1989,7 @@ weight_rate:
         strSql += vbCrLf + "		WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & "))"
         strSql += vbCrLf + "		WHERE SPARTICULAR ='LABOUR'"
         strSql += vbCrLf + "		END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = ""
@@ -2000,7 +2000,7 @@ weight_rate:
         dtStone.Columns("KEYNO").AutoIncrement = True
         dtStone.Columns("KEYNO").AutoIncrementSeed = 0
         dtStone.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDb.OleDbDataAdapter(strSql, cn)
+        da = New OleDb.OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStone)
 
         dtStone.Columns("KEYNO").SetOrdinal(dtStone.Columns.Count - 1)
@@ -2118,7 +2118,7 @@ weight_rate:
         strSql += " ,GRSWT AS WEIGHT,RATE ,AMOUNT,WAST AS WASTAGE,MC "
         strSql += " FROM " & cnAdminDb & "..ITEMTAGMETAL AS M"
         strSql += " WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & ".." & IIf(Tag, "ITEMTAG", "CITEMTAG") & " WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ")"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMultiMetal)
         gridMultiMetal.DataSource = dtMultiMetal
         gridMultiMetal.BackgroundColor = Color.WhiteSmoke

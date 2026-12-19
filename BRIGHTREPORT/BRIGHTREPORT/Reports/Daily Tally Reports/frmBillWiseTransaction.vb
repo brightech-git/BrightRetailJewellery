@@ -90,13 +90,13 @@ Public Class frmBillWiseTransaction
             strSql += vbCrLf + "  ,@CASHID = '" & Cashid & "' "
             strSql += vbCrLf + "  ,@BILLNO = '' "
             strSql += vbCrLf + "  ,@WITHAPPROVAL='" & IIf(chkWithAppIssRec.Checked, "Y", "N") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             ' -----FINAL QUERY FOR ITEMDETAIL
             If chkItemDetail.Checked = True Then
                 strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMPFINAL2') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPFINAL2 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 'strSql = "IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "FINAL )>0"
@@ -186,7 +186,7 @@ Public Class frmBillWiseTransaction
                 If ChkBillTotal.Checked = False Then strSql += vbCrLf + "  WHERE BILLNO <> 'SUB TOTAL'"
                 strSql += vbCrLf + "  ORDER BY SEP,BATCHNO,KEYNO"
                 'strSql += vbCrLf + "  END"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If MINUSDISCOUNT_BILLTRAN Then
                     'COMMENT ON 04-08-2018
@@ -225,7 +225,7 @@ Public Class frmBillWiseTransaction
                 If BILLTRAN_MARGIN Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMPFINAL2(CATEGORY,IITEMNAME,SEP,RESULT)"
                     strSql += vbCrLf + "  SELECT DISTINCT CATEGORY,CATEGORY,SEP,0 FROM TEMPTABLEDB..TEMPFINAL2 WHERE  SEP=1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMPFINAL2(CATEGORY,IITEMNAME,IPCS,IGRSWT,ILESSWT,INETWT,IADVWT,IBALWT,IWASTPER,IWASTAGE,IMCHARGE,IRATE,ISTNAMT"
@@ -234,7 +234,7 @@ Public Class frmBillWiseTransaction
                     strSql += vbCrLf + "  SUM(IMCHARGE),SUM(IRATE),SUM(ISTNAMT),SUM(IMISCAMT),SUM(IAMOUNT),AVG(ACTUAL_MARGIN),SUM(RPCS),SUM(RGRSWT),SUM(RLESSWT),"
                     strSql += vbCrLf + "  SUM(RNETWT),SUM(RWASTAGE),SUM(RMCHARGE),SUM(RSTNAMT),SUM(RAMOUNT)"
                     strSql += vbCrLf + "  ,SEP,'ZZZZZZZZ' BATCHNO,9 FROM TEMPTABLEDB..TEMPFINAL2 WHERE  SEP=1 GROUP BY CATEGORY,SEP"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql = " SELECT * FROM TEMPTABLEDB..TEMPFINAL2 ORDER BY SEP,CATEGORY,BATCHNO,KEYNO "
@@ -404,7 +404,7 @@ Public Class frmBillWiseTransaction
                 dtFinal.Columns("RESULT").AutoIncrementSeed = 0
                 dtFinal.Columns("RESULT").AutoIncrementStep = 1
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtFinal)
             If dtFinal.Rows.Count < 1 Then
                 btnView_Search.Enabled = True
@@ -426,7 +426,7 @@ Public Class frmBillWiseTransaction
                         strSql += vbCrLf + " ,@COSTNAME='" & cmbCostCentre.Text & "'"
                     End If
                     Dim ds As New DataSet
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(ds)
                     For i As Integer = 0 To ds.Tables.Count - 1

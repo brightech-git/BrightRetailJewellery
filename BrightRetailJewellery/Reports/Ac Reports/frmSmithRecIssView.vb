@@ -25,7 +25,7 @@ Public Class frmSmithRecIssView
     Private Sub LoadProcess(ByVal Cmb As ComboBox)
         strSql = vbCrLf + " SELECT 'ALL' ORDSTATE_NAME,0 ORDSTATE_ID UNION ALL SELECT ORDSTATE_NAME,ORDSTATE_ID FROM " & cnAdminDb & "..ORDERSTATUS ORDER BY ORDSTATE_NAME"
         Dim dtMetal As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         Cmb.DataSource = dtMetal
         Cmb.DisplayMember = "ORDSTATE_NAME"
@@ -53,7 +53,7 @@ Public Class frmSmithRecIssView
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -88,7 +88,7 @@ Public Class frmSmithRecIssView
         chkcmbProcessType.Items.Clear()
         strSql = vbCrLf + " SELECT 'ALL' ORDSTATE_NAME,0 RESULT UNION ALL SELECT ORDSTATE_NAME,1 RESULT FROM " & cnAdminDb & "..ORDERSTATUS ORDER BY RESULT,ORDSTATE_NAME"
         Dim dt1 As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         If dt1.Rows.Count > 0 Then
             For i As Integer = 0 To dt1.Rows.Count - 1
@@ -478,7 +478,7 @@ Public Class frmSmithRecIssView
         strSql += vbCrLf + ",USERID"
         If MIMR_RATEFIXED Then strSql += vbCrLf + " ,RATEFIXED"
         strSql += vbCrLf & IIf(MIMR_MARKED And rbtDetailed.Checked, ",SETTLEMENT,SETTLEMENTDATE", "")
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -488,42 +488,42 @@ Public Class frmSmithRecIssView
         strSql += vbCrLf + " " & cnStockDb & "..MELTINGDETAIL AS B "
         strSql += vbCrLf + " WHERE A.BATCHNO = B.BATCHNO"
         strSql += vbCrLf + " And A.TRANTYPE1 = 'IIS' AND B.TRANTYPE = 'MI'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " update A  set TRANTYPE = 'MELTING RECEIPT' from  TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC as a, "
         strSql += vbCrLf + " " & cnStockDb & "..MELTINGDETAIL as b "
         strSql += vbCrLf + " where a.BATCHNO = b.BATCHNO"
         strSql += vbCrLf + " AND A.TRANTYPE1 = 'RRE' AND B.TRANTYPE = 'MR'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ''''''''FOR TCS SINGLE ROW UPDATE [19-04-2021]''''''''
         strSql = vbCrLf + " UPDATE A  SET TCS=0 FROM  TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC AS A "
         strSql += vbCrLf + " WHERE A.UPDSNO <> 1 AND ISNULL(A.TCS,0)<>0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
         strSql = vbCrLf + " UPDATE A  SET TOTAL=(A.AMOUNT-A.TDS+A.VAT+A.TCS) FROM  TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC AS A "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC DROP COLUMN UPDSNO "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If Chktran.Checked Then
             strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "SMITHISSREC_RES')> 0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC_RES"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  SELECT * INTO TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC_RES FROM TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "SMITHISSREC')> 0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "   SELECT  TRANNO,TDATE,BILLNO,BILLDATE,ACNAME,GSTNO,TRANTYPE,"
@@ -549,7 +549,7 @@ Public Class frmSmithRecIssView
             If ChkGrpCategory.Checked = False Then strSql += vbCrLf + "SEIVE,STNGRP,"
             strSql += vbCrLf + "CATNAME ,TRANDATE ,RESULT ,COLHEAD ,BATCHNO,COSTID ,TYPE ,CANCEL ,TRANTYPE1,REFNO,REFDATE,CATCODE,STONEUNIT "
             strSql += vbCrLf + ",USERNAME" & IIf(MIMR_RATEFIXED, ",[RATE FIX]", "")
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         ''''''''END FOR TCS SINGLE ROW UPDATE [19-04-2021]''''''''
@@ -564,7 +564,7 @@ Public Class frmSmithRecIssView
         strSql += vbCrLf + " ,STNWT=NULL,DIAWT=NULL,DIAPCS=NULL,PREWT=T.GRSWT FROM TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC T "
         strSql += vbCrLf + " WHERE CATCODE IN (SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATCODE IN(SELECT CATCODE FROM " & cnAdminDb & "..ITEMMAST WHERE METALID='T' AND DIASTONE='P'))"
         strSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC SET CANCEL='Cancel' WHERE CANCEL='Y'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -587,7 +587,7 @@ Public Class frmSmithRecIssView
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC"
         strSql += vbCrLf + "  WHERE ISNULL(CANCEL,'')=''"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If ChkGrpCategory.Checked Then
             strSql = "  IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC)>0 "
@@ -613,7 +613,7 @@ Public Class frmSmithRecIssView
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & "SMITHISSREC WHERE RESULT=1 "
             strSql += vbCrLf + "  GROUP BY CATNAME"
             strSql += vbCrLf + "  END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -655,7 +655,7 @@ Public Class frmSmithRecIssView
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -822,7 +822,7 @@ Public Class frmSmithRecIssView
         If AppProcessType <> "ALL" And AppProcessType <> "" And Not AppProcessType.Contains("ALL") Then
             strSql += vbCrLf + " AND I.ORDSTATE_ID IN (SELECT ORDSTATE_ID FROM " & cnAdminDb & "..ORDERSTATUS WHERE ORDSTATE_NAME IN (" & AppProcessType.ToString & "))"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " IF (SELECT COUNT(*) FROM " & temptableRec & ")>0"
@@ -877,7 +877,7 @@ Public Class frmSmithRecIssView
         strSql += vbCrLf + " UPDATE " & temptableRec & " SET AMOUNT=NULL WHERE ISNULL(AMOUNT,0)=0 "
         strSql += vbCrLf + " UPDATE " & temptableRec & " SET VAT=NULL WHERE ISNULL(VAT,0)=0 "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  IF OBJECT_ID('" & temptableIss & "','U')IS NOT NULL DROP TABLE " & temptableIss & ""
@@ -920,7 +920,7 @@ Public Class frmSmithRecIssView
         If AppProcessType <> "ALL" And AppProcessType <> "" And Not AppProcessType.Contains("ALL") Then
             strSql += vbCrLf + " AND I.ORDSTATE_ID IN (SELECT ORDSTATE_ID FROM " & cnAdminDb & "..ORDERSTATUS WHERE ORDSTATE_NAME IN (" & AppProcessType.ToString & "))"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " IF (SELECT COUNT(*) FROM " & temptableIss & ")>0"
@@ -975,7 +975,7 @@ Public Class frmSmithRecIssView
         strSql += vbCrLf + " UPDATE " & temptableIss & " SET AMOUNT=NULL WHERE ISNULL(AMOUNT,0)=0 "
         strSql += vbCrLf + " UPDATE " & temptableIss & " SET VAT=NULL WHERE ISNULL(VAT,0)=0 "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT PARTICULARS,TRANNO,BILLDATE,ACNAME,GSTNO,DESCRIPTION,SUBITEM,PCS"
@@ -983,14 +983,14 @@ Public Class frmSmithRecIssView
         strSql += vbCrLf + " ,RESULT,COLHEAD,TRANDATE,USERNAME"
         strSql += vbCrLf + "  FROM " & temptableRec & " ORDER BY METAL,CATEGORY,RESULT,TRANDATE"
         Dim dtGridRec As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridRec)
         strSql = vbCrLf + "  SELECT PARTICULARS,TRANNO,BILLDATE,ACNAME,GSTNO,DESCRIPTION,SUBITEM,PCS"
         strSql += vbCrLf + " ,GRSWT,NETWT,LESSWT,PUREWT,STNWT,DIAWT,DIAPCS,ALLOY,WASTAGE,MC,AMOUNT,VAT"
         strSql += vbCrLf + " ,RESULT,COLHEAD,TRANDATE,USERNAME"
         strSql += vbCrLf + "  FROM " & temptableIss & " ORDER BY METAL,CATEGORY,RESULT,TRANDATE"
         Dim dtGridIss As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridIss)
         dtGridRec.Merge(dtGridIss)
 
@@ -1200,7 +1200,7 @@ Public Class frmSmithRecIssView
                     strSql += vbCrLf + " (SELECT LOTSNO FROM " & cnStockDb & "..LOTISSUE WHERE RECSNO IN"
                     strSql += vbCrLf + " (SELECT SNO FROM " & cnStockDb & "..RECEIPT WHERE BATCHNO='" & dgv.CurrentRow.Cells("BATCHNO").Value.ToString & "') "
                     strSql += vbCrLf + " AND ISNULL(CANCEL,'')='')"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dt = New DataTable
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
@@ -1224,7 +1224,7 @@ Public Class frmSmithRecIssView
                 ''Checking for Purchase generated against this Entry ,if Entry available not able to Cancel
                 strSql = "SELECT COUNT(*)CNT FROM " & cnStockDb & "..ISSUE WHERE TRANTYPE='IAP' AND ISNULL(CANCEL,'')=''"
                 strSql += vbCrLf + " AND REFNO IN(SELECT SNO FROM " & cnStockDb & "..RECEIPT WHERE BATCHNO='" & dgv.CurrentRow.Cells("BATCHNO").Value.ToString & "')"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dt = New DataTable
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -1286,7 +1286,7 @@ Public Class frmSmithRecIssView
                     If dgv.CurrentRow.Cells("TYPE").Value.ToString = "I" Then
                         strSql = "SELECT TRANTYPE,FLAG,BAGNO FROM " & cnStockDb & "..ISSUE WHERE BATCHNO = '" & dgv.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
                         Dim dtIsschk As New DataTable
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtIsschk)
                         If dtIsschk.Rows(0).Item(1) = "X" And dtIsschk.Rows(0).Item(0) = "IIN" And dtIsschk.Rows(0).Item("BAGNO").ToString <> "" Then
@@ -1399,7 +1399,7 @@ Public Class frmSmithRecIssView
                 strSql += vbCrLf + " (SELECT LOTSNO FROM " & cnStockDb & "..LOTISSUE WHERE RECSNO IN"
                 strSql += vbCrLf + " (SELECT SNO FROM " & cnStockDb & "..RECEIPT WHERE BATCHNO='" & dgv.CurrentRow.Cells("BATCHNO").Value.ToString & "') "
                 strSql += vbCrLf + " AND ISNULL(CANCEL,'')='')"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt As New DataTable
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -1419,7 +1419,7 @@ Public Class frmSmithRecIssView
                 If dgv.CurrentRow.Cells("TYPE").Value.ToString = "I" Then
                     strSql = "SELECT TRANTYPE,FLAG FROM " & cnStockDb & "..ISSUE WHERE BATCHNO = '" & dgv.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
                     Dim dtIsschk As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtIsschk)
                     If dtIsschk.Rows(0).Item(1) = "X" And dtIsschk.Rows(0).Item(0) = "IIN" Then
                         MsgBox("This Internal Transfer unable to edit")
@@ -1430,7 +1430,7 @@ Public Class frmSmithRecIssView
                 Else
                     strSql = "SELECT TRANTYPE,FLAG FROM " & cnStockDb & "..RECEIPT WHERE BATCHNO = '" & dgv.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
                     Dim dtIsschk As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtIsschk)
                     If dtIsschk.Rows(0).Item(1) = "X" And dtIsschk.Rows(0).Item(0) = "RIN" Then
                         MsgBox("This Internal Transfer unable to edit")

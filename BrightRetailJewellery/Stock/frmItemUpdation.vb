@@ -85,7 +85,7 @@ Public Class frmItemUpdation
                 Dim dtfound As New DataTable
                 If CITEMTAG_UPDATE <> "Y" Then
                     strSql = "SELECT 1 FROM " & cnAdminDb & "..CITEMTAG T WHERE TAGNO='" & txtTagNo.Text & "' "
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dtfound = New DataTable
                     da.Fill(dtfound)
                     If dtfound.Rows.Count > 0 Then
@@ -96,7 +96,7 @@ Public Class frmItemUpdation
                 End If
                 If CTITEM_UPDATE <> "Y" Then
                     strSql = "SELECT 1 FROM " & cnAdminDb & "..CTRANSFER T WHERE TAGNO='" & txtTagNo.Text & "'   AND ISSDATE IS NULL"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dtfound = New DataTable
                     da.Fill(dtfound)
                     If dtfound.Rows.Count > 0 Then
@@ -106,7 +106,7 @@ Public Class frmItemUpdation
                     End If
                 End If
                 strSql = "SELECT 1 FROM " & cnAdminDb & "..PITEMTAG T WHERE TAGNO='" & txtTagNo.Text & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtfound = New DataTable
                 da.Fill(dtfound)
                 If dtfound.Rows.Count > 0 Then
@@ -117,7 +117,7 @@ Public Class frmItemUpdation
 
                 strSql = " SELECT (SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST S WHERE S.ITEMID=T.ITEMID) AS ITEMNAME "
                 strSql += " FROM " & cnAdminDb & "..ITEMTAG T WHERE TAGNO='" & txtTagNo.Text & "'  AND ISSDATE IS NULL"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtitem = New DataTable
                 da.Fill(dtitem)
                 If dtitem.Rows.Count > 0 Then
@@ -156,7 +156,7 @@ Public Class frmItemUpdation
 
 
                 strSql = "SELECT (SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST S WHERE S.SUBITEMID=T.SUBITEMID) AS SUBITEM FROM " & cnAdminDb & "..ITEMTAG T WHERE TAGNO='" & txtTagNo.Text & "'  AND ISSDATE IS NULL"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtsubitem = New DataTable
                 da.Fill(dtsubitem)
                 If dtsubitem.Rows.Count > 0 Then
@@ -169,7 +169,7 @@ Public Class frmItemUpdation
 
                 tempsizename = ""
                 strSql = "SELECT (SELECT SIZENAME FROM " & cnAdminDb & "..ITEMSIZE S WHERE S.SIZEID=T.SIZEID) AS SIZENAME FROM " & cnAdminDb & "..ITEMTAG T WHERE TAGNO='" & txtTagNo.Text & "' AND ISSDATE IS NULL"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtsize = New DataTable
                 da.Fill(dtsize)
                 If dtsize.Rows.Count > 0 Then
@@ -209,7 +209,7 @@ Public Class frmItemUpdation
 
                 If CITEMTAG_UPDATE <> "Y" Then
                     strSql = "SELECT 1 FROM " & cnAdminDb & "..CITEMTAG T WHERE TAGNO='" & DataGridView1("TAGNO", i).Value.ToString & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dtfound = New DataTable
                     da.Fill(dtfound)
                     If dtfound.Rows.Count > 0 Then
@@ -221,7 +221,7 @@ Public Class frmItemUpdation
                 If CTITEM_UPDATE <> "Y" Then
 
                     strSql = "SELECT 1 FROM " & cnAdminDb & "..CTRANSFER T WHERE TAGNO='" & DataGridView1("TAGNO", i).Value.ToString & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dtfound = New DataTable
                     da.Fill(dtfound)
                     If dtfound.Rows.Count > 0 Then
@@ -236,7 +236,7 @@ Public Class frmItemUpdation
                 strSql += " WHERE TAGNO='" & DataGridView1("TAGNO", i).Value.ToString & "' "
                 strSql += " AND ITEMID='" & DataGridView1("ITEMID", i).Value.ToString & "' "
                 strSql += " AND ISNULL(CANCEL,'') <> 'Y'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtfound = New DataTable
                 da.Fill(dtfound)
                 If dtfound.Rows.Count > 0 Then
@@ -246,7 +246,7 @@ Public Class frmItemUpdation
                 strSql += " WHERE TAGNO='" & DataGridView1("TAGNO", i).Value.ToString & "' "
                 strSql += " AND ITEMID='" & DataGridView1("ITEMID", i).Value.ToString & "' "
                 strSql += " AND ISNULL(CANCEL,'') <> 'Y'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtfound = New DataTable
                 da.Fill(dtfound)
                 If dtfound.Rows.Count > 0 Then
@@ -254,7 +254,7 @@ Public Class frmItemUpdation
                 End If
 
                 strSql = "SELECT 1 FROM " & cnAdminDb & "..PITEMTAG T WHERE TAGNO='" & DataGridView1("TAGNO", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtfound = New DataTable
                 da.Fill(dtfound)
                 If dtfound.Rows.Count > 0 Then
@@ -264,7 +264,7 @@ Public Class frmItemUpdation
                 End If
 
                 strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & DataGridView1("ITEMNAME", i).Value & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtitem = New DataTable
                 da.Fill(dtitem)
                 If dtitem.Rows.Count > 0 Then
@@ -272,7 +272,7 @@ Public Class frmItemUpdation
                 End If
 
                 strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & DataGridView1("SUBITEMNAME", i).Value & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtsubitem = New DataTable
                 da.Fill(dtsubitem)
                 If dtsubitem.Rows.Count > 0 Then
@@ -280,7 +280,7 @@ Public Class frmItemUpdation
                 End If
 
                 strSql = " Select SizeId from " & cnAdminDb & "..ItemSize where SizeName = '" & DataGridView1("SIZENAME", i).Value & "'  AND ITEMID = " & ItemId & ""
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtsize = New DataTable
                 da.Fill(dtsize)
                 If dtsize.Rows.Count > 0 Then
@@ -364,7 +364,7 @@ Public Class frmItemUpdation
                     strSql = " Select PCS,GRSWT,NETWT"
                     strSql += " from " & cnAdminDb & "..ITEMTAG T"
                     strSql += " Where TagNo='" + txtTagNo.Text + "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtGridView)
                     If dtGridView.Rows.Count > 0 Then
                         dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -404,7 +404,7 @@ Public Class frmItemUpdation
                     strSql = " Select PCS,GRSWT,NETWT"
                     strSql += " from " & cnAdminDb & "..ITEMTAG T"
                     strSql += " Where TagNo='" + txtTagNo.Text + "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtGridView)
                     If dtGridView.Rows.Count > 0 Then
                         dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -445,7 +445,7 @@ Public Class frmItemUpdation
                 strSql = " Select PCS,GRSWT,NETWT"
                 strSql += " from " & cnAdminDb & "..ITEMTAG T"
                 strSql += " Where TagNo='" + txtTagNo.Text + "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGridView)
                 If dtGridView.Rows.Count > 0 Then
                     dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -489,7 +489,7 @@ Public Class frmItemUpdation
         If cmbItem.Text <> "" Then
             Dim Itemid As Integer = Nothing
             strSql = " SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtitem = New DataTable
             da.Fill(dtitem)
             If dtitem.Rows.Count > 0 Then

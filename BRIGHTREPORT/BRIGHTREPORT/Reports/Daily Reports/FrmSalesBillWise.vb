@@ -81,7 +81,7 @@ Public Class FrmSalesBillWise
         End If
         Dim ds As New DataSet
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds)
         dt = ds.Tables(0)
         If ds.Tables(0).Rows.Count > 0 Then

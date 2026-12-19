@@ -25,7 +25,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -140,7 +140,7 @@ Public Class frmTagItemsPurchaseReport_Old
             End If
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If ChkWithTrf.Checked = True Then
             strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPTAGVIEW2')>0 DROP TABLE TEMPTABLEDB..TEMPTAGVIEW2"
@@ -193,7 +193,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 End If
             End If
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If ChkWithPend.Checked = True Then
@@ -247,7 +247,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " AND T.STKTYPE = 'E'"
                 End If
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPTAGVIEW1')>0 DROP TABLE TEMPTABLEDB..TEMPTAGVIEW1"
@@ -300,19 +300,19 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " AND T.STKTYPE = 'E'"
             End If
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPTAGVIEW SELECT * FROM TEMPTABLEDB..TEMPTAGVIEW1"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If ChkWithTrf.Checked = True Then
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPTAGVIEW SELECT * FROM TEMPTABLEDB..TEMPTAGVIEW2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If ChkWithPend.Checked = True Then
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPTAGVIEW SELECT * FROM TEMPTABLEDB..TEMPTAGVIEW3"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPTAGSTONEVIEW')>0 DROP TABLE TEMPTABLEDB..TEMPTAGSTONEVIEW"
@@ -328,7 +328,7 @@ Public Class frmTagItemsPurchaseReport_Old
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = PST.STNITEMID"
         strSql += vbCrLf + " WHERE T.STKTABLE IN('CITEMTAG','ITEMTAG')"
         strSql += vbCrLf + "  GROUP BY PST.TAGSNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If ChkWithTrf.Checked = True Then
             strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPTAGSTONEVIEW1')>0 DROP TABLE TEMPTABLEDB..TEMPTAGSTONEVIEW1"
@@ -344,10 +344,10 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = PST.STNITEMID"
             strSql += vbCrLf + " WHERE T.STKTABLE='TITEMTAG'"
             strSql += vbCrLf + "  GROUP BY PST.TAGSNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPTAGSTONEVIEW SELECT * FROM TEMPTABLEDB..TEMPTAGSTONEVIEW1"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If ChkWithPend.Checked = True Then
@@ -364,10 +364,10 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = PST.STNITEMID"
             strSql += vbCrLf + " WHERE T.STKTABLE='PITEMTAG'"
             strSql += vbCrLf + "  GROUP BY PST.TAGSNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPTAGSTONEVIEW SELECT * FROM TEMPTABLEDB..TEMPTAGSTONEVIEW2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -454,7 +454,7 @@ Public Class frmTagItemsPurchaseReport_Old
         If rbtSummary.Checked = True Then
             strSql += vbCrLf + " GROUP BY ITEM,ITEMID,CATEGORY,ITEMGROUP,DESIGNEROUTSTANDING "
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If ChkWithTrf.Checked = True Then
@@ -526,10 +526,10 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " GROUP BY ITEM,ITEMID,CATEGORY,ITEMGROUP "
                 strSql += vbCrLf + ",DESIGNEROUTSTANDING"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET1"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If ChkWithPend.Checked = True Then
@@ -597,10 +597,10 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " GROUP BY ITEM,ITEMID,CATEGORY,ITEMGROUP "
                 strSql += vbCrLf + ",DESIGNEROUTSTANDING"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         '''''''''''''''''''''''''''''''''''''END TOTAL
@@ -611,20 +611,20 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,CATEGORY,ORDERITEM,COLHEAD,RESULT)"
                 strSql += vbCrLf + " SELECT DISTINCT CATEGORY  AS PARTICULAR,CATEGORY,'AITEMTAG','T',0 AS RESULT FROM "
                 strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=2 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,CATEGORY,ORDERITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT CATEGORY  AS PARTICULAR,CATEGORY,'BITEMTAG','T',6.1 AS RESULT FROM "
                     strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,CATEGORY,ORDERITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT CATEGORY  AS PARTICULAR,CATEGORY,'DITEMTAG','T',6.2 AS RESULT "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -634,20 +634,20 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ITEMGROUP,ORDERITEM,COLHEAD,RESULT)"
                 strSql += vbCrLf + " SELECT DISTINCT ITEMGROUP  AS PARTICULAR,ITEMGROUP,'AITEMTAG','T',0 AS RESULT FROM "
                 strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=2 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ITEMGROUP,ORDERITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEMGROUP AS PARTICULAR,ITEMGROUP,'BITEMTAG','T',6.1 AS RESULT FROM "
                     strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ITEMGROUP,ORDERITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEMGROUP  AS PARTICULAR,ITEMGROUP,'DITEMTAG','T',6.2 AS RESULT "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -659,20 +659,20 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,CATEGORY,ORDERITEM,ITEM,COLHEAD,RESULT)"
                 strSql += vbCrLf + " SELECT DISTINCT CATEGORY  AS PARTICULAR,CATEGORY,'AITEMTAG',ITEM,'T',0 AS RESULT "
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,CATEGORY,ORDERITEM,ITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT CATEGORY  AS PARTICULAR,CATEGORY,'BITEMTAG',ITEM,'T',6.2 AS RESULT "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,CATEGORY,ORDERITEM,ITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT CATEGORY  AS PARTICULAR,CATEGORY,'BITEMTAG',ITEM,'T',6.3 AS RESULT"
                     strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -680,20 +680,20 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,CATEGORY,ORDERITEM,ITEM,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT DISTINCT ITEM,CATEGORY,'AITEMTAG',ITEM,1 RESULT,'T1'COLHEAD FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET"
                 strSql += vbCrLf + "  WHERE RESULT = 2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,CATEGORY,ORDERITEM,ITEM,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEM,CATEGORY,'BITEMTAG',ITEM,7 RESULT,'T1'COLHEAD FROM "
                     strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked = True Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,CATEGORY,ORDERITEM,ITEM,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEM,CATEGORY,'DITEMTAG',ITEM,7.1 RESULT,'T1'COLHEAD "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -704,7 +704,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 2 GROUP BY CATEGORY,ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,CATEGORY,ITEM,PARTICULAR,"
@@ -714,7 +714,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL), SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7 GROUP BY CATEGORY,ITEM"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked Then
@@ -725,7 +725,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7.1 GROUP BY CATEGORY,ITEM"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -734,20 +734,20 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ITEMGROUP,ORDERITEM,ITEM,COLHEAD,RESULT)"
                 strSql += vbCrLf + " SELECT DISTINCT ITEMGROUP  AS PARTICULAR,ITEMGROUP,'AITEMTAG',ITEM,'T',0 AS RESULT "
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ITEMGROUP,ORDERITEM,ITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEMGROUP  AS PARTICULAR,ITEMGROUP,'BITEMTAG',ITEM,'T',6.2 AS RESULT "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked Then
                     strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ITEMGROUP,ORDERITEM,ITEM,COLHEAD,RESULT)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEMGROUP  AS PARTICULAR,ITEMGROUP,'BITEMTAG',ITEM,'T',6.3 AS RESULT"
                     strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT=7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -755,20 +755,20 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,ITEMGROUP,ORDERITEM,ITEM,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT DISTINCT ITEM,ITEMGROUP,'AITEMTAG',ITEM,1 RESULT,'T1'COLHEAD FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET"
                 strSql += vbCrLf + "  WHERE RESULT = 2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,ITEMGROUP,ORDERITEM,ITEM,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEM,ITEMGROUP,'BITEMTAG',ITEM,7 RESULT,'T1'COLHEAD FROM "
                     strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked = True Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,ITEMGROUP,ORDERITEM,ITEM,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEM,ITEMGROUP,'DITEMTAG',ITEM,7.1 RESULT,'T1'COLHEAD "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -779,7 +779,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 2 GROUP BY ITEMGROUP,ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,ITEMGROUP,ITEM,PARTICULAR,"
@@ -789,7 +789,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7 GROUP BY ITEMGROUP,ITEM"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked Then
@@ -800,7 +800,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL), SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7.1 GROUP BY ITEMGROUP,ITEM"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 'DETAILS CATEGORY SUB TOTAL
@@ -811,7 +811,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),"
                     strSql += vbCrLf + " SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2 GROUP BY ITEM,CATEGORY"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     If ChkWithTrf.Checked Then
                         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,ITEM,CATEGORY,PARTICULAR,RESULT,"
@@ -820,7 +820,7 @@ Public Class frmTagItemsPurchaseReport_Old
                         strSql += vbCrLf + " SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),"
                         strSql += vbCrLf + " SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7 GROUP BY ITEM,CATEGORY"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End If
                     If ChkWithPend.Checked = True Then
@@ -831,7 +831,7 @@ Public Class frmTagItemsPurchaseReport_Old
                         strSql += vbCrLf + " SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),"
                         strSql += vbCrLf + " SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1 GROUP BY ITEM,CATEGORY"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End If
                 End If
@@ -843,7 +843,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),"
                     strSql += vbCrLf + " SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL), SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2 GROUP BY ITEM,ITEMGROUP"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     If ChkWithTrf.Checked Then
                         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,ITEM,ITEMGROUP,PARTICULAR,RESULT,"
@@ -852,7 +852,7 @@ Public Class frmTagItemsPurchaseReport_Old
                         strSql += vbCrLf + " SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),"
                         strSql += vbCrLf + " SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7 GROUP BY ITEM,ITEMGROUP"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End If
                     If ChkWithPend.Checked = True Then
@@ -863,7 +863,7 @@ Public Class frmTagItemsPurchaseReport_Old
                         strSql += vbCrLf + " SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),"
                         strSql += vbCrLf + " SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1 GROUP BY ITEM,ITEMGROUP"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End If
                 End If
@@ -878,7 +878,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT)"
             strSql += vbCrLf + " ,SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 2 GROUP BY CATEGORY,ITEM"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkWithTrf.Checked Then
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,CATEGORY,ITEM,PARTICULAR,RESULT,"
@@ -887,7 +887,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),"
                 strSql += vbCrLf + " SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7 GROUP BY CATEGORY,ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
             If ChkWithPend.Checked Then
@@ -897,7 +897,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7.1 GROUP BY CATEGORY,ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -910,7 +910,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT)"
             strSql += vbCrLf + " ,SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 2 GROUP BY ITEMGROUP,ITEM"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkWithTrf.Checked Then
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,ITEMGROUP,ITEM,PARTICULAR,RESULT,"
@@ -919,7 +919,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),"
                 strSql += vbCrLf + " SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7 GROUP BY ITEMGROUP,ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
             If ChkWithPend.Checked Then
@@ -929,7 +929,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7.1 GROUP BY ITEMGROUP,ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -941,7 +941,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
             strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkWithTrf.Checked Then
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,CATEGORY,PARTICULAR,RESULT,COLHEAD,"
@@ -950,7 +950,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT)"
                 strSql += vbCrLf + " ,SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
             If ChkWithPend.Checked Then
@@ -960,7 +960,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),"
                 strSql += vbCrLf + " SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -972,7 +972,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
             strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkWithTrf.Checked Then
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,ITEMGROUP,PARTICULAR,RESULT,COLHEAD,"
@@ -981,7 +981,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT)"
                 strSql += vbCrLf + " ,SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
             If ChkWithPend.Checked Then
@@ -991,7 +991,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),"
                 strSql += vbCrLf + " SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -1004,7 +1004,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
             strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkWithTrf.Checked Then
                 strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ORDERITEM,CATEGORY,COLHEAD,RESULT)"
@@ -1015,7 +1015,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
             If ChkWithPend.Checked Then
@@ -1027,7 +1027,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),"
                 strSql += vbCrLf + " SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -1040,7 +1040,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
             strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkWithTrf.Checked Then
                 strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET (PARTICULAR,ORDERITEM,ITEMGROUP,COLHEAD,RESULT)"
@@ -1051,7 +1051,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
             If ChkWithPend.Checked Then
@@ -1063,7 +1063,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),"
                 strSql += vbCrLf + " SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -1079,7 +1079,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " ,SUM(SALESAMOUNT),SUM(SALESED),SUM(SALESTAX),SUM(SALESTOTAL)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 'GRAND TOTAL
                 If ChkWithTrf.Checked Then
@@ -1091,7 +1091,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 'GRAND TOTAL
@@ -1104,7 +1104,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),"
                     strSql += vbCrLf + " SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             ElseIf rbtDetailed.Checked = True Then
@@ -1112,20 +1112,20 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,CATEGORY,ORDERITEM,ITEM,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT DISTINCT ITEM,CATEGORY,'AITEMTAG',ITEM,1 RESULT,'T1'COLHEAD FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET"
                 strSql += vbCrLf + "  WHERE RESULT = 2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,CATEGORY,ORDERITEM,ITEM,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEM,CATEGORY,'BITEMTAG',ITEM,7 RESULT,'T1'COLHEAD FROM "
                     strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked = True Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(PARTICULAR,CATEGORY,ORDERITEM,ITEM,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT DISTINCT ITEM,CATEGORY,'DITEMTAG',ITEM,7.1 RESULT,'T1'COLHEAD "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,CATEGORY,ITEM,PARTICULAR,RESULT,"
@@ -1136,7 +1136,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " ,SUM(SALESAMOUNT),SUM(SALESED),SUM(SALESTAX),SUM(SALESTOTAL)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 2 GROUP BY CATEGORY,ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If ChkWithTrf.Checked Then
                     strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,CATEGORY,ITEM,PARTICULAR,"
@@ -1146,7 +1146,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7 GROUP BY CATEGORY,ITEM"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 If ChkWithPend.Checked Then
@@ -1157,7 +1157,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " ,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET  WHERE RESULT = 7.1 GROUP BY CATEGORY,ITEM"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "TAGPURDET(ORDERITEM,ITEM,ITEMGROUP,"
@@ -1169,7 +1169,7 @@ Public Class frmTagItemsPurchaseReport_Old
                 strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                 strSql += vbCrLf + " ,SUM(SALESAMOUNT),SUM(SALESED),SUM(SALESTAX),SUM(SALESTOTAL)"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 'GRAND TOTAL
                 If ChkWithTrf.Checked Then
@@ -1181,7 +1181,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),SUM(NETAMT),SUM(DIAWT),"
                     strSql += vbCrLf + " SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 'GRAND TOTAL
@@ -1194,7 +1194,7 @@ Public Class frmTagItemsPurchaseReport_Old
                     strSql += vbCrLf + " SUM(TOTAL)TOTAL,SUM(PCS)PCS,SUM(TAGGRSWT),SUM(PURGRSWT),SUM(TAGNETWT),SUM(PURNETWT),"
                     strSql += vbCrLf + " SUM(NETAMT),SUM(DIAWT),SUM(DIAAMT),SUM(STNWT),SUM(STNAMT),SUM(PURMC),SUM(GRANDTOTAL),SUM(FINALTOTAL),SUM(PURTAX)"
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TAGPURDET WHERE RESULT = 7.1"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -1215,7 +1215,7 @@ Public Class frmTagItemsPurchaseReport_Old
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         dtGrid.Columns.Add("TAGIMAGE", GetType(Image))
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -1405,7 +1405,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += "INSERT INTO TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE(ITEM,SUBITEM,STNPCS,STNWT,STNRATE,STNAMT,RESULT,COLHEAD)"
             strSql += "SELECT 'GRANDTOTAL',SUBITEM,SUM(STNPCS),SUM(STNWT),SUM(STNRATE),SUM(STNAMT),2 RESULT,'G' FROM TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE WHERE RESULT='1' GROUP BY ITEM,SUBITEM "
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE ORDER BY RESULT"
             Dim dtGrid As New DataTable
@@ -1413,8 +1413,8 @@ Public Class frmTagItemsPurchaseReport_Old
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -1474,11 +1474,11 @@ Public Class frmTagItemsPurchaseReport_Old
             If chkDesigner <> "" Then strSql += vbCrLf + " AND T.DESIGNERID IN (SELECT DESIGNERID FROM " & cnAdminDb & "..DESIGNER WHERE DESIGNERNAME IN (" & chkDesigner & "))"
             If txtTranInvNo.Text <> "" Then strSql += vbCrLf + " AND T.TRANINVNO = '" & txtTranInvNo.Text & "'"
             strSql += vbCrLf + " AND T.COMPANYID = '" & GetStockCompId() & "' GROUP BY ITEMNAME,SUBITEMNAME,STNRATE"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE1( PARTICULAR,ITEM,RESULT,COLHEAD)"
             strSql += vbCrLf + "  SELECT DISTINCT ITEM AS PARTICULAR ,ITEM,0 RESULT,'T' FROM  TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE1"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "  IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE1)>0"
             strSql += vbCrLf + "  BEGIN"
@@ -1486,7 +1486,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + "    SELECT DISTINCT ITEM, 'SUB TOTAL',SUM(STNPCS),SUM(STNWT) ,SUM(STNAMT),2 RESULT,'S' FROM "
             strSql += vbCrLf + "    TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE1 WHERE RESULT='1' GROUP BY ITEM"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "  IF(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE1)>0"
             strSql += vbCrLf + "  BEGIN"
@@ -1494,7 +1494,7 @@ Public Class frmTagItemsPurchaseReport_Old
             strSql += vbCrLf + "    SELECT 'GRAND TOTAL','ZZZZZ',SUM(STNPCS),SUM(STNWT),SUM(STNRATE),SUM(STNAMT),3 RESULT,'G' FROM "
             strSql += vbCrLf + "    TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE1 WHERE RESULT='1' "
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             'strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "ITEMTAGSTONE1 SET STNRATE=NULL WHERE RESULT=0"
             'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
@@ -1505,8 +1505,8 @@ Public Class frmTagItemsPurchaseReport_Old
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)

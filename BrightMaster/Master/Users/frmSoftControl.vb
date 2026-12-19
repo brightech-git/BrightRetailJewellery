@@ -16,7 +16,7 @@ Public Class frmSoftControl
         strSql = " select ModuleName from " & cnAdminDb & "..ModuleDetails order by ModuleName"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         objGPack.FillCombo(strSql, cmbModule)
         cmbModule.Items.Add("")
@@ -119,7 +119,7 @@ Public Class frmSoftControl
         If Ccostid Is Nothing Then strSql += ",NULL" Else strSql += " ,'" & Ccostid & "'"
         strSql += " )"
         Try
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If txtControlId__Man.Text.ToUpper = "COSTID" Then
                 cnCostId = txtControlValue_OWN.Text
@@ -170,7 +170,7 @@ Public Class frmSoftControl
         strSql += " where ctlId = '" & txtControlId__Man.Text & "'"
         If mbcostid <> "" And costidchk Then strSql += " and costId = '" & mbcostid & "'"
         Try
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If txtControlId__Man.Text.ToUpper = "COSTID" Then
                 cnCostId = txtControlValue_OWN.Text
@@ -202,7 +202,7 @@ Public Class frmSoftControl
         strSql += " AND CTLMODULE <> 'X'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

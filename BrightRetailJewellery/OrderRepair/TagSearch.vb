@@ -54,7 +54,7 @@ Public Class TagSearch
             ElseIf stockType = "P" Then
                 'If saPacketRecBaseIss Then
                 StrSql = vbCrLf + " IF OBJECT_ID('TEMP_PKTISS') IS NOT NULL DROP VIEW TEMP_PKTISS"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " CREATE VIEW TEMP_PKTISS"
                 StrSql += vbCrLf + " AS"
                 StrSql += vbCrLf + " SELECT NT.PACKETNO,NT.ITEMID,IM.ITEMNAME"
@@ -68,7 +68,7 @@ Public Class TagSearch
                 StrSql += vbCrLf + " AND NT.ITEMID = " & OrdItemid & ""
                 If Not cnCentStock Then StrSql += " AND COMPANYID = '" & GetStockCompId() & "'"
                 StrSql += vbCrLf + " AND NT.COSTID = '" & BillCostId & "'"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " SELECT PACKETNO,ITEMID,ITEMNAME,SUBITEMNAME"
                 StrSql += vbCrLf + " ,SUM(CASE WHEN RECISS = 'R' THEN PCS ELSE -1*PCS END)AS PCS"
                 StrSql += vbCrLf + " ,SUM(CASE WHEN RECISS = 'R' THEN GRSWT ELSE -1*GRSWT END)AS GRSWT"
@@ -92,7 +92,7 @@ Public Class TagSearch
                     StrSql += " LEFT JOIN " & cnAdminDb & "..ITEMCOUNTER AS CO ON CO.ITEMCTRID = NT.ITEMCTRID"
                     StrSql += " LEFT JOIN " & cnAdminDb & "..ITEMTYPE AS IT ON IT.ITEMTYPEID = NT.ITEMTYPEID"
                     StrSql += " WHERE NT.SNO = '" & saPacketNoSno & "'"
-                    da = New OleDbDataAdapter(StrSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                     da.Fill(dtTemp)
                     If dtTemp.Rows.Count > 0 Then
                         'txtDetCounter.Text = dtTemp.Rows(0).Item("COUNTER").ToString

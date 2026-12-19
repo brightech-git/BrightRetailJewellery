@@ -21,7 +21,7 @@ Public Class frmCardComm
         strSql += vbCrLf + "  (SELECT TOP 1 NAME FROM " & cnAdminDb & "..CREDITCARD WHERE CARDCODE = GV.CARDCODE AND CARDTYPE='R')AS NAME,"
         strSql += vbCrLf + "  GV.FROMAMOUNT,GV.TOAMOUNT,COMMISSION,TAX"
         strSql += vbCrLf + "  FROM " & cnAdminDb & "..CREDITCARDSLAB GV"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         'gridView.Columns("NAME").Width = 200

@@ -163,6 +163,9 @@
     <Import Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\DatabaseCommandTimeout.vb">
+      <Link>DatabaseCommandTimeout.vb</Link>
+    </Compile>
     <Compile Include="Accounts\DataSetEChellan.Designer.vb">
       <DependentUpon>DataSetEChellan.xsd</DependentUpon>
       <AutoGen>True</AutoGen>

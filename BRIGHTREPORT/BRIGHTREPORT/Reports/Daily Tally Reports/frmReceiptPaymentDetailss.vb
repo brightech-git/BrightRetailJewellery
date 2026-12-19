@@ -90,7 +90,7 @@ Public Class frmReceiptPaymentDetailss
             chkLstCostCentre.Items.Clear()
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtCostCentre As New DataTable
             da.Fill(dtCostCentre)
             If dtCostCentre.Rows.Count > 0 Then
@@ -144,8 +144,8 @@ Public Class frmReceiptPaymentDetailss
         strSql += vbCrLf + " ,@NodeId = '" & txtSystemId.Text & "'"
         strSql += vbCrLf + " ,@SYSTEMID = '" & systemId & "'"
         strSql += vbCrLf + " ,@COMPANYID = '" & SelectedCompany & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT RUNNO AS PARTICULAR,TRANNO,TRANDATE,CONVERT(NUMERIC(15,2),AMOUNT)AMOUNT,CONVERT(NUMERIC(15,3),WEIGHT)WEIGHT,"
@@ -160,7 +160,7 @@ Public Class frmReceiptPaymentDetailss
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -240,7 +240,7 @@ Public Class frmReceiptPaymentDetailss
                         strSql += " ,REMARK2='' WHERE "
                         strSql += " BatchNo='" & objGridShower.gridView.Item("BatchNo", objGridShower.gridView.CurrentRow.Index).Value.ToString & "'"
                         cmd = New OleDbCommand(strSql, cn)
-                        cmd.CommandTimeout = 1000
+                        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                         objGridShower.gridView.Item("REMARK", objGridShower.gridView.CurrentRow.Index).Value = objMiscRemark.cmbRemark1_OWN.Text
                         objMiscRemark.cmbRemark1_OWN.Text = ""

@@ -10,7 +10,7 @@ Public Class frmAccLedgerMore
         ' Add any initialization after the InitializeComponent() call.
         strSql = " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD ORDER BY ACNAME "
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             lstContra.Items.Add(ro!ACNAME.ToString)

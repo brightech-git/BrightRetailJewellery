@@ -29,7 +29,7 @@ Public Class frmSalesCommission
         StrSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'Y')<>'N'"
         StrSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -38,7 +38,7 @@ Public Class frmSalesCommission
         StrSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         StrSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -48,7 +48,7 @@ Public Class frmSalesCommission
         StrSql += " SELECT METALNAME,CONVERT(vARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         StrSql += " ORDER BY RESULT,METALNAME"
         dtmetal = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtmetal)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbmetal, dtmetal, "METALNAME", , "ALL")
 
@@ -164,7 +164,7 @@ Public Class frmSalesCommission
         'End If
 
         StrSql = "IF OBJECT_ID('" & cnAdminDb & "..FLATINCENTIVE')IS NULL CREATE TABLE " & cnAdminDb & "..FLATINCENTIVE(COSTID VARCHAR(2),MONTH VARCHAR(15),AMOUNT NUMERIC(15,3),CONSTRAINT [COSTID_MONTH] UNIQUE NONCLUSTERED(COSTID,MONTH))"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         CheckAndInsertsoftcontrol("INCENTIVEEXCLUDEITEM", "EXCLUDE ITEM FOR REPORT", "T", "", "A")
@@ -177,7 +177,7 @@ Public Class frmSalesCommission
 
         StrSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & "','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & ""
         StrSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPSALESCOMMISION_RES" & Sysid & "','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSALESCOMMISION_RES" & Sysid & ""
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " SELECT * INTO TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & " FROM( "
         StrSql += vbCrLf + " SELECT  CONVERT(NUMERIC(15,2),0) AS COMMISION,CONVERT(NUMERIC(15,2),0) AS SALESCOMM"
         StrSql += vbCrLf + " ,CONVERT(NUMERIC(15,2),0) AS OTHERCOMM,M.METALNAME AS METAL,IM.ITEMNAME AS ITEM"
@@ -224,7 +224,7 @@ Public Class frmSalesCommission
         If chkCompId <> "" And chkCompId <> "ALL" Then StrSql += vbCrLf + " AND ISNULL(ISS.COMPANYID,'') IN (" & chkCompId & ")"
         If itemfilter <> "" Then StrSql += " AND ISS.STNITEMID NOT IN(" & itemfilter & ")"
         StrSql += vbCrLf + " )X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & ""
 
@@ -274,7 +274,7 @@ Public Class frmSalesCommission
         If itemfilter <> "" Then StrSql += " AND IR.STNITEMID NOT IN(" & itemfilter & ")"
 
         StrSql += vbCrLf + " )X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         If rbtGrpCounter.Checked Then
             StrSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & " SET COMM_FLAT = (SC.COMMISION*ISNULL(TS.PCS,1))"
@@ -286,7 +286,7 @@ Public Class frmSalesCommission
             'If chksubitemid <> "" And chksubitemid <> "ALL" Then StrSql += vbCrLf + " AND SC.SUBITEMID = TS.SUBITEMID "
             StrSql += vbCrLf + " AND (CASE WHEN TS.CALTYPE IN ('R','F') THEN TS.AMOUNT ELSE TS.NETWT END) BETWEEN SC.FROM_VAL AND SC.TO_VAL"
             StrSql += vbCrLf + " WHERE ISNULL(TS.UPDATED,'') = ''"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         End If
 
 
@@ -311,7 +311,7 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + " + CASE WHEN ISNULL(COMM_GRM,0) <> 0 THEN NETWT * COMM_GRM ELSE 0 END"
         StrSql += vbCrLf + " + CASE WHEN ISNULL(COMM_FLAT,0)<>0 THEN COMM_FLAT ELSE 0 END"
         StrSql += vbCrLf + " FROM TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & " AS TS"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         If Val(txtCommPercentage_AMT.Text) <> 0 Then
             StrSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & " SET SALESCOMM=  "
             StrSql += vbCrLf + " ((COMMISION /100) * " & Val(txtCommPercentage_AMT.Text) & ") "
@@ -319,7 +319,7 @@ Public Class frmSalesCommission
             StrSql += vbCrLf + " UPDATE TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & " SET OTHERCOMM=  "
             StrSql += vbCrLf + " ((COMMISION/100) * " & (100 - Val(txtCommPercentage_AMT.Text)) & ") "
             StrSql += vbCrLf + " FROM TEMPTABLEDB..TEMPSALESCOMMISION" & Sysid & " AS TS"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         End If
         If chkshowroomincentive.Checked Then
             If insper = 0 Then MsgBox("Incentive percentage should not be Zero." & vbCrLf & "Pls update softcontrol Id is INCENTIVEPERCENTAGE")
@@ -337,10 +337,10 @@ Public Class frmSalesCommission
     End Sub
     Private Sub funcTargetVsSales()
         StrSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPTTT" & Sysid & "','U')  IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTTT" & Sysid & ""
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPTTTTT" & Sysid & "','U')  IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTTTTT" & Sysid & ""
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql += vbCrLf + "SELECT "
         StrSql += vbCrLf + " CONVERT(NUMERIC(20,3),SUM(SGRSWT))SALESWT"
@@ -362,7 +362,7 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + "AND EI.MONTH=DATENAME(MONTH,X.MNTH)"
         StrSql += vbCrLf + "GROUP BY X.COSTID,METAL, MNTH, MNTHID"
         StrSql += vbCrLf + "ORDER BY COSTNAME"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + "DECLARE @QRY VARCHAR(1000)"
@@ -386,17 +386,17 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + "EXEC(@QRY)"
         StrSql += vbCrLf + "CLOSE CUR"
         StrSql += vbCrLf + "DEALLOCATE CUR"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPTTTTT" & Sysid & "(PARTICULAR,BRANCH, METAL, RESULT, COLHEAD)"
         StrSql += vbCrLf + " SELECT DISTINCT COSTNAME,COSTNAME, 'ZZ', 0, 'T' FROM TEMPTABLEDB..TEMPTTT" & Sysid & ""
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPTTTTT" & Sysid & "(PARTICULAR, METAL, BRANCH, RESULT, COLHEAD)"
         StrSql += vbCrLf + " SELECT METAL, METAL, COSTNAME,  1, 'D'  FROM TEMPTABLEDB..TEMPTTT00853"
         StrSql += vbCrLf + " GROUP BY METAL, COSTNAME"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         'StrSql = vbCrLf + "DECLARE @QRY VARCHAR(1000)"
@@ -478,14 +478,14 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + " Close CURCOSTNAME "
         StrSql += vbCrLf + " DEALLOCATE CURCOSTNAME "
 
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + "ALTER TABLE TEMPTABLEDB..TEMPTTTTT" & Sysid & " ADD DISPORDER INT"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "UPDATE TT SET DISPORDER=CC.DISPORDER FROM TEMPTABLEDB..TEMPTTTTT" & Sysid & " TT ," & cnAdminDb & "..COSTCENTRE CC WHERE CC.COSTNAME=TT.BRANCH   "
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "DECLARE @QRY VARCHAR(1000)"
         StrSql += vbCrLf + "DECLARE @QRY1 VARCHAR(4000)"
@@ -534,7 +534,7 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + " PRINT @QRY4"
         StrSql += vbCrLf + " EXEC (@QRY4)"
 
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         'StrSql = vbCrLf + "SELECT * FROM TEMPTABLEDB..TEMPTTTTT" & Sysid & " ORDER BY DISPORDER"
@@ -545,7 +545,7 @@ Public Class frmSalesCommission
         dtSource.Columns("KEYNO").AutoIncrement = True
         dtSource.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtSource)
 
         Dim objGridShower As New frmGridDispDia
@@ -581,7 +581,7 @@ Public Class frmSalesCommission
         objGridShower.ResizeToolStripMenuItem_Click(Me, New EventArgs)
         StrSql = vbCrLf + "SELECT DISTINCT TMONTH AS MONTH FROM TEMPTABLEDB..TEMPTTT" & Sysid & " "
         Dim dtMetal As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtMetal)
         funcGridHeaderStyle(objGridShower.gridView, objGridShower.gridViewHeader, dtMetal)
     End Sub
@@ -589,7 +589,7 @@ Public Class frmSalesCommission
         Try
             StrSql = vbCrLf + "SELECT DISTINCT TMONTH MONTH, MNTHID FROM TEMPTABLEDB..TEMPTTT" & Sysid & " ORDER BY MNTHID"
             Dim dtMetal As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtMetal)
             Dim dtMergeHeader As New DataTable("~MERGEHEADER")
             With dtMergeHeader
@@ -667,7 +667,7 @@ Public Class frmSalesCommission
         End If
 
         StrSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPSALESCOMM" & Sysid & "','U')  IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & ""
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "SELECT PARTICULAR"
         StrSql += vbCrLf + ",SUM(SALESCOMM)SALESCOMM,SUM(OTHERCOMM)OTHERCOMM"
@@ -725,16 +725,16 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + "GROUP BY PARTICULAR,X.EMPID,EMPNAME," & grouper & ",ITEM,METAL,X.COSTID,AMOUNT"
         If chkWithEmptyCommision.Checked = False Then StrSql += vbCrLf + " HAVING SUM(COMMISION)<>0"
         'End If
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = " UPDATE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " SET BACKINC = "
         StrSql += vbCrLf + " CASE WHEN CONVERT(NUMERIC, SALESINC) BETWEEN 2 AND 2.5 THEN '0.25' "
         StrSql += vbCrLf + " WHEN CONVERT(NUMERIC, SALESINC) >= 2.5 THEN '0.50' END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
 
         StrSql = vbCrLf + "UPDATE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " SET BACKCOMM=NULL WHERE BACKCOMM=0 OR METAL='STONE'"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPSALESCOMM" & Sysid & "(PARTICULAR,GROUPER,COSTNAME,RESULT,COLHEAD)"
         If grouper = "EMPNAME" Then
@@ -742,12 +742,12 @@ Public Class frmSalesCommission
         Else
             StrSql += vbCrLf + "SELECT DISTINCT GROUPER,GROUPER,COSTNAME,1,'T' FROM TEMPTABLEDB..TEMPSALESCOMM" & Sysid & ""
         End If
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPSALESCOMM" & Sysid & "(PARTICULAR,COSTNAME,RESULT,COLHEAD)"
         StrSql += vbCrLf + "SELECT DISTINCT COSTNAME,COSTNAME,0,'S1' FROM TEMPTABLEDB..TEMPSALESCOMM" & Sysid & ""
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
 
@@ -762,7 +762,7 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + "FROM TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " WHERE COSTNAME IS NOT NULL AND GROUPER IS NOT NULL"
         StrSql += vbCrLf + "AND RESULT=2"
         StrSql += vbCrLf + "GROUP BY GROUPER,COSTNAME"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPSALESCOMM" & Sysid & ""
         StrSql += vbCrLf + "(PARTICULAR,GROUPER,COSTNAME,RESULT,COLHEAD,COMMISSION,BACKCOMM"
@@ -775,14 +775,14 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + "FROM TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " WHERE COSTNAME IS NOT NULL AND GROUPER IS NOT NULL"
         StrSql += vbCrLf + "AND RESULT=2"
         StrSql += vbCrLf + "GROUP BY COSTNAME  "
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPSALESCOMM" & Sysid & ""
         StrSql += vbCrLf + "(PARTICULAR,GROUPER,COSTNAME,RESULT,COLHEAD)"
         StrSql += vbCrLf + "SELECT NULL,'ZZZZZZZZ',COSTNAME,7,'' "
         StrSql += vbCrLf + "FROM TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " WHERE COSTNAME IS NOT NULL AND GROUPER IS NOT NULL"
         StrSql += vbCrLf + "GROUP BY COSTNAME"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "UPDATE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " SET COMMISSION=NULL WHERE COMMISSION=0"
         StrSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " SET SPCS=NULL WHERE SPCS=0"
@@ -798,7 +798,7 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " SET RAMOUNT=NULL WHERE RAMOUNT=0"
         StrSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " SET TOTALAMT=ISNULL(COMMISSION,0)+ISNULL(BACKCOMM,0)"
         StrSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " SET TOTALAMT=NULL WHERE TOTALAMT=0"
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "SELECT * FROM TEMPTABLEDB..TEMPSALESCOMM" & Sysid & " ORDER BY COSTNAME,GROUPER,RESULT"
 
@@ -807,7 +807,7 @@ Public Class frmSalesCommission
         dtSource.Columns("KEYNO").AutoIncrement = True
         dtSource.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtSource)
 
         Dim objGridShower As New frmGridDispDia
@@ -947,7 +947,7 @@ Public Class frmSalesCommission
             StrSql += vbCrLf + "  ,X.COSTID"
         End If
         If chkWithEmptyCommision.Checked = False Then StrSql += vbCrLf + "  HAVING SUM(ISNULL(SACOMMISION,0))<>0 "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         If rbtGrpEmployee.Checked Then
             StrSql = "  IF OBJECT_ID('TEMPTABLEDB..TEMP_OUT" & Sysid & "')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_OUT" & Sysid & ""
@@ -964,18 +964,18 @@ Public Class frmSalesCommission
             StrSql += vbCrLf + "  ,1 AS RESULT,' ' COLHEAD"
             StrSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP_OUT" & Sysid & " FROM TEMPTABLEDB..SA_COMMISION" & Sysid & " "
             StrSql += vbCrLf + "  GROUP BY COSTID,EMPID,EMPNAME,PER ORDER BY COSTID,EMPID,EMPNAME"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             StrSql = " UPDATE TEMPTABLEDB..TEMP_OUT" & Sysid & " SET TOTALINC=SALESINC+BACKINC"
-            Cmd = New OleDbCommand(StrSql, cn)
+            Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             StrSql = " DELETE FROM  TEMPTABLEDB..TEMP_OUT" & Sysid & " WHERE ISNULL(TOTALINC,0)=0"
-            Cmd = New OleDbCommand(StrSql, cn)
+            Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "  IF OBJECT_ID('TEMPTABLEDB..TEMP_OUT" & Sysid & "')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_OUT" & Sysid & ""
             StrSql += vbCrLf + "  SELECT CONVERT(VARCHAR(200),EMPNAME + '['+ CONVERT(VARCHAR(4),EMPID) +']')PARTICULAR,*"
             StrSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP_OUT" & Sysid & " FROM TEMPTABLEDB..SA_COMMISION" & Sysid & " "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
         End If
 
         StrSql = "SELECT COUNT(*) FROM TEMPTABLEDB..TEMP_OUT" & Sysid & ""
@@ -986,23 +986,23 @@ Public Class frmSalesCommission
                 StrSql += "SELECT 'SUB TOTAL',COSTID,'G',3 "
                 StrSql += ",SUM(SALESINC),SUM(BACKINC),SUM(TOTALINC)"
                 StrSql += "FROM TEMPTABLEDB..TEMP_OUT" & Sysid & " GROUP BY COSTID"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "INSERT INTO TEMPTABLEDB..TEMP_OUT" & Sysid & "(PARTICULARS,COSTID,COLHEAD,RESULT,SALESINC,BACKINC,TOTALINC)"
                 StrSql += "SELECT 'GRAND TOTAL','ZZZZZ','G',4 "
                 StrSql += ",SUM(SALESINC),SUM(BACKINC),SUM(TOTALINC)"
                 StrSql += "FROM TEMPTABLEDB..TEMP_OUT" & Sysid & " WHERE RESULT=3"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "UPDATE TEMPTABLEDB..TEMP_OUT" & Sysid & " SET SALESINC=NULL WHERE SALESINC=0"
                 StrSql += "UPDATE TEMPTABLEDB..TEMP_OUT" & Sysid & " SET BACKINC=NULL WHERE BACKINC=0"
                 StrSql += "UPDATE TEMPTABLEDB..TEMP_OUT" & Sysid & " SET TOTALINC=NULL WHERE TOTALINC=0"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "SELECT * FROM TEMPTABLEDB..TEMP_OUT" & Sysid & " ORDER BY COSTID,RESULT,EMPID,EMPNAME"
             Else
                 StrSql = "  IF OBJECT_ID('TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & "')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & ""
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 'StrSql = "SELECT Particular,METAL,RESULT,COLHEAD,EmpId "
                 'StrSql += " ,Target,SAPCS SalesPcs"
@@ -1033,15 +1033,15 @@ Public Class frmSalesCommission
                 StrSql += " BACKENDINC, CONVERT(NUMERIC(20,2),NULL)TOTALINC , RESULT, COLHEAD "
                 StrSql += " INTO TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & ""
                 StrSql += " FROM TEMPTABLEDB..TEMP_OUT" & Sysid & " ORDER BY METAL,RESULT"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 StrSql = " UPDATE TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " SET TotalInc=SalesInc+BackEndInc"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "INSERT INTO TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & "(PARTICULAR,METAL,RESULT,COLHEAD)"
                 StrSql += "SELECT DISTINCT METAL,METAL,0,'T' FROM TEMPTABLEDB..TEMP_OUT" & Sysid & ""
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "INSERT INTO TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & "(PARTICULAR,METAL,RESULT,COLHEAD"
                 StrSql += ",SalesPcs,SalesWt,SalesRetPcs,SalesRetWt,TotalWt,SalesInc,BackEndInc,TotalInc"
@@ -1050,7 +1050,7 @@ Public Class frmSalesCommission
                 StrSql += ",SUM(SalesPcs),SUM(SalesWt),SUM(SalesRetPcs)"
                 StrSql += ",SUM(SalesRetWt),SUM(TotalWt),SUM(SalesInc),SUM(BackEndInc),SUM(TotalInc)"
                 StrSql += "FROM TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " GROUP BY METAL"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "INSERT INTO TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & "(PARTICULAR,METAL,RESULT,COLHEAD"
                 StrSql += ",SalesPcs,SalesWt,SalesRetPcs,SalesRetWt,TotalWt,SalesInc,BackEndInc,TotalInc"
@@ -1059,7 +1059,7 @@ Public Class frmSalesCommission
                 StrSql += ",SUM(SalesPcs),SUM(SalesWt),SUM(SalesRetPcs)"
                 StrSql += ",SUM(SalesRetWt),SUM(TotalWt),SUM(SalesInc),SUM(BackEndInc),SUM(TotalInc)"
                 StrSql += "FROM TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " WHERE RESULT=3"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "UPDATE TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " SET SalesPcs=NULL WHERE SalesPcs=0"
                 StrSql += " UPDATE TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " SET SALESWT=NULL WHERE SALESWT=0"
@@ -1069,7 +1069,7 @@ Public Class frmSalesCommission
                 StrSql += " UPDATE TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " SET SalesInc=NULL WHERE SalesInc=0"
                 StrSql += " UPDATE TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " SET BackEndInc=NULL WHERE BackEndInc=0"
                 StrSql += " UPDATE TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " SET TotalInc=NULL WHERE TotalInc=0"
-                Cmd = New OleDbCommand(StrSql, cn)
+                Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = "SELECT * FROM TEMPTABLEDB..TEMP_OUTFINAL" & Sysid & " ORDER BY METAL,RESULT"
             End If
@@ -1080,7 +1080,7 @@ Public Class frmSalesCommission
             dtSource.Columns("KEYNO").AutoIncrement = True
             dtSource.Columns("KEYNO").AutoIncrementSeed = 0
             dtSource.Columns("KEYNO").AutoIncrementStep = 1
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtSource)
 
             Dim objGridShower As New frmGridDispDia
@@ -1146,12 +1146,12 @@ Public Class frmSalesCommission
         StrSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..COSTCENTRE AS C ON C.COSTID=S.COSTID"
         StrSql += vbCrLf + " WHERE ISNULL(S.COMMISION,0) <> 0"
         StrSql += vbCrLf + "  )X GROUP BY COSTNAME,TARGETAMOUNT,MNTHNAME,COSTID,MNTH"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = "  IF OBJECT_ID('TEMPTABLEDB..TEMP_OUT" & Sysid & "')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_OUT" & Sysid & ""
         StrSql += vbCrLf + "  SELECT COSTID,CONVERT(VARCHAR(200),COSTNAME)PARTICULAR,COSTNAME,MNTH,2 RESULT,'D'"
         StrSql += vbCrLf + "  COLHEAD INTO TEMPTABLEDB..TEMP_OUT" & Sysid & " FROM TEMPTABLEDB..SA_COMMISION" & Sysid & " "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         StrSql = "SELECT COUNT(*) FROM TEMPTABLEDB..TEMP_OUT" & Sysid & ""
         Dim CNT As Integer = Val(GetSqlValue(cn, StrSql))
@@ -1159,7 +1159,7 @@ Public Class frmSalesCommission
 
             StrSql = "  INSERT INTO TEMPTABLEDB..TEMP_OUT" & Sysid & "(PARTICULAR,COSTID,RESULT,COLHEAD)"
             StrSql += vbCrLf + "  SELECT 'GRANDTOTAL','ZZ',4,'G' "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             StrSql = "  DECLARE @QRY VARCHAR(4000)"
             StrSql += vbCrLf + "  SET @QRY=''"
@@ -1244,7 +1244,7 @@ Public Class frmSalesCommission
             StrSql += vbCrLf + "  PRINT @QRY EXEC(@QRY) "
             StrSql += vbCrLf + "  END CLOSE CUR DEALLOCATE CUR   "
 
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             Dim mna As New System.Globalization.DateTimeFormatInfo
             Dim mnth As String = mna.GetMonthName(Val(dtpFrom.Value.ToString.Substring(5, 2))).ToString
             StrSql = "SELECT * FROM TEMPTABLEDB..TEMP_OUT" & Sysid & " ORDER BY RESULT,[" & mnth.ToString.Substring(0, 3) & "-PER] DESC,COSTNAME "
@@ -1253,7 +1253,7 @@ Public Class frmSalesCommission
             dtSource.Columns("KEYNO").AutoIncrement = True
             dtSource.Columns("KEYNO").AutoIncrementSeed = 0
             dtSource.Columns("KEYNO").AutoIncrementStep = 1
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtSource)
 
             Dim objGridShower As New frmGridDispDia
@@ -1384,7 +1384,7 @@ Public Class frmSalesCommission
         If chkcmbitemname.Text <> "ALL" Then StrSql += " AND ITEMID IN(" & chkitemid & ")"
         StrSql += " ORDER BY RESULT,SUBITEMNAME"
         dtsubITEM = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtsubITEM)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbsubitem, dtsubITEM, "SUBITEMNAME", , "ALL")
 

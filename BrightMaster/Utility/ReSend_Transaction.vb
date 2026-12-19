@@ -83,7 +83,7 @@ Public Class ReSendTransaction
 
                             Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                             Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                            Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                            Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Cmd.ExecuteNonQuery()
                         End If
                         InsertQry(cnAdminDb, Tablename.Item(i).ToString, "TRANDATE", Format(dtpFrom.Value, "yyyy-MM-dd"), Format(dtpTo.Value, "yyyy-MM-dd"), frmCostId, toCostId, "ACCTRAN")
@@ -117,7 +117,7 @@ Public Class ReSendTransaction
 
                                 Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                                 Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                                Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                                Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 Cmd.ExecuteNonQuery()
                             End If
                             InsertQry(cnAdminDb, Tablename.Item(i).ToString, "BATCHNO", Format(dtpFrom.Value, "yyyy-MM-dd"), Format(dtpTo.Value, "yyyy-MM-dd"), frmCostId, toCostId, "ACCTRAN")
@@ -139,7 +139,7 @@ Public Class ReSendTransaction
 
                                 Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                                 Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                                Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                                Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 Cmd.ExecuteNonQuery()
                             End If
                             InsertQry(cnAdminDb, Tablename.Item(i).ToString, "ORDATE", Format(dtpFrom.Value, "yyyy-MM-dd"), Format(dtpTo.Value, "yyyy-MM-dd"), frmCostId, toCostId)
@@ -161,7 +161,7 @@ Public Class ReSendTransaction
 
                                 Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                                 Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                                Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                                Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 Cmd.ExecuteNonQuery()
                             End If
                             InsertQry(cnAdminDb, Tablename.Item(i).ToString, "TRANDATE", Format(dtpFrom.Value, "yyyy-MM-dd"), Format(dtpTo.Value, "yyyy-MM-dd"), frmCostId, toCostId)
@@ -184,7 +184,7 @@ Public Class ReSendTransaction
 
                                     Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                                     Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                                    Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                                    Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     Cmd.ExecuteNonQuery()
                                 ElseIf Tablename.Item(i).ToString = "ACCTRAN" Then
                                     Qry = ""
@@ -196,7 +196,7 @@ Public Class ReSendTransaction
 
                                     Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                                     Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                                    Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                                    Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     Cmd.ExecuteNonQuery()
                                     Qry = ""
                                     'StrSql = vbCrLf + "DELETE FROM " & cnStockDb & ".." & Tablename.Item(i).ToString & " WHERE TRANDATE BETWEEN '" & Format(dtpFrom.Value, "yyyy-MM-dd") & "' AND '" & Format(dtpTo.Value, "yyyy-MM-dd") & "'"
@@ -215,7 +215,7 @@ Public Class ReSendTransaction
 
                                     Qry = vbCrLf + " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)"
                                     Qry += vbCrLf + " SELECT '" & frmCostId & "','" & toCostId & "','" & StrSql.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                                    Cmd = New OleDbCommand(Qry, _Cn, _Tran)
+                                    Cmd = New OleDbCommand(Qry, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     Cmd.ExecuteNonQuery()
                                 End If
                             End If
@@ -246,23 +246,23 @@ Public Class ReSendTransaction
             StrSql = " IF OBJECT_ID('" & cnStockDb & "..INS_" & TableName & "', 'U') IS NOT NULL DROP TABLE " & cnStockDb & "..INS_" & TableName & ""
             StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..INS_" & TableName & " FROM " & dbname & ".." & TableName & " WHERE COSTID = '" & FromCostId & "' AND " & CondColName & " BETWEEN '" & CondColValue1 & "'  AND '" & CondColValue2 & "'"
             If TableName = "ACCTRAN" Then StrSql += vbCrLf + "  AND FROMFLAG<>'C' AND TRANNO<>9999 "
-            Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+            Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Else
             If TableName = "PERSONALINFO" Then
                 StrSql = " IF OBJECT_ID('" & cnStockDb & "..INS_" & TableName & "', 'U') IS NOT NULL DROP TABLE " & cnStockDb & "..INS_" & TableName & ""
                 StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..INS_" & TableName & " FROM " & dbname & ".." & TableName & " WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO IN(SELECT BATCHNO FROM " & cnStockDb & "..ACCTRAN WHERE  " & CondColName & " BETWEEN '" & CondColValue1 & "'  AND '" & CondColValue2 & "' AND COSTID = '" & FromCostId & "'))"
-                Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             ElseIf TableName = "CUSTOMERINFO" Then
                 StrSql = " IF OBJECT_ID('" & cnStockDb & "..INS_" & TableName & "', 'U') IS NOT NULL DROP TABLE " & cnStockDb & "..INS_" & TableName & ""
                 StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..INS_" & TableName & " FROM " & dbname & ".." & TableName & " WHERE " & CondColName & " IN (SELECT " & CondColName & " FROM " & cnStockDb & ".." & TableName2 & " WHERE TRANDATE BETWEEN '" & CondColValue1 & "'  AND '" & CondColValue2 & "' AND COSTID = '" & FromCostId & "')"
-                Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             Else
                 StrSql = " IF OBJECT_ID('" & cnStockDb & "..INS_" & TableName & "', 'U') IS NOT NULL DROP TABLE " & cnStockDb & "..INS_" & TableName & ""
                 StrSql += vbCrLf + " SELECT * INTO " & cnStockDb & "..INS_" & TableName & " FROM " & dbname & ".." & TableName & " WHERE " & CondColName & " IN (SELECT " & CondColName & " FROM " & dbname & ".." & TableName2 & " WHERE  COSTID = '" & FromCostId & "' AND TRANDATE BETWEEN '" & CondColValue1 & "'  AND '" & CondColValue2 & "')"
-                Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -270,18 +270,18 @@ Public Class ReSendTransaction
         Dim mtempqrytb As String = "TEMPQRYTB"
         StrSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLENEW "
         StrSql += vbCrLf + " @DBNAME = '" & dbname & "',@TABLENAME = 'INS_" & TableName & "',@MASK_TABLENAME = '" & TableName & "',@TEMPTABLE='" & mtempqrytb & "'"
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         StrSql = " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
         StrSql += vbCrLf + " SELECT '" & FromCostId & "','" & ToCostId & "', SQLTEXT,'N' AS STATUS,'' UPDFILE FROM " & cnStockDb & ".." & mtempqrytb
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = " DROP TABLE " & cnStockDb & "..INS_" & TableName & ""
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = " DROP TABLE " & cnStockDb & ".." & mtempqrytb & ""
-        Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+        Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -295,7 +295,7 @@ Public Class ReSendTransaction
         StrSql += vbCrLf + " AND COSTID='" & FromCostId & "'"
         StrSql += vbCrLf + " AND TRANTYPE IN('SA','MI')"
         StrSql += vbCrLf + " AND ISNULL(TAGNO,'')<>''"
-        Cmd = New OleDbCommand(Strsql, _Cn, _Tran)
+        Cmd = New OleDbCommand(Strsql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(dtTemp)
         For Cnt As Integer = 0 To dtTemp.Rows.Count - 1
@@ -313,7 +313,7 @@ Public Class ReSendTransaction
             If Qry <> "" Then
                 StrSql = " INSERT INTO " & Syncdb & "..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS,UPDFILE)    "
                 StrSql += vbCrLf + " SELECT '" & cnCostId & "','" & ToCostId & "','" & Qry.Replace("'", "''") & "','N' AS STATUS,'' UPDFILE"
-                Cmd = New OleDbCommand(StrSql, _Cn, _Tran)
+                Cmd = New OleDbCommand(StrSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
             Qry = ""

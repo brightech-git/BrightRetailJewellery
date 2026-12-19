@@ -156,7 +156,7 @@ Public Class frmAdvanceOutstandingReport
         strSql += vbCrLf + " ,@ACTYPE = '" & acType & "'"
         strSql += vbCrLf + " ,@ACGROUP = '" & IIf(acGrpcode Is Nothing, "", acGrpcode) & "'"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -270,7 +270,7 @@ Public Class frmAdvanceOutstandingReport
             Else
                 strSql = "SELECT ACCODE from " & cnAdminDb & "..ACHEAD WHERE ACNAME IN(" & Source & ")"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(adt)
             If adt.Rows.Count > 0 Then
                 For i As Integer = 0 To adt.Rows.Count - 1
@@ -489,7 +489,7 @@ Public Class frmAdvanceOutstandingReport
         strSql += " SELECT ACGRPNAME,CONVERT(vARCHAR,ACGRPCODE),2 RESULT FROM " & cnAdminDb & "..ACGROUP"
         strSql += " ORDER BY RESULT,ACGRPNAME"
         Dim dtAcGrp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcGrp)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbAcGrp, dtAcGrp, "ACGRPNAME", , "ALL")
 
@@ -506,7 +506,7 @@ Public Class frmAdvanceOutstandingReport
         strSql += " SELECT ACNAME,CONVERT(vARCHAR,ACCODE),2 RESULT FROM " & cnAdminDb & "..ACHEAD "
         strSql += " ORDER BY RESULT,ACNAME"
         Dim dtacname As New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtacname)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcName, dtacname, "ACNAME", , "ALL")
 
@@ -514,7 +514,7 @@ Public Class frmAdvanceOutstandingReport
         strSql = " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ISNULL(ACTIVE,'Y') <> 'H'"
         strSql += " ORDER BY ACNAME"
         dtaccnames = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtaccnames)
         Dgvsearch.DataSource = dtaccnames
         Dgvsearch.ColumnHeadersVisible = False
@@ -561,7 +561,7 @@ Public Class frmAdvanceOutstandingReport
         End If
         strSql += " ORDER BY RESULT,ACNAME"
         Dim dtacname As New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtacname)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcName, dtacname, "ACNAME", , "ALL")
         strSql = " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ISNULL(ACTIVE,'Y') <> 'N'"
@@ -575,7 +575,7 @@ Public Class frmAdvanceOutstandingReport
         End If
         strSql += " ORDER BY ACNAME"
         dtaccnames = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtaccnames)
         Dgvsearch.DataSource = Nothing
         Dgvsearch.DataSource = dtaccnames
@@ -698,7 +698,7 @@ Public Class frmAdvanceOutstandingReport
                 strSql += " '" & Mobile.Trim & "','" & Msg & "','N'"
                 strSql += " ,'" & Today.Date.ToString("yyyy-MM-dd") & "','" & Today.Date.ToString("yyyy-MM-dd") & "'"
                 strSql += " ) "
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Return True
             Else

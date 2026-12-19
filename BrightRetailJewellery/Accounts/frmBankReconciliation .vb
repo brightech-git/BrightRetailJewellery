@@ -40,7 +40,7 @@ Public Class frmBankReconciliation
 
         strSql = " Select DBNAME from " & cnAdminDb & "..DBMASTER "
         Dim dtName As New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtName)
         If dtName.Rows.Count > 0 Then
             For i As Integer = 0 To dtName.Rows.Count - 1
@@ -147,7 +147,7 @@ Public Class frmBankReconciliation
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
         LblUnrealizeDateTo.Visible = False
@@ -183,7 +183,7 @@ Public Class frmBankReconciliation
         strSql += vbCrLf + "  AND T.COMPANYID = '" & strCompanyId & "'"
         If chkCmbCostCentre.Text <> "ALL" And chkCmbCostCentre.Text <> "" Then strSql += " and t.COSTID in (" & SelectedCostid & ")"
 
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = ""
         strSql += vbCrLf + "  UPDATE " & cnStockDb & "..BRS_ACCTRAN SET RELIASEDATE = B.REALIZEDATE,BRSFLAG='Y'"
@@ -200,7 +200,7 @@ Public Class frmBankReconciliation
         strSql += vbCrLf + "  AND T.ACCODE = '" & SelectedBankid & "'"  '(SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME = '" & cmbBank_MAN.Text & "')"
         strSql += vbCrLf + "  AND T.COMPANYID = '" & strCompanyId & "'"
         If chkCmbCostCentre.Text <> "ALL" And chkCmbCostCentre.Text <> "" Then strSql += " and t.COSTID in (" & SelectedCostid & ")"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         If preTranDb <> Nothing Then
             strSql = ""
@@ -224,12 +224,12 @@ Public Class frmBankReconciliation
                 strSql += " and t.COSTID in (" & SelectedCostid & ")"
 
             End If
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
         If rbtUnRealised.Checked Then
             strSql = "IF OBJECT_ID('TEMPDB..ACRECONS') IS NOT NULL DROP TABLE TEMPDB..ACRECONS"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
         If preTranDb1 <> Nothing Then
@@ -254,12 +254,12 @@ Public Class frmBankReconciliation
                 strSql += " and t.COSTID in (" & SelectedCostid & ")"
 
             End If
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
         If rbtUnRealised.Checked Then
             strSql = "IF OBJECT_ID('TEMPDB..ACRECONS') IS NOT NULL DROP TABLE TEMPDB..ACRECONS"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
         If rbtRealised.Checked Then
@@ -267,7 +267,7 @@ Public Class frmBankReconciliation
                 For i As Integer = 0 To commonTranDb.Count - 1
                     If GetSqlValue(cn, "SELECT TOP 1 1 FROM MASTER..SYSDATABASES WHERE NAME = '" & commonTranDb(i).ToString & "'") <> 1 Then Continue For
                     strSql = "IF OBJECT_ID('TEMPDB..ACRECONS') IS NOT NULL DROP TABLE TEMPDB..ACRECONS"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                     strSql += " SELECT CONVERT(VARCHAR(20),NULL)TTRANDATE,CONVERT(VARCHAR(50),'OPENING') AS PARTICULAR,CONVERT(VARCHAR(50),NULL) CHQCARDNO,CONVERT(SMALLDATETIME,NULL) CHQDATE"
                     strSql += vbCrLf + "  ,CASE WHEN DEBIT - CREDIT > 0 THEN DEBIT - CREDIT ELSE NULL END AS DEBIT"
@@ -443,20 +443,20 @@ Public Class frmBankReconciliation
                     If chkCmbCostCentre.Text <> "ALL" And chkCmbCostCentre.Text <> "" Then strSql += " and T.COSTID in (" & SelectedCostid & ")"
                     strSql += vbCrLf + " AND ISNULL(CANCEL,'') <> 'Y'"
                     strSql += vbCrLf + "  ORDER BY TRANDATE"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                     strSql = " UPDATE TEMPDB..ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
                     strSql += vbCrLf + " FROM TEMPDB..ACRECONS AS T"
                     strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
                     strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & commonTranDb(i) & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                     strSql = " UPDATE TEMPDB..ACRECONS SET PARTICULAR = 'SCHEME'"
                     strSql += vbCrLf + " WHERE FROMFLAG = 'C'"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                     strSql = " SELECT * FROM TEMPDB..ACRECONS ORDER BY TRANDATE"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dtGrid.Clear()
                     da.Fill(dtGrid)
                     dtView.Merge(dtGrid)
@@ -465,7 +465,7 @@ Public Class frmBankReconciliation
         End If
 
         strSql = "IF OBJECT_ID('TEMPDB..ACRECONS') IS NOT NULL DROP TABLE TEMPDB..ACRECONS"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = ""
         If rbtUnRealised.Checked And preTranDb1 <> Nothing Then  ''PREV DB            
 
@@ -744,36 +744,36 @@ Public Class frmBankReconciliation
             strSql += vbCrLf + " AND ISNULL(CANCEL,'') = ''"
 
             strSql += vbCrLf + "  ORDER BY TRANDATE"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             If preTranDb <> Nothing Then
                 strSql = " UPDATE TEMPDB..ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
                 strSql += vbCrLf + " FROM TEMPDB..ACRECONS AS T"
                 strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
                 strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & preTranDb & "'"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             If preTranDb1 <> Nothing Then
                 strSql = " UPDATE TEMPDB..ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
                 strSql += vbCrLf + " FROM TEMPDB..ACRECONS AS T"
                 strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
                 strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & preTranDb1 & "'"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
 
             strSql = " UPDATE TEMPDB..ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
             strSql += vbCrLf + " FROM TEMPDB..ACRECONS AS T"
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
             strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & cnStockDb & "'"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMPDB..ACRECONS SET PARTICULAR = 'SCHEME'"
             strSql += vbCrLf + " WHERE FROMFLAG = 'C'"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMPDB..ACRECONS ORDER BY TRANDATE"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtView)
             'dtView.Merge(dtGrid)
         End If
@@ -1172,14 +1172,14 @@ Public Class frmBankReconciliation
 
         strSql += vbCrLf + " AND ISNULL(CANCEL,'') = ''"
         strSql += vbCrLf + "  ORDER BY TRANDATE"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         If preTranDb1 <> Nothing Then
             strSql += vbCrLf + " UPDATE TEMPDB..NOT_REF_ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
             strSql += vbCrLf + " FROM TEMPDB..NOT_REF_ACRECONS AS T"
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
             strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & preTranDb1 & "'"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
         If preTranDb <> Nothing Then
@@ -1187,23 +1187,23 @@ Public Class frmBankReconciliation
             strSql += vbCrLf + " FROM TEMPDB..NOT_REF_ACRECONS AS T"
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
             strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & preTranDb & "'"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         strSql += vbCrLf + " UPDATE TEMPDB..NOT_REF_ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
         strSql += vbCrLf + " FROM TEMPDB..NOT_REF_ACRECONS AS T"
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O ON O.BATCHNO = T.BATCHNO"
         strSql += vbCrLf + " WHERE T.FROMFLAG = 'P' AND T.DB = '" & cnStockDb & "'"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql += vbCrLf + " UPDATE TEMPDB..NOT_REF_ACRECONS SET PARTICULAR = 'SCHEME'"
         strSql += vbCrLf + " WHERE FROMFLAG = 'C'"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
 
         strSql = " SELECT * FROM TEMPDB..NOT_REF_ACRECONS ORDER BY TRANDATE"
         Dim dtSubView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSubView)
         If Not dtSubView.Rows.Count > 0 Then
             Exit Sub
@@ -1394,7 +1394,7 @@ Public Class frmBankReconciliation
                 strSql += vbCrLf + "  AND SNO = '" & gridView_OWN.CurrentRow.Cells("SNO").Value & "'"
                 strSql += vbCrLf + "  AND COMPANYID = '" & strCompanyId & "'"
             End If
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             gridView_OWN.Rows(gridView_OWN.CurrentRow.Index).Cells("RELIASEDATE").Value = DBNull.Value
             gridView_OWN.Rows(gridView_OWN.CurrentRow.Index).Cells("BRSSNO").Value = DBNull.Value

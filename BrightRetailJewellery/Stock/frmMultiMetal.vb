@@ -219,7 +219,7 @@ Public Class frmMultiMetal
     Private Sub ShowSearch(ByVal sender As Control, ByVal str As String)
         lstSearch.Items.Clear()
         Dim dtSearch As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSearch)
         For Each ro As DataRow In dtSearch.Rows
             lstSearch.Items.Add(ro(0))

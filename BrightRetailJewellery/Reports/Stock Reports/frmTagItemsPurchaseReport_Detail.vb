@@ -29,7 +29,7 @@ Public Class frmTagItemsPurchaseReport_Detail
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -234,7 +234,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         strSql += vbCrLf + " SUM((CASE WHEN STONEUNIT = 'G' THEN STNWT  ELSE STNWT /5  END)) AS NETWT,STONEUNIT,0 AS PURVALUE FROM " & cnAdminDb & "..ITEMTAGSTONE AS T"
         strSql += vbCrLf + " GROUP BY ITEMID,TAGNO,STNITEMID ,STONEUNIT "
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPTAGPURDET')>0 DROP TABLE TEMPTABLEDB..TEMPTAGPURDET"
@@ -246,7 +246,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         Else
             SQL = vbCrLf + " SELECT METALNAME,METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & chkMetalName & ") ORDER BY DISPLAYORDER"
         End If
-        da = New OleDbDataAdapter(SQL, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(SQL, cn))
         Dim DT As New DataTable
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
@@ -291,7 +291,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         strSql = strSql + " FROM TEMPTABLEDB..TEMP_DETAILS AS T GROUP BY TAGNO,ITEMID)X"
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPFINALREPORT')>0 DROP TABLE TEMPTABLEDB..TEMPFINALREPORT "
@@ -372,7 +372,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         strSql += vbCrLf + " )X"
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMPFINALREPORT)>0"
@@ -399,7 +399,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         If txtTranInvNo.Text <> "" Then strSql += vbCrLf + " AND A.TRANINVNO = '" & txtTranInvNo.Text & "'"
         strSql += vbCrLf + " End"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If ChkStudded.Checked Then
@@ -426,7 +426,7 @@ Public Class frmTagItemsPurchaseReport_Detail
             If txtTranInvNo.Text <> "" Then strSql += vbCrLf + " AND A.TRANINVNO = '" & txtTranInvNo.Text & "'"
             strSql += vbCrLf + " End"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -512,7 +512,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         strSql += vbCrLf + " End"
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPFINALREPORT ORDER BY ITEM,RESULT,MTAGNO,ITEMORDER"
@@ -520,7 +520,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         dtItem.Columns("KEYNO").AutoIncrement = True
         dtItem.Columns("KEYNO").AutoIncrementSeed = 0
         dtItem.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         If Not dtItem.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -666,7 +666,7 @@ Public Class frmTagItemsPurchaseReport_Detail
         tagNo.Clear()
         strSql = " SELECT TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE ITEMID IN (" & itemID & ")"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             tagNo.Add(ro(0).ToString)

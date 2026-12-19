@@ -115,7 +115,7 @@ Public Class frmTagTypeChange
         For i As Integer = 0 To gridView.Rows.Count - 1
             If gridView("TAGNO", i).Value.ToString <> "" Then
                 strSql = " SELECT ITEMTYPEID FROM " & cnAdminDb & "..ITEMTYPE WHERE NAME = '" & gridView("TYPE", i).Value & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dt1 = New DataTable
                 da.Fill(dt1)
                 If dt1.Rows.Count > 0 Then
@@ -150,7 +150,7 @@ Public Class frmTagTypeChange
                     strSql = " SELECT PCS,GRSWT,NETWT"
                     strSql += " FROM " & cnAdminDb & "..ITEMTAG T"
                     strSql += " WHERE ITEMID=" + txtItemId.Text + " AND TAGNO='" + txtTagNo.Text + "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtGridView)
                     If dtGridView.Rows.Count > 0 Then
                         dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -176,7 +176,7 @@ Public Class frmTagTypeChange
                     strSql = " SELECT PCS,GRSWT,NETWT"
                     strSql += " FROM " & cnAdminDb & "..ITEMTAG T"
                     strSql += " WHERE ITEMID=" + txtItemId.Text + " AND TAGNO='" + txtTagNo.Text + "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtGridView)
                     If dtGridView.Rows.Count > 0 Then
                         dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -205,7 +205,7 @@ Public Class frmTagTypeChange
                 strSql = " SELECT PCS,GRSWT,NETWT"
                 strSql += " FROM " & cnAdminDb & "..ITEMTAG T"
                 strSql += " WHERE ITEMID=" + txtItemId.Text + " AND TAGNO='" + txtTagNo.Text + "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGridView)
                 If dtGridView.Rows.Count > 0 Then
                     dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -281,7 +281,7 @@ CheckItem:
             If PRODTAGSEP <> "" Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(ScanStr).Replace(PRODTAGSEP, "") & "'"
                 Dim dtItemDet As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -293,7 +293,7 @@ CheckItem:
             ElseIf txtItemId.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtItemId.Text) & "'") = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtItemId.Text) & "'"
                 Dim dtItemDet As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString

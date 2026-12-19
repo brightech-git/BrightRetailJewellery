@@ -142,7 +142,7 @@ Public Class frmSyncCostcentre
         strSql += " ,CASE WHEN ISNULL(ACTIVE,'')<>'N' THEN 'YES' ELSE 'NO' END ACTIVE "
         strSql += " ,WEBDBNAME,WEBDBTBLPREFIX,WEBDBUSERNAME"
         strSql += "  FROM " & cnAdminDb & "..SYNCCOSTCENTRE as S"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable
         da.Fill(dt)
         With gridView

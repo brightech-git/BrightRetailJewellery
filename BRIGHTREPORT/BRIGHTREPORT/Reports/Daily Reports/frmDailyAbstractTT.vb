@@ -1,7 +1,7 @@
 Imports System.Data.OleDb
 'CAL ID-602: CLIENT NAME- PRINCT: CORRECTION- CREDIT CARD COMMISSION SHOULD BE COME WITH COLLECTION : ALTER BY SATHYA
 Public Class frmDailyAbstractTT
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim DT As New DataTable
     Dim dtAverage As New DataTable
     Dim dtPurityRate As New DataTable
@@ -95,7 +95,7 @@ Public Class frmDailyAbstractTT
     Private Sub ProcAddUser()
         StrSql = "SELECT USERNAME,USERID FROM " & cnAdminDb & "..USERMASTER ORDER BY USERNAME"
         DT = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             cmbUser.Enabled = True
@@ -115,13 +115,13 @@ Public Class frmDailyAbstractTT
     End Sub
     Private Sub ProcAddCostCentre()
         StrSql = "SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         DT = New DataTable
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             StrSql = "SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             DT = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(DT)
             If DT.Rows.Count > 0 Then
                 chklstCostCentre.Items.Add("ALL", IIf(cnDefaultCostId, True, False))
@@ -169,12 +169,12 @@ Public Class frmDailyAbstractTT
         StrSql = " SELECT CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER where "
         StrSql += " CASHID IN (SELECT CASHID FROM " & cnAdminDb & "..USERCASH WHERE USERID='" & userId & "' )"
         Dim dtta As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtta)
 
         StrSql = "SELECT CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER  ORDER BY CASHID"
         DT = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             chkLstCashCounter.Items.Add("ALL", IIf(RPT_SELFCTR_DABS And userId <> 999, False, True))
@@ -204,7 +204,7 @@ Public Class frmDailyAbstractTT
         Try
             StrSql = "SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..ACCTRAN ORDER BY SYSTEMID"
             DT = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(DT)
             If DT.Rows.Count > 0 Then
                 chkLstNodeId.Items.Add("ALL")
@@ -652,7 +652,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " TYPE VARCHAR(30),"
             End If
             StrSql += " SNO INT IDENTITY(1,1))"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = "
@@ -683,7 +683,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " TYPE VARCHAR(30),"
             End If
             StrSql += " SNO INT IDENTITY(1,1))"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             Dim dtMergeHeader As New DataTable("~MERGEHEADER")
@@ -715,14 +715,14 @@ Public Class frmDailyAbstractTT
                 StrSql += " UPDATE TEMP" & systemId & "SALEABSTRACT SET COL9=NULL WHERE COL9='0.00'"
                 StrSql += " UPDATE TEMP" & systemId & "SALEABSTRACT SET COL10=NULL WHERE COL10='0'"
                 StrSql += " UPDATE TEMP" & systemId & "SALEABSTRACT SET COL11=NULL WHERE COL11='0'"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
             End If
 
             If rbtmetalwisegrp.Checked Then
 
                 StrSql = " DELETE FROM TEMP" & systemId & "SALEABSTRACT"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
 
                 StrSql = " INSERT INTO TEMP" & systemId & "SALEABSTRACT"
@@ -730,7 +730,7 @@ Public Class frmDailyAbstractTT
                 StrSql += vbCrLf + " SELECT DESCRIPTION,ISSPCS,ISSGRSWT,ISSNETWT,RECPCS,RECGRSWT,RECNETWT,RECEIPT,PAYMENT,AVERAGE,DISCPER,COLHEAD,8 , CATEGORYCODE, RESULT2, COLHEAD2, AVGRATE "
                 StrSql += " FROM TEMP" & systemId & "SASRPU  ORDER BY SNO "
                 'CATCODE, RESULT2, COLHEAD2" 'WHERE ISNULL(RESULT1,1) NOT IN (0,2) ORDER BY SNO"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
 
                 'StrSql += " UPDATE TEMP" & systemId & "SALEABSTRACT  SET CATCODE = 'ZZZ' WHERE ORDERNO = 8 AND ISNULL(RESULT2,'') = ''  "
@@ -747,7 +747,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " UPDATE TEMP" & systemId & "SALEABSTRACT SET COL9=NULL WHERE COL9='0.00'"
                 StrSql += " UPDATE TEMP" & systemId & "SALEABSTRACT SET COL10=NULL WHERE COL10='0'"
                 StrSql += " UPDATE TEMP" & systemId & "SALEABSTRACT SET COL11=NULL WHERE COL11='0'"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
 
                 StrSql = "SELECT COL1,COL2,COL3,COL4,COL5, "
@@ -759,7 +759,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " COLHEAD,COLHEAD1 FROM TEMP" & systemId & "SALEABSTRACT ORDER BY SNO "
             End If
             DT = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(DT)
             If Not DT.Rows.Count > 0 Then
                 gridView.DataSource = Nothing
@@ -997,7 +997,7 @@ Public Class frmDailyAbstractTT
         'End If
         'StrSql += vbCrLf + " ) Y GROUP BY CATCODE, CATNAME, AVERAGE, RATE, COLHEAD, RESULT"
         StrSql += vbCrLf + " ) X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If rbtmetalwisegrp.Checked = False Then
@@ -1011,7 +1011,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSREPAIR"
             StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSREPAIR)>0 "
@@ -1040,7 +1040,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " SUM(PAYMENT),4 RESULT,2 RESULT1, 'S' COLHEAD "
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSREPAIR WHERE RESULT = 1 "
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -1066,7 +1066,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " CASE WHEN AVERAGE <> '' THEN (AVERAGE + ' -- ' + RATE) ELSE '' END, COLHEAD, RESULT1 "
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSREPAIR ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSREPAIR)>0"
@@ -1094,7 +1094,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE RESULT1 = 1 AND COLHEAD='L'"
             StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -1443,7 +1443,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " ) X "
         'StrSql += vbCrLf + " WHERE CATNAME NOT LIKE('%(RT)%') AND CATNAME NOT LIKE '%VAT%' "
         'StrSql += vbCrLf + " AND  CATNAME NOT LIKE('%( WT)%') OR CATNAME NOT LIKE '%(WT)%' "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         '''''''''''' ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''------------
         If rbtmetalwisegrp.Checked = False Then
@@ -1460,7 +1460,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES"
             'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             'StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -1490,7 +1490,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES WHERE COLHEAD <> 'VAT'  GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
             'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             'StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -1536,7 +1536,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " ,4 RESULT,2 RESULT1, 'S' COLHEAD "
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES WHERE RESULT = 1 "
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -1570,7 +1570,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE RESULT1 = 1 "
             StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
         Else
@@ -1607,7 +1607,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " AND CATNAME NOT LIKE('%(WT)%') AND CATNAME NOT LIKE '%( WT)%'"
             StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             'StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -1637,7 +1637,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND  CATNAME LIKE('%(RT)%') "
             StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             '''RATE TOTAL
@@ -1653,7 +1653,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%(RT)%')  "
             StrSql += vbCrLf + " GROUP BY CATCODE"
 
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             '''ONLY WT CATNAME
@@ -1671,7 +1671,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%( WT)%') OR CATNAME LIKE '% (WT)%' "
             StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             ''WEIGHT TOTAL
@@ -1686,7 +1686,7 @@ Public Class frmDailyAbstractTT
             'StrSql += vbCrLf + " WHERE CATNAME LIKE('%(WT)%') OR CATNAME LIKE '% ( WT)%' AND CATNAME NOT LIKE '%VAT%' AND COLHEAD NOT IN ('VAT') "
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND  CATNAME LIKE('%( WT)%') OR CATNAME LIKE '% (WT)%' "
             StrSql += vbCrLf + " GROUP BY CATCODE"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             ''''TOTAL 
@@ -1703,7 +1703,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + "  AND DESCRIPTION NOT LIKE '% TOTAL%' AND ISNULL(COLHEAD2,'') <> '' AND COLHEAD2 NOT IN ('Z')"
             StrSql += vbCrLf + "  GROUP BY CATCODE"
             StrSql += vbCrLf + "  END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
         End If
@@ -2054,7 +2054,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " ) X "
         'StrSql += vbCrLf + " WHERE CATNAME NOT LIKE('%(RT)%') AND CATNAME NOT LIKE '%VAT%' "
         'StrSql += vbCrLf + " AND  CATNAME NOT LIKE('%( WT)%') OR CATNAME NOT LIKE '%(WT)%' "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         '''''''''''' ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''------------
         If rbtmetalwisegrp.Checked = True Then
@@ -2070,7 +2070,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALESRD WHERE COLHEAD <> 'VAT'  GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
             'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -2110,7 +2110,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " AND CATNAME NOT LIKE('%(WT)%') AND CATNAME NOT LIKE '%( WT)%'"
             StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             '''ONLY RT CATNAME
@@ -2128,7 +2128,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND  CATNAME LIKE('%(RT)%') "
             StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             '''RATE TOTAL
@@ -2144,7 +2144,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%(RT)%')  "
             StrSql += vbCrLf + " GROUP BY CATCODE"
 
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             '''ONLY WT CATNAME
@@ -2162,7 +2162,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%( WT)%') OR CATNAME LIKE '% (WT)%' "
             StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             ''WEIGHT TOTAL
@@ -2177,7 +2177,7 @@ Public Class frmDailyAbstractTT
             'StrSql += vbCrLf + " WHERE CATNAME LIKE('%(WT)%') OR CATNAME LIKE '% ( WT)%' AND CATNAME NOT LIKE '%VAT%' AND COLHEAD NOT IN ('VAT') "
             StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND  CATNAME LIKE('%( WT)%') OR CATNAME LIKE '% (WT)%' "
             StrSql += vbCrLf + " GROUP BY CATCODE"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             ''''TOTAL 
@@ -2194,7 +2194,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + "  AND DESCRIPTION NOT LIKE '% TOTAL%' AND ISNULL(COLHEAD2,'') <> '' AND COLHEAD2 NOT IN ('Z')"
             StrSql += vbCrLf + "  GROUP BY CATCODE"
             StrSql += vbCrLf + "  END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -2236,7 +2236,7 @@ Public Class frmDailyAbstractTT
         StrSql += " END "
         Dim dtSalesVat As New DataTable
         Dim SalesVat As Decimal
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtSalesVat.Clear()
         da.Fill(dtSalesVat)
         dtSalesVat.AcceptChanges()
@@ -2275,7 +2275,7 @@ Public Class frmDailyAbstractTT
 
         Dim dtSalesReturnVat As New DataTable
         Dim SalesRetVat As Decimal
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtSalesReturnVat.Clear()
         da.Fill(dtSalesReturnVat)
         dtSalesReturnVat.AcceptChanges()
@@ -2298,7 +2298,7 @@ Public Class frmDailyAbstractTT
             StrSql += " 0 RECPCS, 0 RECGRSWT, 0 RECNETWT, '" & -1 * SalesVat & "' RECEIPT, 0 PAYMENT, '0' AVERAGE,  "
             StrSql += " 1 RESULT1, 'V' COLHEAD, 'ZZZ' CATCODE,'' CATEGORYCODE, 5, '', 'Z'"
         End If
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         'StrSql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "SASRPUNEW') DROP TABLE TEMP" & systemId & "SASRPUNEW"
@@ -2317,7 +2317,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " SELECT (SELECT DISTINCT METALNAME FROM " & cnAdminDb & "..METALMAST WHERE METALID = CATCODE)AS DESCRIPTION,"
         StrSql += vbCrLf + " 0 ISSPCS,0 ISSGRSWT,0 ISSNETWT,0 RECPCS,0 RECGRSWT,0 RECNETWT,0 RECEIPT,0 PAYMENT,'0' AVERAGE, CATCODE,'T' COLHEAD, 0 RESULT2, '' COLHEAD2, ''"
         StrSql += vbCrLf + " FROM TEMP" & systemId & "SASRPU WHERE isnull(CATCODE,'')<>'' AND ISNULL(CATCODE,'') NOT IN ('Z')  GROUP BY CATCODE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -2328,7 +2328,7 @@ Public Class frmDailyAbstractTT
             StrSql += " DROP TABLE TEMP" & systemId & "SASRPUNEW "
             StrSql += vbCrLf + " SELECT * INTO TEMP" & systemId & "SASRPUNEW"
             StrSql += vbCrLf + " FROM TEMP" & systemId & "SASRPU "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = "
@@ -2359,7 +2359,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " TYPE VARCHAR(30),"
             End If
             StrSql += " SNO INT IDENTITY(1,1))"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
 
@@ -2370,7 +2370,7 @@ Public Class frmDailyAbstractTT
             StrSql += " DESCRIPTION, ISSPCS, ISSGRSWT, ISSNETWT, RECPCS, RECGRSWT, RECNETWT, RECEIPT, PAYMENT, AVERAGE"
             StrSql += " ,DISCPER, COLHEAD, RESULT1, CATCODE, CATEGORYCODE, ORDERNO, COLHEAD1, RESULT2, COLHEAD2, TYPE, AVGRATE "
             StrSql += " FROM TEMP" & systemId & "SASRPUNEW ORDER  BY CATCODE, RESULT2, COLHEAD2"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -2711,7 +2711,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " , CATNAME, AVERAGE, RATE, COLHEAD, RESULT"
         End If
         StrSql += vbCrLf + " ) X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If rbtmetalwisegrp.Checked = False Then
@@ -2728,7 +2728,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES"
             'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -2742,7 +2742,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES GROUP BY CATCODE,CATNAME"
             'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -2759,7 +2759,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " ,4 RESULT,2 RESULT1, 'S' COLHEAD "
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES WHERE RESULT = 1 "
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -2793,7 +2793,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE RESULT1 = 1 "
             StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
 
@@ -2824,7 +2824,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE RESULT1 = 1 AND COLHEAD='L'"
             StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0"
@@ -2837,7 +2837,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "SASRPU GROUP BY CATCODE,COLHEAD,RESULT1"
             StrSql += vbCrLf + " ORDER BY RESULT1"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -3154,7 +3154,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " , CATNAME, AVERAGE, RATE, COLHEAD, RESULT,STYPE"
         End If
         StrSql += vbCrLf + " ) X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If rbtmetalwisegrp.Checked = False Then
@@ -3171,7 +3171,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES GROUP BY STYPE"
             'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -3185,7 +3185,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES GROUP BY CATCODE,CATNAME,STYPE"
             'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -3202,7 +3202,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " ,4 RESULT,2 RESULT1,STYPE, 'S' COLHEAD "
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES WHERE RESULT = 1  GROUP BY STYPE"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -3263,7 +3263,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " WHERE RESULT1 = 1 AND ISNULL(STYPE,'') ='O'"
             StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
 
@@ -3318,7 +3318,7 @@ Public Class frmDailyAbstractTT
             'StrSql += vbCrLf + " WHERE RESULT1 = 1 AND COLHEAD='L' AND  ISNULL(STYPE,'') ='O' "
             'StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0"
@@ -3331,7 +3331,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "SASRPU GROUP BY CATCODE,COLHEAD,RESULT1"
             StrSql += vbCrLf + " ORDER BY RESULT1"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             
@@ -3343,7 +3343,7 @@ Public Class frmDailyAbstractTT
         If Not (RPT_ME_SUM_DABS = True And rbtMetalwise.Checked = True) Then Exit Sub
         Dim Dtmetal As New DataTable
         StrSql = "SELECT METALID,METALNAME FROM " + cnAdminDb + "..METALMAST "
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(Dtmetal)
         If Not Dtmetal.Rows.Count > 0 Then Exit Sub
         StrSql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = "
@@ -3364,7 +3364,7 @@ Public Class frmDailyAbstractTT
         StrSql += " RESULT1 INT,"
         StrSql += " SNO INT IDENTITY(1,1),"
         StrSql += " METALID VARCHAR(2))"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         For cnt As Integer = 0 To Dtmetal.Rows.Count - 1
             ProcSalesMETAL(Dtmetal.Rows(cnt).Item(0).ToString)
@@ -3378,7 +3378,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " SELECT 'SALES ['+ CONVERT(VARCHAR,SUM(ISNULL(RECEIPT,0)))+']' ,'T' "
         StrSql += vbCrLf + " FROM TEMP" & systemId & "SASRPUTEMP "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         For cnt As Integer = 0 To Dtmetal.Rows.Count - 1
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SASRPUTEMP WHERE METALID like '%" + Dtmetal.Rows(cnt).Item(0).ToString + "')>0"
@@ -3407,7 +3407,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " SUM(isnull(PAYMENT,0)),2 RESULT1, 'S' COLHEAD "
             StrSql += vbCrLf + " FROM TEMP" & systemId & "SASRPUTEMP WHERE METALID like '%" + Dtmetal.Rows(cnt).Item(0).ToString + "'"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn)
+            Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
 
@@ -3419,7 +3419,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " UPDATE  TEMP" & systemId & "SASRPU SET RECNETWT=NULL where RECNETWT=0  "
         StrSql += vbCrLf + " UPDATE  TEMP" & systemId & "SASRPU SET RECEIPT=NULL where RECEIPT=0  "
         StrSql += vbCrLf + " UPDATE  TEMP" & systemId & "SASRPU SET PAYMENT=NULL where PAYMENT=0  "
-        Cmd = New OleDbCommand(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
     End Sub
@@ -3442,7 +3442,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + Replace(StrUseridFtr, "USERID", "I.USERID")
         StrSql += " GROUP BY METALID "
 
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSMISCISSUE)>0"
@@ -3462,7 +3462,7 @@ Public Class frmDailyAbstractTT
         StrSql += " FROM TEMP" & systemId & "ABSMISCISSUE "
         StrSql += " ORDER BY CATNAME,RESULT1"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
     End Sub
@@ -3497,7 +3497,7 @@ Public Class frmDailyAbstractTT
         StrSql += " WHERE ((TAGPCS)<>ISSPCS OR (TAGGRSWT)<> ISSGRSWT OR (TAGNETWT)<>ISSNETWT "
         StrSql += " ) GROUP BY CATNAME"
         StrSql += " HAVING SUM(TAGPCS)-SUM(ISSPCS) <> 0 OR SUM(TAGGRSWT)-SUM(ISSGRSWT) <> 0"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSPARTLYSALE)>0 "
@@ -3511,7 +3511,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD,'" + METALID + "'"
         StrSql += " FROM TEMP" & systemId & "ABSPARTLYSALE ORDER BY RESULT1 "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -3670,7 +3670,7 @@ Public Class frmDailyAbstractTT
 
         StrSql += vbCrLf + " ) Y GROUP BY CATCODE, CATNAME, AVERAGE, RATE, COLHEAD, RESULT"
         StrSql += vbCrLf + " ) X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -3683,7 +3683,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES"
         'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -3695,7 +3695,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " SUM(PAYMENT),4 RESULT,2 RESULT1, 'S' COLHEAD "
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES WHERE RESULT = 1 "
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0"
@@ -3723,7 +3723,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE RESULT1 = 1 "
         StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -3951,7 +3951,7 @@ Public Class frmDailyAbstractTT
         End If
         StrSql += vbCrLf + "  ) X "
         'StrSql += vbCrLf + " WHERE CATNAME NOT LIKE('%(RT)%') AND CATNAME NOT LIKE '%VAT%' "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -4021,7 +4021,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALESRETURN WHERE ISNULL(CATCODE,'') <> '' AND CATCODE NOT IN ('Z') GROUP BY CATCODE"
         'StrSql += vbCrLf + " WHERE COLHEAD <> 'D'"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'End If
 
@@ -4036,7 +4036,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  SUM(PAYMENT), 4 RESULT, 2 RESULT1,'S' COLHEAD, 3 AS RESULT2, 'S' AS COLHEAD2, 'T' AS TYPE "
         StrSql += vbCrLf + "  FROM TEMP" & systemId & "ABSSALESRETURN WHERE RESULT = 1 "
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         ' End If
 
@@ -4105,7 +4105,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " AND CATNAME NOT LIKE('%(WT)%') AND CATNAME NOT LIKE '%( WT)%'"
         StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''ONLY RT CATNAME
@@ -4123,7 +4123,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE  CATNAME LIKE('%(RT)%') AND CATNAME NOT LIKE '%VAT%' AND COLHEAD NOT IN ('VAT') "
         StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''ONLY WT CATNAME
@@ -4140,7 +4140,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE CATNAME LIKE('%(WT)%') OR CATNAME LIKE '% ( WT)%' AND CATNAME NOT LIKE '%VAT%' AND COLHEAD NOT IN ('VAT') "
         StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -4155,7 +4155,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " FROM TEMP" & systemId & "SASRPU WHERE ISNULL(CATCODE,'') <> '' GROUP BY CATCODE"
         'StrSql += vbCrLf + " ORDER BY RESULT1"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         'StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALESRETURN)>0"
@@ -4445,7 +4445,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + "  ) Y GROUP BY CATCODE, CATNAME, AVERAGE, RATE, COLHEAD, RESULT"
         End If
         StrSql += vbCrLf + "  ) X "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         'If rbtmetalwisegrp.Checked = False Then
@@ -4457,7 +4457,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  SELECT 'SALES RETURN'CATNAME, 0 ISSPCS, 0 ISSGRSWT, 0 ISSNETWT, "
         StrSql += vbCrLf + "  0 RECPCS, 0 RECGRSWT, 0 RECNETWT, 0 RECEIPT, 0 PAYMENT,  0 RESULT, 0 RESULT1, 'T' COLHEAD "
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'Else
         'StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALESRETURN)>0 "
@@ -4485,7 +4485,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  SUM(PAYMENT), 4 RESULT, 2 RESULT1,'S' COLHEAD "
         StrSql += vbCrLf + "  FROM TEMP" & systemId & "ABSSALESRETURN WHERE RESULT = 1 "
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         ' End If
 
@@ -4511,7 +4511,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  CASE WHEN AVERAGE <> '' THEN (AVERAGE + ' -- ' + RATE) ELSE '' END, COLHEAD, RESULT1  "
         StrSql += vbCrLf + "  FROM TEMP" & systemId & "ABSSALESRETURN WHERE RESULT1 = 1 ORDER BY RESULT1, CATCODE, RESULT"
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'Else
         'StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0"
@@ -4818,7 +4818,7 @@ Public Class frmDailyAbstractTT
         End If
         StrSql += vbCrLf + "  ) X "
         'StrSql += vbCrLf + " WHERE CATNAME NOT LIKE('%(RT)%') AND CATNAME NOT LIKE '%VAT%' "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -4849,7 +4849,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + "  ,CATEGORYCODE ,RESULT2, COLHEAD2, TYPE"
         End If
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -4865,7 +4865,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  FROM TEMP" & systemId & "ABSSALESRETURN"
         StrSql += vbCrLf + "  GROUP BY CATCODE"
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -4985,7 +4985,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " AND CATNAME NOT LIKE('%(WT)%') AND CATNAME NOT LIKE '%( WT)%'"
         StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''ONLY RT CATNAME
@@ -5003,7 +5003,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND  CATNAME LIKE('%(RT)%') "
         StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -5019,7 +5019,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALESRETURN"
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%(RT)%')  "
         StrSql += vbCrLf + " GROUP BY CATCODE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -5039,7 +5039,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%( WT)%')  "
         StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''WT TOTAL
@@ -5055,7 +5055,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%( WT)%')  "
         StrSql += vbCrLf + " GROUP BY CATCODE"
 
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -5107,7 +5107,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  WHERE COLHEAD = 'L' AND RESULT2 = 2 AND DESCRIPTION NOT LIKE '% TOTAL%' AND ISNULL(COLHEAD2,'') <> '' AND COLHEAD2 NOT IN ('Z')"
         StrSql += vbCrLf + "  GROUP BY CATCODE"
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''METAL TOTAL 
@@ -5123,7 +5123,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  WHERE CATCODE NOT IN ('S') AND COLHEAD2 = 'Z' AND RESULT2 IN (1,2) AND COLHEAD2 IN ('Z') "
         StrSql += vbCrLf + "  GROUP BY CATCODE"
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''METAL TOTAL 
@@ -5140,7 +5140,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  AND DESCRIPTION NOT LIKE ('%WEIGHT TOTAL%') AND DESCRIPTION NOT LIKE ('%RATE TOTAL%') "
         StrSql += vbCrLf + "  GROUP BY CATCODE"
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
     End Sub
@@ -5372,7 +5372,7 @@ Public Class frmDailyAbstractTT
 
         StrSql += vbCrLf + "  ) X "
         'StrSql += vbCrLf + " WHERE CATNAME NOT LIKE('%(RT)%') AND CATNAME NOT LIKE '%VAT%' "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -5403,7 +5403,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + "  ,CATEGORYCODE ,RESULT2, COLHEAD2, TYPE"
         End If
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -5419,7 +5419,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  FROM TEMP" & systemId & "ABSSALESRETURN"
         StrSql += vbCrLf + "  GROUP BY CATCODE"
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALESRETURN)>0"
@@ -5446,7 +5446,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " AND CATNAME NOT LIKE('%(WT)%') AND CATNAME NOT LIKE '%( WT)%'"
         StrSql += vbCrLf + " ORDER BY CATCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''ONLY RT CATNAME
@@ -5464,7 +5464,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND  CATNAME LIKE('%(RT)%') "
         StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''RT TOTAL
@@ -5478,7 +5478,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALESRETURN"
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%(RT)%')  "
         StrSql += vbCrLf + " GROUP BY CATCODE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -5497,7 +5497,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%( WT)%')  "
         StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME, CATEGORYCODE,RESULT"
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         '''WT TOTAL
@@ -5513,7 +5513,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE COLHEAD = 'L' AND CATNAME LIKE('%( WT)%')  "
         StrSql += vbCrLf + " GROUP BY CATCODE"
 
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -5565,7 +5565,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + "  WHERE COLHEAD = 'L' AND RESULT2 = 2 AND DESCRIPTION NOT LIKE '% TOTAL%' AND ISNULL(COLHEAD2,'') <> '' AND COLHEAD2 NOT IN ('Z')"
         StrSql += vbCrLf + "  GROUP BY CATCODE"
         StrSql += vbCrLf + "  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
     End Sub
@@ -5765,7 +5765,7 @@ Public Class frmDailyAbstractTT
         End If
 
         StrSql += " ) X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         'If rbtmetalwisegrp.Checked = False Then
@@ -5784,7 +5784,7 @@ Public Class frmDailyAbstractTT
             StrSql += " ,'' CATEGORYCODE, 3 AS RESULT2, '' AS COLHEAD2, '' TYPE "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'Else
         'StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSPURCHASE)>0 "
@@ -5820,7 +5820,7 @@ Public Class frmDailyAbstractTT
         End If
         StrSql += " FROM TEMP" & systemId & "ABSPURCHASE WHERE RESULT = 1 "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         ' End If
 
@@ -5855,7 +5855,7 @@ Public Class frmDailyAbstractTT
         'StrSql += " WHERE RESULT = 1 "
         StrSql += " ORDER BY CATCODE, RESULT"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -6142,7 +6142,7 @@ Public Class frmDailyAbstractTT
         End If
 
         StrSql += " ) X "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         'If rbtmetalwisegrp.Checked = False Then
@@ -6154,7 +6154,7 @@ Public Class frmDailyAbstractTT
         StrSql += " SELECT 'PURCHASE'CATNAME, 0 ISSPCS, 0 ISSGRSWT, 0 ISSNETWT, "
         StrSql += " 0 RECPCS, 0 RECGRSWT, 0 RECNETWT, 0 RECEIPT, 0 PAYMENT, 0 RESULT, 0 AS RESULT1, 'T' COLHEAD "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'Else
         'StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSPURCHASE)>0 "
@@ -6183,7 +6183,7 @@ Public Class frmDailyAbstractTT
         StrSql += " SUM(PAYMENT),4 RESULT, 2 AS RESULT1, 'S' COLHEAD "
         StrSql += " FROM TEMP" & systemId & "ABSPURCHASE WHERE RESULT = 1 "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         ' End If
 
@@ -6211,7 +6211,7 @@ Public Class frmDailyAbstractTT
         'StrSql += " WHERE RESULT = 1 "
         StrSql += " ORDER BY CATCODE, RESULT"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         
 
@@ -6243,7 +6243,7 @@ Public Class frmDailyAbstractTT
         StrSql += " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(STOCKTYPE,'') = 'T')/**/"
         StrSql += " AND ISNULL(TAGNO,'') = ''/**/ " + StrFilter + StrUseridFtr
         StrSql += " GROUP BY CATCODE/**/"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'Else
         '    StrSql = "  IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "ABSHOMESALE') DROP TABLE TEMP" & systemId & "ABSHOMESALE "
@@ -6276,7 +6276,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "ABSHOMESALE ORDER BY RESULT1"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         'Else
         '    StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSHOMESALE)>0 "
@@ -6327,7 +6327,7 @@ Public Class frmDailyAbstractTT
         Else
             StrSql += " GROUP BY METALID,CATCODE "
         End If
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         If rbtmetalwisegrp.Checked = False Then
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSMISCISSUE)>0"
@@ -6353,7 +6353,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " ORDER BY CATNAME,RESULT1"
             End If
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSMISCISSUE)>0"
@@ -6382,7 +6382,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "ABSMISCISSUE "
             StrSql += " ORDER BY CATNAME,RESULT1"
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSMISCISSUE)>0"
@@ -6395,7 +6395,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSMISCISSUE GROUP BY METALID,COLHEAD,RESULT1"
             StrSql += vbCrLf + " ORDER BY COLHEAD"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
         End If
@@ -6429,12 +6429,12 @@ Public Class frmDailyAbstractTT
         If Not chkMiscRecPaySummary.Checked Then StrSql += " AND TRANTYPE <> 'T'"
         StrSql += StrFilter
         StrSql += StrUseridFtr
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " UPDATE TEMP" & systemId & "ADVDUE SET TRANTYPE = 'J'"
         StrSql += " FROM TEMP" & systemId & "ADVDUE AS O INNER JOIN " & cnAdminDb & "..ITEMDETAIL I ON I.BATCHNO = O.BATCHNO AND O.TRANTYPE ='D'"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "ADVDUESUMMARY')"
         StrSql += vbCrLf + " DROP TABLE TEMP" & systemId & "ADVDUESUMMARY"
@@ -6462,7 +6462,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " SELECT SEP,TRANTYPE,AMOUNT FROM TEMP" & systemId & "ADVDUE WHERE TRANTYPE IN ('D','J')"
         StrSql += vbCrLf + " )X"
         StrSql += vbCrLf + " GROUP BY TRANTYPE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -6473,7 +6473,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " WHERE RDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' "
         StrSql += vbCrLf + " AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
         StrSql += vbCrLf + " AND METALID = 'G' AND PURITY = 91.6 "
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtAverage.Clear()
         da.Fill(dtAverage)
         dtAverage.AcceptChanges()
@@ -6484,7 +6484,7 @@ Public Class frmDailyAbstractTT
         End If
 
         StrSql = "SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'MELT_PURITY' "
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtPurityRate.Clear()
         da.Fill(dtPurityRate)
         dtPurityRate.AcceptChanges()
@@ -6586,7 +6586,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " FROM MASTER..TEMP" & systemId & "SASRPU SA"
         StrSql += vbCrLf + " WHERE ISNULL(SA.CATEGORYCODE,'') <> '' "
         StrSql += vbCrLf + " GROUP BY SA.DESCRIPTION, SA.CATEGORYCODE, SA.SNO, SA.RECEIPT, SA.ISSNETWT"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtDiscount.Clear()
         da.Fill(dtDiscount)
         dtDiscount.AcceptChanges()
@@ -6603,21 +6603,21 @@ Public Class frmDailyAbstractTT
                     RESULT = TOTAL / AvgRate
                     RESULT = Format(RESULT, "0.00")
                     StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE SNO = " & SNO & ""
-                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     Cmd.ExecuteNonQuery()
                 ElseIf RECEIPT <> 0 And NETWT = 0 Then
                     TOTAL = RECEIPT
                     RESULT = TOTAL / AvgRate
                     RESULT = Format(RESULT, "0.00")
                     StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE SNO = " & SNO & ""
-                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     Cmd.ExecuteNonQuery()
                 ElseIf RECEIPT = 0 And NETWT <> 0 Then
                     TOTAL = NETWT
                     RESULT = TOTAL / AvgRate
                     RESULT = Format(RESULT, "0.00")
                     StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE SNO = " & SNO & ""
-                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     Cmd.ExecuteNonQuery()
                 End If
             Next
@@ -6642,7 +6642,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM MASTER..TEMP" & systemId & "SASRPU SA"
             StrSql += vbCrLf + " WHERE DESCRIPTION = 'METAL TOTAL'"
             StrSql += vbCrLf + " GROUP BY SA.CATCODE, SA.DESCRIPTION, SA.CATEGORYCODE, SA.SNO"
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dtAvgTotal.Clear()
             da.Fill(dtAvgTotal)
             If dtAvgTotal.Rows.Count > 0 Then
@@ -6656,7 +6656,7 @@ Public Class frmDailyAbstractTT
                         RESULT = TOTAL / AvgRate
                         RESULT = Format(RESULT, "0.00")
                         StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE SNO = " & SNO & ""
-                        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         Cmd.ExecuteNonQuery()
                     ElseIf RECEIPT <> 0 And NETWT = 0 Then
                         Dim TOTAL As Decimal
@@ -6664,7 +6664,7 @@ Public Class frmDailyAbstractTT
                         RESULT = TOTAL / AvgRate
                         RESULT = Format(RESULT, "0.00")
                         StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE SNO = " & SNO & ""
-                        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         Cmd.ExecuteNonQuery()
                     ElseIf RECEIPT = 0 And NETWT <> 0 Then
                         Dim TOTAL As Decimal
@@ -6672,7 +6672,7 @@ Public Class frmDailyAbstractTT
                         RESULT = TOTAL / AvgRate
                         RESULT = Format(RESULT, "0.00")
                         StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE SNO = " & SNO & ""
-                        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         Cmd.ExecuteNonQuery()
                     End If
                 Next
@@ -6711,7 +6711,7 @@ Public Class frmDailyAbstractTT
         StrSql = " SELECT ISNULL(RECNETWT,0) AS MELTINGWT, ISNULL(RECGRSWT,0) AS GRSWT, SNO FROM MASTER..TEMP" & systemId & "SASRPU SA"
         'StrSql += vbCrLf + " WHERE SNO BETWEEN " & iSnoFrom & " AND  " & iSnoTo & ""
         StrSql += vbCrLf + " WHERE COLHEAD = 'P'"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
 
         Dim dtMeltingRate As New DataTable
         Dim dtMeltingTotal As New DataTable
@@ -6732,7 +6732,7 @@ Public Class frmDailyAbstractTT
                     RESULT = (iMeltingWt / iGrsWt) * 100
                     RESULT = Format(RESULT, "0.00")
                     StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE SNO = " & SNO & ""
-                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                    Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     Cmd.ExecuteNonQuery()
                 End If
             Next
@@ -6740,14 +6740,14 @@ Public Class frmDailyAbstractTT
             StrSql = "SELECT ISNULL(SUM(AVGRATE),0)MELTINGTOTAL, COLHEAD FROM MASTER..TEMP" & systemId & "SASRPU"
             StrSql += vbCrLf + " WHERE COLHEAD = 'P'"
             StrSql += vbCrLf + " GROUP BY COLHEAD"
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dtMeltingTotal.Clear()
             da.Fill(dtMeltingTotal)
             If dtMeltingTotal.Rows.Count > 0 Then
                 RESULT = Nothing
                 RESULT = Convert.ToDouble(dtMeltingTotal.Rows(0).Item("MELTINGTOTAL").ToString)
                 StrSql = "UPDATE MASTER..TEMP" & systemId & "SASRPU SET AVGRATE = " & RESULT & " WHERE COLHEAD = 'S' AND DESCRIPTION  LIKE '%PURCHASE TOT%'"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
             End If
         End If
@@ -6793,7 +6793,7 @@ Public Class frmDailyAbstractTT
         If chkDetaledRecPay.Checked = False Then
             ''EMPTY LINE
             StrSql = " INSERT INTO TEMP" & systemId & "SASRPU(DESCRIPTION) VALUES('')"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
         ProcCreditSales()
@@ -6811,7 +6811,7 @@ Public Class frmDailyAbstractTT
         ProcMiscPayment()
         '' ''EMPTY LINE
         StrSql = " INSERT INTO TEMP" & systemId & "SASRPU(DESCRIPTION) VALUES('')"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         ProcBeeds()
         ProcDiscount()
@@ -6856,7 +6856,7 @@ Public Class frmDailyAbstractTT
             StrSql += " SELECT DESCRIPTION,ISSPCS,ISSGRSWT,ISSNETWT,RECPCS,RECGRSWT,RECNETWT,RECEIPT,PAYMENT,AVERAGE,DISCPER,COLHEAD"
             StrSql += " FROM TEMP" & systemId & "SASRPU ORDER BY SNO" 'WHERE ISNULL(RESULT1,1) NOT IN (0,2) ORDER BY SNO"
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SASRPU)>0"
@@ -6890,7 +6890,7 @@ Public Class frmDailyAbstractTT
             ''StrSql += " SELECT DESCRIPTION,ISSPCS,ISSGRSWT,ISSNETWT,RECPCS,RECGRSWT,RECNETWT,RECEIPT,PAYMENT,AVERAGE,COLHEAD "
             ''StrSql += " FROM TEMP" & systemId & "SASRPU ORDER BY SNO" 'WHERE ISNULL(RESULT1,1) NOT IN (0,2) ORDER BY SNO"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             'StrSql = " UPDATE TEMP" & systemId & "SALEABSTRACT SET CATCODE = 'Z' WHERE ISNULL(RESULT2,'') = ''"
@@ -6926,7 +6926,7 @@ Public Class frmDailyAbstractTT
                 StrSql += vbCrLf + " WHERE TRANTYPE NOT IN('OTHERS','GIFT VOUCHER') "
             End If
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -6949,7 +6949,7 @@ Public Class frmDailyAbstractTT
             StrSql += " CASE WHEN PAYMENT  <> 0 THEN PAYMENT  ELSE NULL END PAYMENT,10 ORDERNO FROM "
             StrSql += " TEMP" & systemId & "ABSCANCELBILL ORDER BY TRANTYPE, TRANNO"
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
         If RPT_CNLINCL_DABS Then
@@ -6961,7 +6961,7 @@ Public Class frmDailyAbstractTT
             StrSql += " INSERT INTO TEMP" & systemId & "SALEABSTRACT"
             StrSql += " (COL1,COL2) "
             StrSql += " VALUES('  NO CANCEL TRANSACTION' ,'NIL') END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -7001,7 +7001,7 @@ Public Class frmDailyAbstractTT
 
         StrSql = "SELECT DESCRIPTION,ISSPCS,ISSGRSWT,ISSNETWT,RECPCS,RECGRSWT,RECNETWT,RECEIPT,PAYMENT, "
         StrSql += " AVERAGE, COLHEAD AS COLHEAD,COLHEAD1 FROM TEMP" & systemId & "SASRPU WHERE COLHEAD<>'L' ORDER BY SNO, RESULT1 "
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         'dt.Columns.Remove("AVERAGE")
         dt.AcceptChanges()
@@ -7046,7 +7046,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += " AND FROMFLAG NOT IN ('','S','O','A')"
         StrSql += vbCrLf + " GROUP BY O.BATCHNO,O.TRANNO,O.TRANDATE, CATCODE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSCREDSAL)>0 "
@@ -7109,7 +7109,7 @@ Public Class frmDailyAbstractTT
 
 
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7129,7 +7129,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.TRANNO,O.TRANDATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSCREDPUR)>0 "
@@ -7158,7 +7158,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "ABSCREDPUR"
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7198,7 +7198,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " AND O.BATCHNO IN (select BATCHNO from " & cnAdminDb & "..ITEMDETAIL WHERE TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND  '" & dtpTo.Value.ToString("yyyy-MM-dd") & "' AND ISNULL(CANCEL,'') = '') "
         StrSql += " GROUP BY O.BATCHNO,O.TRANNO,O.RUNNO,O.TRANDATE"
 
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSCREDADJ)>0 "
@@ -7252,7 +7252,7 @@ Public Class frmDailyAbstractTT
         End If
 
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7273,7 +7273,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.TRANNO,O.TRANDATE,O.RUNNO"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSCREDPURPAY)>0 "
@@ -7302,7 +7302,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "ABSCREDPURPAY "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7324,7 +7324,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrFilter
         StrSql += StrUseridFtr
         StrSql += " GROUP BY O.BATCHNO,O.RUNNO,O.TRANNO,O.TRANDATE,PAYMODE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -7354,7 +7354,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "ADVREC "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7377,7 +7377,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrFilter
         StrSql += StrUseridFtr
         StrSql += " GROUP BY O.BATCHNO,O.RUNNO,O.TRANNO,O.TRANDATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ADVADJ)>0 "
@@ -7407,7 +7407,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "ADVADJ "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7429,7 +7429,7 @@ Public Class frmDailyAbstractTT
         StrSql += " AND SUBSTRING(O.RUNNO,6,1) = 'R'"
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.RUNNO,O.TRANNO,O.TRANDATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "REPAIRADV)>0 "
@@ -7458,7 +7458,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "REPAIRADV "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7481,7 +7481,7 @@ Public Class frmDailyAbstractTT
         StrSql += " AND SUBSTRING(O.RUNNO,6,1) = 'R'"
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.RUNNO,O.TRANNO,O.TRANDATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "REPAIRADVADJ)>0 "
@@ -7526,7 +7526,7 @@ Public Class frmDailyAbstractTT
         '    StrSql += " ORDER BY RESULT1,CATNAME "
         'End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7548,7 +7548,7 @@ Public Class frmDailyAbstractTT
         StrSql += " AND SUBSTRING(O.RUNNO,6,1) <> 'R'"
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.RUNNO,O.TRANNO,O.TRANDATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ORDERADV)>0 "
@@ -7577,7 +7577,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "ORDERADV "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7600,7 +7600,7 @@ Public Class frmDailyAbstractTT
         StrSql += " AND SUBSTRING(O.RUNNO,6,1) <> 'R'"
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.RUNNO,O.TRANNO,O.TRANDATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ORDERADVADJ)>0 "
@@ -7629,7 +7629,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "ORDERADVADJ "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7651,7 +7651,7 @@ Public Class frmDailyAbstractTT
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += vbCrLf + " GROUP BY O.BATCHNO,O.RUNNO,O.TRANDATE"
         StrSql += vbCrLf + " ,O.REMARK1"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If chkCashOpening.Checked Then
@@ -7678,7 +7678,7 @@ Public Class frmDailyAbstractTT
             StrSql += " AND FROMFLAG NOT IN ('','S','O','A')"
             If Not hasChit Then StrSql += " AND FROMFLAG <> 'C'"
             StrSql += vbCrLf + "     )X"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             'StrSql = " IF (SELECT COUNT(*) FROM TEMPCASHOPEN)>0"
@@ -7736,7 +7736,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "MISCRECEIPTS"
         End If
         StrSql += vbCrLf + " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7755,7 +7755,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.CHQCARDREF,O.CHQCARDNO"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "CHITPAYMENT)>0 "
@@ -7776,7 +7776,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "CHITPAYMENT ORDER BY RESULT1,CATNAME "
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7797,7 +7797,7 @@ Public Class frmDailyAbstractTT
         StrSql += " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " GROUP BY O.BATCHNO,O.RUNNO,O.TRANDATE"
         StrSql += " ,O.REMARK1"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "MISCPAYMENT)>0 "
@@ -7825,7 +7825,7 @@ Public Class frmDailyAbstractTT
             StrSql += " FROM TEMP" & systemId & "MISCPAYMENT"
         End If
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7867,7 +7867,7 @@ Public Class frmDailyAbstractTT
             StrSql += " SELECT '  BEEDS' CATNAME,  "
             StrSql += " " & sBeeds & "," & rBeeds & ""
             StrSql += " ,1 RESULT1,'T'COLHEAD  "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -7885,7 +7885,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += " AND FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " HAVING ISNULL(SUM(CASE WHEN TRANMODE = 'C' THEN AMOUNT ELSE -AMOUNT END),0) <> 0"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "DISCOUNT)>0 "
@@ -7899,7 +7899,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "DISCOUNT ORDER BY CATNAME  "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7915,7 +7915,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrFilter
         StrSql += StrUseridFtr
         'StrSql += " AND FROMFLAG NOT IN ('','S','O','A')"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "FIN_DISCOUNT)>0 "
@@ -7929,7 +7929,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "FIN_DISCOUNT ORDER BY CATNAME  "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7948,7 +7948,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += " AND FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " HAVING ISNULL(SUM(CASE WHEN TRANMODE = 'C' THEN AMOUNT ELSE -AMOUNT END),0) <> 0"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "HANDLING)>0 "
@@ -7962,7 +7962,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "HANDLING ORDER BY CATNAME  "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -7979,7 +7979,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += " AND FROMFLAG NOT IN ('','S','O','A')"
         StrSql += " HAVING ISNULL(SUM(CASE WHEN TRANMODE = 'C' THEN AMOUNT ELSE -AMOUNT END),0) <> 0"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ROUNDOFF)>0 "
@@ -7993,7 +7993,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "ROUNDOFF ORDER BY CATNAME "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -8064,7 +8064,7 @@ Public Class frmDailyAbstractTT
             StrSql += " ,CASE WHEN AMOUNT < 0 THEN AMOUNT ELSE 0 END PAYMENT FROM TEMPCASHOPEN"
         End If
         StrSql += " )X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "WTSTOT)>0 "
@@ -8072,12 +8072,12 @@ Public Class frmDailyAbstractTT
         StrSql += "  IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "WTSTOTAL') DROP TABLE TEMP" & systemId & "WTSTOTAL "
         StrSql += " SELECT SUM(RECEIPT) AS RECEIPT, SUM(PAYMENT) AS PAYMENT INTO TEMP" & systemId
         StrSql += "WTSTOTAL FROM TEMP" & systemId & "WTSTOT  END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         DT = New DataTable
         StrSql = " SELECT * FROM TEMP" & systemId & "WTSTOT"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(DT)
         If DT.Rows.Count <= 0 Then Exit Sub
 
@@ -8087,7 +8087,7 @@ Public Class frmDailyAbstractTT
         StrSql += " (DESCRIPTION,RECEIPT,PAYMENT,COLHEAD) "
         StrSql += " SELECT 'TOTAL', RECEIPT, PAYMENT,'S' FROM TEMP" & systemId & "WTSTOTAL"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "WTSTOTAL)>0 "
@@ -8100,7 +8100,7 @@ Public Class frmDailyAbstractTT
         StrSql += " FROM ("
         StrSql += " SELECT RECEIPT-PAYMENT  AS X FROM TEMP" & systemId & "WTSTOTAL) Y"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -8108,7 +8108,7 @@ Public Class frmDailyAbstractTT
         StrSql = "  IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "CHITCOLLECTION') DROP TABLE TEMP" & systemId & "CHITCOLLECTION "
         StrSql += vbCrLf + " SELECT CONVERT(NUMERIC(15,2),0)RECEIPT,CONVERT(NUMERIC(15,2),0)PAYMENT"
         StrSql += vbCrLf + " INTO TEMP" & systemId & "CHITCOLLECTION"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If hasChit Then
@@ -8146,7 +8146,7 @@ Public Class frmDailyAbstractTT
                 StrSql += vbCrLf + "  (SELECT COMPANYID FROM " & cnChitCompanyid & "SAVINGS..COMPANY WHERE JCOMPID IN (" & SelectedCompanyId & ")))AND T.GROUPCODE = SC.GROUPCODE AND T.REGNO = SC.REGNO))X"
                 StrSql += vbCrLf + " group by X.CATNAME "
 
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
 
                 StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "CHITCOLLECTION)>0 "
@@ -8194,7 +8194,7 @@ Public Class frmDailyAbstractTT
                 StrSql += vbCrLf + " CASE WHEN PAYMENT<> 0 THEN PAYMENT  ELSE NULL END PAYMENT "
                 StrSql += vbCrLf + " FROM TEMP" & systemId & "CHITCOLLECTION ORDER BY CATNAME "
                 StrSql += vbCrLf + " END"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
 
             End If
@@ -8216,7 +8216,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrUseridFtr
         StrSql += StrFilter
         StrSql += " GROUP BY METALNAME"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ORDERBOOK)>0 "
@@ -8232,7 +8232,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "ORDERBOOK ORDER BY RESULT1 "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -8258,7 +8258,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrFilter
         StrSql += StrUseridFtr
         If Not chkAdvwtdetail.Checked Then StrSql += " GROUP BY I.METALID"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABS_ORDAMTWT)>0 "
@@ -8275,7 +8275,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "ABS_ORDAMTWT ORDER BY RESULT1,TRANNO "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -8298,7 +8298,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrFilter
         StrSql += StrUseridFtr
         StrSql += " GROUP BY ITEMID,TAGNO,TRANNO,BATCHNO"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSAPPROVALISS)>0 "
@@ -8306,7 +8306,7 @@ Public Class frmDailyAbstractTT
         StrSql += " INSERT INTO TEMP" & systemId & "ABSAPPROVALISS(PNAME,CATNAME,RESULT1,COLHEAD)"
         StrSql += " SELECT DISTINCT PNAME,PNAME,0 RESULT1,'P' COLHEAD FROM TEMP" & systemId & "ABSAPPROVALISS"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If chkDetaledApproval.Checked = True Then
@@ -8323,7 +8323,7 @@ Public Class frmDailyAbstractTT
             StrSql += " 1 RESULT1,COLHEAD  "
             StrSql += " FROM TEMP" & systemId & "ABSAPPROVALISS ORDER BY PNAME,PARTYNAME,CATNAME "
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSAPPROVALISS)>0 "
@@ -8337,7 +8337,7 @@ Public Class frmDailyAbstractTT
             StrSql += " 1 RESULT1, 'T' COLHEAD  "
             StrSql += " FROM TEMP" & systemId & "ABSAPPROVALISS"
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -8359,7 +8359,7 @@ Public Class frmDailyAbstractTT
         StrSql += StrFilter
         StrSql += StrUseridFtr
         StrSql += " GROUP BY ITEMID,TAGNO,TRANNO,RUNNO,BATCHNO"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSAPPROVALREC)>0 "
@@ -8367,7 +8367,7 @@ Public Class frmDailyAbstractTT
         StrSql += " INSERT INTO TEMP" & systemId & "ABSAPPROVALREC(PNAME,CATNAME,RESULT1,COLHEAD)"
         StrSql += " SELECT DISTINCT PNAME,PNAME,0 RESULT1,'P' COLHEAD FROM TEMP" & systemId & "ABSAPPROVALREC"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If chkDetaledApproval.Checked = True Then
@@ -8384,7 +8384,7 @@ Public Class frmDailyAbstractTT
             StrSql += " 1 RESULT1, COLHEAD  "
             StrSql += " FROM TEMP" & systemId & "ABSAPPROVALREC ORDER BY PNAME,PARTYNAME,CATNAME "
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSAPPROVALREC)>0 "
@@ -8398,7 +8398,7 @@ Public Class frmDailyAbstractTT
             StrSql += " 1 RESULT1, 'T' COLHEAD  "
             StrSql += " FROM TEMP" & systemId & "ABSAPPROVALREC "
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -8406,7 +8406,7 @@ Public Class frmDailyAbstractTT
         If chkstockdetail.Checked Then
             Dim selectedcostid As String = GetSelectedCostId(chklstCostCentre, True)
             StrSql = "  IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "STOCKDETAIL') DROP TABLE TEMP" & systemId & "STOCKDETAIL "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
             StrSql = vbCrLf + " SELECT CATCODE,CATNAME,SUM(ISSPCS)ISSPCS,SUM(ISSGRSWT)ISSGRSWT,SUM(ISSNETWT)ISSNETWT"
             StrSql += vbCrLf + " ,SUM(RECPCS)RECPCS,SUM(RECGRSWT)RECGRSWT,SUM(RECNETWT) RECNETWT,RECEIPT,PAYMENT,RESULT,RESULT1,AVERAGE,RATE,COLHEAD"
@@ -8453,7 +8453,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " GROUP BY IM.CATCODE,C.CATNAME"
             StrSql += vbCrLf + ")X"
             StrSql += vbCrLf + " GROUP BY CATCODE,CATNAME,RECEIPT,PAYMENT,RESULT,RESULT1,AVERAGE,RATE,COLHEAD"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "STOCKDETAIL)>0 "
@@ -8479,7 +8479,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " ORDER BY CATNAME,RESULT1"
             End If
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
             StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "STOCKDETAIL)>0 "
             StrSql += " BEGIN "
@@ -8488,7 +8488,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + ",SUM(ISNULL(RECPCS,0)),SUM(ISNULL(RECGRSWT,0)),SUM(ISNULL(RECNETWT,0)),'S' COLHEAD,1,2,'M' COLHEAD1"
             StrSql += vbCrLf + "FROM TEMP" & systemId & "STOCKDETAIL"
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -8496,7 +8496,7 @@ Public Class frmDailyAbstractTT
         If chkstockdetail.Checked Then
             Dim selectedcostid As String = GetSelectedCostId(chklstCostCentre, True)
             StrSql = "  IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "LOTDETAIL') DROP TABLE TEMP" & systemId & "LOTDETAIL"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
             StrSql = vbCrLf + " SELECT '  ' + METALNAME AS PARTICULAR,DESIGNER,METALID,METALNAME,SUM(ISSPCS)ISSPCS,SUM(ISSGRSWT)ISSGRSWT,SUM(ISSNETWT)ISSNETWT"
             StrSql += vbCrLf + " ,SUM(RECPCS)RECPCS,SUM(RECGRSWT)RECGRSWT,SUM(RECNETWT) RECNETWT,RECEIPT,PAYMENT,RESULT1,AVERAGE,RATE,COLHEAD"
@@ -8513,7 +8513,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " GROUP BY IM.METALID,M.METALNAME,D.DESIGNERNAME"
             StrSql += vbCrLf + ")X"
             StrSql += vbCrLf + " GROUP BY METALID,METALNAME,DESIGNER,RECEIPT,PAYMENT,RESULT1,AVERAGE,RATE,COLHEAD"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "LOTDETAIL)>0 "
@@ -8537,7 +8537,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "LOTDETAIL"
             StrSql += vbCrLf + " ORDER BY DESIGNER,RESULT1,METALNAME"
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
             StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "STOCKDETAIL)>0 "
             StrSql += " BEGIN "
@@ -8546,7 +8546,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + ",SUM(ISNULL(RECPCS,0)),SUM(ISNULL(RECGRSWT,0)),SUM(ISNULL(RECNETWT,0)),'S' COLHEAD,1,2,'M' COLHEAD1"
             StrSql += vbCrLf + "FROM TEMP" & systemId & "LOTDETAIL"
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -8567,7 +8567,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + Replace(StrUseridFtr, "USERID", "I.USERID")
         StrSql += " having SUM(amount) > 0 "
         StrFilter = Replace(StrFilter, "I.SYSTEMID", "SYSTEMID")
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSWSSALE)>0 "
         StrSql += " BEGIN "
@@ -8580,7 +8580,7 @@ Public Class frmDailyAbstractTT
         StrSql += " 1 RESULT1, COLHEAD  "
         StrSql += " FROM TEMP" & systemId & "ABSWSSALE ORDER BY CATNAME  "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
     Private Sub ProcPartlySales()
@@ -8673,7 +8673,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " ) GROUP BY CATNAME"
                 StrSql += " HAVING SUM(TAGPCS)-SUM(ISSPCS) <> 0 OR SUM(TAGGRSWT)-SUM(ISSGRSWT) <> 0"
             End If
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "  IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "ABSPARTLYSALE') DROP TABLE TEMP" & systemId & "ABSPARTLYSALE "
@@ -8741,7 +8741,7 @@ Public Class frmDailyAbstractTT
                 StrSql += " ) GROUP BY CATNAME,METALID"
                 StrSql += " HAVING SUM(TAGPCS)-SUM(ISSPCS) <> 0 OR SUM(TAGGRSWT)-SUM(ISSGRSWT) <> 0"
             End If
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -8776,7 +8776,7 @@ Public Class frmDailyAbstractTT
             StrSql += " 1 RESULT1, COLHEAD  "
             StrSql += " FROM TEMP" & systemId & "ABSPARTLYSALE ORDER BY RESULT1 "
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSPARTLYSALE)>0 "
@@ -8798,7 +8798,7 @@ Public Class frmDailyAbstractTT
             StrSql += " 1 RESULT1,METALID,'L' COLHEAD,7  "
             StrSql += " FROM TEMP" & systemId & "ABSPARTLYSALE GROUP BY METALID,COLHEAD,CATNAME ORDER BY RESULT1 "
             StrSql += " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSPARTLYSALE)>0"
@@ -8810,7 +8810,7 @@ Public Class frmDailyAbstractTT
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSPARTLYSALE GROUP BY METALID,COLHEAD,RESULT1"
             StrSql += vbCrLf + " ORDER BY RESULT1"
             StrSql += vbCrLf + " END "
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -8941,7 +8941,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " )X "
         StrSql += vbCrLf + " GROUP BY PAYMODE "
         StrSql += vbCrLf + " HAVING(SUM(AMOUNT) <> 0)"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "COLDET)>0 "
@@ -8957,7 +8957,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + " CASE WHEN PAYMENT<> 0 THEN PAYMENT  ELSE NULL END PAYMENT "
         StrSql += vbCrLf + " FROM TEMP" & systemId & "COLDET ORDER BY CATNAME "
         StrSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -8967,12 +8967,12 @@ Public Class frmDailyAbstractTT
         StrSql += " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "ABSCOLDETTOT') DROP TABLE TEMP" & systemId & "ABSCOLDETTOT "
         StrSql += " SELECT   SUM(RECEIPT) AS RECEIPT, SUM(PAYMENT) AS PAYMENT INTO TEMP" & systemId
         StrSql += "ABSCOLDETTOT FROM TEMP" & systemId & "COLDET END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         DT = New DataTable
         StrSql = " SELECT * FROM TEMP" & systemId & "COLDET"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(DT)
         If DT.Rows.Count <= 0 Then Exit Sub
 
@@ -8985,7 +8985,7 @@ Public Class frmDailyAbstractTT
         StrSql += " CASE WHEN PAYMENT<> 0 THEN PAYMENT  ELSE NULL END PAYMENT, "
         StrSql += " 'S' FROM TEMP" & systemId & "ABSCOLDETTOT "
         StrSql += " END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSCOLDETTOT)>0 "
@@ -8997,7 +8997,7 @@ Public Class frmDailyAbstractTT
         StrSql += " FROM ("
         StrSql += " SELECT RECEIPT-PAYMENT  AS X FROM TEMP" & systemId & "ABSCOLDETTOT) Y"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -9036,14 +9036,14 @@ Public Class frmDailyAbstractTT
         StrSql += " GROUP BY TRANNO, TRANDATE, TRANTYPE"
         StrSql += " ) X "
         StrSql += " WHERE TRANTYPE IN ('SA','SR','PU','AD','OD','RD','AI')"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
     End Sub
     Private Sub ProcMaterialIssue()
         If ChkMatIssue.Checked = False Then Exit Sub
         StrSql = vbCrLf + "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "ABSMATERIALISSUE') DROP TABLE TEMP" & systemId & "ABSMATERIALISSUE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " SELECT CATCODE,(SELECT CATNAME FROM " & cnAdminDb & "..CATEGORY WHERE CATCODE =I.CATCODE)CATNAME,"
         StrSql += vbCrLf + " SUM(PCS)ISSPCS,SUM(GRSWT)ISSGRSWT,SUM(NETWT)ISSNETWT,0 AS RECPCS,0 AS RECGRSWT,"
@@ -9056,7 +9056,7 @@ Public Class frmDailyAbstractTT
         StrSql += vbCrLf + StrFilter
         StrSql += vbCrLf + StrUseridFtr
         StrSql += vbCrLf + "GROUP BY CATCODE,RATE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSMATERIALISSUE)>0 "
@@ -9067,7 +9067,7 @@ Public Class frmDailyAbstractTT
         StrSql += " SELECT 'MATERIAL ISSUE'CATNAME, 0 ISSPCS, 0 ISSGRSWT, 0 ISSNETWT, "
         StrSql += " 0 RECPCS, 0 RECGRSWT, 0 RECNETWT, 0 RECEIPT, 0 PAYMENT, 0 AVERAGE,0 RESULT, 0 AS RESULT1, 'T' COLHEAD "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSMATERIALISSUE)>0 "
@@ -9079,7 +9079,7 @@ Public Class frmDailyAbstractTT
         StrSql += " SUM(PAYMENT),SUM(AVERAGE),4 RESULT, 2 AS RESULT1, 'S' COLHEAD "
         StrSql += " FROM TEMP" & systemId & "ABSMATERIALISSUE WHERE RESULT = 1 "
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSMATERIALISSUE)>0"
@@ -9100,7 +9100,7 @@ Public Class frmDailyAbstractTT
         StrSql += " FROM TEMP" & systemId & "ABSMATERIALISSUE "
         StrSql += " ORDER BY CATCODE, RESULT"
         StrSql += " END "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
     End Sub

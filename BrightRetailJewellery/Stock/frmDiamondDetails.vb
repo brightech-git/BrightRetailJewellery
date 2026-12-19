@@ -91,7 +91,7 @@ Public Class frmDiamondDetails
             strsql += vbCrLf + "  ,(SELECT SETTYPENAME FROM " & cnAdminDb & "..STNSETTYPE WHERE SETTYPEID = S.SETTYPEID) SETTYPENAME"
             strsql += vbCrLf + "  ,GROUPID FROM " & cnAdminDb & "..STONEGROUP S WHERE GROUPNAME = '" & cmbStnGrp.Text & "'"
             DtStnGrp = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(DtStnGrp)
             If DtStnGrp.Rows.Count > 0 Then
                 If POS_ENABLE_STNGRP And ForSales Then cmbStnGrp.Enabled = False

@@ -26,7 +26,7 @@ Public Class frmReorderStockPlan
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT COSTNAME,COSTID,2 RESULT FROM " & CNADMINDB & "..COSTCENTRE"
         StrSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCostCentre)
         cmbCostCentre.Items.Clear()
         For Each Row As DataRow In dtCostCentre.Rows
@@ -49,7 +49,7 @@ Public Class frmReorderStockPlan
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         StrSql += vbCrLf + " ORDER BY RESULT,METALNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtMetal As New DataTable()
         da.Fill(dtMetal)
         cmbMetal.Items.Clear()
@@ -86,7 +86,7 @@ Public Class frmReorderStockPlan
         ElseIf CmbItemName.Text <> "" Then
             Dim sql As String = "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & GetQryString(CmbItemName.Text) & ")"
             Dim dtItem As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtItem)
             If dtItem.Rows.Count > 0 Then
                 'selItemId = "'"
@@ -123,8 +123,8 @@ Public Class frmReorderStockPlan
         DtGrid.Columns("KEYNO").AutoIncrement = True
         DtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         DtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtGrid)
         If Not DtGrid.Rows.Count > 0 Then
@@ -423,7 +423,7 @@ Public Class frmReorderStockPlan
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(CmbItemName, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -440,7 +440,7 @@ Public Class frmReorderStockPlan
             StrSql += vbCrLf + " ORDER BY RESULT,DISPLAYORDER,SUBITEMNAME"
         End If
 
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtSubItem = New DataTable
         da.Fill(dtSubItem)
         For Each ro As DataRow In dtSubItem.Rows

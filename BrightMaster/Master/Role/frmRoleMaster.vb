@@ -12,7 +12,7 @@ Public Class frmRoleMaster
         strSql += " ,CASE WHEN ADMINACCESS = 'Y' THEN 'YES' ELSE 'NO' END AS ADMINACCESS "
         strSql += " FROM " & cnAdminDb & "..ROLEMASTER"
         Dim _dt As New DataTable
-        _da = New OleDbDataAdapter(strSql, cn)
+        _da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         _da.Fill(_dt)
         gridView.DataSource = _dt
         gridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill

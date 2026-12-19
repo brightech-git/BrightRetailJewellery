@@ -100,14 +100,14 @@ Public Class ExportProperties
                 ''Appdata Table Exists"
                 StrSql = " DELETE FROM " & DbName & "..APPDATA WHERE FILENAMES = 'SET_" & frmName & ".xml'"
                 StrSql += " AND USERID = " & fuserid & ""
-                Cmd = New OleDb.OleDbCommand(StrSql, OledbCn)
+                Cmd = New OleDb.OleDbCommand(StrSql, OledbCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 frmUserName = ""
                 Dim da As New OleDbDataAdapter
                 Dim dt As New DataTable
                 StrSql = " SELECT USERNAME FROM " & DbName & "..USERMASTER WHERE USERID='" & frmuserid & "'"
-                da = New OleDbDataAdapter(StrSql, OledbCn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, OledbCn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     frmUserName = dt.Rows(0)("USERNAME").ToString
@@ -120,7 +120,7 @@ Public Class ExportProperties
                 StrSql += vbCrLf + "  )"
                 StrSql += vbCrLf + "  VALUES"
                 StrSql += vbCrLf + "  (?,?,?)"
-                Cmd = New OleDb.OleDbCommand(StrSql, OledbCn)
+                Cmd = New OleDb.OleDbCommand(StrSql, OledbCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.Parameters.AddWithValue("@FILENAMES", fiINfo.Name)
                 Cmd.Parameters.AddWithValue("@CONTENT", result)
                 Cmd.Parameters.AddWithValue("@USERID", fuserid)
@@ -205,7 +205,7 @@ Public Class ExportProperties
         Dim Obj As Object = Nothing
         Dim Da As OleDb.OleDbDataAdapter
         Dim DtTemp As New DataTable
-        Da = New OleDb.OleDbDataAdapter(Qry, Cn)
+        Da = New OleDb.OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, Cn))
         Da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             Obj = DtTemp.Rows(0).Item(0)

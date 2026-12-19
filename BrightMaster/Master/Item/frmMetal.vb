@@ -21,7 +21,7 @@ Public Class frmMetal
         strSql += " ,CASE WHEN TTYPE = 'M' THEN 'METAL' WHEN TTYPE = 'A' THEN 'ALLOY' ELSE 'STONE' END AS TYPE"
         strSql += " ,DISPLAYORDER,CASE WHEN ACTIVE = 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE"
         strSql += " FROM " & cnAdminDb & "..METALMAST ORDER BY DISPLAYORDER,METALNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("METALID").HeaderText = "ID"
@@ -126,7 +126,7 @@ Public Class frmMetal
         strSql += " ,CASE WHEN TTYPE = 'M' THEN 'METAL' WHEN TTYPE = 'A' THEN 'ALLOY' ELSE 'STONE' END AS TTYPE"
         strSql += " ,DISPLAYORDER,CASE WHEN ACTIVE = 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE"
         strSql += " FROM " & cnAdminDb & "..METALMAST WHERE METALID = '" & tempMetalId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

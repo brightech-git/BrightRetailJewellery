@@ -20,7 +20,7 @@ Public Class frmPrivilegeType
     End Sub
     Private Sub LoadGrid()
         strSql = "SELECT TYPEID,TYPENAME FROM " & cnAdminDb & "..PRIVILEGETYPE ORDER BY TYPEID"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtGrid As New DataTable
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid

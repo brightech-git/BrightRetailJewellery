@@ -25,7 +25,7 @@ Public Class frmProcessWiseReportNew
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         ' BrighttechPack.GlobalMethods.FillCombo(chkcmbCostcentre, dtCostCentre, "COSTNAME", , "ALL")
 
@@ -37,7 +37,7 @@ Public Class frmProcessWiseReportNew
         strSql += " UNION ALL"
         strSql += " SELECT ORDSTATE_NAME , DISPORDER  FROM " & cnAdminDb & "..ORDERSTATUS   ORDER BY DISPORDER , ORDSTATE_NAME "
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(cmbProcess, dtCostCentre, "ORDSTATE_NAME", True)
     End Function
@@ -51,7 +51,7 @@ Public Class frmProcessWiseReportNew
         strSql = " SELECT 'ALL' ACNAME UNION ALL "
         strSql += " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD ORDER BY ACNAME"
         dtCategory = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCategory)
         BrighttechPack.GlobalMethods.FillCombo(cmbSmith, dtCategory, "ACNAME", True)
     End Function
@@ -71,7 +71,7 @@ Public Class frmProcessWiseReportNew
         Dim dtCategory As New DataTable
         strSql = " SELECT 'ALL' CATNAME UNION ALL SELECT CATNAME FROM " & cnAdminDb & "..CATEGORY ORDER BY CATNAME"
         dtCategory = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCategory)
         BrighttechPack.GlobalMethods.FillCombo(cmbCategory, dtCategory, "CATNAME", True)
     End Function
@@ -108,21 +108,21 @@ Public Class frmProcessWiseReportNew
         strSql += vbCrLf + " AND ISNULL(I.CANCEL,'') = '' "
         strSql += vbCrLf + "  GROUP BY I.ORNO,I.ACCODE,I.CATCODE,C.GS12 ,C.CATNAME, S.ORDSTATE_NAME,I.ORDSTATE_ID , I.TRANDATE, I.TRANNO,I.ORSTATUS,I.BATCHNO,I.ENTRYORDER,I.SNO"
         strSql += vbCrLf + "  ORDER BY ENTRYORDER "
-        cmd = New OleDbCommand(strSql, cn)
-        cmd.ExecuteNonQuery() : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd.ExecuteNonQuery() : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
         strSql = vbCrLf + " IF (SELECT ID FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPPROCESS' AND  XTYPE = 'U') > 0  DROP TABLE TEMPTABLEDB..TEMPPROCESS  "
         strSql += vbCrLf + " SELECT DISTINCT T.ORDSTATE_ID, T.ORDSTATE_NAME,ORDID,O.DISPORDER, IDENTITY (INT,1,1) SNO  INTO  TEMPTABLEDB..TEMPPROCESS  "
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPORIRDETAILS T INNER JOIN " & cnAdminDb & "..ORDERSTATUS O  ON T.ORDSTATE_ID = O.ORDSTATE_ID "
         strSql += vbCrLf + " ORDER BY DISPORDER "
-        cmd = New OleDbCommand(strSql, cn)
-        cmd.ExecuteNonQuery() : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd.ExecuteNonQuery() : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
         strSql = vbCrLf + " IF (SELECT ID FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPORIRDETAILS_FINAL' AND  XTYPE = 'U') > 0  DROP TABLE TEMPTABLEDB..TEMPORIRDETAILS_FINAL  "
         strSql += vbCrLf + " SELECT  ORNO,SUBSTRING(ORNO,6,10) REFNO,(SELECT SUM(GRSWT) FROM " & cnAdminDb & "..ORMAST WHERE ORNO = T.ORNO) TOTAL,CONVERT(VARCHAR,'')COLHEAD,1 RESULT "
         strSql += vbCrLf + " INTO TEMPTABLEDB..TEMPORIRDETAILS_FINAL FROM TEMPTABLEDB..TEMPORIRDETAILS T GROUP BY ORNO ORDER BY CONVERT(INT,SUBSTRING(ORNO,9,10))  "
-        cmd = New OleDbCommand(strSql, cn)
-        cmd.ExecuteNonQuery() : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd.ExecuteNonQuery() : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
 
         strSql = vbCrLf + "DECLARE @SNO INT = 1"
@@ -176,13 +176,13 @@ Public Class frmProcessWiseReportNew
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + " 	SET @SNO = @SNO+1"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn)
-        cmd.ExecuteNonQuery() : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd.ExecuteNonQuery() : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
         strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPORIRDETAILS_FINAL (REFNO,TOTAL,RESULT,COLHEAD)"
         strSql += vbCrLf + " SELECT 'TOTAL',SUM(TOTAL),'2','S' FROM TEMPTABLEDB..TEMPORIRDETAILS_FINAL WHERE RESULT = 1"
-        cmd = New OleDbCommand(strSql, cn)
-        cmd.ExecuteNonQuery() : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd.ExecuteNonQuery() : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
 
         strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPORIRDETAILS_FINAL ORDER BY RESULT"
@@ -192,7 +192,7 @@ Public Class frmProcessWiseReportNew
         dCol.AutoIncrementSeed = 0
         dCol.AutoIncrementStep = 1
         dtGrid.Columns.Add(dCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

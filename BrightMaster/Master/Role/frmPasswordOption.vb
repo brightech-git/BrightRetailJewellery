@@ -13,7 +13,7 @@ Public Class frmPasswordOption
     End Sub
     Function funnew()
         strSql = "SELECT MENUID,MENUTEXT FROM " & cnAdminDb & "..PRJMENUS"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtmenu = New DataTable()
         da.Fill(dtmenu)
         If dtmenu.Rows.Count > 0 Then
@@ -49,7 +49,7 @@ Public Class frmPasswordOption
         strSql += " ELSE 'DB' END PWDTYPE"
         strSql += " ,MOBILENO"
         strSql += " FROM " & cnAdminDb & "..PRJPWDOPTION"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtgrid As New DataTable
         da.Fill(dtgrid)
         If dtgrid.Rows.Count > 0 Then
@@ -167,7 +167,7 @@ Public Class frmPasswordOption
         If updFlag = False Then
             strSql = "SELECT OPTIONNAME FROM " & cnAdminDb & "..PRJPWDOPTION WHERE OPTIONNAME='" & txtoptionname.Text.ToString & "'"
             strSql += vbCrLf + " AND MENUID='" & cmbmenuid_OWN.SelectedValue.ToString() & "' "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable()
             da.Fill(dt)
             If dt.Rows.Count > 0 Then

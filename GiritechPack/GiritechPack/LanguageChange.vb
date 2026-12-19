@@ -10,7 +10,7 @@ Public Class LanguageChange
         Dim installed_fonts As New InstalledFontCollection
         Dim fontName As String = Nothing
         G_DTable = New DataTable
-        G_DAdapter = New OleDbDataAdapter(" SELECT FONT FROM " & G_CnAdmindb & "..LANGMASTER WHERE LANGID = '" & languageId & "'", G_Cn)
+        G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(" SELECT FONT FROM " & G_CnAdmindb & "..LANGMASTER WHERE LANGID = '" & languageId & "'", G_Cn))
         G_DAdapter.Fill(G_DTable)
         If G_DTable.Rows.Count > 0 Then fontName = G_DTable.Rows(0).Item(0).ToString
 
@@ -33,7 +33,7 @@ Public Class LanguageChange
         strSql += " LANGID = '" & languageId & "'"
         strSql += " AND FRMID = '" & frm.Name & "'"
         strSql += " AND CTRLID = '" & ctr.Name & "'"
-        G_DAdapter = New OleDbDataAdapter(strSql, G_Cn)
+        G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, G_Cn))
         G_DTable = New DataTable
         G_DAdapter.Fill(G_DTable)
         If G_DTable.Rows.Count > 0 Then Return G_DTable.Rows(0).Item("CTRLCAPTION").ToString

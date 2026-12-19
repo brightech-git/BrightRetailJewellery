@@ -202,8 +202,8 @@ Public Class TagIssRecSyncRpt
             strSql += vbCrLf + " "
             strSql += vbCrLf + " DELETE FROM TEMPTABLEDB..TEMP_SYNCISSREC WHERE FLAG<>'TRANSFER'"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkCounterWiseGroup.Checked Then
             strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_SYNCISSREC_COUNTER') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_SYNCISSREC_COUNTER"
@@ -214,8 +214,8 @@ Public Class TagIssRecSyncRpt
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP_SYNCISSREC "
             strSql += vbCrLf + " GROUP BY ITEMNAME ,COUNTERNAME,PARTICULAR,GROUP1,GROUP2,COLHEAD,RESULT,[ISSUED FROM],[ISSUED TO]"
             strSql += vbCrLf + " ORDER BY COUNTERNAME"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -266,13 +266,13 @@ Public Class TagIssRecSyncRpt
             strSql += vbCrLf + " END"
         End If
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If ChkSummary.Checked Then
             strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP_SYNCISSRECSUMM') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_SYNCISSRECSUMM"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT PARTICULAR,[ISSUED FROM],[ISSUED TO],ITEMNAME "
@@ -284,13 +284,13 @@ Public Class TagIssRecSyncRpt
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP_SYNCISSREC "
             strSql += vbCrLf + " WHERE RESULT=1  "
             strSql += vbCrLf + " GROUP BY PARTICULAR,[ISSUED FROM],[ISSUED TO],ITEMNAME,REFNO,FLAG,RATE "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMPTABLEDB..TEMP_SYNCISSRECSUMM SET GROUP1 = [ISSUED FROM]"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP_SYNCISSRECSUMM)>0"
@@ -302,8 +302,8 @@ Public Class TagIssRecSyncRpt
             strSql += vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP_SYNCISSRECSUMM(PARTICULAR,GROUP1,GROUP2,COLHEAD,RESULT,PCS,GRSWT,NETWT,DIAPCS,DIAWT,RATE,SALVALUE)"
             strSql += vbCrLf + " SELECT 'GRAND TOTAL','ZZZZ'GROUP1,'ZZZ'GROUP2,'G',3 RESULT,SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(DIAPCS),SUM(DIAWT),SUM(RATE),SUM(SALVALUE) FROM TEMPTABLEDB..TEMP_SYNCISSRECSUMM WHERE RESULT = 1"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP_SYNCISSRECSUMM"
             strSql += vbCrLf + " ORDER BY GROUP1,GROUP2,RESULT"
@@ -323,7 +323,7 @@ Public Class TagIssRecSyncRpt
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -404,7 +404,7 @@ Public Class TagIssRecSyncRpt
                 dtGrid1.Columns("KEYNO").AutoIncrement = True
                 dtGrid1.Columns("KEYNO").AutoIncrementSeed = 0
                 dtGrid1.Columns("KEYNO").AutoIncrementStep = 1
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGrid1)
                 dtGrid1.Columns("KEYNO").SetOrdinal(dtGrid1.Columns.Count - 1)
                 If Not dtGrid1.Rows.Count > 0 Then

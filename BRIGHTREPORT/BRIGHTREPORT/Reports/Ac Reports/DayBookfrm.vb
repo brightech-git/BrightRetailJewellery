@@ -17,7 +17,7 @@ Public Class DayBookfrm
         chkLstBox.Items.Clear()
         strSql = " SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' ORDER BY DISPLAYORDER,COMPANYNAME"
         Dim dtCompany As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         For Each ro As DataRow In dtCompany.Rows
             chkLstBox.Items.Add(ro("COMPANYNAME").ToString)
@@ -34,7 +34,7 @@ Public Class DayBookfrm
 
             Dim dt As New DataTable
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -53,7 +53,7 @@ Public Class DayBookfrm
         chkLstUserWise.Items.Clear()
         strSql = " SELECT USERNAME FROM " & cnAdminDb & "..USERMASTER ORDER BY USERNAME"
         Dim dtUsr As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtUsr)
         For i As Integer = 0 To dtUsr.Rows.Count - 1
             chkLstUserWise.Items.Add(dtUsr.Rows(i).Item("USERNAME").ToString, False)
@@ -90,7 +90,7 @@ Public Class DayBookfrm
         If chkCostName <> "" Then
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & ")"
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             For cnt As Integer = 0 To dtTemp.Rows.Count - 1
                 costId += "" & dtTemp.Rows(cnt).Item("COSTID").ToString & ""
@@ -115,7 +115,7 @@ Public Class DayBookfrm
             If chkUserName <> "" Then
                 strSql = " SELECT USERID FROM " & cnAdminDb & "..USERMASTER WHERE USERNAME IN (" & chkUserName & ")"
                 Dim dtUserTemp As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtUserTemp)
                 For cnt As Integer = 0 To dtUserTemp.Rows.Count - 1
                     userIds += "" & dtUserTemp.Rows(cnt).Item("USERID").ToString & ""
@@ -144,7 +144,7 @@ Public Class DayBookfrm
         'strSql += vbCrLf + " , @REFNO = '" & IIf(chkRefNo.Checked, "Y", "N") &  "'"
         'strSql += vbCrLf + " , @REFDATE = '" & IIf(chkRefDate.Checked, "Y", "N") & "'"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -200,7 +200,7 @@ Public Class DayBookfrm
             strSql += " ,CHQCARDNO,CONVERT(VARCHAR,CHQDATE,103) CHQDATE,REFNO,CONVERT(VARCHAR,REFDATE,103) REFDATE,COLHEAD,RESULT,ACCODE,PAGEBREAK,TRANDATE,SNO,BATCHNO,ENTRYORDER FROM TEMPTABLEDB..TEMPDAYBOOK ORDER BY TRANDATE,TDATE DESC,RESULT,TRANNO,CREDIT"
         End If
         Prop_Sets()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
 
         If Not dtGrid.Rows.Count > 0 Then
@@ -232,7 +232,7 @@ Public Class DayBookfrm
         FillGridGroupStyle_KeyNoWise(objGridShower.gridView)
         objGridShower.gridView_ColumnWidthChanged(Me, New DataGridViewColumnEventArgs(objGridShower.gridView.Columns("TDATE")))
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPDAYBOOK')>0 DROP TABLE TEMPTABLEDB..TEMPDAYBOOK  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub DataGridView_SummaryFormatting(ByVal dgv As DataGridView)

@@ -61,7 +61,7 @@ Public Class frmprivilige
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
         chkCmbItem.Text = "ALL"
@@ -76,7 +76,7 @@ Public Class frmprivilige
             strSql += " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & GetQryString(chkCmbItem.Text) & "))"
             strSql += " ORDER BY RESULT,SUBITEMNAME"
             dtSubItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSubItem)
             BrighttechPack.GlobalMethods.FillCombo(ChkcmbSubItem, dtSubItem, "SUBITEMNAME", , "ALL")
             ChkcmbSubItem.Text = "ALL"
@@ -112,7 +112,7 @@ Public Class frmprivilige
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
 
@@ -121,7 +121,7 @@ Public Class frmprivilige
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         chkCmbCompany.Text = "ALL"
@@ -132,7 +132,7 @@ Public Class frmprivilige
             strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
             chkCmbCostCentre.Text = "ALL"
@@ -195,7 +195,7 @@ Public Class frmprivilige
         End If
 
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         'gridView.Columns("COSTNAME").Visible = chkLstCostcentre.Enabled
@@ -365,7 +365,7 @@ Public Class frmprivilige
         strSql = " Select 'ALL' as SchemeName union select  SchemeName from " & cnChitCompanyid & "Savings..Scheme "
         strSql += " order by SchemeName"
         dtScheme = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtScheme)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbdtScheme, dtScheme, "SchemeName", , "ALL")
     End Function
@@ -484,7 +484,7 @@ Public Class frmprivilige
         Else
             strSql = "SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME in (" & StrchkCompany & ")"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(StCompany)
 
         StCostCentre = New DataTable
@@ -494,7 +494,7 @@ Public Class frmprivilige
             strSql = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME in (" & StrchkCostName & ")"
         End If
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(StCostCentre)
         lc_ccode = ""
         lc_schemeid = ""
@@ -524,7 +524,7 @@ Public Class frmprivilige
                     End If
                 End If
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(StItem)
             If GetAdmindbSoftValue("COSTCENTRE").ToUpper = "Y" Then
                 For Each Row As DataRow In StCompany.Rows
@@ -576,7 +576,7 @@ Public Class frmprivilige
             Else
                 strSql = "SELECT SchemeId FROM " & cnChitCompanyid & "Savings..Scheme  WHERE SchemeName in (" & Strchkscheme & ")"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(Stscheme)
 
             If GetAdmindbSoftValue("COSTCENTRE").ToUpper = "Y" Then

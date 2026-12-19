@@ -867,7 +867,7 @@ Public Class BillCollection
         dtCat.Columns("KEYNO_HIDE").AutoIncrement = True
         dtCat.Columns("KEYNO_HIDE").AutoIncrementSeed = 0
         dtCat.Columns("KEYNO_HIDE").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCat)
         cmbCategory.Items.Clear()
         objGPack.FillCombo(StrSql, cmbCategory)

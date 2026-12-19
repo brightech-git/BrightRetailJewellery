@@ -23,7 +23,7 @@ Public Class FRM_SALES_COMMISION_COM
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         StrSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtCompany As New DataTable()
         Da.Fill(dtCompany)
         ChkcmbCompany.Items.Clear()
@@ -32,7 +32,7 @@ Public Class FRM_SALES_COMMISION_COM
         'For Metal Commision
         StrSql = " SELECT METALID,METALNAME,CONVERT(NUMERIC(15,2),1000.00) AS COMM_BAS,CONVERT(NUMERIC(15,2),NULL)COMM_AMT FROM " & cnAdminDb & "..METALMAST ORDER BY DISPLAYORDER,METALNAME"
         Dim DtMetal As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtMetal)
         DgvMetal.DataSource = DtMetal
 
@@ -61,7 +61,7 @@ Public Class FRM_SALES_COMMISION_COM
         StrSql += " ,CONVERT (VARCHAR(20),'')AS COMM_AMTTYPE ,CONVERT(NUMERIC(15,2),NULL)COMM_AMT "
         StrSql += " FROM " & cnAdminDb & "..CATEGORYGROUP ORDER BY CGROUPNAME"
         Dim DtCategory As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtCategory)
         DgvCategory.DataSource = DtCategory
 
@@ -101,7 +101,7 @@ Public Class FRM_SALES_COMMISION_COM
             'selCompany = "ALL"
             Dim sql As String = "SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY  WHERE ISNULL(ACTIVE,'')<>'N'"
             Dim dtCompany As New DataTable()
-            Da = New OleDbDataAdapter(sql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             Da.Fill(dtCompany)
             If dtCompany.Rows.Count > 0 Then
                 'selItemId = "'"
@@ -116,7 +116,7 @@ Public Class FRM_SALES_COMMISION_COM
         ElseIf ChkcmbCompany.Text <> "" Then
             Dim sql As String = "SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(ChkcmbCompany.Text) & ")"
             Dim dtCompany As New DataTable()
-            Da = New OleDbDataAdapter(sql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             Da.Fill(dtCompany)
             If dtCompany.Rows.Count > 0 Then
                 'selItemId = "'"
@@ -131,7 +131,7 @@ Public Class FRM_SALES_COMMISION_COM
         End If
         If rbtMetalWise.Checked Then
             StrSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "METALMAST') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "METALMAST"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             StrSql = " CREATE TABLE TEMPTABLEDB..TEMP" & systemId & "METALMAST"
             StrSql += " ("
@@ -139,7 +139,7 @@ Public Class FRM_SALES_COMMISION_COM
             StrSql += " ,COMM_BAS NUMERIC(15,2)"
             StrSql += " ,COMM_AMT NUMERIC(15,2)"
             StrSql += " )"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             For cnt As Integer = 0 To DgvMetal.RowCount - 1
                 StrSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "METALMAST"
@@ -148,7 +148,7 @@ Public Class FRM_SALES_COMMISION_COM
                 StrSql += " '" & DgvMetal.Rows(cnt).Cells("METALNAME").Value.ToString & "'"
                 StrSql += " ," & Val(DgvMetal.Rows(cnt).Cells("COMM_BAS").Value.ToString) & ""
                 StrSql += " ," & Val(DgvMetal.Rows(cnt).Cells("COMM_AMT").Value.ToString) & ""
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             Next
             StrSql = " EXEC " & cnStockDb & "..SP_RPT_SALESCOMMISION_COM"
             StrSql += " @COMM_TBLNAME = 'TEMPTABLEDB..TEMP" & systemId & "METALMAST'"
@@ -159,13 +159,13 @@ Public Class FRM_SALES_COMMISION_COM
             StrSql += " ,@COMPANYID=""" & selCompany & """"
             StrSql += " ,@DBNAME='" & cnAdminDb & "'"
             StrSql += " ,@TYPE='M'"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
         End If
         If rbtCategorywise.Checked Then
             StrSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "CATGROUP') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "CATGROUP"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             StrSql = " CREATE TABLE TEMPTABLEDB..TEMP" & systemId & "CATGROUP"
             StrSql += " ("
@@ -175,7 +175,7 @@ Public Class FRM_SALES_COMMISION_COM
             StrSql += " ,COMM_AMTTYPE VARCHAR(50)"
             StrSql += " ,COMM_AMT NUMERIC(15,2)"
             StrSql += " )"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             For cnt As Integer = 0 To DgvCategory.RowCount - 1
                 StrSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "CATGROUP"
@@ -186,7 +186,7 @@ Public Class FRM_SALES_COMMISION_COM
                 StrSql += " ," & Val(DgvCategory.Rows(cnt).Cells("COMM_BAS").Value.ToString) & ""
                 StrSql += " ,'" & DgvCategory.Rows(cnt).Cells("COMM_AMTTYPE").Value.ToString & "'"
                 StrSql += " ," & Val(DgvCategory.Rows(cnt).Cells("COMM_AMT").Value.ToString) & ""
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             Next
             StrSql = " EXEC " & cnStockDb & "..SP_RPT_SALESCOMMISION_COM"
             StrSql += " @COMM_TBLNAME = 'TEMPTABLEDB..TEMP" & systemId & "CATGROUP'"
@@ -197,8 +197,8 @@ Public Class FRM_SALES_COMMISION_COM
             StrSql += " ,@COMPANYID=""" & selCompany & """"
             StrSql += " ,@DBNAME='" & cnAdminDb & "'"
             StrSql += " ,@TYPE='C'"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         End If
 
 
@@ -337,7 +337,7 @@ Public Class FRM_SALES_COMMISION_COM
         StrSql += " ,''[RPCS~RNETWT~RAMOUNT]"
         StrSql += " ,''[PCS~NETWT~AMOUNT]"
         StrSql += " ,''[INCENTIVE],''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
 
         gridviewHead.DataSource = dtHead

@@ -924,7 +924,7 @@ ShowEstDia:
                     strSql += " AND TRANTYPE = 'PU'"
                     strSql += " AND TRANDATE = '" & BillDate.Date & "'"
                     Dim dtEstDet As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtEstDet)
                     If Not dtEstDet.Rows.Count > 0 Then
                         MsgBox(Me.GetNextControl(ObjPurchaseEstNo.txtEstNo_NUM, False).Text + E0022, MsgBoxStyle.Information)
@@ -1294,7 +1294,7 @@ ShowEstDia:
                 'If objSoftKeys.HasEstPost Then strSql += " AND TRANDATE = '" & GetEntryDate(billDate, tran).ToString("yyyy-MM-dd") & "'"
                 strSql += " AND TRANTYPE = 'PU'"
                 Dim Cmd As OleDbCommand
-                Cmd = New OleDbCommand(strSql, cn, tran)
+                Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
         End With
@@ -1522,7 +1522,7 @@ ShowEstDia:
             ExecQuery(SyncMode.Transaction, strSql, cn, tran, billCostId)
         Else
             Dim cmd As OleDbCommand
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = ""

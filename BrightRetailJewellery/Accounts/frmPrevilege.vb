@@ -51,7 +51,7 @@ Public Class frmPrevilege
                     strSql += vbCrLf + " FROM  " & cnAdminDb & "..PRIVILEGETRAN  "
                     strSql += vbCrLf + " WHERE PREVILEGEID='" & Trim(txtprevilegeID.Text) & "'"
                     strSql += vbCrLf + " AND ISNULL(CANCEL,'')=''  "
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     dt = New DataTable
                     da.Fill(dt)
@@ -90,13 +90,13 @@ Public Class frmPrevilege
                         strSql += vbCrLf + " ,@ONLYPREVILEGE = 'N'"
                     End If
                     cmd = New OleDbCommand(strSql, cn)
-                    cmd.CommandTimeout = 1000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     strSql = "SELECT SUM(ISNULL(POINTS,0)) , SUM(ISNULL(BPOINTVALUES,0)),VALUEINWTRAMT  "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN  "
                     strSql += vbCrLf + " WHERE RESULT=1 AND ISNULL(VALUEINWTRAMT,'')<>'' GROUP BY VALUEINWTRAMT"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     dt = New DataTable
                     da.Fill(dt)
@@ -159,7 +159,7 @@ Public Class frmPrevilege
 
     Function funcView()
         strSql = "SELECT *  FROM " & cnAdminDb & "..PRIVILEGETRAN WHERE ENTRYTYPE='M' "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtgrid As New DataTable
         da.Fill(dtgrid)
         If dtgrid.Rows.Count > 0 Then
@@ -213,7 +213,7 @@ Public Class frmPrevilege
                     strSql += vbCrLf + " FROM  " & cnAdminDb & "..PRIVILEGETRAN  "
                     strSql += vbCrLf + " WHERE PREVILEGEID='" & Trim(txtprevilegeID.Text) & "'"
                     strSql += vbCrLf + " AND ISNULL(CANCEL,'')=''  "
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     Dim dt As New DataTable
                     da.Fill(dt)
@@ -244,14 +244,14 @@ Public Class frmPrevilege
                     If PRETYPE Then
                         strSql += vbCrLf + " ,@ONLYPREVILEGE = 'N'"
                     End If
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     Dim dt As New DataTable
                      
                     strSql = "SELECT SUM(ISNULL(POINTS,0)) , SUM(ISNULL(BPOINTVALUES,0)),VALUEINWTRAMT  "
                     strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN  "
                     strSql += vbCrLf + " WHERE RESULT=1  GROUP BY VALUEINWTRAMT"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
@@ -278,7 +278,7 @@ Public Class frmPrevilege
         If Not gridView.RowCount > 0 Then Exit Sub
         Dim Sno As String = gridView.CurrentRow.Cells("SNO").Value.ToString
         strSql = " DELETE FROM  " & cnAdminDb & "..PRIVILEGETRAN WHERE SNO ='" & Sno & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MsgBox("Deleted Successfully.", MsgBoxStyle.Information)
         funcView()

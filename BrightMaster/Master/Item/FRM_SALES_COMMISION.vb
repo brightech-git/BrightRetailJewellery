@@ -108,7 +108,7 @@ Public Class FRM_SALES_COMMISION
         StrSql += " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItem_MAN.Text.ToString & "')"
         StrSql += " ORDER BY RESULT,SUBITEMNAME"
         Dim dtsubitem = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtsubitem)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbsubitem, dtsubitem, "SUBITEMNAME", , "ALL")
     End Sub
@@ -119,7 +119,7 @@ Public Class FRM_SALES_COMMISION
         StrSql += " SELECT SUBITEMNAME,CONVERT(vARCHAR,SUBITEMID),2 RESULT FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbOpenItem.Text.ToString & "')"
         StrSql += " ORDER BY RESULT,SUBITEMNAME"
         Dim dtsubitem As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtsubitem)
 
         For i As Integer = 0 To dtsubitem.Rows.Count - 1
@@ -215,7 +215,7 @@ Public Class FRM_SALES_COMMISION
         End If
 
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         If dt.Rows.Count > 0 Then
             For i As Integer = 0 To dt.Rows.Count - 1
@@ -501,7 +501,7 @@ INS:
             StrSql += vbCrLf + " AND SM.ACTIVE ='Y' "
         End If
         Dim dtGrid As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         gridView.DataSource = Nothing
         gridView.DataSource = dtGrid
@@ -767,7 +767,7 @@ INS:
             StrSql = " Select ITEMNAME,CALTYPE from " & cnAdminDb & "..itemMast where itemId = '" & txtItemCode_NUM.Text & "'"
             Dim dt As New DataTable
             dt.Clear()
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 cmbItem_MAN.Text = dt.Rows(0).Item("itemName")
@@ -795,7 +795,7 @@ INS:
                 StrSql = " Select SubItemName from " & cnAdminDb & "..SubItemMast where itemId = '" & txtItemCode_NUM.Text & "'"
                 Dim dtSItem As DataTable
                 dtSItem = New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtSItem)
                 BrighttechPack.GlobalMethods.FillCombo(chkcmbsubitem, dtSItem, "SUBITEMNAME", False)
                 'objGPack.FillCombo(strSql, cmbSubItemName, False)
@@ -825,7 +825,7 @@ INS:
             StrSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & itemId & "'"
             Dim dt As New DataTable
             dt.Clear()
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = itemId
@@ -840,7 +840,7 @@ INS:
             StrSql = "SELECT DISTINCT ITEMID,CALTYPE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItem_MAN.Text & "'"
             Dim dt As New DataTable
             dt.Clear()
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = dt.Rows(0).Item("ITEMID").ToString
@@ -867,7 +867,7 @@ INS:
                 StrSql = " Select SubItemName from " & cnAdminDb & "..SubItemMast where itemId = '" & txtItemCode_NUM.Text & "'"
                 Dim dtSItem As DataTable
                 dtSItem = New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtSItem)
                 BrighttechPack.GlobalMethods.FillCombo(chkcmbsubitem, dtSItem, "SUBITEMNAME", False)
                 'objGPack.FillCombo(strSql,cmbSubItemName, False)
@@ -889,7 +889,7 @@ INS:
         StrSql = "SELECT DISTINCT ITEMID,CALTYPE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & cmbItem_MAN.Text & "'"
         Dim dt As New DataTable
         dt.Clear()
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtItemCode_NUM.Text = dt.Rows(0).Item("ITEMID").ToString
@@ -928,12 +928,12 @@ INS:
                 StrSql = " Select SubItemName from " & cnAdminDb & "..SubItemMast where itemId = '" & txtItemCode_NUM.Text & "'"
                 Dim dtSItem As DataTable
                 dtSItem = New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtSItem)
                 StrSql = "SELECT DISTINCT SUBITEMNAME,CALTYPE FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID='" & txtsubitemid.Text & "'"
                 Dim dt As New DataTable
                 dt.Clear()
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     'chkcmbsubitem.SelectedItem = dt.Rows(0).Item("SUBITEMNAME").ToString()
@@ -965,7 +965,7 @@ INS:
                 StrSql += " order by result "
                 Dim dtSItem As DataTable
                 dtSItem = New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtSItem)
                 BrighttechPack.GlobalMethods.FillCombo(chkcmbsubitem, dtSItem, "SUBITEMNAME", , "ALL")
             End If
@@ -984,7 +984,7 @@ INS:
                 StrSql = " SELECT CALTYPE FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID='" & TEMPVAL & "'"
                 Dim DTT As DataTable
                 DTT = New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(DTT)
                 If DTT.Rows.Count > 0 Then
                     If DTT.Rows(0).Item("CALTYPE") = "W" Then
@@ -1109,7 +1109,7 @@ INS:
             StrSql += vbCrLf + "(SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID = I.ITEMID AND SUBITEMID = I.SUBITEMID) SUBITEMNAME, "
             StrSql += vbCrLf + "(SELECT ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRID = I.ITEMCTRID ) COUNTERNAME, "
             StrSql += vbCrLf + "NETWT,TAGNO,ISSDATE ,TOFLAG FROM " & cnAdminDb & "..ITEMTAG I WHERE ITEMID = '" & txtItemCode_NUM.Text & "' AND TAGNO = '" & txtTagno.Text & "'"
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dt = New DataTable
             Da.Fill(dt)
             If dt.Rows.Count > 0 Then

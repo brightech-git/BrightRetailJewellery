@@ -19,7 +19,7 @@ Public Class TagedItemsStockViewDetailed
         strSql = " select 1 from " & cnAdminDb & "..softcontrol where ctlText = 'Y' and ctlId = 'COSTCENTRE'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCenter.Enabled = True
@@ -102,8 +102,8 @@ Public Class TagedItemsStockViewDetailed
                 strSql += vbCrLf + " AND T." & cmbSearchKey.Text & " LIKE"
                 strSql += vbCrLf + " '" & txtSearch_txt.Text & "%'"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  /** Inserting Stone Details **/"
@@ -132,8 +132,8 @@ Public Class TagedItemsStockViewDetailed
             strSql += vbCrLf + "    FROM TEMPTABLEDB..TEMPTAGSTOCKVIEW"
 
             strSql += vbCrLf + "  	END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMPTABLEDB..TEMPTAGSTOCKVIEW SET"
@@ -154,8 +154,8 @@ Public Class TagedItemsStockViewDetailed
             strSql += " ,MINWAST = CASE WHEN MINWAST = 0 THEN NULL ELSE MINWAST END"
             strSql += " ,MINMCGRM= CASE WHEN MINMCGRM = 0 THEN NULL ELSE MINMCGRM END"
             strSql += " ,MINMC = CASE WHEN MINMC = 0 THEN NULL ELSE MINMC END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             count = 0
         Else
@@ -235,7 +235,7 @@ Public Class TagedItemsStockViewDetailed
                 strSql += vbCrLf + " AND T." & cmbSearchKey.Text & " LIKE"
                 strSql += vbCrLf + " '" & txtSearch_txt.Text & "%'"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPTAGSTOCKVIEWDET')>0 "
             strSql += vbCrLf + "    DROP TABLE TEMPTABLEDB..TEMPTAGSTOCKVIEWDET"
@@ -252,7 +252,7 @@ Public Class TagedItemsStockViewDetailed
             strSql += vbCrLf + "    INNER JOIN " & cnAdminDb & "..ITEMMAST AS I ON I.ITEMID = T.STNITEMID "
             strSql += vbCrLf + "    LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS S ON S.ITEMID = T.STNITEMID AND S.SUBITEMID = T.STNSUBITEMID "
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             count = Val(objGPack.GetSqlValue("SELECT TOP 1 COUNT(*) T FROM TEMPTABLEDB..TEMPTAGSTOCKVIEWDET GROUP BY TAGSNO ORDER BY COUNT(*) DESC"))
 
@@ -262,7 +262,7 @@ Public Class TagedItemsStockViewDetailed
                 strSql += vbCrLf + "   ALTER TABLE TEMPTABLEDB..TEMPTAGSTOCKVIEW ADD PCS" + i.ToString() + " int"
                 strSql += vbCrLf + "   ALTER TABLE TEMPTABLEDB..TEMPTAGSTOCKVIEW ADD WEIGHT" + i.ToString() + " Numeric(12,4)"
                 strSql += vbCrLf + "   ALTER TABLE TEMPTABLEDB..TEMPTAGSTOCKVIEW ADD SEIVE" + i.ToString() + " VARCHAR(15)"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + "   UPDATE TV SET ITEM" + i.ToString() + "=Y.ITEM ,SUBITEM" + i.ToString() + "=Y.SUBITEM, PCS" + i.ToString() + "=Y.PCS, WEIGHT" + i.ToString() + "=Y.WEIGHT, SEIVE" + i.ToString() + "=Y.SEIVE"
                 strSql += vbCrLf + "   FROM TEMPTABLEDB..TEMPTAGSTOCKVIEW TV ,"
@@ -294,7 +294,7 @@ Public Class TagedItemsStockViewDetailed
                 strSql += vbCrLf + "   )X WHERE X.ROWNUMBER =" + i.ToString() + " ) SEIVE"
                 strSql += vbCrLf + "   FROM TEMPTABLEDB..TEMPTAGSTOCKVIEW T)Y"
                 strSql += vbCrLf + "  WHERE TV.SNO =Y.SNO"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             Next i
 
@@ -307,7 +307,7 @@ Public Class TagedItemsStockViewDetailed
             strSql += vbCrLf + "  ORDER BY SNO"
         End If
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -421,7 +421,7 @@ Public Class TagedItemsStockViewDetailed
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & itemId & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = itemId
@@ -435,7 +435,7 @@ Public Class TagedItemsStockViewDetailed
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & txtItemCode_NUM.Text & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemName.Text = dt.Rows(0).Item("itemName")
@@ -604,7 +604,7 @@ Public Class TagedItemsStockViewDetailed
             Next
             strSql += " ,''SCROLL"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         If chkStudColumn.Checked = False Then

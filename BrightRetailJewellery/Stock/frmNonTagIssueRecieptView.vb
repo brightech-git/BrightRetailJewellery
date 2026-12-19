@@ -22,7 +22,7 @@ Public Class frmNonTagIssueRecieptView
         dt.Clear()
         ''Set CostCentre Status
         strSql = " Select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'CostCentre' and ctlText = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCentre.Enabled = True
@@ -91,7 +91,7 @@ Public Class frmNonTagIssueRecieptView
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         funcNew()
@@ -160,7 +160,7 @@ Public Class frmNonTagIssueRecieptView
             End If
             'If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             Dim dtGridView As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             gridView.DataSource = dtGridView
             With gridView
@@ -258,7 +258,7 @@ Public Class frmNonTagIssueRecieptView
             End If
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             Dim dtSummary As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSummary)
             If Not dtSummary.Rows.Count > 0 Then
                 Exit Sub
@@ -385,7 +385,7 @@ Public Class frmNonTagIssueRecieptView
         strSql += " WHERE RECISS = 'R' AND LOTNO = '" & tempMetalId & "' AND RECDATE = '" & RecDate & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With dt.Rows(0)

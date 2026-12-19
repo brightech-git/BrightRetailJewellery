@@ -26,7 +26,7 @@ Public Class frmCategoryUpdate
         strsql = "SELECT C.CATNAME,I.ITEMNAME,S.SUBITEMNAME "
         strsql += " FROM  " & cnAdminDb & "..category AS C INNER JOIN  " & cnAdminDb & "..ITEMMAST AS I"
         strsql += " ON C.ITEMID=I.ITEMID LEFT OUTER  JOIN  " & cnAdminDb & "..SUBITEMMAST AS S ON S.SUBITEMID=C.SUBITEMID "
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         catdt.Clear()
         da.Fill(catdt)
         grdCategoryUpdate.DataSource = Nothing

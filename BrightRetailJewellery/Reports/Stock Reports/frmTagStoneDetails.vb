@@ -70,7 +70,7 @@ Public Class frmTagStoneDetails
 
         Dim dt As New DataTable("StoneDetails")
         dt.Clear()
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False

@@ -399,7 +399,7 @@ Public Class TagMerge
                 strSql += vbCrLf + " AND T.COSTID = '" & cnCostId & "'"
             End If
             If Not cnCentStock Then strSql += " AND T.COMPANYID = '" & GetStockCompId() & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagDet)
             If dtTagDet.Rows.Count = 0 Then
                 MsgBox("Invalid Itemid of Tagno", MsgBoxStyle.Information)
@@ -480,7 +480,7 @@ Public Class TagMerge
             End If
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             strSql += vbCrLf + " )"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTagStoneDet)
 
             dtGridTAGSTONE.AcceptChanges()
@@ -809,7 +809,7 @@ Public Class TagMerge
             Dim MaxMC As Decimal = 0
             Dim dt As New DataTable
             strSql = " SELECT GRSNET,MAXWAST,MAXMC FROM " & cnAdminDb & "..ITEMTAG WHERE SNO='" & tagSno & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 grsnet = dt.Rows(0).Item("GRSNET").ToString
@@ -878,7 +878,7 @@ Public Class TagMerge
             strSql += vbCrLf + " AND ITEMID = " & Val(gridTAG.Rows(0).Cells("ITEMID").Value.ToString) & ""
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             Dim dtTag As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTag)
 
             Dim TagSno As String = Nothing
@@ -1029,7 +1029,7 @@ Public Class TagMerge
             strSql += " ," & 0 & ""
             strSql += " ," & 0 & ""
             strSql += " )"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             Dim Oldtagsno As String = ""
             For m As Integer = 0 To gridTAG.RowCount - 1
@@ -1042,7 +1042,7 @@ Public Class TagMerge
             strSql += vbCrLf + " WHERE TAGSNO IN ('" & Oldtagsno.Replace(",", "','") & "')"
             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
             Dim dtpurTag As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtpurTag)
             If dtpurTag.Rows.Count > 0 Then
@@ -1077,7 +1077,7 @@ Public Class TagMerge
                 strSql += vbCrLf + " ,'" & GetStockCompId() & "'"
                 strSql += vbCrLf + " ,'" & dtpurTag.Rows(0).Item("COSTID").ToString & "'"
                 strSql += vbCrLf + " )"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             End If
 
@@ -1087,7 +1087,7 @@ Public Class TagMerge
                 strSql += vbCrLf + " AND ITEMID = " & Val(gridTagStone.Rows(0).Cells("ITEMID").Value.ToString) & ""
                 If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
                 Dim dtTagStone As New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtTagStone)
 
@@ -1122,7 +1122,7 @@ Public Class TagMerge
                     strSql += " WHERE SNO IN(" & Sno & ")"
                     strSql += " GROUP BY STNITEMID,STNSUBITEMID,STNRATE"
                     Dim dt As New DataTable
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
@@ -1164,7 +1164,7 @@ Public Class TagMerge
                             strSql += " ," & Val(dtTagStone.Rows(0).Item("USRATE").ToString) & "" 'USRATE
                             strSql += " ," & Val(dtTagStone.Rows(0).Item("INDRS").ToString) & "" 'INDRS
                             strSql += " )"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                             strSql = vbCrLf + " SELECT * FROM " & cnAdminDb & "..PURITEMTAGSTONE "
@@ -1172,7 +1172,7 @@ Public Class TagMerge
                             strSql += vbCrLf + " AND ITEMID = " & Val(gridTagStone.Rows(0).Cells("ITEMID").Value.ToString) & ""
                             If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
                             Dim dtpurTagStone As New DataTable
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             da = New OleDbDataAdapter(cmd)
                             da.Fill(dtpurTagStone)
                             If dtpurTagStone.Rows.Count > 0 Then
@@ -1201,7 +1201,7 @@ Public Class TagMerge
                                 strSql += vbCrLf + " ,'" & dtTagStone.Rows(0).Item("COSTID").ToString & "'"
                                 strSql += vbCrLf + " ,'" & stnSno & "'"
                                 strSql += vbCrLf + " )"
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
                         Next
@@ -1213,13 +1213,13 @@ Public Class TagMerge
             For k As Integer = 0 To gridTAG.Rows.Count - 1
                 strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET ISSDATE='" & Format(BillDate, "yyyy-MM-dd") & "',TOFLAG='MI'"
                 strSql += " WHERE SNO='" & gridTAG.Rows(k).Cells("SNO").Value.ToString & "'"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             Next
             If gridTagStone.Rows.Count > 0 Then
                 For j As Integer = 0 To gridTagStone.Rows.Count - 1
                     strSql = " UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET ISSDATE='" & Format(BillDate, "yyyy-MM-dd") & "'"
                     strSql += " WHERE SNO='" & gridTagStone.Rows(j).Cells("SNO").Value.ToString & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 Next
             End If
             fnew()
@@ -1302,7 +1302,7 @@ Public Class TagMerge
                     strSql += vbCrLf + " WHERE TAGNO = '" & gridTAG.Rows(i).Cells("TAGNO").Value.ToString & "' AND SNO='" & gridTAG.Rows(i).Cells("SNO").Value.ToString & "'"
                     strSql += vbCrLf + " AND ITEMID = " & Val(gridTAG.Rows(i).Cells("ITEMID").Value.ToString) & ""
                     If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 Next
             End If
 
@@ -1313,7 +1313,7 @@ Public Class TagMerge
                     strSql += vbCrLf + " WHERE TAGNO = '" & gridTagStone.Rows(i).Cells("TAGNO").Value.ToString & "' AND SNO='" & gridTagStone.Rows(i).Cells("SNO").Value.ToString & "'"
                     strSql += vbCrLf + " AND ITEMID = " & Val(gridTagStone.Rows(i).Cells("ITEMID").Value.ToString) & ""
                     If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 Next
             End If
 
@@ -1404,7 +1404,7 @@ CheckItem:
                 ElseIf txtTagItemId.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtTagItemId.Text) & "'" & GetItemQryFilteration()) = False Then
                     strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE ITEMID = '" & Trim(txtTagItemId.Text) & "'"
                     dtItemDet = New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtItemDet)
                     If dtItemDet.Rows.Count > 0 Then
                         txtTagItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString

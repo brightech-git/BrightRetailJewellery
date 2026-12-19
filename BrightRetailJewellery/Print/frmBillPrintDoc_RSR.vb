@@ -93,7 +93,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " AND BATCHNO='" & PBatchno & "' "
         strsql += vbCrLf + " AND ISNULL(PWDSTATUS,'') = 'C'"
         strsql += vbCrLf + " AND ISNULL(PWDMOBILENO,'') <> ''"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtPwdMasterValue = New DataTable
         da.Fill(dtPwdMasterValue)
     End Sub
@@ -362,7 +362,7 @@ Public Class frmBillPrintDoc_RSR
         If Trantype <> "" Then
             strsql += vbCrLf + " AND I.TRANTYPE IN (" & Trantype & ")"
         End If
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -377,7 +377,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECE_TAXTRAN]"
         strsql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECE_TAXTRAN2]','U') "
         strsql += vbCrLf + " IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECE_TAXTRAN2]"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim AccRoundReceipt As Double = 0
@@ -445,7 +445,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " WHERE TRANDATE = '" & strBilldate & "' "
         strsql += vbCrLf + "  AND BATCHNO = '" & BatchNo & "' "
         strsql += vbCrLf + " AND TRANTYPE IN ('RRE','RMP') " ' RECEIPT
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         smithIssueReceiptStone(BatchNo, "'RRE','RMP'", mimrformat, 2, "RECEIPT", "A", "1")
@@ -554,7 +554,7 @@ Public Class frmBillPrintDoc_RSR
                 End If
             End If
             strsql += vbCrLf + " )X"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             Dim newRow As Integer = 0
@@ -601,7 +601,7 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " ,0 TAXID,0 TAXPER "
                 strsql += vbCrLf + " ,NULL CATCODE"
                 strsql += vbCrLf + " ,'A' OTABLENAME"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -698,7 +698,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " WHERE TRANDATE = '" & strBilldate & "' "
         strsql += vbCrLf + " AND BATCHNO = '" & BatchNo & "' "
         strsql += vbCrLf + " AND TRANTYPE IN ('RPU') " ' RPU - > PURCHASE VOUCHER
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         smithIssueReceiptStone(BatchNo, "'RPU'", mimrformat, 7, "RECEIPT", "A", "2")
         If mimrformat = "NEW" Then
@@ -829,7 +829,7 @@ Public Class frmBillPrintDoc_RSR
                 End If
             End If
             strsql += vbCrLf + " )X"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -907,7 +907,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " AND BATCHNO = '" & BatchNo & "'"
         strsql += vbCrLf + " GROUP BY BATCHNO"
         strsql += vbCrLf + " ) X"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         If mimrformat = "NEW" Then
@@ -918,7 +918,7 @@ Public Class frmBillPrintDoc_RSR
             If cn.State = ConnectionState.Closed Then
                 cn.Open()
             End If
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Else
             ''GST Value
@@ -959,7 +959,7 @@ Public Class frmBillPrintDoc_RSR
             strsql += vbCrLf + " AND TAXID IN (SELECT DISTINCT CAST(TDSCATID AS varchar) FROM " & cnAdminDb & "..TDSCATEGORY) "
             strsql += vbCrLf + " GROUP BY TAXID,TAXPER,BATCHNO"
             strsql += vbCrLf + " )X"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         'Wastage GST Value
@@ -988,7 +988,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " AND ISNULL(TAXTYPE,'') = 'RG'"
         strsql += vbCrLf + " GROUP BY TAXID,TAXPER,BATCHNO,TAXTYPE"
         strsql += vbCrLf + " )X"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = vbCrLf + " SELECT ACCODE FROM " & cnStockDb & "..RECEIPT "
@@ -1010,11 +1010,11 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD "
         strsql += vbCrLf + " WHERE 1 = 1 "
         strsql += vbCrLf + " AND ACCODE = '" & ACCODE & "'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECE] ORDER BY OTABLENAME,TYPE,SERNO,RESULT"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsSmithIssueReceipt, "DTISSREC")
 
         strsql = ""
@@ -1096,7 +1096,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " GROUP BY ISSUENO,DATE,CATNAME,USERNAME " 'HSN
         strsql += vbCrLf + " ,RATE,ACCODE,TRANTYPE,RESULT,TTYPE,TYPE,TABLENAME,TAXID,TAXPER,A.CATCODE,A.OTABLENAME"
         strsql += vbCrLf + " ORDER BY OTABLENAME,TYPE,SERNO,RESULT"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsSmithIssueReceipt, "DTISSRECCAT")
         If mimrformat = "NEW" Then
             strsql = " SELECT "
@@ -1128,19 +1128,19 @@ Public Class frmBillPrintDoc_RSR
             strsql += vbCrLf + " ,SUM(CASE WHEN RECPAY='R' THEN DIAWT ELSE -1*DIAWT END)DIAWT"
             strsql += vbCrLf + " FROM TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECETOTAL]"
         End If
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsSmithIssueReceipt, "DTISSRECTOTAL")
 
         strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECE_ACCODE]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsSmithIssueReceipt, "ACHEAD")
 
         strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECE_TAXTRAN]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsSmithIssueReceipt, "TAXTRAN")
 
         strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "SMITHISSRECE_TAXTRAN2]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsSmithIssueReceipt, "TAXTRAN2")
     End Sub
 
@@ -1154,7 +1154,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + ",@SYSID ='" & SystemName & "' "
         strsql += vbCrLf + ",@BILLDATE ='" & _ordate & "' "
         strsql += vbCrLf + ",@BATCHNO ='" & PbatchNo & "' "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds)
         dtOrderRepair = ds.Tables(0)
@@ -1482,7 +1482,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
         strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
         strsql += vbCrLf + " ,@STEP ='1'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim dt As New DataTable
@@ -1494,7 +1494,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
         strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
         strsql += vbCrLf + " ,@STEP ='2'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim reader As OleDbDataReader = cmd.ExecuteReader
         dt.Load(reader)
         Dim TempAcc As String = ""
@@ -1508,7 +1508,7 @@ Public Class frmBillPrintDoc_RSR
             TempAcc = TempAcc.Trim(",")
             strsql = "INSERT INTO TEMPTABLEDB..[TEMP" & SystemName & "ACCTRANADVANCERECEIPT](ACCODE,BATCHNO_N) VALUES "
             strsql += " ('" & TempAcc & "', '" & TempBatch & "')"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strsql = ""
@@ -1519,7 +1519,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
         strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
         strsql += vbCrLf + " ,@STEP ='3'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = ""
@@ -1530,11 +1530,11 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
         strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
         strsql += vbCrLf + " ,@STEP ='4'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = "SELECT DISTINCT BATCHNO FROM " & cnAdminDb & "..ITEMTAG T WHERE BATCHNO='" & pBatchno & "'  " ' DISTINCT NOT USED ORDER BY ITEMID 
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Dim DtAdvRecor As New DataTable
         da.Fill(DtAdvRecor)
         If DtAdvRecor.Rows.Count > 0 Then            '
@@ -1546,7 +1546,7 @@ Public Class frmBillPrintDoc_RSR
             strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
             strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
             strsql += vbCrLf + " ,@STEP ='5.0'"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Else
             strsql = ""
@@ -1557,7 +1557,7 @@ Public Class frmBillPrintDoc_RSR
             strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
             strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
             strsql += vbCrLf + " ,@STEP ='5.1'"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strsql = ""
@@ -1568,13 +1568,13 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
         strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
         strsql += vbCrLf + " ,@STEP ='6'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = "SELECT COUNT(*)CNT FROM TEMPTABLEDB..[TEMP" & SystemName & "ITEMTAG] "
         If Val(GetSqlValue_Bill(strsql, "CNT", 0)) > 0 Then
             strsql = " UPDATE TEMPTABLEDB..[TEMP" & SystemName & "ADVANCERECEIPT] SET ISTAG=1"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strsql = " SELECT COUNT(*)CNT FROM " & cnStockDb & "..RECEIPT "
@@ -1583,7 +1583,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " AND TRANTYPE IN ('PU','SR')"
         If Val(GetSqlValue_Bill(strsql, "CNT", 0)) > 0 Then
             strsql = " UPDATE TEMPTABLEDB..[TEMP" & SystemName & "ADVANCERECEIPT] SET ISOG=1"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -1595,29 +1595,29 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " ,@BILLDATE ='" & _Trandate & "'"
         strsql += vbCrLf + " ,@BATCHNO ='" & pBatchno & "'"
         strsql += vbCrLf + " ,@STEP ='7'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsAdvanceReceipt, "GSTTRAN")
 
 
         strsql = " SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "ADVANCERECEIPT]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsAdvanceReceipt, "OUTSTANDING")
 
         strsql = " SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "CUSTADVANCERECEIPT]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsAdvanceReceipt, "CUSTOMER")
 
         strsql = " SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "ACCTRANADVANCERECEIPT]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsAdvanceReceipt, "ACCTRAN")
 
         strsql = " SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "ITEMTAG]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsAdvanceReceipt, "ITEMTAG")
 
         strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "ADVANCEPURRET]"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dsAdvanceReceipt, "ISSUE")
 
     End Sub
@@ -1838,7 +1838,7 @@ Public Class frmBillPrintDoc_RSR
         strsql += vbCrLf + " SELECT DISTINCT TRANTYPE FROM " & cnStockDb & "..RECEIPT "
         strsql += vbCrLf + " WHERE TRANDATE = '" & strBilldate & "' AND BATCHNO='" & pBatchno & "' "
         strsql += vbCrLf + " ) X "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim dtPrint As New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtPrint)
@@ -2116,7 +2116,7 @@ Public Class frmBillPrintDoc_RSR
             strsql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..[TEMP" & SystemName & "SAACCTRAN]','U')IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMP" & SystemName & "SAACCTRAN]"
             strsql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..[TEMP" & SystemName & "SAPAYMODE]','U')IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMP" & SystemName & "SAPAYMODE]"
             strsql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..[TEMP" & SystemName & "SATRANMODE]','U')IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMP" & SystemName & "SATRANMODE]"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             'strSql = vbCrLf + " /* MISCISSUE DETAILS */"
             strsql = vbCrLf + " SELECT *,NULL ISSNO,NULL BILLNAME ,IDENTITY(INT,1,1) PGNO "
@@ -2220,7 +2220,7 @@ Public Class frmBillPrintDoc_RSR
             strsql += vbCrLf + " AND I.TRANTYPE IN ('MI')"
             strsql += vbCrLf + "  GROUP BY I.BATCHNO HAVING COUNT(*) > 1 "
             strsql += vbCrLf + "  )X ORDER BY TYPE,SNO,RESULT"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Else
             strsql = "SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'DISCREMARK'"
@@ -2284,7 +2284,7 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " ,@SGST = '" & Sgst & "' "
                 'strsql += vbCrLf + " ,@IGST = 0 "
                 'strsql += vbCrLf + " ,@GSTPER = '" & gstPer & "' "
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Else
                 ''strsql = "SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'DISCREMARK'"
@@ -2693,13 +2693,13 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " AND BATCHNO='" & pBatchno & "'"
                 strsql += vbCrLf + " GROUP BY PAYMODE,BATCHNO,CHQCARDREF,CHQCARDNO"
                 strsql += vbCrLf + "  )X ORDER BY TYPE,SNO,RESULT"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
         End If
 
         strsql = "UPDATE TEMPTABLEDB..[TEMP" & SystemName & "SALEINVOICE] SET RATE='CASH PAID' WHERE AMOUNT<0 AND RATE='CASH RECEIVED'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = "SELECT TRANNO FROM TEMPTABLEDB..[TEMP" & SystemName & "SALEINVOICE] WHERE TRANNO IS NOT NULL"
@@ -2716,7 +2716,7 @@ Public Class frmBillPrintDoc_RSR
         NodeId = GetSqlValue_Bill(strsql, "SYSTEMID")
 
         strsql = "UPDATE TEMPTABLEDB..[TEMP" & SystemName & "SALEINVOICE] SET TRANNO='" & Tranno & "' WHERE TRANNO IS  NULL"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         ' prtBilldate = strBilldate
         If Trantype = "MI" Then
@@ -2724,7 +2724,7 @@ Public Class frmBillPrintDoc_RSR
         Else
             strsql = "SELECT * FROM TEMPTABLEDB..[TEMP" & SystemName & "SALEINVOICE] ORDER BY PGNO "
         End If
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtSales)
     End Sub
 #End Region
@@ -2916,7 +2916,7 @@ Public Class frmBillPrintDoc_RSR
         Dim CusGSTNo As String = ""
         strsql = " SELECT * FROM " & cnAdminDb & "..PERSONALINFO "
         strsql += vbCrLf + "WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = '" & pBatchno & "')"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtCustInfo = New DataTable
         da.Fill(dtCustInfo)
         If dtCustInfo.Rows.Count > 0 Then
@@ -3394,10 +3394,10 @@ Public Class frmBillPrintDoc_RSR
         Dim G_DAdapter As New OleDbDataAdapter
         'G_DTable = New DataTable
         If tran Is Nothing Then
-            G_DAdapter = New OleDbDataAdapter(qry, cn)
+            G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
             G_DAdapter.Fill(G_DTable)
         Else
-            cmd = New OleDbCommand(qry, cn, tran)
+            cmd = New OleDbCommand(qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(cmd)
             G_DAdapter.Fill(G_DTable)
         End If
@@ -3464,7 +3464,7 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " TRANDATE='" & strBilldate & "' "
                 strsql += vbCrLf + " AND TRANNO='" & EstNo_SA & "' "
                 dtBillPrint = New DataTable
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtBillPrint)
                 If dtBillPrint.Rows.Count = 0 Then Exit Sub
@@ -3484,7 +3484,7 @@ Public Class frmBillPrintDoc_RSR
                     strsql += vbCrLf + " FROM " & cnStockDb & "..ESTISSUE AS T WHERE "
                     strsql += vbCrLf + " TRANDATE='" & strBilldate & "' AND TRANNO='" & EstNo_SA & "' "
                     Dim dtTot As New DataTable
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtTot)
                     Dim strTot As String = ""
@@ -3565,7 +3565,7 @@ Public Class frmBillPrintDoc_RSR
                     strsql = " SELECT * FROM " & cnStockDb & "..ESTISSSTONE AS E WHERE ISSSNO='" & dtBillPrint.Rows(k)("SNO").ToString & "' "
                     Dim dtBillPrintStone As DataTable
                     dtBillPrintStone = New DataTable
-                    cmd = New OleDbCommand(strsql, cn)
+                    cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtBillPrintStone)
                     For i As Integer = 0 To dtBillPrintStone.Rows.Count - 1
@@ -3611,7 +3611,7 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " WHERE "
                 strsql += vbCrLf + " TRANDATE='" & strBilldate & "' AND TRANNO='" & EstNo_PU & "' AND TRANTYPE='PU' "
                 dtBillPrint = New DataTable
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtBillPrint)
                 If dtBillPrint.Rows.Count = 0 Then Exit Sub
@@ -3626,7 +3626,7 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " FROM " & cnStockDb & "..ESTRECEIPT AS T WHERE "
                 strsql += vbCrLf + " TRANDATE='" & strBilldate & "' AND TRANNO='" & EstNo_PU & "' AND TRANTYPE='PU' "
                 Dim dtTot As New DataTable
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtTot)
                 Dim strTot As String = ""
@@ -3644,7 +3644,7 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " FROM " & cnAdminDb & "..RATEMAST WHERE RDATE <= '" & strBilldate & "' AND PURITY='91.6' AND METALID IN ('G')"
                 strsql += vbCrLf + " ORDER BY RATEGROUP DESC"
                 dtTot = New DataTable
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtTot)
                 If dtTot.Rows.Count > 0 Then
@@ -3655,7 +3655,7 @@ Public Class frmBillPrintDoc_RSR
                 strsql += vbCrLf + " FROM " & cnAdminDb & "..RATEMAST WHERE RDATE <= '" & strBilldate & "' AND PURITY='91.6' AND METALID IN ('S')"
                 strsql += vbCrLf + " ORDER BY RATEGROUP DESC"
                 dtTot = New DataTable
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtTot)
                 If dtTot.Rows.Count > 0 Then
@@ -3728,7 +3728,7 @@ Public Class frmBillPrintDoc_RSR
                         strsql += vbCrLf + " (SELECT TOP 1 ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID=T.STNITEMID)ITEMNAME,"
                         strsql += vbCrLf + " (SELECT TOP 1 SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID=T.STNSUBITEMID)SUBITEMNAME,"
                         strsql += vbCrLf + " STNWT,STNRATE,STNAMT,STONEUNIT FROM " & cnStockDb & "..ESTRECEIPTSTONE AS T WHERE ISSSNO = '" & .Item("SNO").ToString() & "' "
-                        cmd = New OleDbCommand(strsql, cn)
+                        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtPuStone)
                         For K As Integer = 0 To dtPuStone.Rows.Count - 1

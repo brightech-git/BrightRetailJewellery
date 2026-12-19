@@ -35,7 +35,7 @@ Public Class frmDiaStyle
         strSql += " LEFT JOIN " & cnAdminDb & "..STNSHAPE SH ON  D.SHAPEID=SH.SHAPEID"
         strSql += " ORDER BY UNIQUEID"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("CUTID").Visible = False

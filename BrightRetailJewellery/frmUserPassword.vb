@@ -65,7 +65,7 @@ Public Class frmUserPassword
                     strSql += vbCrLf + " , PWDCLSTIME = '" & Now.ToLongTimeString & "'"
                     strSql += vbCrLf + "  WHERE PWDSTATUS = 'N' AND PWDUSERID = " & userId & " "
                     strSql += vbCrLf + " AND PWDDATE <=GETDATE() AND PWDID = '" & userpwdid & "' "
-                    cmd = New OleDbCommand(strSql, cn, _tran)
+                    cmd = New OleDbCommand(strSql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     _tran.Commit()
                     _tran = Nothing

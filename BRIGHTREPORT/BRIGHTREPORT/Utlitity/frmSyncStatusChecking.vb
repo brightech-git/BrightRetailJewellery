@@ -2,7 +2,7 @@ Imports System.Data.OleDb
 Imports System.IO
 
 Public Class frmSyncStatusChecking
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim dt As New DataTable
     Dim Strsql As String
@@ -237,7 +237,7 @@ Public Class frmSyncStatusChecking
     Function Getdata(ByVal qry As String, ByVal cn As OleDbConnection) As DataTable
         dt = New DataTable
         Dim dtt As New DataTable
-        da = New OleDbDataAdapter(qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
         da.Fill(dtt)
         Return dtt
     End Function
@@ -258,25 +258,25 @@ Public Class frmSyncStatusChecking
                 If MsgBox("Already received data from above costcentre." & vbCrLf & "Do you like to send request again?", MsgBoxStyle.YesNo) = MsgBoxResult.No Then Exit Sub
                 Strsql = "DELETE FROM " & cnStockDb & "..CHECKTRAN WHERE CHKDATE='" & Format(dtpChkdate.Value, "yyyy-MM-dd") & "' AND CHKDATE1='" & Format(dtpChkdate1.Value, "yyyy-MM-dd") & "'"
                 Strsql += " AND COSTID='" & SelCostid & "'"
-                Cmd = New OleDbCommand(Strsql, Cn)
+                Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
             If maincostid = cnCostId Then
                 Strsql = "INSERT INTO " & cnStockDb & "..CHECKTRAN(CHKDATE,CHKDATE1,FLAG,COSTID)"
                 Strsql += " VALUES('" & Format(dtpChkdate.Value, "yyyy-MM-dd") & "','" & Format(dtpChkdate1.Value, "yyyy-MM-dd") & "','C','" & SelCostid & "')"
-                Cmd = New OleDbCommand(Strsql, Cn)
+                Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
             Strsql = "INSERT INTO " & Mid(cnstockdb, 1, 3) & "UTILDB..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS)"
             Strsql += "SELECT '" & cnCostId & "','" & SelCostid & "','INSERT INTO " & cnStockDb & "..CHECKTRAN(CHKDATE,CHKDATE1,FLAG,COSTID) VALUES (''" & Format(dtpChkdate.Value, "yyyy-MM-dd") & "'',''" & Format(dtpChkdate1.Value, "yyyy-MM-dd") & "'',''C'',''" & SelCostid & "'')','N'"
-            Cmd = New OleDbCommand(Strsql, Cn)
+            Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             MsgBox("Request Sending... ", MsgBoxStyle.Information)
 
         ElseIf cmbCostname.Text = "ALL" Then
 
             Strsql = "SELECT COSTID FROM " & cnadmindb & "..SYNCCOSTCENTRE WHERE MAIN<>'Y'"
-            da = New OleDbDataAdapter(Strsql, Cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, Cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -285,7 +285,7 @@ Public Class frmSyncStatusChecking
                         If Validation() = "C" Then Continue For
                         Strsql = "INSERT INTO " & Mid(cnstockdb, 1, 3) & "UTILDB..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS)"
                         Strsql += "SELECT '" & cnCostId & "','" & .Item("COSTID").ToString & "','INSERT INTO " & cnstockdb & "..CHECKTRAN VALUES (''" & Format(dtpChkdate.Value, "yyyy-MM-dd") & "'')','N'"
-                        Cmd = New OleDbCommand(Strsql, Cn)
+                        Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                     End With
                 Next
@@ -304,7 +304,7 @@ Public Class frmSyncStatusChecking
             If MsgBox("Initial Data is not available." & vbCrLf & "Are you like to send Initial request..", MsgBoxStyle.OkCancel) = MsgBoxResult.Cancel Then Exit Sub Else btnSend_Click(Me, New EventArgs())
         End If
         Strsql = " UPDATE " & cnStockDb & "..CHECKTRAN SET FLAG='CC' WHERE CHKDATE='" & Format(dtpChkdate.Value, "yyyy-MM-dd") & "' AND CHKDATE1='" & Format(dtpChkdate1.Value, "yyyy-MM-dd") & "' AND COSTID='" & SelCostid & "' AND ISNULL(FLAG,'')='C'"
-        Cmd = New OleDbCommand(Strsql, Cn) : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
         Dim gdt As New DataTable
         Dim dv As New DataView
         dt = New DataTable
@@ -325,7 +325,7 @@ Public Class frmSyncStatusChecking
                 With gdt.Rows(i)
                     Strsql = " INSERT INTO " & Mid(cnStockDb, 1, 3) & "UTILDB..SENDSYNC(FROMID,TOID,SQLTEXT,STATUS)"
                     Strsql += " SELECT '" & cnCostId & "','" & .Item("COSTID").ToString & "','INSERT INTO " & cnStockDb & "..CHECKTRAN(CHKDATE,CHKDATE1,FLAG,CHK_DATA) VALUES (''" & .Item("TRANDATE1").ToString & "'',''" & .Item("TRANDATE1").ToString & "'',''" & .Item("COLHEAD").ToString & "'',''" & .Item("ACCODE").ToString & "'')','N'"
-                    Cmd = New OleDbCommand(Strsql, cn) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(Strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 End With
             Next
         End If
@@ -345,7 +345,7 @@ Public Class frmSyncStatusChecking
 
         Strsql = " IF OBJECT_ID('" & cnStockDb & "..CHECKTRAN')IS NOT NULL DROP TABLE " & cnStockDb & "..CHECKTRAN"
         Strsql += vbCrLf + "CREATE TABLE " & cnStockDb & "..CHECKTRAN (COSTID VARCHAR(2),CHKDATE SMALLDATETIME,CHKDATE1 SMALLDATETIME ,CHK_DATA VARCHAR(15),FLAG VARCHAR(3)) "
-        Cmd = New OleDbCommand(Strsql, Cn)
+        Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
 
         If maincostid = cnCostId Then
@@ -356,7 +356,7 @@ Public Class frmSyncStatusChecking
             Strsql += vbCrLf + " SELECT * INTO " & cnstockdb & "..CHK_RECEIPT FROM " & cnstockdb & "..RECEIPT WHERE 1<>1 "
             Strsql += vbCrLf + " SELECT * INTO " & cnstockdb & "..CHK_ACCTRAN FROM " & cnstockdb & "..ACCTRAN WHERE 1<>1 "
 
-            Cmd = New OleDbCommand(Strsql, Cn)
+            Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
 
             Strsql = " IF OBJECT_ID('" & cnStockDb & "..CHECKTABLE_JEW')IS NOT NULL DROP TABLE " & cnStockDb & "..CHECKTABLE_JEW"
@@ -364,13 +364,13 @@ Public Class frmSyncStatusChecking
             Strsql += vbCrLf + " ,AMOUNT ACCAMT,ACCODE ACCCODE,AMOUNT OUTAMT,ACCODE OUTACCODE,''FLAG "
             Strsql += vbCrLf + " INTO " & cnstockdb & "..CHECKTABLE_JEW FROM " & cnstockdb & "..RECEIPT WHERE 1<>1"
 
-            Cmd = New OleDbCommand(Strsql, Cn)
+            Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Else
             If _Cn.State = ConnectionState.Closed Then _Cn.Open()
             Strsql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='TRIG_CHECKTRAN')>0"
             Strsql += vbCrLf + "  	DROP TRIGGER TRIG_CHECKTRAN"
-            Cmd = New OleDbCommand(Strsql, _Cn)
+            Cmd = New OleDbCommand(Strsql, _Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             Strsql = vbCrLf + " CREATE TRIGGER TRIG_CHECKTRAN ON  CHECKTRAN FOR INSERT            "
             Strsql += vbCrLf + " AS            "
@@ -509,7 +509,7 @@ Public Class frmSyncStatusChecking
             Strsql += vbCrLf + "  END      "
             Strsql += vbCrLf + "  IF @MAINCOSTID<>@COSTID DELETE FROM CHECKTRAN"
             Strsql += vbCrLf + " END    "
-            Cmd = New OleDbCommand(Strsql, _Cn)
+            Cmd = New OleDbCommand(Strsql, _Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             If _Cn.State = ConnectionState.Open Then _Cn.Close()
         End If
@@ -520,7 +520,7 @@ Public Class frmSyncStatusChecking
         Strsql = " DELETE FROM " & cnstockdb & "..CHK_RECEIPT"
         Strsql += vbCrLf + " DELETE FROM " & cnstockdb & "..CHK_ISSUE"
         Strsql += vbCrLf + " DELETE FROM " & cnstockdb & "..CHK_ACCTRAN"
-        Cmd = New OleDbCommand(Strsql, Cn)
+        Cmd = New OleDbCommand(Strsql, Cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         MsgBox("Check tables was deleted...")
     End Sub
@@ -627,7 +627,7 @@ Public Class frmSyncStatusChecking
         Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
         Strsql += vbCrLf + " GROUP BY TRANDATE,AA.ACNAME,TRANNO,BATCHNO,TRANMODE,CANCEL"
         Strsql += vbCrLf + " ORDER BY TRANDATE,TRANNO,BATCHNO,AA.ACNAME,TRANMODE,CANCEL"
-        da = New OleDbDataAdapter(Strsql, Cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, Cn))
         da.Fill(dss, "CORP")
         Strsql = "SELECT BATCHNO,AA.ACNAME,CONVERT(VARCHAR(13),TRANDATE,105)TRANDATE,TRANNO,TRANMODE,SUM(AMOUNT)AMOUNT,CANCEL FROM " & cnstockdb & "..CHK_ACCTRAN A"
         Strsql += vbCrLf + " LEFT JOIN " & cnadmindb & "..ACHEAD AS AA ON AA.ACCODE=A.ACCODE WHERE 1=1 "
@@ -635,7 +635,7 @@ Public Class frmSyncStatusChecking
         Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
         Strsql += vbCrLf + " GROUP BY TRANDATE,AA.ACNAME,TRANNO,BATCHNO,TRANMODE,CANCEL"
         Strsql += vbCrLf + " ORDER BY TRANDATE,TRANNO,BATCHNO,AA.ACNAME,TRANMODE,CANCEL"
-        da = New OleDbDataAdapter(Strsql, Cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, Cn))
         ds = New DataSet
         da.Fill(dss, "BRANCH")
         Return dss
@@ -651,7 +651,7 @@ Public Class frmSyncStatusChecking
         Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
         Strsql += vbCrLf + " GROUP BY TRANDATE,AA.CATNAME,TRANNO,BATCHNO,CANCEL"
         Strsql += vbCrLf + " ORDER BY TRANDATE,TRANNO,BATCHNO,AA.CATNAME,CANCEL"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(dss, "CORP")
         Strsql = "SELECT BATCHNO,AA.CATNAME,CONVERT(VARCHAR(13),TRANDATE,105)TRANDATE,TRANNO,SUM(GRSWT)AMOUNT,CANCEL FROM " & cnStockDb & "..CHK_ISSUE A"
         Strsql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..CATEGORY AS AA ON AA.CATCODE=A.CATCODE WHERE 1=1 "
@@ -659,7 +659,7 @@ Public Class frmSyncStatusChecking
         Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
         Strsql += vbCrLf + " GROUP BY TRANDATE,AA.CATNAME,TRANNO,BATCHNO,CANCEL"
         Strsql += vbCrLf + " ORDER BY TRANDATE,TRANNO,BATCHNO,AA.CATNAME,CANCEL"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         ds = New DataSet
         da.Fill(dss, "BRANCH")
         Return dss
@@ -675,7 +675,7 @@ Public Class frmSyncStatusChecking
         Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
         Strsql += vbCrLf + " GROUP BY TRANDATE,AA.CATNAME,TRANNO,BATCHNO,CANCEL"
         Strsql += vbCrLf + " ORDER BY TRANDATE,TRANNO,BATCHNO,AA.CATNAME,CANCEL"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(dss, "CORP")
         Strsql = "SELECT BATCHNO,AA.CATNAME,CONVERT(VARCHAR(13),TRANDATE,105)TRANDATE,TRANNO,SUM(GRSWT)AMOUNT,CANCEL FROM " & cnStockDb & "..CHK_RECEIPT A"
         Strsql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..CATEGORY AS AA ON AA.CATCODE=A.CATCODE WHERE 1=1 "
@@ -683,7 +683,7 @@ Public Class frmSyncStatusChecking
         Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
         Strsql += vbCrLf + " GROUP BY TRANDATE,AA.CATNAME,TRANNO,BATCHNO,CANCEL"
         Strsql += vbCrLf + " ORDER BY TRANDATE,TRANNO,BATCHNO,AA.CATNAME,CANCEL"
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         ds = New DataSet
         da.Fill(dss, "BRANCH")
         Return dss
@@ -703,7 +703,7 @@ Public Class frmSyncStatusChecking
                     Strsql += vbCrLf + " AND TRANDATE='" & Format(GridaccView.CurrentRow.Cells("TRANDATE1").Value, "yyyy/MM/dd") & "'"
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
                     Strsql += vbCrLf + " AND TRANNO<>'9999'"
-                    Cmd = New OleDbCommand(Strsql, cn, tran)
+                    Cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
 
                     Strsql = " INSERT INTO " & cnStockDb & "..ACCTRAN "
@@ -713,7 +713,7 @@ Public Class frmSyncStatusChecking
                     Strsql += vbCrLf + " AND TRANDATE='" & Format(GridaccView.CurrentRow.Cells("TRANDATE1").Value, "yyyy/MM/dd") & "'"
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
                     Strsql += vbCrLf + " AND TRANNO<>'9999'"
-                    Cmd = New OleDbCommand(Strsql, cn, tran)
+                    Cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 ElseIf lblcorp.Text.StartsWith("ISSUE") Then
                     Strsql = " DELETE FROM " & cnStockDb & "..ISSUE "
@@ -722,7 +722,7 @@ Public Class frmSyncStatusChecking
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "')"
                     Strsql += vbCrLf + " AND TRANDATE='" & Format(GridaccView.CurrentRow.Cells("TRANDATE1").Value, "yyyy/MM/dd") & "'"
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
-                    Cmd = New OleDbCommand(Strsql, cn, tran)
+                    Cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
 
                     Strsql = " INSERT INTO " & cnStockDb & "..ISSUE "
@@ -732,7 +732,7 @@ Public Class frmSyncStatusChecking
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "')"
                     Strsql += vbCrLf + " AND TRANDATE='" & Format(GridaccView.CurrentRow.Cells("TRANDATE1").Value, "yyyy/MM/dd") & "'"
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
-                    Cmd = New OleDbCommand(Strsql, cn, tran)
+                    Cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 ElseIf lblcorp.Text.StartsWith("RECEIPT") Then
                     Strsql = " DELETE FROM " & cnStockDb & "..RECEIPT "
@@ -741,7 +741,7 @@ Public Class frmSyncStatusChecking
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "')"
                     Strsql += vbCrLf + " AND TRANDATE='" & Format(GridaccView.CurrentRow.Cells("TRANDATE1").Value, "yyyy/MM/dd") & "'"
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
-                    Cmd = New OleDbCommand(Strsql, cn, tran)
+                    Cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
 
                     Strsql = " INSERT INTO " & cnStockDb & "..RECEIPT "
@@ -751,7 +751,7 @@ Public Class frmSyncStatusChecking
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "')"
                     Strsql += vbCrLf + " AND TRANDATE='" & Format(GridaccView.CurrentRow.Cells("TRANDATE1").Value, "yyyy/MM/dd") & "'"
                     Strsql += vbCrLf + " AND COSTID='" & GridaccView.CurrentRow.Cells("COSTID").Value.ToString & "'"
-                    Cmd = New OleDbCommand(Strsql, cn, tran)
+                    Cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
             Catch ex As Exception

@@ -82,7 +82,7 @@ Public Class DatabaseCreator
     Private Sub PROC_GETRATE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GETRATE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GETRATE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE PROC_GETRATE"
@@ -97,14 +97,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " AND PURITY = (SELECT PURITY FROM PURITYMAST WHERE PURITYID IN (SELECT PURITYID FROM CATEGORY WHERE CATCODE=@CATCODE))"
         strSql += vbCrLf + " ORDER BY SNO DESC"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_JSON()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_JSON')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_JSON"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If SqlVersion > 8 Then
             strSql = vbCrLf + " CREATE PROCEDURE PROC_JSON(@URL AS VARCHAR(MAX))"
@@ -123,7 +123,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	Select @ResponseText"
         strSql += vbCrLf + "	Exec sp_OADestroy @Object"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -131,7 +131,7 @@ Public Class DatabaseCreator
     Private Sub PROC_ITEMRECEIPTVIEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_ITEMRECEIPTVIEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_ITEMRECEIPTVIEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROC PROC_ITEMRECEIPTVIEW"
@@ -309,14 +309,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	SELECT @QRY=CHAR(13)+' SELECT * FROM TEMPTABLEDB..TEMPTAGFINAL1 ORDER BY KEYNO'"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_ITEMSTOCKVIEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_ITEMSTOCKVIEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_ITEMSTOCKVIEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROC PROC_ITEMSTOCKVIEW"
@@ -493,14 +493,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  	PRINT(@QRY)"
         strSql += vbCrLf + "  	EXEC(@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub RPT_JOBNOWISE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_JOBNOWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_JOBNOWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE RPT_JOBNOWISE"
         strSql += vbCrLf + "("
@@ -640,14 +640,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	SELECT @QRY=' SELECT * FROM TEMPTABLEDB..TEMPRECIPT1 ORDER BY RESULT,TRANDATE'"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub DropTempTable()
         Dim dt As New DataTable
         Dim QRY As String = ""
         strSql = "SELECT 'DROP TABLE " & tempdbname & "..' + NAME AS TABLENAME FROM " & tempdbname & ".SYS.TABLES "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         QRY = ""
@@ -657,7 +657,7 @@ Public Class DatabaseCreator
             strSql += vbCrLf + QRY
         Next
         If strSql <> "" Then
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = ""
@@ -744,7 +744,7 @@ Public Class DatabaseCreator
         Dim dt As New DataTable
         Dim Pwd_Old As String
         Dim Pwd_New_Encrypt As String
-        cmd = New OleDbCommand("SELECT " + RefColumn + " REFCOLUMN,ISNULL(" + PwdColumn + ",'') PWD FROM " & dbName & ".." + TableName, con, tran)
+        cmd = New OleDbCommand("SELECT " + RefColumn + " REFCOLUMN,ISNULL(" + PwdColumn + ",'') PWD FROM " & dbName & ".." + TableName, con, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -759,7 +759,7 @@ Public Class DatabaseCreator
                     Pwd_New_Encrypt = Pwd_New_Encrypt.Replace("'", "''")
                     'MsgBox(Pwd_Old + "   " + Pwd_New_Encrypt)
                     strSql = vbCrLf + " UPDATE " & dbName.ToString() & ".." & TableName.ToString() & " SET " + PwdColumn.ToString() + " = '" & Pwd_New_Encrypt.ToString() & "' WHERE " & RefColumn.ToString() & " =  '" + dr.Item("REFCOLUMN").ToString() + "' "
-                    cmd = New OleDbCommand(strSql, con, tran)
+                    cmd = New OleDbCommand(strSql, con, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             Next
@@ -780,7 +780,7 @@ Public Class DatabaseCreator
                 UpdatePwd_NewMethod(cn, tran, cnAdminDb, "SYNCCOSTCENTRE", "PASSWORD", "COSTID")
                 'dbc.UpdatePwd_NewMethod(cn, tran, cnAdminDb, "PWDMASTER", "PASSWORD", "PWDID")
                 strSql = "UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='NEWPWD_UPDATE'"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             End If
             tran.Commit()
             tran.Dispose()
@@ -793,7 +793,7 @@ Public Class DatabaseCreator
     Private Sub AKSCDM_TRIG_PERSONALINFO(ByVal akscdmDbName As String, ByVal cnAks As OleDbConnection)
         strSql = " IF (SELECT 1 FROM " & akscdmDbName & "..SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'AKSCDM_TRIG_PERSONALINFO')>0"
         strSql += vbCrLf + "  DROP TRIGGER AKSCDM_TRIG_PERSONALINFO"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + " CREATE TRIGGER [dbo].[AKSCDM_TRIG_PERSONALINFO] ON [dbo].[PERSONALINFO]"
@@ -805,7 +805,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	INSERT INTO CUSTOMERINFO (SNO,TYPE,TRANDATE,TITLE,INITIAL,PNAME,MNAME,SNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONE,PHONERES,MOBILE,MOBILERES,EMAIL,RELIGION,DOB,ANNIVERSARY,APPVER,PREVILEGEID,COMPANYID,COSTID,USERID,UPDATED,UPTIME,GENDER,MARITALSTATUS,PROFESSION,CMODE,CODEPH,CODEPHRES,CODEMOB,CODEMOBRES,CTYPE,BATCHNO,BILLED,TEMPERATURE)"
         strSql += vbCrLf + "	SELECT SNO,TYPE,replace(convert(varchar,getdate(),102),'.','-'),TITLE,INITIAL,PNAME,MNAME,SNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONE,PHONERES,MOBILE,MOBILERES,EMAIL,RELIGION,DOB,ANNIVERSARY,APPVER,PREVILEGEID,COMPANYID,COSTID,USERID,UPDATED,UPTIME,GENDER,MARITALSTATUS,PROFESSION,CMODE,CODEPH,CODEPHRES,CODEMOB,CODEMOBRES,CTYPE,''BATCHNO,'N'BILLED,TEMPERATURE FROM PERSONALINFO WHERE SNO=@SNO"
         strSql += vbCrLf + " END	"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AKSCDM_INSERT_FEEDBACKMASTER(ByVal akscdmDbName As String, ByVal cnAks As OleDbConnection, ByVal fbid As Integer, ByVal Question As String)
@@ -816,7 +816,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + ",@FBTYPE ='S'"
         strSql += vbCrLf + ",@ACTIVE ='Y'"
         strSql += vbCrLf + ",@USERID ='999'"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AKSCDM_INSERT_FEEDBACKRESULT(ByVal akscdmDbName As String, ByVal cnAks As OleDbConnection, ByVal resultid As Integer, ByVal resultName As String)
@@ -827,13 +827,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + ",@RESULTNAME ='" & resultName & "'"
         strSql += vbCrLf + ",@ACTIVE ='Y'"
         strSql += vbCrLf + ",@USERID ='999'"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AKSCDM_SP_FEEDBACKMASTER(ByVal akscdmDbName As String, ByVal cnAks As OleDbConnection)
         strSql = " IF(SELECT 1 FROM " & akscdmDbName & "..SYSOBJECTS WHERE NAME='AKSCDM_SP_FEEDBACKMASTER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE AKSCDM_SP_FEEDBACKMASTER"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[AKSCDM_SP_FEEDBACKMASTER]"
         strSql += vbCrLf + "("
@@ -870,13 +870,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "		SELECT '0' AS RESULT"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AKSCDM_SP_FEEDBACKRESULT(ByVal akscdmDbName As String, ByVal cnAks As OleDbConnection)
         strSql = " IF(SELECT 1 FROM " & akscdmDbName & "..SYSOBJECTS WHERE NAME='AKSCDM_SP_FEEDBACKRESULT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE AKSCDM_SP_FEEDBACKRESULT"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[AKSCDM_SP_FEEDBACKRESULT]"
         strSql += vbCrLf + "("
@@ -913,13 +913,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "		SELECT '0' AS RESULT"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AKSCDM_SP_INSERT_CUSTOMERINFO(ByVal akscdmDbName As String, ByVal cnAks As OleDbConnection)
         strSql = " IF(SELECT 1 FROM " & akscdmDbName & "..SYSOBJECTS WHERE NAME='AKSCDM_SP_INSERT_CUSTOMERINFO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE AKSCDM_SP_INSERT_CUSTOMERINFO"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[AKSCDM_SP_INSERT_CUSTOMERINFO]"
         strSql += vbCrLf + "("
@@ -984,14 +984,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "		EXEC(@QRY)"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cnAks)
+        cmd = New OleDbCommand(strSql, cnAks) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_GSTR1()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTR1')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTR1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE PROC_GSTR1"
         strSql += vbCrLf + "("
@@ -1292,14 +1292,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	PRINT(@QRY)"
         strSql += vbCrLf + "	EXEC(@QRY)	"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_GSTR2()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTR2')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTR2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE PROC_GSTR2"
         strSql += vbCrLf + "("
@@ -1608,13 +1608,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	SELECT @QRY = @QRY +CHAR(13)+' INTO TEMPTABLEDB..TEMPGSTRPT2_14'"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub PROC_GSTRECONCILE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTRECONCILE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTRECONCILE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE PROC_GSTRECONCILE"
         strSql += vbCrLf + "("
@@ -1683,14 +1683,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	SELECT @QRY='SELECT * FROM TEMPTABLEDB..TEMPGSTRPT ORDER BY RESULT,INVDATE,TRANNO'"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_GSTR1A()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTR1A')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTR1A"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE PROC_GSTR1A"
@@ -3794,14 +3794,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "      EXEC(@QRY)      "
         strSql += vbCrLf + "  END     "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_GSTR3()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTR3')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTR3"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "	CREATE PROCEDURE PROC_GSTR3"
@@ -3914,14 +3914,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "		SELECT @QRY='SELECT * FROM TEMPTABLEDB..TEMPGSTRPT3_1 ORDER BY RESULT'"
         strSql += vbCrLf + "		EXEC(@QRY)"
         strSql += vbCrLf + "	END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_BALANCESHEET_F1()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_BALANCESHEET_F1')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_BALANCESHEET_F1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE PROC_BALANCESHEET_F1"
@@ -4692,14 +4692,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  	EXEC(@QRY)"
         strSql += vbCrLf + "  END"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_GSTR3B_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_GSTR3B_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_GSTR3B_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_GSTR3B_NEW"
         strSql += vbCrLf + "  ( "
@@ -4924,7 +4924,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " 	PRINT @QRY"
         strSql += vbCrLf + " 	EXEC (@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -4934,7 +4934,7 @@ Public Class DatabaseCreator
     Private Sub PROC_GSTR3B_MULTI()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTR3B_MULTI')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTR3B_MULTI"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[PROC_GSTR3B_MULTI]"
         strSql += vbCrLf + " ("
@@ -7197,7 +7197,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "       		END"
         strSql += vbCrLf + "       	END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -7205,7 +7205,7 @@ Public Class DatabaseCreator
     Private Sub PROC_GSTR3B()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTR3B')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTR3B"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[PROC_GSTR3B]"
         strSql += vbCrLf + " ("
@@ -8969,14 +8969,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "   		END"
         strSql += vbCrLf + "   	END"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_GSTR3B_19_MAY_2022()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GSTR3B')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GSTR3B"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[PROC_GSTR3B]"
         strSql += vbCrLf + "("
@@ -10608,14 +10608,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  		END"
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_OTP_DISCOUNT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_OTP_DISCOUNT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_OTP_DISCOUNT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If SqlVersion <= 8 Then Exit Sub
         strSql = vbCrLf + "CREATE PROCEDURE PROC_OTP_DISCOUNT"
@@ -10691,13 +10691,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	SELECT @QRY=@QRY+CHAR(13)+'ORDER BY TRANDATE,TRANNO'"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub RPT_SALESABS()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_SALESABS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_SALESABS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "   CREATE PROC [dbo].[RPT_SALESABS]"
         strSql += vbCrLf + "   ("
@@ -10785,14 +10785,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "   	SELECT @QRY=CHAR(13)+'SELECT * FROM TEMPTABLEDB..TEMPSALESREPORT1 ORDER BY BILLTYPE,RESULT,TRANDATE1'"
         strSql += vbCrLf + "   	EXEC(@QRY)"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub RPT_SALESREPORT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_SALESREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_SALESREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE [RPT_SALESREPORT]"
         strSql += vbCrLf + "  	("
@@ -11208,13 +11208,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  		SELECT @QRY=CHAR(13)+'ALTER TABLE TEMPTABLEDB..TEMPSASRPU1 DROP COLUMN KEYNO'"
         strSql += vbCrLf + "  		EXEC(@QRY)"
         strSql += vbCrLf + "  	END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub RPT_ITEMWISE_EXCISE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISESALES_EXCISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMWISESALES_EXCISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ITEMWISESALES_EXCISE"
         strSql += vbCrLf + " ("
@@ -11453,13 +11453,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " 	PRINT(@QRY) "
         strSql += vbCrLf + " 	EXEC(@QRY) 		"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub RPT_ITEMWISE_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_ITEMWISE_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_ITEMWISE_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE RPT_ITEMWISE_NEW"
         strSql += vbCrLf + " ("
@@ -11629,14 +11629,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " 	/*EXEC RPT_ITEMWISE_NEW 'TNGT1617','2016-04-01','2016-11-05','TN','NPL','Y'*/"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_TRAN_SUMMARY_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_TRAN_SUMMARY_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_TRAN_SUMMARY_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = ""
@@ -12347,14 +12347,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " 	PRINT(@QUERY)    "
         strSql += vbCrLf + " 	EXEC(@QUERY)    "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_TRAN_SUMMARY_NEW_19_AUG_2021()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_TRAN_SUMMARY_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_TRAN_SUMMARY_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = ""
@@ -13048,22 +13048,22 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " END"
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_STOCK_UPLOAD()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='TT' AND XTYPE='U')>0"
         strSql += vbCrLf + "  	DROP TABLE TT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='TEMPSTOCK' AND XTYPE='U')>0"
         strSql += vbCrLf + "  	DROP TABLE TEMPSTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_STOCK_UPLOAD')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_STOCK_UPLOAD"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_STOCK_UPLOAD"
         strSql += vbCrLf + " (                                      	                                     	"
@@ -13282,13 +13282,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " 	print(@query)"
         strSql += vbCrLf + " 	exec(@query)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_DESIGNERWISESTOCK()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DESIGNERWISESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_DESIGNERWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_DESIGNERWISESTOCK"
         strSql += vbCrLf + " @FROMDATE SMALLDATETIME "
@@ -13502,14 +13502,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " DROP TABLE #TMPSTOCK"
         strSql += vbCrLf + " DROP TABLE #OTHERDB "
         strSql += vbCrLf + " SELECT * FROM " & cnAdminDb & "..TEMPDESIGNERSTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
 
     Function FUNC_RUPEES_WITHCOMMA(ByVal rootdb As String) As Integer
         strSql = " IF OBJECT_ID('FUNC_RUPEES_WITHCOMMA','FN')IS NOT NULL DROP FUNCTION FUNC_RUPEES_WITHCOMMA"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE FUNCTION [DBO].FUNC_RUPEES_WITHCOMMA   "
         strSql += vbCrLf + " (    "
@@ -13553,13 +13553,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " END  "
         strSql += vbCrLf + " RETURN @MINUS + @STR    "
         strSql += vbCrLf + " END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Function CreateFunctionGetGroupName(ByVal rootdb As String) As Integer
         strSql = " IF OBJECT_ID('GETGROUPNAME','FN')IS NOT NULL DROP FUNCTION GETGROUPNAME"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE FUNCTION GETGROUPNAME(@ACGRPCODE VARCHAR(200)) RETURNS VARCHAR(200)"
         strSql += vbCrLf + "AS"
@@ -13577,12 +13577,12 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "		SELECT @ACGRPNAME=ACGRPNAME  FROM ACGROUP WHERE CAST(ACGRPCODE AS VARCHAR) =CAST(@ACGRPCODE AS VARCHAR)"
         strSql += vbCrLf + "	RETURN CASE WHEN @ACGRPNAME IS NULL THEN DBO.GETGROUPNAME(@ACMAINCODE) ELSE  @ACGRPNAME END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function CreateFunctionGetCode() As Integer
         strSql = " IF OBJECT_ID('FUNCGETCODE','FN')IS NOT NULL DROP FUNCTION FUNCGETCODE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE FUNCTION FUNCGETCODE(@STR VARCHAR(3))RETURNS VARCHAR(3)"
         strSql += vbCrLf + "AS"
@@ -13600,12 +13600,12 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	END "
         strSql += vbCrLf + "	RETURN(@RETSTR)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function CreateFunctionTodayRate() As Integer
         strSql = " IF OBJECT_ID('GET_TODAY_RATE','FN')IS NOT NULL DROP FUNCTION GET_TODAY_RATE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE FUNCTION GET_TODAY_RATE(@CATCODE AS VARCHAR(7),@DATE AS VARCHAR(20))RETURNS NUMERIC(15,2)  "
         strSql += vbCrLf + "AS  "
@@ -13618,12 +13618,12 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "	(SELECT PURITYID FROM CATEGORY  WHERE CATCODE = @CATCODE))  "
         strSql += vbCrLf + "	ORDER BY SNO DESC)  "
         strSql += vbCrLf + "END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function CreateFunctionGETDIGIT2WORD() As Integer
         strSql = " IF OBJECT_ID('GET_DIGIT2WORD','FN')IS NOT NULL DROP FUNCTION GET_DIGIT2WORD"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE FUNCTION GET_DIGIT2WORD(@M_AMOUNT AS NUMERIC(18,0)) RETURNS VARCHAR(100)"
         strSql += vbCrLf + "AS  "
@@ -13680,14 +13680,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "   END"
         strSql += vbCrLf + "   RETURN RTRIM(LTRIM(@M_FIRST + @M_LAST))"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
 
     Function CreateFunctionGETNUM2WORD() As Integer
         strSql = " IF OBJECT_ID('GET_NUM2WORD','FN')IS NOT NULL DROP FUNCTION GET_NUM2WORD"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE FUNCTION GET_NUM2WORD(@M_AMOUNT AS NUMERIC(18,2)) RETURNS VARCHAR(MAX)"
         strSql += vbCrLf + "AS  "
@@ -13744,12 +13744,12 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "    END"
         strSql += vbCrLf + "    RETURN RTRIM(LTRIM(@M_RETSTR))"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function CreateFunctionSpecific(ByVal rootdb As String) As Integer
         strSql = " IF OBJECT_ID('FUNCSPECIFIC','FN')IS NOT NULL DROP FUNCTION FUNCSPECIFIC"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE FUNCTION FUNCSPECIFIC(@SNO VARCHAR(15),@MISCID VARCHAR(100),@TYPE VARCHAR(1)) RETURNS VARCHAR(500)"
         strSql += vbCrLf + " AS"
@@ -13789,12 +13789,12 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " 	IF LEN(@VALUE)>0 SELECT @VALUE=SUBSTRING(@VALUE,1, LEN(@VALUE)-1)"
         strSql += vbCrLf + " 	RETURN @VALUE"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function CreateFunctionGetColumns(ByVal rootdb As String) As Integer
         strSql = " IF OBJECT_ID('GETCOLUMNS','FN')IS NOT NULL DROP FUNCTION GETCOLUMNS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE FUNCTION GETCOLUMNS(@TBLNAME VARCHAR(100)) RETURNS VARCHAR(8000)  "
@@ -13815,13 +13815,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " DEALLOCATE CUR"
         strSql += vbCrLf + " RETURN CASE WHEN LEN(@RETSTR)>0 THEN SUBSTRING(@RETSTR,1,LEN(@RETSTR)-1)  ELSE '' END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Function CreateFunctionGetPartyBalance(ByVal rootdb As String)
         strSql = " IF OBJECT_ID('GETPARTYBALANCE','FN')IS NOT NULL DROP FUNCTION GETPARTYBALANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE FUNCTION GETPARTYBALANCE"
         strSql += vbCrLf + " ( "
@@ -13849,13 +13849,13 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " 	AND COMPANYID = @COMPANYID  AND ISNULL(CANCEL,'') = ''"
         strSql += vbCrLf + " 	)X)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function CreateFunctionWordCaps(ByVal rootDb As String) As Integer
         strSql = " IF (sELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'WORDCAPS')>0"
         strSql += vbCrLf + "  DROP FUNCTION WORDCAPS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " CREATE Function WordCaps(@pi_string varchar(500))"
         strSql += vbCrLf + "   RETURNS varchar(500)"
@@ -13882,14 +13882,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  END"
         strSql += vbCrLf + "   RETURN @formatted_string"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Function funcSP18_CheckBatchno() As Integer
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'Sp_Check_Batchno')>0"
         strSql += vbCrLf + "  DROP PROCEDURE Sp_Check_Batchno"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE Sp_Check_Batchno(@BATCHNO VARCHAR(15))"
@@ -13918,12 +13918,12 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "   DEALLOCATE CUR"
         strSql += vbCrLf + "   SELECT DISTINCT BATCHNO FROM #CHECKBATCH"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'Sp_Check_WBatchno')>0"
         strSql += vbCrLf + "  DROP PROCEDURE Sp_Check_WBatchno"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE Sp_Check_WBatchno(@BATCHNO VARCHAR(15))"
@@ -13952,7 +13952,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "   DEALLOCATE CUR"
         strSql += vbCrLf + "   SELECT DISTINCT BATCHNO FROM #CHECKBATCH"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Function
@@ -13960,7 +13960,7 @@ Public Class DatabaseCreator
     Function funcSP17_DataCheckReceiptVsTran() As Integer
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'Sp_ReceiptVsAcctran')>0"
         strSql += vbCrLf + "  DROP PROCEDURE Sp_ReceiptVsAcctran"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE Sp_ReceiptVsAcctran"
@@ -14046,14 +14046,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  EXEC SP_EXECUTESQL @QRY"
         strSql += vbCrLf + "  SELECT * FROM MASTER..TEMP_RECVSTRAN"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Function funcSP16_DataCheckIssueVsTran() As Integer
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'Sp_IssueVsAcctran')>0"
         strSql += vbCrLf + "  DROP PROCEDURE Sp_IssueVsAcctran"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE Sp_IssueVsAcctran"
@@ -14228,7 +14228,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  EXEC SP_EXECUTESQL @QRY"
         strSql += vbCrLf + "  SELECT * FROM MASTER..TEMP_ISSVSTRAN"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -14256,7 +14256,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " /* -- ================================================= */"
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_STOCKSALEVALUECHECK')>0"
         strSql += vbCrLf + " 	DROP PROCEDURE SP_RPT_STOCKSALEVALUECHECK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_STOCKSALEVALUECHECK]"
         strSql += vbCrLf + "("
@@ -14677,7 +14677,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "PRINT @STRQRY"
         strSql += vbCrLf + "EXEC (@STRQRY)"
         strSql += vbCrLf + "*/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -15359,7 +15359,7 @@ Public Class DatabaseCreator
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_SALESPERSONPERFORMANCEDATEWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_SALESPERSONPERFORMANCEDATEWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " CREATE PROCEDURE RPT_SALESPERSONPERFORMANCEDATEWISE"
         strSql += vbCrLf + "   ( "
@@ -16042,7 +16042,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  EXEC(@STRQRY)  "
         strSql += vbCrLf + "  PRINT @STRQRY"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Function
@@ -16672,7 +16672,7 @@ Public Class DatabaseCreator
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESPERSONPERFORMANCENEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESPERSONPERFORMANCENEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_SALESPERSONPERFORMANCENEW"
         strSql += vbCrLf + " (     "
@@ -17364,7 +17364,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " SELECT * FROM #TMP2 ORDER BY SNO "
         strSql += vbCrLf + " END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Function
@@ -17372,7 +17372,7 @@ Public Class DatabaseCreator
     Function SP_RPT_SALESPERSONPERFORMANCENEW_INC() As Integer
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESPERSONPERFORMANCENEW_INC')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESPERSONPERFORMANCENEW_INC"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "  CREATE  PROCEDURE SP_RPT_SALESPERSONPERFORMANCENEW_INC"
@@ -17828,7 +17828,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " END"
         strSql += vbCrLf + " DROP TABLE TEMPEMP"
         strSql += vbCrLf + " SELECT * FROM TEMPTABLEDB..TMP2 ORDER BY SNO "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -17852,7 +17852,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  /* -- ================================================= */"
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PURCHASEVAT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PURCHASEVAT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql += vbCrLf + "  /* -- ======================= */"
         strSql += vbCrLf + "  /* -- Create store procedure */"
@@ -18183,7 +18183,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  /* -- ============== */"
         strSql += vbCrLf + "  /* -- PRINT @STRQRY */"
         strSql += vbCrLf + "  EXEC SP_EXECUTESQL @strQry"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -18191,7 +18191,7 @@ Public Class DatabaseCreator
     Function funcSP12_Purchase() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PURCHASE_SRETURN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PURCHASE_SRETURN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_PURCHASE_SRETURN    "
@@ -18380,7 +18380,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  "
         strSql += vbCrLf + "    SELECT * FROM #PUSR ORDER BY GROUP1,ORDG1,GROUP2,ORDG2,GROUP3,ORDG3,TRANDATE,TRANNO"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -18388,11 +18388,11 @@ Public Class DatabaseCreator
     Private Sub funcSP19_DayBook()
         strSql = "  IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPDAYBOOK')>0 DROP TABLE TEMPTABLEDB..TEMPDAYBOOK"
         strSql += " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPDAYBOOK1')>0 DROP TABLE TEMPTABLEDB..TEMPDAYBOOK1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DAYBOOK')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_DAYBOOK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -18733,7 +18733,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "   	END "
         strSql += vbCrLf + "   	SELECT * FROM TEMPTABLEDB..TEMPDAYBOOK ORDER BY TRANDATE,TDATE DESC ,RESULT,TRANNO,PARTICULAR"
         strSql += vbCrLf + "   END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = vbCrLf + " CREATE PROCEDURE SP_DAYBOOK"
@@ -19661,7 +19661,7 @@ Public Class DatabaseCreator
     Private Sub Funcsp_GetAddress()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_GETADDRESS')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_GETADDRESS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE [dbo].[SP_GETADDRESS] (@DBNAME VARCHAR(25),@MERGE VARCHAR(1),@EMPTYROW VARCHAR(1) )"
         strSql += vbCrLf + "AS "
@@ -19691,7 +19691,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "IF @EMPTYROW ='Y' SELECT @SQLQRY = @SQLQRY+' WHERE 1<>1'"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "EXECUTE SP_EXECUTESQL @SQLQRY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -19700,7 +19700,7 @@ Public Class DatabaseCreator
     Private Sub Funcsp_GetAchead()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_GETACHEAD')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_GETACHEAD"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "   CREATE PROCEDURE [dbo].[SP_GETACHEAD] (@DBNAME VARCHAR(25),@ACTYPE VARCHAR(1),@ACCODE VARCHAR(7),@ACNAME VARCHAR(45))"
         strSql += vbCrLf + " AS "
@@ -19712,7 +19712,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " IF @ACCODE <>'' SELECT @SQLQRY = @SQLQRY+' AND ACCODE IN ('+@ACCODE+')'"
         strSql += vbCrLf + " IF @ACNAME <>'' SELECT @SQLQRY = @SQLQRY+' AND ACNAME IN ('+@ACNAME+')'"
         strSql += vbCrLf + " EXECUTE SP_EXECUTESQL @SQLQRY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -19721,7 +19721,7 @@ Public Class DatabaseCreator
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DAYBOOKWITHJOURNAL')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_DAYBOOKWITHJOURNAL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE SP_DAYBOOKWITHJOURNAL"
         strSql += vbCrLf + "  ( "
@@ -19971,14 +19971,14 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "  --UPDATE MASTER..TEMPDAYBOOK SET JDEBIT = TMP "
         strSql += vbCrLf + "  SELECT * FROM MASTER..TEMPDAYBOOK ORDER BY TRANDATE,TDATE DESC ,RESULT,TRANNO,PARTICULAR    "
         strSql += vbCrLf + "  END /* sp_daybook end */ "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP22_ReceiptPayment()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REPPAYSUMMARY')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_REPPAYSUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [SP_RPT_REPPAYSUMMARY]    "
@@ -20190,7 +20190,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + "   SELECT @STRQRY='UPDATE TEMPTABLEDB..TEMP'+@SYSTEMID+'FINAL  SET  EMPNAME=NULL WHERE  RESULT=''1'' AND EMPNAME ='' (0)'' '"
         strSql += vbCrLf + "  EXEC (@STRQRY)  "
         strSql += vbCrLf + " END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -20198,7 +20198,7 @@ Public Class DatabaseCreator
 
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHABSTRACT')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_CASHABSTRACT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_CASHABSTRACT  "
         strSql += vbCrLf + " (     "
@@ -20628,7 +20628,7 @@ Public Class DatabaseCreator
         strSql += vbCrLf + " SELECT @QRY = @QRY + ' SELECT * INTO MASTER..TEMP'+@SYSTEMID+'CASHSUMMARY FROM MASTER..TEMPCASHSUM ORDER BY DISPORDER,CATNAME,ITEM,RESULT,STUDDED'   "
         strSql += vbCrLf + " EXEC (@QRY)   "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -20636,7 +20636,7 @@ Public Class DatabaseCreator
         Try
             strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHABSTRACTGROUP_NEW')>0"
             strSql += vbCrLf + " DROP PROCEDURE SP_CASHABSTRACTGROUP_NEW"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "   IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPGRPCOMPANY')>0 DROP TABLE  TEMPTABLEDB..TEMPGRPCOMPANY           "
@@ -20646,7 +20646,7 @@ Public Class DatabaseCreator
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPGRPBILLSUM_SR')>0 DROP TABLE  TEMPTABLEDB..TEMPGRPBILLSUM_SR           "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPGRPCASHSUM_M')>0 DROP TABLE  TEMPTABLEDB..TEMPGRPCASHSUM_M     "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPRATEPER_M')>0 DROP TABLE  TEMPTABLEDB..TEMPRATEPER_M"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " CREATE PROCEDURE SP_CASHABSTRACTGROUP_NEW"
@@ -21225,7 +21225,7 @@ Public Class DatabaseCreator
             strSql += vbCrLf + "     EXEC (@QRY)   "
             strSql += vbCrLf + " END"
 QRYEXEC:
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Exit Sub
         Catch ex As Exception
@@ -21239,7 +21239,7 @@ QRYEXEC:
 
             strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHABSTRACT_CUSTOM')>0"
             strSql += vbCrLf + " DROP PROCEDURE SP_CASHABSTRACT_CUSTOM"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPCOMPANY')>0 DROP TABLE  TEMPTABLEDB..TEMPCOMPANY           "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPBILLSUM_SA')>0 DROP TABLE  TEMPTABLEDB..TEMPBILLSUM_SA           "
@@ -21250,7 +21250,7 @@ QRYEXEC:
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCASHSUM_M')>0 DROP TABLE  TEMPTABLEDB..TEMPCASHSUM_M     "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPRATEPER_M')>0 DROP TABLE  TEMPTABLEDB..TEMPRATEPER_M     "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPACCTRAN')>0 DROP TABLE  TEMPTABLEDB..TEMPACCTRAN     "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " CREATE PROCEDURE  SP_CASHABSTRACT_CUSTOM"
@@ -22595,7 +22595,7 @@ QRYEXEC:
             strSql += vbCrLf + "       	    EXEC (@QUERY)"
             strSql += vbCrLf + "       END	       "
 QRYEXEC:
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Exit Sub
         Catch ex As Exception
@@ -22608,7 +22608,7 @@ QRYEXEC:
         Try
             strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHABSTRACT_NEW')>0"
             strSql += vbCrLf + " DROP PROCEDURE SP_CASHABSTRACT_NEW"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPCOMPANY')>0 DROP TABLE  TEMPTABLEDB..TEMPCOMPANY           "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPBILLSUM_SA')>0 DROP TABLE  TEMPTABLEDB..TEMPBILLSUM_SA           "
@@ -22619,7 +22619,7 @@ QRYEXEC:
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCASHSUM_M')>0 DROP TABLE  TEMPTABLEDB..TEMPCASHSUM_M     "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPRATEPER_M')>0 DROP TABLE  TEMPTABLEDB..TEMPRATEPER_M     "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPACCTRAN')>0 DROP TABLE  TEMPTABLEDB..TEMPACCTRAN     "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " CREATE PROCEDURE  SP_CASHABSTRACT_NEW"
@@ -24154,7 +24154,7 @@ QRYEXEC:
             strSql += vbCrLf + "   	EXEC (@QUERY)"
             strSql += vbCrLf + "  END "
 QRYEXEC:
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Exit Sub
         Catch ex As Exception
@@ -24166,7 +24166,7 @@ QRYEXEC:
         Try
             strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHABSTRACT_NEW')>0"
             strSql += vbCrLf + " DROP PROCEDURE SP_CASHABSTRACT_NEW"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPCOMPANY')>0 DROP TABLE  TEMPTABLEDB..TEMPCOMPANY           "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME ='TEMPBILLSUM_SA')>0 DROP TABLE  TEMPTABLEDB..TEMPBILLSUM_SA           "
@@ -24177,7 +24177,7 @@ QRYEXEC:
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCASHSUM_M')>0 DROP TABLE  TEMPTABLEDB..TEMPCASHSUM_M     "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPRATEPER_M')>0 DROP TABLE  TEMPTABLEDB..TEMPRATEPER_M     "
             strSql += vbCrLf + "  IF (SELECT TOP 1 1 FROM  TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPACCTRAN')>0 DROP TABLE  TEMPTABLEDB..TEMPACCTRAN     "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " CREATE PROCEDURE  SP_CASHABSTRACT_NEW"
@@ -25779,7 +25779,7 @@ QRYEXEC:
             strSql += vbCrLf + "  	EXEC (@QUERY)"
             strSql += vbCrLf + " END "
 QRYEXEC:
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Exit Sub
         Catch ex As Exception
@@ -25796,7 +25796,7 @@ QRYEXEC:
     Private Sub funcSP20_RPT_AMOUNTWISESALE()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_AMOUNTWISESALE')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_AMOUNTWISESALE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE RPT_AMOUNTWISESALE"
         strSql += vbCrLf + "  ("
@@ -26187,19 +26187,19 @@ QRYEXEC:
         strSql += vbCrLf + "  		END"
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSP20_AbstractReport()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SASRPU')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SASRPU"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSP20_AbstractReportNew()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SASRPU')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SASRPU"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_ABSTRACT_SASRPU]"
         strSql += vbCrLf + "("
@@ -27863,14 +27863,14 @@ QRYEXEC:
         strSql += vbCrLf + "		EXEC (@QRY)  "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END /** PROC ENDS **/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_BILL_BILLPRINTVIEW_NEW()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_BILL_BILLPRINTVIEW_NEW')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_BILL_BILLPRINTVIEW_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_BILL_BILLPRINTVIEW_NEW"
@@ -28454,14 +28454,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QRY                  "
         strSql += vbCrLf + " 	EXEC(@QRY)"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_BILL_BILLPRINTVIEW_A4N()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_BILL_BILLPRINTVIEW_A4N')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_BILL_BILLPRINTVIEW_A4N"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_BILL_BILLPRINTVIEW_A4N"
@@ -29905,14 +29905,14 @@ QRYEXEC:
         strSql += vbCrLf + "     	EXEC(@QRY)"
         strSql += vbCrLf + "     	END"
         strSql += vbCrLf + "        END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_BILL_BILLPRINTVIEW()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_BILL_BILLPRINTVIEW')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_BILL_BILLPRINTVIEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_BILL_BILLPRINTVIEW"
@@ -30411,13 +30411,13 @@ QRYEXEC:
         strSql += vbCrLf + "  PRINT @QRY       "
         strSql += vbCrLf + "  EXEC(@QRY)  "
         strSql += vbCrLf + "  END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_UPD_ABSTRACT_SASRPU_GST()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_UPD_ABSTRACT_SASRPU_GST')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_UPD_ABSTRACT_SASRPU_GST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_UPD_ABSTRACT_SASRPU_GST]  "
         strSql += vbCrLf + "   (    "
@@ -31374,14 +31374,14 @@ QRYEXEC:
         strSql += vbCrLf + " ,@COSTNAME = @COSTCENTRE"
         strSql += vbCrLf + " ,@COMPANYID = @COMPANY"
         strSql += vbCrLf + " ,@DBNAME = @DB*/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_ABSTRACT_SASRPU_GST()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SASRPU_GST')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SASRPU_GST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_ABSTRACT_SASRPU_GST]  "
@@ -33875,14 +33875,14 @@ QRYEXEC:
         strSql += vbCrLf + "   	END    "
         strSql += vbCrLf + "   END /** PROC ENDS **/     "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_ABSTRACT_SASRPU_GST_14_MAR_2022()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SASRPU_GST')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SASRPU_GST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_ABSTRACT_SASRPU_GST]  "
@@ -36252,14 +36252,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	END    "
         strSql += vbCrLf + "  END /** PROC ENDS **/     "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP20_AbstractReport_ED()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SASRPU_ED')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SASRPU_ED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_ABSTRACT_SASRPU_ED"
         strSql += vbCrLf + "(     "
@@ -37059,7 +37059,7 @@ QRYEXEC:
         strSql += vbCrLf + "		EXEC (@QRY)  "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END /** PROC ENDS **/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -37067,7 +37067,7 @@ QRYEXEC:
     Private Sub funcSP20_AbstractReport_ED_DETAIL()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SASRPU_ED_DETAIL')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SASRPU_ED_DETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_ABSTRACT_SASRPU_ED_DETAIL"
         strSql += vbCrLf + "( "
@@ -37957,14 +37957,14 @@ QRYEXEC:
         strSql += vbCrLf + "	EXEC (@QRY)  "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END /** PROC ENDS **/  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP20_AbstractReport_NEW()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SASRPU_NEW')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SASRPU_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "    CREATE PROCEDURE [dbo].[SP_RPT_ABSTRACT_SASRPU_NEW]  "
         strSql += vbCrLf + "    (  "
@@ -38755,7 +38755,7 @@ QRYEXEC:
     Private Sub funcSP20_BillnoSalesReport()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_SALES')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ABSTRACT_SALES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ABSTRACT_SALES"
@@ -39410,7 +39410,7 @@ QRYEXEC:
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  END /** PROC ENDS **/"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Function funcSP11_PartlySaleReport() As Integer
@@ -39435,7 +39435,7 @@ QRYEXEC:
         strSql += vbCrLf + " "
         strSql += vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PARTLYSALES')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_PARTLYSALES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -39596,7 +39596,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* ** ================================================ */    "
         strSql += vbCrLf + "  /* ** TAKE COMMON DATAS BETWEEN TEMPORARY STONE TABLES */    "
         strSql += vbCrLf + "  /* ** ================================================ */    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -39623,7 +39623,7 @@ QRYEXEC:
         strSql += vbCrLf + " /* -- ================================================= */"
         strSql += vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MISCELLANEOUS')>0"
         strSql += vbCrLf + " 	DROP PROCEDURE SP_RPT_MISCELLANEOUS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " /* -- ======================= */"
@@ -39946,14 +39946,14 @@ QRYEXEC:
         strSql += vbCrLf + " /* -- PRINT @STRQRY */"
         strSql += vbCrLf + " EXEC SP_EXECUTESQL @STRQRY"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Private Sub SpAddressInfo()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ADDRESSINFO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ADDRESSINFO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_ADDRESSINFO"
@@ -40062,14 +40062,14 @@ QRYEXEC:
         Else
             strSql += vbCrLf + "  SELECT * FROM TEMPTABLEDB..ADDRESSINFO ORDER BY ACNAME"
         End If
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TAGWISEPROFIT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFIT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFIT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_TAGWISEPROFIT  "
         strSql += vbCrLf + " (  "
@@ -40197,14 +40197,14 @@ QRYEXEC:
         strSql += vbCrLf + " PRINT @QRY"
         strSql += vbCrLf + " EXEC (@QRY)"
         strSql += vbCrLf + " END        "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TAGWISEPROFIT_29_OCT_2021()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFIT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFIT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_TAGWISEPROFIT  "
         strSql += vbCrLf + " (  "
@@ -40332,14 +40332,14 @@ QRYEXEC:
         strSql += vbCrLf + " PRINT @QRY"
         strSql += vbCrLf + " EXEC (@QRY)"
         strSql += vbCrLf + " END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub Sp_RPT_TRIALBALANCE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TRIALBALANCE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TRIALBALANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_TRIALBALANCE    "
         'strSql += vbCrLf + "    (    "
@@ -40695,13 +40695,13 @@ QRYEXEC:
         strSql += vbCrLf & " 	SET @QRY = @QRY + 'ORDER BY DISPORDER,ACGRPNAME,RESULT,PARTICULAR'"
         strSql += vbCrLf & " 	EXEC(@QRY)"
         strSql += vbCrLf & " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub Sp_RPT_TRIALBALANCE_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TRIALBALANCE_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TRIALBALANCE_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_TRIALBALANCE_NEW   "
         strSql += vbCrLf + "      (    "
@@ -40869,14 +40869,14 @@ QRYEXEC:
 
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TRIALBALANCECOSTWISE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TRIALBALANCECOSTWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TRIALBALANCECOSTWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_RPT_TRIALBALANCECOSTWISE  "
@@ -41208,7 +41208,7 @@ QRYEXEC:
         strSql += vbCrLf + "   SET @QRY = @QRY + 'ORDER BY DISPORDER,MAINGRPNAME,ACGRPNAME,RESULT,PARTICULAR'   "
         strSql += vbCrLf + "   EXEC(@QRY) "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -41217,7 +41217,7 @@ QRYEXEC:
     Private Sub SP_RPT_TRIALBALANCEMONTHWISE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TRIALBALANCEMONTHWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TRIALBALANCEMONTHWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_RPT_TRIALBALANCEMONTHWISE"
@@ -41459,13 +41459,13 @@ QRYEXEC:
         strSql += vbCrLf + "   EXEC(@QRY) "
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AGRN_SP_TDSREPORT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGRN_SP_TDSREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE AGRN_SP_TDSREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -41550,14 +41550,14 @@ QRYEXEC:
 
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_ITEMCOUNTER_STKREORDER()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMCOUNTER_STKREORDER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMCOUNTER_STKREORDER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ITEMCOUNTER_STKREORDER"
         strSql += vbCrLf + " (    "
@@ -41638,14 +41638,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	 BEGIN"
         strSql += vbCrLf + "  	 SELECT * FROM #STKORDER  WHERE NOT (DIFFPCS = 0 AND DIFFWT = 0) ORDER BY RESULT,PARTICULAR"
         strSql += vbCrLf + "  	 END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_DAILYREPORT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DAILYREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_DAILYREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE [dbo].[SP_DAILYREPORT]    "
         strSql += vbCrLf + "     @FRMDATE SMALLDATETIME   "
@@ -41982,12 +41982,12 @@ QRYEXEC:
         strSql += vbCrLf + "    FROM " & tranDbName & "..ACCTRAN AS T WHERE TRANDATE <= @TODATE"
         strSql += vbCrLf + "    AND ISNULL(CANCEL,'') = ''  AND ISNULL(T.COMPANYID,'') IN (SELECT COMPANYID FROM #COMPANY)   "
         strSql += vbCrLf + "      END  "
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_DAILYREPORTNEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DAILYREPORTNEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_DAILYREPORTNEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_DAILYREPORTNEW "
         strSql += vbCrLf + "  ("
@@ -43509,13 +43509,13 @@ QRYEXEC:
         strSql += vbCrLf + "  	END   "
         strSql += vbCrLf + "  END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_DAILYREPORTNEW2()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DAILYREPORTNEW2')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_DAILYREPORTNEW2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_DAILYREPORTNEW2"
         strSql += vbCrLf + "  ("
@@ -45062,14 +45062,14 @@ QRYEXEC:
         strSql += vbCrLf + "  		EXEC (@QRY)*/  "
         strSql += vbCrLf + "  	END   "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_DAILYREPORT_SUMMARY()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DAILYREPORTNEW_SUMMARY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_DAILYREPORTNEW_SUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE SP_DAILYREPORTNEW_SUMMARY"
         strSql += vbCrLf + "  ( "
@@ -45806,7 +45806,7 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT ''TOTAL'',SUM(ISNULL(CONVERT(NUMERIC(15,2),COL12),0)) FROM TEMPTABLEDB..TEMP'+@SYSTEMID+'DAYREPORT2 WHERE COL1 IN(''TOTAL'',''CASH IN HAND'')'"
         strSql += vbCrLf + "  EXEC(@QRY)*/"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
     End Sub
 
 
@@ -45814,7 +45814,7 @@ QRYEXEC:
     Private Sub SP_RPT_SALESCOMMISION_COM()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESCOMMISION_COM')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESCOMMISION_COM"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_SALESCOMMISION_COM    "
         strSql += vbCrLf + "              (    "
@@ -45983,14 +45983,14 @@ QRYEXEC:
         strSql += vbCrLf + "              SELECT @QRY = @QRY + ' END'"
         strSql += vbCrLf + "              EXEC(@QRY)"
         strSql += vbCrLf + "          END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_ADVANCECLOSEDAGING()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_ADVANCECLOSEDAGING')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_ADVANCECLOSEDAGING"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROC SP_ADVANCECLOSEDAGING    "
         strSql += vbCrLf + " (    "
@@ -46059,14 +46059,14 @@ QRYEXEC:
         strSql += vbCrLf + " CLOSE RESCUR  "
         strSql += vbCrLf + " DEALLOCATE RESCUR  "
         strSql += vbCrLf + " SELECT * FROM #_REPRES  ORDER BY COLHEAD,[ADV.BILL DATE],[CUSTOMER NAME]  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE_MONTH()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE_MONTH')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE_MONTH"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE_MONTH"
@@ -46391,14 +46391,14 @@ QRYEXEC:
         strSql += vbCrLf + "     	PRINT @QRY"
         strSql += vbCrLf + "    	EXEC (@QRY)"
         strSql += vbCrLf + "     END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_CUSTOMEROUTSTANDING_MONTH()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CUSTOMEROUTSTANDING_MONTH')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CUSTOMEROUTSTANDING_MONTH"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_CUSTOMEROUTSTANDING_MONTH"
@@ -46544,7 +46544,7 @@ QRYEXEC:
         strSql += vbCrLf + "  PRINT @QRY"
         strSql += vbCrLf + "  EXEC(@QRY)	"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -46552,7 +46552,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_NEWCUSTOMEROUTSTANDING')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_NEWCUSTOMEROUTSTANDING"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_NEWCUSTOMEROUTSTANDING"
@@ -46998,14 +46998,14 @@ QRYEXEC:
         strSql += vbCrLf + "      ELSE  "
         strSql += vbCrLf + "       SELECT * FROM TEMPTABLEDB..TEMP_OUTSTANDING ORDER BY TRANTYPE,RESULT,AREA,AREAORD,RUNNO  "
         strSql += vbCrLf + "     END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_BILLWISERECEIPTANDPAYMENT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BILLWISERECEIPTANDPAYMENT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_BILLWISERECEIPTANDPAYMENT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_BILLWISERECEIPTANDPAYMENT"
         strSql += vbCrLf + "(      "
@@ -47226,7 +47226,7 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY      "
         strSql += vbCrLf + "	EXEC (@QRY)      "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -47234,7 +47234,7 @@ QRYEXEC:
     Private Sub SP_RPT_OGREPORT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_OGREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_OGREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_OGREPORT"
@@ -47391,7 +47391,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QRY"
         strSql += vbCrLf + " 	EXEC (@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -47399,7 +47399,7 @@ QRYEXEC:
     Private Sub SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE [SP_RPT_NEWCUSTOMEROUTSTANDING_ACCODE]"
         strSql += vbCrLf + "         (@DBNAME VARCHAR(12)  "
@@ -47803,14 +47803,14 @@ QRYEXEC:
         strSql += vbCrLf + "  		 PRINT (@QRY)"
         strSql += vbCrLf + "          EXEC (@QRY)  "
         strSql += vbCrLf + "         END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_BOOKVSCOUNTERSTK()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BOOKVSCOUNTERSTK')>0"
         strSql += vbCrLf + "DROP PROCEDURE SP_RPT_BOOKVSCOUNTERSTK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_BOOKVSCOUNTERSTK"
@@ -48154,13 +48154,13 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_MATERIALRECEIPTVSSTOCK()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MATERIALRECEIPTVSSTOCK')>0"
         strSql += vbCrLf + "DROP PROCEDURE SP_RPT_MATERIALRECEIPTVSSTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -48873,7 +48873,7 @@ QRYEXEC:
         strSql += vbCrLf + "   		EXEC (@QRY)"
         strSql += vbCrLf + "   	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -48881,7 +48881,7 @@ QRYEXEC:
     Private Sub SP_RPT_MATERIALRECEIPTVSSTOCK01()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MATERIALRECEIPTVSSTOCK01')>0"
         strSql += vbCrLf + "DROP PROCEDURE SP_RPT_MATERIALRECEIPTVSSTOCK01"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -49594,14 +49594,14 @@ QRYEXEC:
         strSql += vbCrLf + "   		EXEC (@QRY)"
         strSql += vbCrLf + "   	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
     Private Sub SP_RPT_MATERIALRECEIPTVSSTOCKOLD()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MATERIALRECEIPTVSSTOCKOLD')>0"
         strSql += vbCrLf + "DROP PROCEDURE SP_RPT_MATERIALRECEIPTVSSTOCKOLD"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_MATERIALRECEIPTVSSTOCKOLD"
         strSql += vbCrLf + " ("
@@ -50305,7 +50305,7 @@ QRYEXEC:
         strSql += vbCrLf + "    		EXEC (@QRY)"
         strSql += vbCrLf + "    	END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -50313,7 +50313,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_NOOFBILLS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_NOOFBILLS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_NOOFBILLS"
@@ -50509,14 +50509,14 @@ QRYEXEC:
         strSql += vbCrLf + "	END	"
         strSql += vbCrLf + "END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SERVICETAXREPORT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SERVICETAXREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SERVICETAXREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_SERVICETAXREPORT  "
@@ -50630,14 +50630,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	SELECT @QRY='SELECT * FROM '+@TEMPTABLE+' ORDER BY CATNAME,RESULT,TRANDATE,TRANNO '    "
         strSql += vbCrLf + " 	EXEC(@QRY)    "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SERVICETAXREPORT_22_JUNE_2022()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SERVICETAXREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SERVICETAXREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -50749,7 +50749,7 @@ QRYEXEC:
         strSql += vbCrLf + "   SELECT @QRY='SELECT * FROM '+@TEMPTABLE+' ORDER BY CATNAME,RESULT,TRANDATE,TRANNO '    "
         strSql += vbCrLf + "   EXEC(@QRY)    "
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_SERVICETAXREPORT  "
@@ -50852,7 +50852,7 @@ QRYEXEC:
     Private Sub SP_RPT_CATEGORYWISETRADING()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TRANDING_NEW')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_TRANDING_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_TRANDING_NEW"
         strSql += vbCrLf + "   ("
@@ -51682,14 +51682,14 @@ QRYEXEC:
         strSql += vbCrLf + "   	    EXEC(@QRY)"
         strSql += vbCrLf + "      END"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SMITHBAL_DETNEW_FORMAT1_SET() 'FOR NAJ DONT CHANGE THIS SPECIFIC FORMAT ASKED BY GANESH
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHBAL_DETNEW_FORMAT1_SET')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_SMITHBAL_DETNEW_FORMAT1_SET"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -52419,14 +52419,14 @@ QRYEXEC:
         strSql += vbCrLf + " PRINT @QUERY"
         strSql += vbCrLf + " EXEC(@QUERY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SMITHBALANCEDETAILED_FORMAT1() 'FOR NAJ DONT CHANGE THIS SPECIFIC FORMAT ASKED BY GANESH
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHBAL_DETNEW_FORMAT1')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_SMITHBAL_DETNEW_FORMAT1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE SP_RPT_SMITHBAL_DETNEW_FORMAT1"
         strSql += vbCrLf + " ("
@@ -53834,14 +53834,14 @@ QRYEXEC:
         'strSql += vbCrLf + "	SELECT @QUERY = 'SELECT * FROM TEMPTABLEDB..'+@XYTEMPTABLE+' ORDER BY ACNAME,RESULT,TRANDATE,TRANNO'"
         'strSql += vbCrLf + "	EXEC(@QUERY)"
         'strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SMITHBALANCEDETAILED()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHBAL_DETNEW')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_SMITHBAL_DETNEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_SMITHBAL_DETNEW"
@@ -54798,14 +54798,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	PRINT @QUERY"
         strSql += vbCrLf + "  	EXEC(@QUERY)"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SMITHBALANCEDETAILED_30_APR_2022()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHBAL_DETNEW')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_SMITHBAL_DETNEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_SMITHBAL_DETNEW"
@@ -55744,7 +55744,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QUERY"
         strSql += vbCrLf + " 	EXEC(@QUERY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -55752,7 +55752,7 @@ QRYEXEC:
     Private Sub SP_RPT_VATFORMI()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_VATFORMI')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_VATFORMI"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_VATFORMI"
         strSql += vbCrLf + "  (    "
@@ -55979,13 +55979,13 @@ QRYEXEC:
         strSql += vbCrLf + "  	select @QUERY = 'SELECT * INTO MASTER..TEMPVATFORMI FROM  '+@TEMPTABLE+'1 ORDER BY TRANTYPE,CATNAME,RESULT'    "
         strSql += vbCrLf + "  	EXEC(@QUERY)"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_INTERNALTRANSFER()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_INTERNALTRANSFER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_INTERNALTRANSFER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "  CREATE PROCEDURE SP_RPT_INTERNALTRANSFER"
         strSql += vbCrLf + "  ("
@@ -56243,14 +56243,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	PRINT @QRY"
         strSql += vbCrLf + "  	EXEC (@QRY)"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_CASHBOOK()
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CASHBOOK ')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CASHBOOK "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_CASHBOOK"
@@ -56517,13 +56517,13 @@ QRYEXEC:
         strSql += vbCrLf + " 	SELECT * FROM TEMPTABLEDB..TEMPCASHBOOK ORDER BY TRANDATE,TDATE DESC ,RESULT,TRANNO,PARTICULAR"
         strSql += vbCrLf + " END /* sp_daybook end */ "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_OTHERBRANCHADVANCEADJUST()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_OTHERBRANCHADVANCEADJUST')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_OTHERBRANCHADVANCEADJUST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "  CREATE PROCEDURE SP_RPT_OTHERBRANCHADVANCEADJUST"
         strSql += vbCrLf + "("
@@ -56638,7 +56638,7 @@ QRYEXEC:
         strSql += vbCrLf + "SELECT @@QRY=  'SELECT * FROM TEMPTABLEDB..TEMP_OUTSTANDING ORDER BY TRANTYPE,RESULT'"
         strSql += vbCrLf + "EXEC(@@QRY)  "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -56646,7 +56646,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='COMPARE_AUDIT_VS_MASTER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE COMPARE_AUDIT_VS_MASTER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE COMPARE_AUDIT_VS_MASTER  "
         strSql += vbCrLf + "  (  "
@@ -56758,7 +56758,7 @@ QRYEXEC:
         strSql += vbCrLf + "  LEFT JOIN USERMASTER AS U ON U.USERID=T.USERID ORDER BY USERNAME,TABLENAME    "
         strSql += vbCrLf + "  END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -56783,7 +56783,7 @@ QRYEXEC:
         strSql += vbCrLf + "CLOSE CUR"
         strSql += vbCrLf + "DEALLOCATE CUR"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -56792,7 +56792,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='WEB_CUST_MOBILEWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE WEB_CUST_MOBILEWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE WEB_CUST_MOBILEWISE  "
         strSql += vbCrLf + " (@MOBILENO VARCHAR(20))            "
@@ -56859,7 +56859,7 @@ QRYEXEC:
         strSql += vbCrLf + " /*    "
         strSql += vbCrLf + " EXEC " & cnAdminDb & "..[WEB_CUST_MOBILEWISE] @MOBILENO = '9840979441'    "
         strSql += vbCrLf + " */ "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -56867,12 +56867,12 @@ QRYEXEC:
     Private Sub SP_RPT_PREVILEGESUMMARY()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PREVILEGESUMMARY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PREVILEGESUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim dtDupCheck As New DataTable
         strSql = " SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'CHITDBPREFIX'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtDupCheck)
 
@@ -57273,7 +57273,7 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT @QRY = ' DELETE FROM  MASTER..TEMP'+@SYSTEMID+'PREVILEGESUMMARY'+' WHERE  ISNULL(CLOSINGPOINTSVALUE,0)=0 '"
         strSql += vbCrLf + "  EXEC(@QRY)"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -57282,12 +57282,12 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PREVILEGETRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PREVILEGETRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim dtDupCheck As New DataTable
         strSql = " SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'CHITDBPREFIX'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtDupCheck)
 
@@ -57750,7 +57750,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	EXEC(@QRY)"
         strSql += vbCrLf + " END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -57758,12 +57758,12 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PREVILEGETRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PREVILEGETRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim dtDupCheck As New DataTable
         strSql = " SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'CHITDBPREFIX'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtDupCheck)
 
@@ -58193,7 +58193,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	EXEC(@QRY)"
         strSql += vbCrLf + " END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -58201,12 +58201,12 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PREVILEGETRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PREVILEGETRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim dtDupCheck As New DataTable
         strSql = " SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'CHITDBPREFIX'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtDupCheck)
 
@@ -58622,14 +58622,14 @@ QRYEXEC:
         strSql += vbCrLf + "   SELECT @QRY = ' ALTER TABLE  TEMPTABLEDB..TEMP'+@SYSTEMID+'PREVILEGETRAN ALTER COLUMN TOTAL NUMERIC(20,2)'"
         strSql += vbCrLf + "   SELECT @QRY = @QRY + CHAR(13) + ' ALTER TABLE  TEMPTABLEDB..TEMP'+@SYSTEMID+'PREVILEGETRAN ALTER COLUMN BPOINTVALUES NUMERIC(20,2)'"
         strSql += vbCrLf + "   EXEC(@QRY)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
     Private Sub SP_EXPENSEANALYSIS()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_EXPENSEANALYSIS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_EXPENSEANALYSIS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_EXPENSEANALYSIS"
         strSql += vbCrLf + " ("
@@ -58714,13 +58714,13 @@ QRYEXEC:
         strSql += vbCrLf + " "
         strSql += vbCrLf + " select * into _eaRes from #TmpRes3  "
         strSql += vbCrLf + " select *  from _eaRes "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_EXPENSEANALYSISMULTICO()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='AGRN_SP_EXPENSEANALYSIS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE AGRN_SP_EXPENSEANALYSIS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE AGRN_SP_EXPENSEANALYSIS"
@@ -58824,7 +58824,7 @@ QRYEXEC:
         strSql += vbCrLf + "   UPDATE TT3 SET  TT3.[AVG-%]= (SELECT SUM(ISNULL([AVG-%],0))/COUNT(DISTINCT ACCODE) FROM TEMPTABLEDB..TMPRES3 TT3 WHERE RESULT=2) FROM TEMPTABLEDB..TMPRES3 TT3 WHERE RESULT=4    "
         strSql += vbCrLf + "   UPDATE TT3 SET  TT3.[TOTAL-%]= (SELECT SUM(ISNULL([TOTAL-%],0))/COUNT(DISTINCT ACCODE)FROM TEMPTABLEDB..TMPRES3 TT3 WHERE RESULT=2)FROM TEMPTABLEDB..TMPRES3 TT3 WHERE RESULT=4    "
         strSql += vbCrLf + "   select * from TEMPTABLEDB..TmpRes3  ORDER BY ACNAME,RESULT  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -58832,7 +58832,7 @@ QRYEXEC:
     Private Sub SP_CTRANSFER()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CTRANSFER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CTRANSFER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_CTRANSFER"
         strSql += vbCrLf + " ("
@@ -58889,13 +58889,13 @@ QRYEXEC:
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG "
         strSql += vbCrLf + " WHERE SNO = @TAGSNO"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_CCTRANSFER()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CCTRANSFER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CCTRANSFER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_CCTRANSFER"
@@ -58941,7 +58941,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	FROM " & cnAdminDb & "..ITEMTAG WHERE SNO = @TAGSNO "
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -58949,7 +58949,7 @@ QRYEXEC:
     Private Sub SP_RPT_CUSTOMER_CREDIT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CUSTOMER_CREDIT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CUSTOMER_CREDIT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "    CREATE PROCEDURE [dbo].[SP_RPT_CUSTOMER_CREDIT]    "
@@ -59294,7 +59294,7 @@ QRYEXEC:
         strSql += vbCrLf + "  		EXEC(@QRY)"
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -59305,7 +59305,7 @@ QRYEXEC:
     Private Sub SP_RPT_STOCKFLOW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_STOCKFLOW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_STOCKFLOW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE [dbo].[SP_RPT_STOCKFLOW]"
@@ -60050,13 +60050,13 @@ QRYEXEC:
         strSql += vbCrLf + "    SELECT * FROM TEMPTABLEDB..TEMP_STOCKFLOW_RES       "
         strSql += vbCrLf + "    ORDER BY METAL,ICOUNTERNAME,RESULT,PARTICULAR"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_ORCOLLECTIONDET()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ORCOLLECTIONDET')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ORCOLLECTIONDET"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_ORCOLLECTIONDET"
@@ -60300,13 +60300,13 @@ QRYEXEC:
         strSql += vbCrLf + "		END"
         strSql += vbCrLf + "END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_SALESABSTRACT_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESABSTRACT_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESABSTRACT_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_SALESABSTRACT_NEW"
@@ -60357,14 +60357,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	SELECT @QRY =' SELECT * FROM TEMPTABLEDB..TEMP'+@SYSTEMID+'SABS ORDER BY RESULT,TRANDATE,TRANNO' "
         strSql += vbCrLf + "  	EXECUTE SP_EXECUTESQL @QRY"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_COSTCENTREWISESALES()
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COSTCENTREWISESALES')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COSTCENTREWISESALES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_COSTCENTREWISESALES "
@@ -60690,13 +60690,13 @@ QRYEXEC:
         strSql += vbCrLf + " 	END CLOSE CUR DEALLOCATE CUR"
         strSql += vbCrLf + " 	SELECT * FROM TEMPTABLEDB..TEMPCOSALES ORDER BY RESULT,CATNAME"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_SALESREGISTER()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESREGISTER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESREGISTER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_SALESREGISTER]"
         strSql += vbCrLf + " (    "
@@ -60907,14 +60907,14 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY    "
         strSql += vbCrLf + "	EXEC(@QRY) "
         strSql += vbCrLf + "END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SALESABSTRACT_REGISTER()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESABSTRACT_REGISTER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESABSTRACT_REGISTER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_SALESABSTRACT_REGISTER"
@@ -61264,14 +61264,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QRY    "
         strSql += vbCrLf + " 	EXEC(@QRY)    "
         strSql += vbCrLf + " END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SALESABSTRACT_WITHRETURN()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_WITHSR_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ABSTRACT_WITHSR_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_ABSTRACT_WITHSR_NEW] "
@@ -61504,13 +61504,13 @@ QRYEXEC:
         strSql += vbCrLf + " END"
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_ITEMWISESALES_REVIEW_OLD_15112019()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISESALES_REVIEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMWISESALES_REVIEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ITEMWISESALES_REVIEW"
@@ -61591,14 +61591,14 @@ QRYEXEC:
         strSql += vbCrLf + "     PRINT @QRY "
         strSql += vbCrLf + "     EXEC (@QRY)"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_ITEMWISESALES_REVIEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISESALES_REVIEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMWISESALES_REVIEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ITEMWISESALES_REVIEW"
@@ -61682,7 +61682,7 @@ QRYEXEC:
         strSql += vbCrLf + "     PRINT @QRY "
         strSql += vbCrLf + "     EXEC (@QRY)"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -61690,7 +61690,7 @@ QRYEXEC:
     Private Sub Sp_RPT_AGEWISE_OUTSTANDING()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_AGEWISE_OUTSTANDING')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_AGEWISE_OUTSTANDING"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_AGEWISE_OUTSTANDING"
@@ -61907,14 +61907,14 @@ QRYEXEC:
         strSql += vbCrLf + " SELECT @QRY = CHAR(13)+ ' SELECT * FROM TEMPTABLEDB..TEMP'+ @SYSTEMID +'AGINGRESULTAMT ORDER BY PSNO,PNAME,RESULT,PARTICULAR '"
         strSql += vbCrLf + " PRINT @QRY"
         strSql += vbCrLf + " EXEC SP_EXECUTESQL @QRY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub Sp_RPT_AGEWISE_OUTSTANDING_22_JULY_2022()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_AGEWISE_OUTSTANDING')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_AGEWISE_OUTSTANDING"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_AGEWISE_OUTSTANDING"
@@ -62081,14 +62081,14 @@ QRYEXEC:
         strSql += vbCrLf + "   DROP TABLE MASTER..TEMP_DUE_AGEANALYSIS_DAYS"
         strSql += vbCrLf + "   SELECT * FROM MASTER..TEMPAGINGRESULTAMT ORDER BY PSNO,PNAME,RESULT,PARTICULAR"
         strSql += vbCrLf + "   /*SELECT PARTICULAR,TOTDAYS AS [TOTAL DAYS],BALAMT AS [BALANCE AMOUNT],RESULT,COLHEAD FROM MASTER..TEMPAGINGRESULTAMT ORDER BY PSNO,PNAME,RESULT,PARTICULAR*/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SpSalesPurchaseVat()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESVAT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESVAT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_SALESVAT"
         strSql += vbCrLf + "("
@@ -62119,11 +62119,11 @@ QRYEXEC:
         strSql += vbCrLf + "	SELECT @QRY = @QRY + ' SELECT * FROM  #TEMPSALESVATREPORT ORDER BY SERIAL_NO'"
         strSql += vbCrLf + "	EXEC (@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PURCHASEVAT_CU')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PURCHASEVAT_CU"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_PURCHASEVAT_CU"
         strSql += vbCrLf + "("
@@ -62160,14 +62160,14 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT (@QRY)"
         strSql += vbCrLf + "	EXEC (@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_DAYBOOKWITHJOURNAL()
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_DAYBOOKWITHJOURNAL')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_DAYBOOKWITHJOURNAL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE RPT_DAYBOOKWITHJOURNAL"
@@ -63136,7 +63136,7 @@ QRYEXEC:
         strSql += vbCrLf + " EXECUTE SP_EXECUTESQL @QUERY       "
         strSql += vbCrLf + " /*EXECUTE SP_RPT_DAYBOOKWITHJOURNAL  'SENT1213','TTEMP1','10-APR-2012','10-APR-2012','Y','SEN','','N'      */  "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -63145,7 +63145,7 @@ QRYEXEC:
 
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BACKOFFSTK')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_BACKOFFSTK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE  procedure SP_RPT_BACKOFFSTK"
         strSql += vbCrLf + "    ("
@@ -63213,7 +63213,7 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT @QRY = @QRY + ' GROUP BY X.METALID,X.CATCODE,X.ITEMID,MM.METALNAME,CC.CATNAME,II.ITEMNAME ' "
         strSql += vbCrLf + "  EXECUTE SP_EXECUTESQL @QRY"
         strSql += vbCrLf + "  END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -63221,7 +63221,7 @@ QRYEXEC:
 
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PENDINGSTK')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_PENDINGSTK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_PENDINGSTK"
@@ -63260,14 +63260,14 @@ QRYEXEC:
         strSql += vbCrLf + "  EXECUTE SP_EXECUTESQL @QRY"
         strSql += vbCrLf + "END   "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP_ItemWiseStock()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISESTOCK')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_ITEMWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [SP_RPT_ITEMWISESTOCK]    "
@@ -64472,7 +64472,7 @@ QRYEXEC:
     Private Sub SP_RPT_SMITHABSTRACT_DETAIL_2()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHABSTRACT_DETAIL_2')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_SMITHABSTRACT_DETAIL_2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_SMITHABSTRACT_DETAIL_2"
@@ -64874,14 +64874,14 @@ QRYEXEC:
         strSql += vbCrLf + "      	PRINT @QUERY"
         strSql += vbCrLf + "      	EXEC(@QUERY) "
         strSql += vbCrLf + "      END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub RPT_ITEMWISESTOCK_RANGE()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_ITEMWISESTOCK_RANGE')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_ITEMWISESTOCK_RANGE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE RPT_ITEMWISESTOCK_RANGE"
@@ -66197,14 +66197,14 @@ QRYEXEC:
         strSql += vbCrLf + "   	PRINT @QRY"
         strSql += vbCrLf + "   	/*EXEC (@QRY)*/"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub RPT_ITEMWISESTOCK_RANGE_ISSUE()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_ITEMWISESTOCK_RANGE_ISSUE')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_ITEMWISESTOCK_RANGE_ISSUE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "     CREATE PROCEDURE [dbo].[RPT_ITEMWISESTOCK_RANGE_ISSUE]    "
@@ -67578,14 +67578,14 @@ QRYEXEC:
         strSql += vbCrLf + "     PRINT @QRY    "
         strSql += vbCrLf + "     /*EXEC (@QRY)*/    "
         strSql += vbCrLf + "     END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub RPT_ORDERSTATUS()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_ORDERSTATUS')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_ORDERSTATUS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "  CREATE PROCEDURE RPT_ORDERSTATUS"
         strSql += vbCrLf + "("
@@ -67657,13 +67657,13 @@ QRYEXEC:
         strSql += vbCrLf + "  	PRINT @QRY"
         strSql += vbCrLf + "  	EXEC(@QRY)	"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSP_ItemWiseStock_Format1()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_ITEMWISESTOCK_FORMAT1')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_ITEMWISESTOCK_FORMAT1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE  RPT_ITEMWISESTOCK_FORMAT1"
         strSql += vbCrLf + " ( "
@@ -69713,14 +69713,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	END  "
         strSql += vbCrLf + " END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP_ItemWiseStock_new()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_ITEMWISESTOCK')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_ITEMWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE RPT_ITEMWISESTOCK"
@@ -72047,14 +72047,14 @@ QRYEXEC:
         strSql += vbCrLf + "          		 EXEC (@QRY)  "
         strSql += vbCrLf + "          	END  "
         strSql += vbCrLf + "          END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP_ItemWiseStock_new_23_MAY_2022()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_ITEMWISESTOCK')>0"
         strSql += vbCrLf + " DROP PROCEDURE RPT_ITEMWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE RPT_ITEMWISESTOCK"
@@ -74354,7 +74354,7 @@ QRYEXEC:
         strSql += vbCrLf + "          		 EXEC (@QRY)  "
         strSql += vbCrLf + "          	END  "
         strSql += vbCrLf + "          END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -74365,7 +74365,7 @@ QRYEXEC:
 
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_SYNC_GENERATE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_SYNC_GENERATE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_SYNC_GENERATE ("
@@ -74406,14 +74406,14 @@ QRYEXEC:
         strSql += vbCrLf + "        END"
         strSql += vbCrLf + "    END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP_InsertAcctran()
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ACCTRAN')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ACCTRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -74494,14 +74494,14 @@ QRYEXEC:
         strSql += vbCrLf + "        EXEC(@QRY)"
         strSql += vbCrLf + "    END "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_Insertissue()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ISSUE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ISSUE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_INSERT_ISSUE"
@@ -74802,14 +74802,14 @@ QRYEXEC:
         strSql += vbCrLf + "  		END"
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_UPDATE_ISSUE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_UPDATE_ISSUE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_UPDATE_ISSUE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "     CREATE PROCEDURE [dbo].[SP_UPDATE_ISSUE]    "
@@ -75128,14 +75128,14 @@ QRYEXEC:
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_InsertReceipt()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_RECEIPT')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_RECEIPT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_INSERT_RECEIPT"
@@ -75384,14 +75384,14 @@ QRYEXEC:
         strSql += vbCrLf + " 		END"
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_UpdateReceipt()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_UPDATE_RECEIPT')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_UPDATE_RECEIPT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "     CREATE PROCEDURE SP_UPDATE_RECEIPT    "
@@ -75616,14 +75616,14 @@ QRYEXEC:
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_InsertIssStone()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ISSUESTONE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ISSUESTONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_INSERT_ISSUESTONE"
         strSql += vbCrLf + "("
@@ -75770,14 +75770,14 @@ QRYEXEC:
         strSql += vbCrLf + "		END"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_UpdateIssStone()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_UPDATE_ISSUESTONE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_UPDATE_ISSUESTONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "     CREATE PROCEDURE SP_UPDATE_ISSUESTONE    "
@@ -75938,14 +75938,14 @@ QRYEXEC:
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_InsertReceiptStone()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_RECEIPTSTONE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_RECEIPTSTONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_INSERT_RECEIPTSTONE"
         strSql += vbCrLf + "("
@@ -76093,14 +76093,14 @@ QRYEXEC:
         strSql += vbCrLf + "		END"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_InsertEstIssStone()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ESTISSUESTONE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ESTISSUESTONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_INSERT_ESTISSUESTONE"
         strSql += vbCrLf + "("
@@ -76209,14 +76209,14 @@ QRYEXEC:
         strSql += vbCrLf + "		EXECUTE SP_EXECUTESQL @QRY "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_InsertEstReceiptStone()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ESTRECEIPTSTONE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ESTRECEIPTSTONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_INSERT_ESTRECEIPTSTONE"
         strSql += vbCrLf + "("
@@ -76326,13 +76326,13 @@ QRYEXEC:
         strSql += vbCrLf + "		EXECUTE SP_EXECUTESQL @QRY "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub FuncSP_InsertAdjTran()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ADJTRAN')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ADJTRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_INSERT_ADJTRAN"
         strSql += vbCrLf + "("
@@ -76373,14 +76373,14 @@ QRYEXEC:
         strSql += vbCrLf + "   	    END	  "
         strSql += vbCrLf + "   	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_UPDATE_ADJTRAN()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_UPDATE_ADJTRAN')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_UPDATE_ADJTRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "     CREATE PROCEDURE [dbo].[SP_UPDATE_ADJTRAN]    "
@@ -76420,14 +76420,14 @@ QRYEXEC:
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub FuncSP_InsertOutstanding()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_OUTSTANDING')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_OUTSTANDING"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = vbCrLf + "   CREATE PROCEDURE [dbo].[SP_INSERT_OUTSTANDING]"
@@ -76568,7 +76568,7 @@ QRYEXEC:
         strSql += vbCrLf + "   	            EXECUTE SP_EXECUTESQL @QRY"
         strSql += vbCrLf + "   	      	END	  "
         strSql += vbCrLf + "   	   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -76577,7 +76577,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ITEMNONTAG')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ITEMNONTAG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "   CREATE PROCEDURE SP_INSERT_ITEMNONTAG"
@@ -76655,7 +76655,7 @@ QRYEXEC:
         strSql += vbCrLf + "    END	  "
         strSql += vbCrLf + "    END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -76663,7 +76663,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_ITEMNONTAGSTONE')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_ITEMNONTAGSTONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "    CREATE PROCEDURE SP_INSERT_ITEMNONTAGSTONE"
@@ -76722,7 +76722,7 @@ QRYEXEC:
         strSql += vbCrLf + "    END	  "
         strSql += vbCrLf + "    END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -76730,7 +76730,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_VACONTROL')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_INSERT_VACONTROL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE [dbo].[SP_INSERT_VACONTROL]"
@@ -76800,14 +76800,14 @@ QRYEXEC:
         strSql += vbCrLf + "  END"
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_DAYBOOKWITHJOURNAL_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_DAYBOOKWITHJOURNAL_NEW')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_RPT_DAYBOOKWITHJOURNAL_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_DAYBOOKWITHJOURNAL_NEW ("
@@ -77461,7 +77461,7 @@ QRYEXEC:
         'strSql += vbCrLf + ""
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -77485,7 +77485,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* -- ================================================= */"
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_INSPECTIONSUMMARY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_INSPECTIONSUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " /* -- ======================= */"
@@ -77559,7 +77559,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* -- Execute Query */"
         strSql += vbCrLf + "  /* -- ============== */"
         strSql += vbCrLf + "  EXEC SP_RPT_INSPECTIONSUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -77583,7 +77583,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* -- ================================================= */"
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_INSPECTIONOUTSTAND')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_INSPECTIONOUTSTAND"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " /* -- ======================= */"
@@ -77648,7 +77648,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* -- ============== */"
         strSql += vbCrLf + "  /* -- PRINT @STRQRY */"
         strSql += vbCrLf + "  EXEC SP_EXECUTESQL @STRQRY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -77674,7 +77674,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* -- ================================================= */"
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_INSPECTION')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_INSPECTION "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " /* -- ======================= */"
@@ -77776,7 +77776,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* -- ============== */"
         strSql += vbCrLf + "  /* -- PRINT @STRQRY */"
         strSql += vbCrLf + "  EXEC SP_EXECUTESQL @STRQRY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -77799,7 +77799,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* -- ================================================= */"
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COUNTERSALES')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COUNTERSALES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = vbCrLf + "  /* -- ======================= */  "
@@ -78115,7 +78115,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	IF OBJECT_ID('TEMPTABLEDB..CASHID', 'U') IS NOT NULL DROP TABLE TEMPTABLEDB..CASHID"
         strSql += vbCrLf + " 	IF OBJECT_ID('TEMPTABLEDB..SYSTEM', 'U') IS NOT NULL DROP TABLE TEMPTABLEDB..[SYSTEM]"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -78123,7 +78123,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CASHTRANSACTION')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CASHTRANSACTION"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  /* COMPANY Create store procedure */"
@@ -78334,7 +78334,7 @@ QRYEXEC:
         strSql += vbCrLf + "    /* COMPANY PRINT @STRQRY */"
         strSql += vbCrLf + "    EXEC SP_EXECUTESQL @STRQRY"
         strSql += vbCrLf + "    /*END*/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -78360,7 +78360,7 @@ QRYEXEC:
         strSql += vbCrLf + " /* -- ================================================= */"
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CARDCOLLECTION')>0 "
         strSql += vbCrLf + " 	DROP PROCEDURE SP_RPT_CARDCOLLECTION"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_CARDCOLLECTION    "
         strSql += vbCrLf + "   (    "
@@ -78505,7 +78505,7 @@ QRYEXEC:
         strSql += vbCrLf + "   SET @QRY = @QRY + ' SELECT * INTO TEMPTABLEDB..TEMP'+@SYSTEMID+'CARDCOLLECTION FROM TEMPTABLEDB..TEMPCARDCOLLECT ORDER BY PAYMODE,CARDNAME,RESULT,PARTICULAR,TRANDATE,TRANNO'  "
         strSql += vbCrLf + "   EXEC (@QRY)  "
         strSql += vbCrLf + "   END /** PROC ENDS **/  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -78518,7 +78518,7 @@ QRYEXEC:
         strSql += vbCrLf + "  /* ================================================= */"
         strSql += vbCrLf + "  IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CANCEL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CANCEL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " /* -- ======================= */"
         strSql += vbCrLf + "  /* CREATE STORE PROCEDURE */"
@@ -78665,7 +78665,7 @@ QRYEXEC:
         strSql += vbCrLf + "  PRINT @STRQRY "
         strSql += vbCrLf + "  EXEC SP_EXECUTESQL @STRQRY"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Function
@@ -78675,7 +78675,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHCOUNTER_STOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CASHCOUNTER_STOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE [SP_CASHCOUNTER_STOCK]"
@@ -78781,14 +78781,14 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT @QUERY= ' SELECT * FROM TEMPTABLEDB..'+@TEMPTABLE +' ORDER BY METALID,COLHEAD'"
         strSql += vbCrLf + "  EXECUTE SP_EXECUTESQL @QUERY "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_CASHCOUNTER_COLLECTION()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHCOUNTER_COLLECTION')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CASHCOUNTER_COLLECTION"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -78956,7 +78956,7 @@ QRYEXEC:
         strSql += vbCrLf + " SELECT @QUERY=' SELECT * FROM TEMPTABLEDB..'+@TEMPTABLE"
         strSql += vbCrLf + " EXECUTE SP_EXECUTESQL @QUERY  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -78964,7 +78964,7 @@ QRYEXEC:
     Private Sub SP_RPT_CRADV()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CRADV')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CRADV"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_CRADV "
         strSql += vbCrLf + "("
@@ -79140,14 +79140,14 @@ QRYEXEC:
         strSql += vbCrLf + "		EXECUTE SP_EXECUTESQL @QUERY "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP26_W_SmithLedgerSummary()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_PROC_W_SMITHLEDGER_SUMMARY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_PROC_W_SMITHLEDGER_SUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'WJEWELADMINDB'"
         Dim WAdmindb As String = GetSqlValue(strSql, , tran)
@@ -79286,14 +79286,14 @@ QRYEXEC:
         strSql += vbCrLf + "    SELECT * FROM MASTER..TEMPSMITHLEDGER_SUMMARY ORDER BY METALNAME,GRESULT,RESULT,ACNAME   "
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TAGRESERVED()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_TAGRESERVED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_TAGRESERVED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "  CREATE PROCEDURE RPT_TAGRESERVED"
         strSql += vbCrLf + "   ("
@@ -79520,14 +79520,14 @@ QRYEXEC:
         strSql += vbCrLf + "   		ORDER BY ITEM,RESULT"
         strSql += vbCrLf + "   	END"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_PACKETSTOCK()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PACKETSTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PACKETSTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_PACKETSTOCK    "
         strSql += vbCrLf + "     (    "
@@ -79712,14 +79712,14 @@ QRYEXEC:
         strSql += vbCrLf + "  "
         strSql += vbCrLf + "  SELECT * FROM MASTER..TEMPPKTSTOCK    "
         strSql += vbCrLf + "  ORDER BY GRESULT,DESIGNER,ITEMNAME,PACKETNO,RESULT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp33GetMaxSno()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_TRANNO_MAX')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_TRANNO_MAX"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE GET_TRANNO_MAX"
@@ -79741,14 +79741,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	SELECT MAX(TRANNO) FROM " & compId & "ADMINDB..OUTSTANDING WHERE TRANDATE = @BILLDATE"
         strSql += vbCrLf + " 	)X"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp33GetNewSno()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_TRANSNO_ADMIN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_TRANSNO_ADMIN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE GET_TRANSNO_ADMIN"
@@ -79784,12 +79784,12 @@ QRYEXEC:
         strSql += vbCrLf + "  	END  "
         strSql += vbCrLf + "  SELECT @RETVALUE = CONVERT(VARCHAR(50),@SNO)  "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_TRANSNO_TRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_TRANSNO_TRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE GET_TRANSNO_TRAN"
@@ -79829,13 +79829,13 @@ QRYEXEC:
         strSql += vbCrLf + "  	END  "
         strSql += vbCrLf + "  SELECT @RETVALUE = CONVERT(VARCHAR(50),@SNO)  "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_ADMINSNO_TRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_ADMINSNO_TRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE GET_ADMINSNO_TRAN"
@@ -79883,7 +79883,7 @@ QRYEXEC:
         strSql += vbCrLf + "  	END  "
         strSql += vbCrLf + "  SELECT @RETVALUE = CONVERT(VARCHAR(50),@SNO)  "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -79891,7 +79891,7 @@ QRYEXEC:
     Private Sub funcPWD_ENCRYPTION()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='ENCRPTPWD')>0"
         strSql += vbCrLf + "  	DROP FUNCTION ENCRPTPWD"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " create function ENCRPTPWD(@PWDSTRING VARCHAR(100) ) RETURNS varchar(100) AS"
@@ -79919,14 +79919,14 @@ QRYEXEC:
         strSql += vbCrLf + " End"
         strSql += vbCrLf + " RETURN @FULLPWD"
         strSql += vbCrLf + " End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp33GET_SNO_SOFTCONTROL()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_SNO_SOFTCONTROL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_SNO_SOFTCONTROL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE GET_SNO_SOFTCONTROL"
@@ -79959,7 +79959,7 @@ QRYEXEC:
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  SELECT @RETVALUE = CONVERT(VARCHAR(50),@SNO)"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -79967,7 +79967,7 @@ QRYEXEC:
     Private Sub funcSp33GetBAtchno()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_BATCHNO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_BATCHNO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE GET_BATCHNO"
@@ -80018,13 +80018,13 @@ QRYEXEC:
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  SELECT @RETVALUE = @BATCHNO"
         strSql += vbCrLf + "  END/** PROC **/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSpGetBatchnoNew()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_BATCHNO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_BATCHNO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE [GET_BATCHNO]"
         strSql += vbCrLf + "    ("
@@ -80084,13 +80084,13 @@ QRYEXEC:
         strSql += vbCrLf + "    	END"
         strSql += vbCrLf + "    SELECT @RETVALUE = @BATCHNO"
         strSql += vbCrLf + "    END/** PROC **/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub Func_Sp_Alter_Column_Length()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_ADDLENGTH')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_ADDLENGTH"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_ADDLENGTH"
         strSql += vbCrLf + "	 @DBNAME VARCHAR(15)"
@@ -80180,13 +80180,13 @@ QRYEXEC:
         strSql += vbCrLf + "		DEALLOCATE CUR	"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funspAlterBatchno_Width(ByVal Trandb As String)
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_ALTER_BATCHNO_WIDTH')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_ALTER_BATCHNO_WIDTH"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_ALTER_BATCHNO_WIDTH"
         strSql += vbCrLf + "  (@TRANDB VARCHAR(15))"
@@ -80235,17 +80235,17 @@ QRYEXEC:
         strSql += vbCrLf + "  DEALLOCATE RUNCUR"
 
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "EXEC " & Trandb & "..SP_ALTER_BATCHNO_WIDTH @TRANDB='" & Trandb & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funspAlterTagno_Width(ByVal Trandb As String)
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_ALTER_TAGNO_WIDTH')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_ALTER_TAGNO_WIDTH"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_ALTER_TAGNO_WIDTH"
         strSql += vbCrLf + "    (@TRANDB VARCHAR(15),@ADMINDB VARCHAR(15))"
@@ -80320,18 +80320,18 @@ QRYEXEC:
         strSql += vbCrLf + "   CLOSE CUR"
         strSql += vbCrLf + "   DEALLOCATE CUR"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "EXEC " & Trandb & "..SP_ALTER_TAGNO_WIDTH @TRANDB='" & Trandb & "',@ADMINDB='" & compId & "ADMINDB'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSpDISABLEENABLE_AUDITTRG()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='DISABLEENABLE_AUDITTRG')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE DISABLEENABLE_AUDITTRG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE DISABLEENABLE_AUDITTRG"
         strSql += vbCrLf + "  (@TBLNAME VARCHAR(100),@TYPE VARCHAR(100),@DELUPD VARCHAR(100))"
@@ -80374,14 +80374,14 @@ QRYEXEC:
         strSql += vbCrLf + "	SELECT @STRSQL = ' IF OBJECT_ID(''TEMP'+@TEMPTIMEID+'TRGNAME'')IS NOT NULL DROP TABLE TEMP'+@TEMPTIMEID+'TRGNAME'"
         strSql += vbCrLf + "	EXEC (@STRSQL) "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSpDISABLEENABLE_AUDITTRG_18_FEB_2022()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='DISABLEENABLE_AUDITTRG')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE DISABLEENABLE_AUDITTRG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE DISABLEENABLE_AUDITTRG"
         strSql += vbCrLf + "  (@TBLNAME VARCHAR(100),@TYPE VARCHAR(100),@DELUPD VARCHAR(100))"
@@ -80414,14 +80414,14 @@ QRYEXEC:
         strSql += vbCrLf + "    EXEC (@STRSQL) "
         strSql += vbCrLf + "    END"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSpMeltingDetailReport()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MELTINGDETAIL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_MELTINGDETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[SP_RPT_MELTINGDETAIL]    "
@@ -80891,14 +80891,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " 	EXEC (@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSpMeltingDetailReport_31_MAY_2022()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MELTINGDETAIL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_MELTINGDETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE [dbo].[SP_RPT_MELTINGDETAIL]    "
@@ -81313,14 +81313,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " 	EXEC (@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_EXEMPTIONREPORT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_EXEMPTION')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_EXEMPTION"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_EXEMPTION"
@@ -81400,7 +81400,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -81411,7 +81411,7 @@ QRYEXEC:
         If GetSqlValue(strSql, 8, tran) <= 8 Then Exit Sub
         strSql = vbCrLf + " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_ALTERPKCONSTRAINT')>0"
         strSql += vbCrLf + " DROP PROCEDURE SP_ALTERPKCONSTRAINT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_ALTERPKCONSTRAINT"
         strSql += vbCrLf + " AS"
@@ -81525,7 +81525,7 @@ QRYEXEC:
         'strSql += vbCrLf + " CLOSE CUR"
         'strSql += vbCrLf + " DEALLOCATE CUR"
         'strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -81533,7 +81533,7 @@ QRYEXEC:
     Private Sub funcSp33GetEstBAtchno()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_ESTBATCHNO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_ESTBATCHNO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE GET_ESTBATCHNO"
@@ -81585,7 +81585,7 @@ QRYEXEC:
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  SELECT @RETVALUE = @BATCHNO"
         strSql += vbCrLf + "  END/** PROC **/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -81594,7 +81594,7 @@ QRYEXEC:
     Private Sub funcSp37PurchaseVat_New()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PURCHASEVAT_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PURCHASEVAT_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_PURCHASEVAT_NEW"
         strSql += vbCrLf + "("
@@ -81939,7 +81939,7 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC (@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -81947,7 +81947,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_PURCHASEVATPER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PURCHASEVATPER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_PURCHASEVATPER "
@@ -82210,7 +82210,7 @@ QRYEXEC:
         strSql += vbCrLf + "   PRINT @QRY"
         strSql += vbCrLf + "   EXEC (@QRY)"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -82218,11 +82218,11 @@ QRYEXEC:
     Private Sub funcSp35JewelNotDelivered()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_JEWELNOTDELIVERED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_JEWELNOTDELIVERED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_RPT_JEWELNOTDELIVERED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_RPT_JEWELNOTDELIVERED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'strSql = vbCrLf + "CREATE PROCEDURE PROC_RPT_JEWELNOTDELIVERED"
         'strSql += vbCrLf + "("
@@ -82426,14 +82426,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	---EXEC NTNT1415..PROC_RPT_JEWELNOTDELIVERED @FROMDATE = '2014-12-23' ,@TODATE = '2014-12-23' ,@TYPE = 'P' ,@DBNAME = 'NTNADMINDB' ,@SYSID = '009999' ,@ASONDATE= 'Y' "
         strSql += vbCrLf + " END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp34InsertGenerator()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='INSERTQRYGENERATOR_TABLE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE INSERTQRYGENERATOR_TABLE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE INSERTQRYGENERATOR_TABLE  "
         strSql += vbCrLf + "    (  "
@@ -82503,12 +82503,12 @@ QRYEXEC:
         strSql += vbCrLf + "    UPDATE #GETSQL SET SQLTEXT = REPLACE(SQLTEXT,'''NULL''','NULL')  "
         strSql += vbCrLf + "    SELECT * FROM #GETSQL  "
         strSql += vbCrLf + "    END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='INSERTQRYGENERATOR')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE INSERTQRYGENERATOR"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE INSERTQRYGENERATOR    "
         strSql += vbCrLf + "  (    "
@@ -82579,14 +82579,14 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT TOP 1 @RETSTR = SQLTEXT FROM #GETSQL    "
         strSql += vbCrLf + "  SELECT @RETSTR = REPLACE(@RETSTR,'''NULL''','NULL')    "
         strSql += vbCrLf + "  END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSpInsertGeneratorNew()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='INSERTQRYGENERATOR_TABLENEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE INSERTQRYGENERATOR_TABLENEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  	CREATE PROCEDURE [dbo].[INSERTQRYGENERATOR_TABLENEW]  "
@@ -82668,7 +82668,7 @@ QRYEXEC:
         strSql += vbCrLf + "  	    EXEC(@QRY)  "
         strSql += vbCrLf + "  	  END   "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -82676,7 +82676,7 @@ QRYEXEC:
     Private Sub funcSp32GET_SNO_SOFTCONTROLTRAN()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_SNO_SOFTCONTROLTRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_SNO_SOFTCONTROLTRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE GET_SNO_SOFTCONTROLTRAN"
@@ -82709,14 +82709,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  SELECT @RETVALUE = CONVERT(VARCHAR(50),@SNO)"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TAGWISEPROFIT_VALADDED()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFIT_VALADDED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFIT_VALADDED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_TAGWISEPROFIT_VALADDED"
         strSql += vbCrLf + " ("
@@ -82913,14 +82913,14 @@ QRYEXEC:
         strSql += vbCrLf + " PRINT @QRY1"
         strSql += vbCrLf + " EXEC (@QRY + @QRY1)"
         strSql += vbCrLf + " END        "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TAGWISEPROFIT_VALADDED_21_SEP_2021()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFIT_VALADDED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFIT_VALADDED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_TAGWISEPROFIT_VALADDED"
         strSql += vbCrLf + "("
@@ -83080,14 +83080,14 @@ QRYEXEC:
         strSql += vbCrLf + "SELECT * FROM #TAGWISEPROFIT  '"
         strSql += vbCrLf + "EXEC (@QRY + @QRY1)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSpCashPoint_RECPAY()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHPOINT_RECPAY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CASHPOINT_RECPAY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_CASHPOINT_RECPAY    "
         strSql += vbCrLf + "  (    "
@@ -83176,14 +83176,14 @@ QRYEXEC:
         strSql += vbCrLf + " SELECT * FROM #CASHPOINT    "
         strSql += vbCrLf + " END    "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp_SalesAbstractNewGST()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_RPT_ABSTRACT_NEW_FORMAT_GST')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_RPT_ABSTRACT_NEW_FORMAT_GST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[PROC_RPT_ABSTRACT_NEW_FORMAT_GST]"
         strSql += vbCrLf + " (   "
@@ -83779,14 +83779,14 @@ QRYEXEC:
         strSql += vbCrLf + "     PRINT @QRY  "
         strSql += vbCrLf + "     EXEC (@QRY)   "
         strSql += vbCrLf + " END     "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp_SalesAbstractNewGST_14_MAR_2022()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_RPT_ABSTRACT_NEW_FORMAT_GST')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_RPT_ABSTRACT_NEW_FORMAT_GST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[PROC_RPT_ABSTRACT_NEW_FORMAT_GST]"
         strSql += vbCrLf + " (   "
@@ -84379,7 +84379,7 @@ QRYEXEC:
         strSql += vbCrLf + "     PRINT @QRY  "
         strSql += vbCrLf + "     EXEC (@QRY)   "
         strSql += vbCrLf + " END     "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -84387,7 +84387,7 @@ QRYEXEC:
     Private Sub funcSp_SalesAbstractNew()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_RPT_ABSTRACT_NEW_FORMAT1')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_RPT_ABSTRACT_NEW_FORMAT1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE PROC_RPT_ABSTRACT_NEW_FORMAT1"
         strSql += vbCrLf + "( "
@@ -84752,14 +84752,14 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC (@QRY) "
         strSql += vbCrLf + "END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp_SalesAbstract()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ABSTRACT_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ABSTRACT_NEW"
@@ -84992,13 +84992,13 @@ QRYEXEC:
         strSql += vbCrLf + "  		PRINT @QRY  EXEC (@QRY)     "
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSp_SalesAbstract06_07_2021()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ABSTRACT_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ABSTRACT_NEW"
@@ -85231,13 +85231,13 @@ QRYEXEC:
         strSql += vbCrLf + "  		PRINT @QRY  EXEC (@QRY)     "
         strSql += vbCrLf + "  	END"
         strSql += vbCrLf + "  END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSp_SalesAbstract20_04_2021()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ABSTRACT_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ABSTRACT_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_ABSTRACT_NEW"
         strSql += vbCrLf + "(     "
@@ -85377,13 +85377,13 @@ QRYEXEC:
         strSql += vbCrLf + "		EXEC (@QRY)     "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub Sp_InsertTagsOrIdDetail()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='Sp_InsertTagsOrIdDetail')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE Sp_InsertTagsOrIdDetail"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE Sp_InsertTagsOrIdDetail"
         strSql += vbCrLf + " ("
@@ -85439,13 +85439,13 @@ QRYEXEC:
         strSql += vbCrLf + " FROM #ITEMTAG AS T"
         strSql += vbCrLf + " AFTERORIRINS:"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSpCashPoint_BillInfo()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CASHPOINT_BILLINFO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CASHPOINT_BILLINFO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_CASHPOINT_BILLINFO  "
@@ -85506,14 +85506,14 @@ QRYEXEC:
         strSql += vbCrLf + " CLOSE CUR  "
         strSql += vbCrLf + " DEALLOCATE CUR  "
         strSql += vbCrLf + " SELECT DISTINCT [DESCRIPTION],PNAME,BATCHNO,SNO FROM #GETBILLINFO  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp31ApprovalSummary()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_APPROVALSUMMARY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_APPROVALSUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_APPROVALSUMMARY "
@@ -85992,7 +85992,7 @@ QRYEXEC:
         strSql += vbCrLf + "       SELECT * FROM #TEMPAPP_SUMMARY_VIEW1 ORDER BY GROUPBYCOL3,COLSEP,GROUPBYCOL2,RESULT,PARTICULAR  "
         strSql += vbCrLf + "     END   "
         strSql += vbCrLf + "    END /** PRO ENDS **/ "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -86000,7 +86000,7 @@ QRYEXEC:
     Private Sub funcSp44ItemWiseProfit()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISEPROFIT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMWISEPROFIT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_ITEMWISEPROFIT"
         strSql += vbCrLf + "("
@@ -86073,13 +86073,13 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC (@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSp44ItemWiseProfit_FormatNew()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_RPT_ITEMWISEPROFIT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_RPT_ITEMWISEPROFIT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE PROC_RPT_ITEMWISEPROFIT"
         strSql += vbCrLf + "(    "
@@ -86157,7 +86157,7 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY    "
         strSql += vbCrLf + "	EXEC (@QRY)    "
         strSql += vbCrLf + "END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -86165,7 +86165,7 @@ QRYEXEC:
     Private Sub funcSp40StockReorder()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_STOCKREORDER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_STOCKREORDER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_STOCKREORDER  "
         strSql += vbCrLf + "  (  "
@@ -86288,14 +86288,14 @@ QRYEXEC:
 
         strSql += vbCrLf + " SELECT * FROM #STKORDER ORDER BY RESULT,ITEMNAME,SUBITEMNAME"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_ITEMWISESALES()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISESALES')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMWISESALES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " CREATE PROCEDURE SP_RPT_ITEMWISESALES"
         strSql += vbCrLf + " ("
@@ -88335,14 +88335,14 @@ QRYEXEC:
         strSql += vbCrLf + " 		END "
         strSql += vbCrLf + " 	END "
         strSql += vbCrLf + " END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_RANGEWISESTOCK()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_RANGEWISESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_RANGEWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = ""
@@ -89116,13 +89116,13 @@ QRYEXEC:
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
         strSql += vbCrLf + "     END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_RANGEWISESTOCK_25aug24()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_RANGEWISESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_RANGEWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_RPT_RANGEWISESTOCK"
@@ -89894,13 +89894,13 @@ QRYEXEC:
         strSql += vbCrLf + "    END"
         strSql += vbCrLf + "  END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_RANGEWISESTOCK_06_JAN_2022()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_RANGEWISESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_RANGEWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_RPT_RANGEWISESTOCK"
@@ -90567,14 +90567,14 @@ QRYEXEC:
         strSql += vbCrLf + " 		EXEC(@QRY)"
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp39Homesales()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_HOMESALES')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_HOMESALES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE [DBO].[SP_RPT_HOMESALES]  "
@@ -90644,7 +90644,7 @@ QRYEXEC:
         strSql += vbCrLf + " SELECT @STRQRY=@STRQRY+' FROM '+@TEMPTABLE+' WHERE RESULT = ''1'')'  "
         strSql += vbCrLf + " SELECT @STRQRY=@STRQRY+' END'  "
         strSql += vbCrLf + " EXEC SP_EXECUTESQL @STRQRY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -90653,7 +90653,7 @@ QRYEXEC:
     Private Sub funcSp38GroupLedger()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_GROUPLEDGER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_GROUPLEDGER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE  SP_RPT_GROUPLEDGER"
@@ -91147,7 +91147,7 @@ QRYEXEC:
         strSql += vbCrLf + " SELECT @QRY = @QRY + CHAR(13)+'END '    "
         strSql += vbCrLf + " EXEC (@QRY)    "
         strSql += vbCrLf + " PRINT @QRY  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -91155,7 +91155,7 @@ QRYEXEC:
     Private Sub funcSP_RPT_VATFORM_ANNEXURE_1()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_VATFORM_ANNEXURE_1')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_VATFORM_ANNEXURE_1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "  CREATE PROCEDURE [SP_RPT_VATFORM_ANNEXURE_1]       "
         strSql += vbCrLf + "  (       "
@@ -91232,7 +91232,7 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT @QUERY=' SELECT * FROM TEMPTABLEDB..TEMPANNEXTUREI ORDER BY RESULT'    "
         strSql += vbCrLf + "  EXECUTE SP_EXECUTESQL @QUERY       "
         strSql += vbCrLf + "  END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSP_RPT_VATFORM_ANNEXURE_2()
@@ -91241,7 +91241,7 @@ QRYEXEC:
     Private Sub funcsp_DataConsistentCheck()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CHECKDATACONSISTENT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CHECKDATACONSISTENT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_CHECKDATACONSISTENT(@DBNAME AS VARCHAR(8),@CHKCOSTID AS VARCHAR(1))"
         strSql += vbCrLf + " AS"
@@ -91324,13 +91324,13 @@ QRYEXEC:
         strSql += vbCrLf + " 	CLOSE CCUR"
         strSql += vbCrLf + " 	DEALLOCATE CCUR"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_CUSTOMEROUTSTANDING()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CUSTOMEROUTSTANDING')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CUSTOMEROUTSTANDING"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_CUSTOMEROUTSTANDING"
         strSql += vbCrLf + "(  "
@@ -91645,14 +91645,14 @@ QRYEXEC:
         strSql += vbCrLf + "			SELECT * FROM TEMPTABLEDB..TEMP_OUTSTANDING ORDER BY TRANTYPE,RESULT,TRANNO "
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_CUSTOMEROUTSTANDING_ACCODE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CUSTOMEROUTSTANDING_ACCODE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CUSTOMEROUTSTANDING_ACCODE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_CUSTOMEROUTSTANDING_ACCODE"
         strSql += vbCrLf + " (    "
@@ -91885,14 +91885,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	ELSE    "
         strSql += vbCrLf + " 	SELECT * FROM TEMPTABLEDB..TEMP_OUTSTANDING ORDER BY TRANTYPE,RESULT,NAME    "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub RPT_CARDTRAN()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_CARDTRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_CARDTRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE RPT_CARDTRAN"
@@ -91956,7 +91956,7 @@ QRYEXEC:
         strSql += vbCrLf + "   		SELECT @QRY= CHAR(13) + 'SELECT * FROM TEMPTABLEDB..TESTCARDTRAN1 '"
         strSql += vbCrLf + "   		EXEC(@QRY)"
         strSql += vbCrLf + "       END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -91964,7 +91964,7 @@ QRYEXEC:
     Private Sub SP_RPT_COUNTERWISESTOCK()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COUNTERWISESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COUNTERWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = Environment.NewLine + " CREATE PROCEDURE SP_RPT_COUNTERWISESTOCK"
@@ -93899,7 +93899,7 @@ QRYEXEC:
         strSql += Environment.NewLine + "   SELECT @QRY = @QRY + CHAR(13) +  ' ,CPURVALUE = CASE WHEN CPURVALUE = 0 THEN NULL ELSE CPURVALUE END'    "
         strSql += Environment.NewLine + "   SELECT @QRY = @QRY + CHAR(13) +  ' ,RATE = CASE WHEN RATE = 0 THEN NULL ELSE RATE END'    "
         strSql += Environment.NewLine + "   EXEC (@QRY)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -93907,7 +93907,7 @@ QRYEXEC:
     Private Sub funcSP28CounterWiseStock()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_COUNTERWISESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_COUNTERWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE RPT_COUNTERWISESTOCK"
@@ -94884,14 +94884,14 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT @QRY = @QRY + CHAR(13) + ' ,CPURVALUE = CASE WHEN CPURVALUE = 0 THEN NULL ELSE CPURVALUE END'"
         strSql += vbCrLf + "  SELECT @QRY = @QRY + CHAR(13) + ' ,RATE = CASE WHEN RATE = 0 THEN NULL ELSE RATE END'"
         strSql += vbCrLf + "  EXEC (@QRY)   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_COUNTERWISESTOCK_F1()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COUNTERWISESTOCK_F1')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COUNTERWISESTOCK_F1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_COUNTERWISESTOCK_F1"
@@ -96929,14 +96929,14 @@ QRYEXEC:
         strSql += vbCrLf + "   SELECT @QRY = @QRY + CHAR(13) +  ' ,CPURVALUE = CASE WHEN CPURVALUE = 0 THEN NULL ELSE CPURVALUE END'"
         strSql += vbCrLf + "   SELECT @QRY = @QRY + CHAR(13) +  ' ,RATE = CASE WHEN RATE = 0 THEN NULL ELSE RATE END'"
         strSql += vbCrLf + "   EXEC (@QRY)   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP28CounterWiseStock_old()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COUNTERWISESTOCK_OLD')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COUNTERWISESTOCK_OLD"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_COUNTERWISESTOCK_OLD"
         strSql += vbCrLf + " ("
@@ -97344,7 +97344,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	,CGRSWT = CASE WHEN CGRSWT = 0 THEN NULL ELSE CGRSWT END             "
         strSql += vbCrLf + " 	,CNETWT = CASE WHEN CNETWT = 0 THEN NULL ELSE CNETWT END "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -97352,7 +97352,7 @@ QRYEXEC:
     Private Sub funcSP28CounterWiseStock1()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COUNTERWISESTOCK1')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COUNTERWISESTOCK1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "     CREATE PROCEDURE SP_RPT_COUNTERWISESTOCK1        ("
         strSql += vbCrLf + "@ASONDATE SMALLDATETIME             "
@@ -97743,7 +97743,7 @@ QRYEXEC:
         strSql += vbCrLf + " ,CGRSWT = CASE WHEN CGRSWT = 0 THEN NULL ELSE CGRSWT END             "
         strSql += vbCrLf + " ,CNETWT = CASE WHEN CNETWT = 0 THEN NULL ELSE CNETWT END"
         'printline(strSql)
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'MsgBox("Created")
     End Sub
@@ -97753,7 +97753,7 @@ QRYEXEC:
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TRANSACTIONSUMMARY"
         strSql += vbCrLf + "    IF OBJECT_ID('TEMPTABLEDB..TEMPSALES') IS NOT NULL   DROP TABLE TEMPTABLEDB..TEMPSALES"
         strSql += vbCrLf + "    IF OBJECT_ID('TEMPTABLEDB..TEMPTRANSUMMARY') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTRANSUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_TRANSACTIONSUMMARY"
         strSql += vbCrLf + "(      "
@@ -98232,14 +98232,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	FROM TEMPTABLEDB..TEMPTRANSUMMARY      "
         strSql += vbCrLf + "  	ORDER BY KEYNO  "
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SALESABSTRACT_SALESWISE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESABSTRACT_SALESWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESABSTRACT_SALESWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_SALESABSTRACT_SALESWISE"
         strSql += vbCrLf + " (    "
@@ -98700,14 +98700,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QRY"
         strSql += vbCrLf + " 	EXEC(@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP27TransactionDetailed()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TRANSACTIONDETAILED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TRANSACTIONDETAILED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
 
@@ -100485,14 +100485,14 @@ QRYEXEC:
         strSql += vbCrLf + "    SELECT @QRY = ' SELECT * FROM TEMPTABLEDB..TEMPTRANDET ORDER BY KEYNO'        "
         strSql += vbCrLf + "    EXEC (@QRY)        "
         strSql += vbCrLf + " END        "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP27TransactionDetailed_02_AUG_2022()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TRANSACTIONDETAILED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TRANSACTIONDETAILED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
 
@@ -102278,14 +102278,14 @@ QRYEXEC:
         strSql += vbCrLf + "    SELECT @QRY = ' SELECT * FROM TEMPTABLEDB..TEMPTRANDET ORDER BY KEYNO'        "
         strSql += vbCrLf + "    EXEC (@QRY)        "
         strSql += vbCrLf + " END        "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP27ATransactionDetailed()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_TRANSACTIONDETAILED_WITHOUTGRP')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_TRANSACTIONDETAILED_WITHOUTGRP"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE RPT_TRANSACTIONDETAILED_WITHOUTGRP"
@@ -103062,13 +103062,13 @@ QRYEXEC:
         strSql += vbCrLf + "  EXEC (@QRY)           "
         strSql += vbCrLf + "  SELECT @QRY = ' SELECT * FROM TEMPTABLEDB..TEMPTRANDET ORDER BY KEYNO'"
         strSql += vbCrLf + "  EXEC (@QRY)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSP25_W_SmithLedger()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_PROC_W_SMITHLEDGER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_PROC_W_SMITHLEDGER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'WJEWELADMINDB'"
         Dim WAdmindb As String = GetSqlValue(strSql, , tran)
@@ -103197,7 +103197,7 @@ QRYEXEC:
         strSql += vbCrLf + "       SELECT * FROM MASTER..TEMPSMITHLEDGER_RES ORDER BY RESULT,TRANDATE,TRANNO   "
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -103205,7 +103205,7 @@ QRYEXEC:
     Private Sub funcSP25_AcHeadRunningBalance()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ACCRUNNINGBAL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ACCRUNNINGBAL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_ACCRUNNINGBAL"
@@ -103287,13 +103287,13 @@ QRYEXEC:
         strSql += vbCrLf + " UPDATE MASTER..TEMPACHEADRUNNINGBAL SET DEBIT = NULL WHERE DEBIT = '0'"
         strSql += vbCrLf + " UPDATE MASTER..TEMPACHEADRUNNINGBAL SET CREDIT = NULL WHERE CREDIT = '0'"
         strSql += vbCrLf + " UPDATE MASTER..TEMPACHEADRUNNINGBAL SET CLOSING = NULL WHERE CLOSING= '0'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcSP24_TagWiseProfitLoss_Format4()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFITLOSS_FORMAT4')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFITLOSS_FORMAT4"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_TAGWISEPROFITLOSS_FORMAT4"
         strSql += vbCrLf + "("
@@ -103353,14 +103353,14 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT(@QRY)"
         strSql += vbCrLf + "	EXEC (@QRY) "
         strSql += vbCrLf + "	END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP24_TagWiseProfitLoss_Format3()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFITLOSS_FORMAT3')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFITLOSS_FORMAT3"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_TAGWISEPROFITLOSS_FORMAT3"
@@ -103603,14 +103603,14 @@ QRYEXEC:
         strSql += vbCrLf + "    		SELECT *,IDENTITY(INT,0,1)AS KEYNO INTO MASTER..TEMP_TAGWISEPROFITLOSS FROM TEMPTABLEDB..TAGWISEPROFITLOSS ORDER BY EMPNAME,RESULT,TRANDATE,TRANNO    "
         strSql += vbCrLf + "		SELECT * FROM MASTER..TEMP_TAGWISEPROFITLOSS ORDER BY KEYNO    "
         strSql += vbCrLf + "    END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP24_TagWiseProfitLoss_Format2()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFITLOSS_FORMAT2')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFITLOSS_FORMAT2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_TAGWISEPROFITLOSS_FORMAT2"
@@ -103771,14 +103771,14 @@ QRYEXEC:
         strSql += vbCrLf + "	SELECT *,IDENTITY(INT,0,1)AS KEYNO INTO MASTER..TEMP_TAGWISEPROFITLOSS FROM #TAGWISEPROFITLOSS ORDER BY RESULT,TRANDATE,TRANNO    "
         strSql += vbCrLf + "SELECT * FROM MASTER..TEMP_TAGWISEPROFITLOSS ORDER BY KEYNO    "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSP24_TagWiseProfitLoss()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGWISEPROFITLOSS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGWISEPROFITLOSS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_TAGWISEPROFITLOSS"
@@ -103920,7 +103920,7 @@ QRYEXEC:
         strSql += vbCrLf + " SELECT *,IDENTITY(INT,0,1)AS KEYNO INTO MASTER..TEMP_TAGWISEPROFITLOSS FROM #TAGWISEPROFITLOSS ORDER BY RESULT,TRANDATE,TRANNO    "
         strSql += vbCrLf + "SELECT * FROM MASTER..TEMP_TAGWISEPROFITLOSS ORDER BY KEYNO    "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -103937,7 +103937,7 @@ QRYEXEC:
         strSql += vbCrLf + " BEGIN"
         strSql += vbCrLf + "  	ALTER TABLE " & ChitDbPrefix & "SH0708..SCHEMECOLLECT ADD FLAG VARCHAR(3) "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim GCatCode As String = GetSqlValue("SELECT CTLTEXT FROM " & ChitDbPrefix & "SAVINGS..SOFTCONTROL WHERE CTLID = 'CATCODEGOLD'", , tran)
@@ -103947,7 +103947,7 @@ QRYEXEC:
         If SCatCode = "" Then SCatCode = "00017"
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CHIT_ACC_POST')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CHIT_ACC_POST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "  CREATE PROCEDURE SP_CHIT_ACC_POST"
         strSql += vbCrLf + " ("
@@ -104479,7 +104479,7 @@ QRYEXEC:
         strSql += vbCrLf + "    DROP TABLE TEMPTABLEDB..TEMPCHITPOSTING               "
         strSql += vbCrLf + "    DROP TABLE TEMPTABLEDB..TEMPCHITWETPOSTING   "
         strSql += vbCrLf + "    END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -105042,7 +105042,7 @@ QRYEXEC:
     Private Sub SP_RPT_ITEMSALESPERFORMANCE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMSALESPERFORMANCE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMSALESPERFORMANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_RPT_ITEMSALESPERFORMANCE"
@@ -105627,14 +105627,14 @@ QRYEXEC:
         strSql += vbCrLf + "  PRINT @STRQRY"
         strSql += vbCrLf + "  EXEC(@STRQRY)"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_SPLITVALUES_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_SPLITVALUES_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_SPLITVALUES_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_SPLITVALUES_NEW    "
         strSql += vbCrLf + "  (    "
@@ -105701,13 +105701,13 @@ QRYEXEC:
         strSql += vbCrLf + "  PRINT (@qury)"
         strSql += vbCrLf + "  EXEC(@QURY)  "
         strSql += vbCrLf + "  END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_GETTRANJOBNO()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='GET_TRANJOBNO_TRAN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_TRANJOBNO_TRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE GET_TRANJOBNO_TRAN"
@@ -105752,13 +105752,13 @@ QRYEXEC:
         strSql += vbCrLf + " End"
         strSql += vbCrLf + " SELECT @RETVALUE = CONVERT(VARCHAR(50),@SNO)  "
         strSql += vbCrLf + " End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_GETCONTROLS()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_GETCONTROLS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_GETCONTROLS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_GETCONTROLS (@DBNAME VARCHAR(25),@IDS VARCHAR(500) )"
@@ -105769,7 +105769,7 @@ QRYEXEC:
         strSql += vbCrLf + " IF @IDS<> '' SELECT @SQLQRY = @SQLQRY+' WHERE CTLID IN('+@IDS+')'"
         strSql += vbCrLf + " EXECUTE SP_EXECUTESQL @SQLQRY"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -105777,7 +105777,7 @@ QRYEXEC:
     Private Sub SP_RPT_ITEMWISESTONESTOCK()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISESTONESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMWISESTONESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE SP_RPT_ITEMWISESTONESTOCK"
         strSql += vbCrLf + " (  "
@@ -106629,13 +106629,13 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QRY "
         strSql += vbCrLf + " 	EXEC (@QRY)"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_ITEMWISESTONESTOCK_19_AUG_2021()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ITEMWISESTONESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ITEMWISESTONESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE SP_RPT_ITEMWISESTONESTOCK"
         strSql += vbCrLf + " (  "
@@ -107445,14 +107445,14 @@ QRYEXEC:
         strSql += vbCrLf + " PRINT @QRY "
         strSql += vbCrLf + " EXEC (@QRY)"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_ACCSUBDYLEDG()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ACCSUBDYLEDG')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ACCSUBDYLEDG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_ACCSUBDYLEDG"
         strSql += vbCrLf + "("
@@ -107526,14 +107526,14 @@ QRYEXEC:
         strSql += vbCrLf + "	SET @QRY = @QRY +' FROM '+@TMPTAB+' ORDER BY RESULT,TTRANDATE,TTRANNO,DEBIT DESC,CREDIT DESC'  "
         strSql += vbCrLf + "	EXECUTE SP_EXECUTESQL @QRY"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_ACCSUBDYLEDGNEW()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ACCSUBDYLEDGNEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ACCSUBDYLEDGNEW"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -107595,13 +107595,13 @@ QRYEXEC:
 
 
         'printline(strSql)
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_INTERANLYSIS()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_INTERANLYSIS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_INTERANLYSIS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_INTERANLYSIS"
         strSql += vbCrLf + "(      "
@@ -107799,14 +107799,14 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @SQRY     	"
         strSql += vbCrLf + "	/*  EXECUTE [SP_RPT_INTERANLYSIS]   'AKPT1213','TEMPTBL','01-APR-2012','31-JAN-2013', 10,10,'','','','AKS','N' */"
         strSql += vbCrLf + "END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SALESPERFORMANCE_ANALYSIS()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESPERFORMANCE_ANALYSIS')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_SALESPERFORMANCE_ANALYSIS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "   CREATE PROCEDURE SP_RPT_SALESPERFORMANCE_ANALYSIS"
@@ -107962,13 +107962,13 @@ QRYEXEC:
         strSql += vbCrLf + "   END"
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_CATEGORYWISEPURCHASE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CATWISEPURCHASE')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_CATWISEPURCHASE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_RPT_CATWISEPURCHASE"
@@ -108140,14 +108140,14 @@ QRYEXEC:
         strSql += vbCrLf + "  /*EXEC AAAADMINDB..SP_RPT_COSTWISESTOCK 'TEMPREC','AAAT1213','2012-07-01','2012-07-10','ALJ','TU'*/"
         strSql += vbCrLf + "  END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_JOBNOWISERPT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_JOBNUMBER_WISE')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_JOBNUMBER_WISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_JOBNUMBER_WISE"
         strSql += vbCrLf + "(  "
@@ -108543,7 +108543,7 @@ QRYEXEC:
         strSql += vbCrLf + "	SELECT @QUERY = 'SELECT  * FROM TEMPTABLEDB..' + @TEMPTABLE +'2 ORDER BY KEYNO '  "
         strSql += vbCrLf + "	EXEC( @QUERY) "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_ACCODE_CHK()
@@ -108556,7 +108556,7 @@ QRYEXEC:
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_ACCODE_CHK')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_ACCODE_CHK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_ACCODE_CHK (@FRMDATE VARCHAR(20),@TODATE VARCHAR(20))   "
@@ -108609,14 +108609,14 @@ QRYEXEC:
         strSql += vbCrLf + "    END"
         strSql += vbCrLf + "  END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_PMTRAN()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_PMTRAN')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_PMTRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_PMTRAN"
@@ -108720,7 +108720,7 @@ QRYEXEC:
         strSql += vbCrLf + "      EXEC (@QRY)    "
         strSql += vbCrLf + "      END"
         strSql += vbCrLf + "      END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = " CREATE PROCEDURE SP_PMTRAN"
@@ -108831,7 +108831,7 @@ QRYEXEC:
     Private Sub SP_DEALERSMITHBALANCE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DEALERSMITHBALANCE')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_DEALERSMITHBALANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_DEALERSMITHBALANCE"
@@ -108886,14 +108886,14 @@ QRYEXEC:
         strSql += vbCrLf + "     EXECUTE SP_EXECUTESQL @QUERY"
         strSql += vbCrLf + "   END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_DEALERSMITHTRIALBALANCE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_DEALERSMITHTRIALBALANCE')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_DEALERSMITHTRIALBALANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  CREATE PROCEDURE SP_DEALERSMITHTRIALBALANCE"
@@ -108941,14 +108941,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	EXECUTE SP_EXECUTESQL @QUERY"
         strSql += vbCrLf + "  END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_SMITHABSTRACT_FORMAT3()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_SMITHABSTRACT_FORMAT3')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_SMITHABSTRACT_FORMAT3"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE PROC_SMITHABSTRACT_FORMAT3"
         strSql += vbCrLf + " ("
@@ -109273,7 +109273,7 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QUERY"
         strSql += vbCrLf + " 	EXECUTE SP_EXECUTESQL @QUERY  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -109281,7 +109281,7 @@ QRYEXEC:
     Private Sub SP_RPT_SMITHABSTRACT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHABSTRACT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHABSTRACT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " CREATE PROCEDURE [dbo].[SP_RPT_SMITHABSTRACT]"
         strSql += vbCrLf + " ("
@@ -109659,14 +109659,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	PRINT @QUERY"
         strSql += vbCrLf + "  	EXECUTE SP_EXECUTESQL @QUERY  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SMITHABSTRACT_28_MAR_2022()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHABSTRACT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHABSTRACT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " CREATE PROCEDURE [dbo].[SP_RPT_SMITHABSTRACT]"
         strSql += vbCrLf + "("
@@ -110031,14 +110031,14 @@ QRYEXEC:
         strSql += vbCrLf + " 	PRINT @QUERY"
         strSql += vbCrLf + " 	EXECUTE SP_EXECUTESQL @QUERY  "
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SMITHITEMWISEABSTRACT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHITEMWISEABSTRACT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHITEMWISEABSTRACT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_SMITHITEMWISEABSTRACT"
@@ -110561,7 +110561,7 @@ QRYEXEC:
         strSql += vbCrLf + "END  "
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -110569,7 +110569,7 @@ QRYEXEC:
     Private Sub SP_RPT_SMITHABSTRACT_DETAIL()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHABSTRACT_DETAIL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHABSTRACT_DETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_SMITHABSTRACT_DETAIL"
@@ -110824,7 +110824,7 @@ QRYEXEC:
         strSql += vbCrLf + "    	PRINT @QUERY"
         strSql += vbCrLf + "    	EXECUTE SP_EXECUTESQL @QUERY  "
         strSql += vbCrLf + "    END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -110832,7 +110832,7 @@ QRYEXEC:
     Private Sub SP_RPT_SMITHREPORT_SUMMARYFORMAT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHREPORT_SUMMARYFORMAT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHREPORT_SUMMARYFORMAT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_SMITHREPORT_SUMMARYFORMAT"
@@ -110941,14 +110941,14 @@ QRYEXEC:
         strSql += vbCrLf + "  EXEC(@STRSQL)  "
         strSql += vbCrLf + " END  "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
     Private Sub SP_RPT_SMITHITEMWISEABSTRACT_DETAIL()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHITEMWISEABSTRACT_DETAIL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHITEMWISEABSTRACT_DETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE [dbo].[SP_RPT_SMITHITEMWISEABSTRACT_DETAIL]"
@@ -111179,7 +111179,7 @@ QRYEXEC:
         strSql += vbCrLf + "    EXECUTE SP_EXECUTESQL @QUERY  "
         strSql += vbCrLf + "   END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -111187,7 +111187,7 @@ QRYEXEC:
     Private Sub SP_RPT_SMITHDAYRPT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHDAYRPT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHDAYRPT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_SMITHDAYRPT"
@@ -111296,7 +111296,7 @@ QRYEXEC:
         strSql += vbCrLf + "      /*EXEC JB1ADMINDB..SP_RPT_SMITHDAYRPT 'JB1T1314','TEMPDAYREPORT','2013-05-01','2013-05-16','ALL','ALL'*/"
         strSql += vbCrLf + "     END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -111304,7 +111304,7 @@ QRYEXEC:
     Private Sub SP_RPT_SMITHSTATUSRPT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHSTATUSRPT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHSTATUSRPT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_SMITHSTATUSRPT"
@@ -111361,7 +111361,7 @@ QRYEXEC:
         strSql += vbCrLf + "          /*EXECUTE SP_RPT_SMITHSTATUSRPT 'JB1T1314','TEMPORDSTATUS','2013-04-01','2013-05-31','ALL','ALL'*/"
         strSql += vbCrLf + "          END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -111369,7 +111369,7 @@ QRYEXEC:
     Private Sub SP_RPT_TAGTYPEREPORT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_TAGTYPEREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_TAGTYPEREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_TAGTYPEREPORT"
@@ -111423,7 +111423,7 @@ QRYEXEC:
         strSql += vbCrLf + "          EXECUTE SP_EXECUTESQL @QUERY"
         strSql += vbCrLf + "          /*EXECUTE SP_RPT_TAGTYPEREPORT 'JCOT1314','TEMP','2013-05-01','2013-05-31','ALL','ALL'*/"
         strSql += vbCrLf + "          END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -111431,7 +111431,7 @@ QRYEXEC:
     Private Sub SP_RPT_BUDGETANLYSIS()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BUDGETANLYSIS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_BUDGETANLYSIS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE SP_RPT_BUDGETANLYSIS"
@@ -111511,14 +111511,14 @@ QRYEXEC:
         strSql += vbCrLf + "  	EXECUTE sp_executesql @SQRY"
         strSql += vbCrLf + "  	/* EXECUTE SP_RPT_BUDGETANLYSIS 'NMLT1314','TEMPBUDGET','6','01-JUN-2013','30-JUN-2013','','','','' */"
         strSql += vbCrLf + "  END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_RECEIPTLOTVIEW()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_RECEIPTTAG')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_RECEIPTTAG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf
         strSql += vbCrLf + " CREATE PROCEDURE SP_RPT_RECEIPTTAG"
@@ -111761,14 +111761,14 @@ QRYEXEC:
         strSql += vbCrLf + "   		EXEC (@QRY)    "
         strSql += vbCrLf + "   	END"
         strSql += vbCrLf + "   END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_CASHPOINT_REPORT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CASHPOINT_REPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CASHPOINT_REPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_CASHPOINT_REPORT"
@@ -112021,7 +112021,7 @@ QRYEXEC:
         strSql += vbCrLf + " 		EXECUTE SP_EXECUTESQL @QUERY"
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -112147,7 +112147,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SIZEWISESTOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SIZEWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "   CREATE PROCEDURE SP_RPT_SIZEWISESTOCK"
@@ -112264,14 +112264,14 @@ QRYEXEC:
         strSql += vbCrLf + "  SELECT @STRQRY =' SELECT SIZENAME,PCS,GRSWT,RATE,IPCS,IGRSWT,IRATE,RPCS,RGRSWT,RRATE,DIFFPCS,DIFFWT,DIFFRT,ITEM,SUBITEM,SIZE,RESULT,COLHEAD FROM TEMPTABLEDB..TEMPSIZE ORDER BY ITEM,SUBITEM,SIZE,RESULT,COLHEAD'"
         strSql += vbCrLf + "  PRINT @STRQRY "
         strSql += vbCrLf + "  EXEC SP_EXECUTESQL @STRQRY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_MATERIALISSUEBALNACE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHACCOUNTBALANCE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHACCOUNTBALANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "    CREATE PROCEDURE SP_RPT_SMITHACCOUNTBALANCE"
@@ -112338,14 +112338,14 @@ QRYEXEC:
         strSql += vbCrLf + "     PRINT @QUERY"
         strSql += vbCrLf + "     EXECUTE SP_EXECUTESQL @QUERY"
         strSql += vbCrLf + "     END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_MRMICATBALANCE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CATEGORYBALANCE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CATEGORYBALANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_CATEGORYBALANCE"
         strSql += vbCrLf + "("
@@ -112393,7 +112393,7 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QUERY"
         strSql += vbCrLf + "	EXECUTE SP_EXECUTESQL @QUERY"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -112401,7 +112401,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SMITHACCOUNTBALANCE_CAT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SMITHACCOUNTBALANCE_CAT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "    CREATE PROCEDURE [dbo].[SP_RPT_SMITHACCOUNTBALANCE_CAT]"
@@ -112455,14 +112455,14 @@ QRYEXEC:
         strSql += vbCrLf + "   PRINT @QUERY"
         strSql += vbCrLf + "   EXECUTE SP_EXECUTESQL @QUERY"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_CREDITOUTSTANDING()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_CREDITBALANCE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_CREDITBALANCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -112623,13 +112623,13 @@ QRYEXEC:
         strSql += vbCrLf + "   EXEC (@QRY) "
         strSql += vbCrLf + "   END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_REORDERSALESPIECE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSALESPIECE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_REORDERSALESPIECE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "     CREATE PROCEDURE SP_RPT_REORDERSALESPIECE"
@@ -112708,14 +112708,14 @@ QRYEXEC:
         strSql += vbCrLf + "   PRINT @QRY    "
         strSql += vbCrLf + "   EXEC (@QRY)  "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub funcSp0_SplitValues()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_SPLITVALUES')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_SPLITVALUES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_SPLITVALUES  "
         strSql += vbCrLf + " (  "
@@ -112755,14 +112755,14 @@ QRYEXEC:
         strSql += vbCrLf + " SELECT @QURY = @QURY + '  END '    "
         strSql += vbCrLf + " EXEC(@QURY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_MIMR_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MIMR_NEW')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_MIMR_NEW "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE [dbo].[SP_RPT_MIMR_NEW]"
@@ -112992,13 +112992,13 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_MIMR_NEW_ACNAME()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MIMR_NEW_ACNAME')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_MIMR_NEW_ACNAME "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[SP_RPT_MIMR_NEW_ACNAME]"
@@ -113169,13 +113169,13 @@ QRYEXEC:
         strSql += vbCrLf + "  PRINT @QRY  "
         strSql += vbCrLf + "  EXEC(@QRY)  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_MIMR_NEW_ACNAME_DETAIL()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MIMR_NEW_ACNAME_DETAIL')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_MIMR_NEW_ACNAME_DETAIL "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE [dbo].[SP_RPT_MIMR_NEW_ACNAME_DETAIL]"
@@ -113372,13 +113372,13 @@ QRYEXEC:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_MIMR_SMITHSUMMARY()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_MIMR_SMITHSUMMARY')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_MIMR_SMITHSUMMARY "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE [dbo].[SP_RPT_MIMR_SMITHSUMMARY]"
@@ -113508,14 +113508,14 @@ QRYEXEC:
         strSql += vbCrLf + "   EXEC(@QRY)   "
         strSql += vbCrLf + "  END  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Function funcSP1_BillwiseTransactionReport() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BILLWISETRANSACTION')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_BILLWISETRANSACTION"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = Nothing
         strSql = "CREATE PROCEDURE SP_RPT_BILLWISETRANSACTION"
@@ -114609,14 +114609,14 @@ QRYEXEC:
         strSql += vbCrLf + "          PRINT @STRQRY  "
         strSql += vbCrLf + "          EXEC (@STRQRY)  "
         strSql += vbCrLf + "  END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Function funcSP1_BillwiseTransactionReportSearch() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BILLWISETRANSACTION_SEARCH')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_BILLWISETRANSACTION_SEARCH"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = Nothing
         strSql = "CREATE PROCEDURE SP_RPT_BILLWISETRANSACTION_SEARCH"
@@ -115880,14 +115880,14 @@ QRYEXEC:
         strSql += vbCrLf + "                            ,@P_JND      = @JND    "
         strSql += vbCrLf + "                            ,@P_ADVANCE  = @ADVANCE    "
         strSql += vbCrLf + "  END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Function funcSP1_BillwiseTransactionReportSearchAson() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BILLWISETRANSACTION_SEARCHASON')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_BILLWISETRANSACTION_SEARCHASON"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = Nothing
         strSql = "CREATE PROCEDURE SP_RPT_BILLWISETRANSACTION_SEARCHASON"
@@ -117150,13 +117150,13 @@ QRYEXEC:
         strSql += vbCrLf + "                            ,@P_JND      = @JND    "
         strSql += vbCrLf + "                            ,@P_ADVANCE  = @ADVANCE    "
         strSql += vbCrLf + "  END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function funcSP1_BillwiseTransactionReport_09_JULY_2022() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BILLWISETRANSACTION')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_BILLWISETRANSACTION"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = Nothing
         strSql = "CREATE PROCEDURE SP_RPT_BILLWISETRANSACTION"
@@ -118215,7 +118215,7 @@ QRYEXEC:
         strSql += vbCrLf + "         PRINT @STRQRY  "
         strSql += vbCrLf + "         EXEC (@STRQRY)  "
         strSql += vbCrLf + " END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -118224,7 +118224,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE UPPER(NAME)='SP_RPT_DEALER_SMITHLEDGERREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_DEALER_SMITHLEDGERREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE  procedure [dbo].[SP_RPT_DEALER_SMITHLEDGERREPORT]"
@@ -118400,7 +118400,7 @@ QRYEXEC:
         strSql += vbCrLf + "      SELECT @QRY= ' SELECT * FROM TEMPTABLEDB..TEMPCUSTLEDGER ORDER BY ACCODE,TRESULT,TRANDATE,BATCHNO,TRANNO,RESULT,TRANTYPE DESC'"
         strSql += vbCrLf + "      EXEC (@QRY)"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -118409,7 +118409,7 @@ QRYEXEC:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE UPPER(NAME)='SP_RPT_W_LEDGERREPORT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_W_LEDGERREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE  procedure [dbo].[SP_RPT_W_LEDGERREPORT]"
@@ -118572,14 +118572,14 @@ QRYEXEC:
         '        printline(strSql)
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Private Function SP_RPT_PURCHASEVAT_ED() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE UPPER(NAME)='SP_RPT_PURCHASEVAT_ED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_PURCHASEVAT_ED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_PURCHASEVAT_ED"
         strSql += vbCrLf + "("
@@ -118957,14 +118957,14 @@ QRYEXEC:
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "	SELECT * FROM TEMPTABLEDB..TEMPPURVATRESULT ORDER BY GROUP1,RESULT,MMONTHID,TRANDATE,TRANNO"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Private Function SP_RPT_GETSNOADMIN()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE UPPER(NAME)='GET_SNO_ADMIN')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE GET_SNO_ADMIN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "   CREATE PROCEDURE GET_SNO_ADMIN"
@@ -119000,7 +119000,7 @@ QRYEXEC:
         strSql += vbCrLf + "   SELECT @RETVALUE = CONVERT(VARCHAR(50),@SNO)  "
         strSql += vbCrLf + "   END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -119108,7 +119108,7 @@ QRYEXEC:
         strSql += param
         strSql += vbCrLf + "  )"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -119137,7 +119137,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " Select 1 from " & rootdb & "..CATEGORY where CATCODE = '" & Catcode & "' OR CATNAME = '" & Catname & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119172,7 +119172,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,'" & ClsCode & "'"
         strSql += vbCrLf + "  ," & userId & ",'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         If SalesID.Length > 0 Then AdmindbInsertValuesToAcHead(rootdb, SalesID, SalesAcName, 3, "Y")
@@ -119193,7 +119193,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " Select 1 from " & rootdb & "..DbMaster where dbName = '" & dbName & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119203,7 +119203,7 @@ ByVal PurchaseTaxName As String
         strSql = " INSERT INTO " & rootdb & "..DBMASTER"
         strSql += vbCrLf + "  (DBNAME,DBTYPE,STARTDATE,ENDDATE,CLOSED)VALUES"
         strSql += vbCrLf + "  ('" & dbName & "','T','" & stDate & "','" & endDate & "','')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -119212,14 +119212,14 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..MetalMast where MetalId = '" & Trim(MetalId) & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return 0
         End If
         strSql = " INSERT INTO " & rootdb & "..METALMAST(METALID,METALNAME,USERID,UPDATED,UPTIME,AUTOGENERATOR,TTYPE,DISPLAYORDER,ACTIVE)VALUES('" & MetalId & "','" & MetalName & "',0,'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A','M'," & Val(dispOrder) & ",'Y')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119228,7 +119228,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..statemast where stateid = '" & stateId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119236,7 +119236,7 @@ ByVal PurchaseTaxName As String
             If GetSqlValue(strSql, "", tran) = "" And stateCode <> "" Then
                 strSql = " update " & rootdb & "..statemast set statecode='" & stateCode & "' "
                 strSql += vbCrLf + "  where stateid = '" & stateId & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             Return 0
@@ -119245,14 +119245,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  (STATEID,STATECODE,STATENAME,USERID,UPDATED,UPTIME)VALUES"
         strSql += vbCrLf + "  (" & stateId & ",'" & stateCode & "','" & stateName & "'," & userId & ""
         strSql += vbCrLf + "  ,'" & Today.Date & "','" & Date.Now.ToLongTimeString & "')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function AdmindbInsertValuesToCityMast(ByVal rootdb As String, ByVal CityId As String, ByVal CityName As String, ByVal Stateid As String) As Boolean
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..Citymast where Cityid = '" & CityId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119262,14 +119262,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  (CITYID,CITYNAME,USERID,UPDATED,UPTIME,STATEID)VALUES"
         strSql += vbCrLf + "  ('" & CityId & "','" & CityName & "'," & userId & ""
         strSql += vbCrLf + "  ,'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','" & Stateid & "')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function AdmindbInsertValuesToCountryMast(ByVal rootdb As String, ByVal CId As String, ByVal CName As String) As Boolean
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..Countrymast where Countryid = '" & CId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119278,14 +119278,14 @@ ByVal PurchaseTaxName As String
         strSql = " INSERT INTO " & rootdb & "..COUNTRYMAST"
         strSql += vbCrLf + "  (COUNTRYID,COUNTRYNAME)VALUES"
         strSql += vbCrLf + "  ('" & CId & "','" & CName & "')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function AdmindbInsertValuesToAreaMast(ByVal rootdb As String, ByVal AreaId As String, ByVal AreaName As String, ByVal Pincode As String, ByVal cityid As String) As Boolean
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..Areamast where Areaid = '" & AreaId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119295,7 +119295,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  (AREAID,AREANAME,USERID,UPDATED,UPTIME,PINCODE,CITYID)VALUES"
         strSql += vbCrLf + "  ('" & AreaId & "','" & AreaName & "'," & userId & ""
         strSql += vbCrLf + "  ,'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','" & Pincode & "','" & cityid & "')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -119303,7 +119303,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..AcHead where AcCode = '" & AcCode & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119321,7 +119321,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  UPPER(@ACCODE),UPPER(@ACNAME),@ACGRPCODE,'','O','','','','',"
         strSql += vbCrLf + "  '','','','','',NULL,'','','','',0,'',0,'','A','',"
         strSql += vbCrLf + "  '','',''," & userId & ",'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A','" & Inventory & "')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119330,7 +119330,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootDb & "..LANGMASTER WHERE LANGID = '" & langId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then Exit Function
@@ -119344,7 +119344,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,'" & langName & "'"
         strSql += vbCrLf + "  ,'" & fontName & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119353,7 +119353,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..AcGroup where AcGrpCode = '" & ACGrpCode & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119361,7 +119361,7 @@ ByVal PurchaseTaxName As String
         End If
         strSql = " INSERT  INTO  " & rootdb & "..ACGROUP(ACGRPCODE,ACGRPNAME,ACMAINCODE,GRPLEDGER,GRPTYPE,SCHEDULECODE,DISPORDER,USERID,CRDATE,CRTIME,AUTOGENERATOR,ACMAINSUB)VALUES"
         strSql += vbCrLf + "  ('" & UCase(ACGrpCode) & "','" & UCase(AcGrpName) & "','" & UCase(ACMainCode) & "','" & UCase(GrpLedger) & "','" & UCase(GrpType) & "','','" & UCase(Disporder) & "','" & UCase(UserId) & "','" & Crdate & "','" & CrTime & "','A','" & UCase(AcMainSub) & "')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119371,7 +119371,7 @@ ByVal PurchaseTaxName As String
 
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..SMSTEMPLATE WHERE TEMPLATE_NAME = '" & Optname & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count = 0 Then
@@ -119379,7 +119379,7 @@ ByVal PurchaseTaxName As String
         End If
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..PRJPWDOPTION WHERE OPTIONNAME = '" & Optname & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119387,7 +119387,7 @@ ByVal PurchaseTaxName As String
         End If
         dt.Clear()
         strSql = " SELECT ISNULL(MAX(ISNULL(OPTIONID,0)),0) from " & rootdb & "..PRJPWDOPTION "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         Dim optionid As Integer = Val(dt.Rows(0).Item(0).ToString) + 1
@@ -119397,7 +119397,7 @@ ByVal PurchaseTaxName As String
         If Not cnCostId Is Nothing And cnHOCostId = cnCostId Then
             ExecQuery_DbCreator(SyncMode.Master, strSql, cn, tran)
         Else
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         Return 0
@@ -119407,7 +119407,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select * from " & rootdb & "..Usermaster where userid = 999"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119415,7 +119415,7 @@ ByVal PurchaseTaxName As String
         End If
         strSql = " INSERT INTO " & rootdb & "..usermaster(UserID,UserNAME,PWD)"
         strSql += vbCrLf + "  VALUES(999,'ADMINISTRATOR','qv†')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119428,7 +119428,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..PURITYMAST where PURITYID = '" & PurityID & "' OR PURITYNAME = '" & PurityName & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119446,7 +119446,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ," & Purity & ",'" & metalID & "','" & metaltype & "'"
         strSql += vbCrLf + "  ," & userId & ",'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A'"
         strSql += vbCrLf + "  ," & Purity & ")"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -119458,7 +119458,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..TAXMAST where TAXCODE = '" & taxCode & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119479,7 +119479,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ," & pasc & ""
         strSql += vbCrLf + "  ," & userId & ",'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -119487,7 +119487,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..softcontrol where ctlid = '" & ctlid & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119503,13 +119503,13 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  '" & ctltext & "',"
         strSql += vbCrLf + "  '" & ctlModule & "','',0,'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
     Function AdmindbDeleteValuesFromPkConstraint(ByVal rootdb As String)
         strSql = " DELETE FROM " & rootdb & "..PKCONSTRAINT "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function AdmindbInsertValuesToAccType(ByVal rootdb As String, ByVal Typeid As String, ByVal TypeName As String, ByVal AcType As String, ByVal DispOrder As Integer)
@@ -119517,7 +119517,7 @@ ByVal PurchaseTaxName As String
         Dim cmd As OleDbCommand
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootdb & "..ACCTYPE WHERE TYPEID= " & Typeid & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return 0
@@ -119528,7 +119528,7 @@ ByVal PurchaseTaxName As String
         strSql += " ," & TypeName
         strSql += " ," & AcType
         strSql += " ," & DispOrder & ")"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119538,7 +119538,7 @@ ByVal PurchaseTaxName As String
         Dim cmd As OleDbCommand
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootdb & "..IDPROOF WHERE ID= " & Id
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return 0
@@ -119552,7 +119552,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ," & DispOrder
         strSql += vbCrLf + "  ,'Y'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119562,7 +119562,7 @@ ByVal PurchaseTaxName As String
         Dim cmd As OleDbCommand
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootdb & "..SMSTEMPLATE WHERE TEMPLATE_NAME= '" & Name & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return 0
@@ -119576,7 +119576,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,'" & Type & "'"
         strSql += vbCrLf + "  ,'" & Format(Date.Now, "yyyy-MM-dd") & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119585,12 +119585,12 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootdb & "..SMSMASTER WHERE TRIGGERNAME = '" & TrigName & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             strSql = " DELETE FROM " & rootdb & "..SMSMASTER WHERE TRIGGERNAME = '" & TrigName & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         STATUS = "INSERT SMS DESCRIPTION TRIGGER WITH " & TrigName & ""
@@ -119604,7 +119604,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  '" & DbType & "',"
         strSql += vbCrLf + "  '" & Active & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119612,7 +119612,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootdb & "..PKCONSTRAINT WHERE TABLENAME = '" & TblName & "' AND TABLENAME='" & TblName & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119626,7 +119626,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  '" & TblName & "',"
         strSql += vbCrLf + "  '" & ColName & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119641,7 +119641,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootdb & "..PROCESSTYPE WHERE PROID = '" & PROID & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119666,7 +119666,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  '" & USERID & "',"
         strSql += vbCrLf + "  '" & Today.Date & "','" & Date.Now.ToLongTimeString & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119675,14 +119675,14 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..ModuleDetails where ModuleId = '" & ModuleId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return 0
         End If
         strSql = " INSERT INTO " & rootdb & "..MODULEDETAILS(MODULEID,MODULENAME,ACTIVE,AUTOGENERATOR)VALUES('" & ModuleId & "','" & ModuleName & "','" & Active & "','A')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119693,7 +119693,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..ACCENTRYMASTER where SNO = '" & sno & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -119701,7 +119701,7 @@ ByVal PurchaseTaxName As String
         End If
         strSql = " INSERT INTO " & rootdb & "..ACCENTRYMASTER(SNO,CAPTION,DISPLAYTEXT,TYPE,PAYMODE,ACTIVE,AUTOGENERATOR,DISPLAYORDER,DRCAPTION,CRCAPTION)"
         strSql += vbCrLf + "  VALUES('" & sno & "','" & name & "','" & dispText & "','" & type & "','" & paymode & "','Y','A'," & displayOrder & ",'" & DrCaption & "','" & CrCaption & "')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return 0
     End Function
@@ -119713,9 +119713,9 @@ ByVal PurchaseTaxName As String
         ds.Clear()
         strSql = " select name from master..sysdatabases where name = '" & dbname & "'"
         If withTran Then
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Else
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         End If
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds, "sysDatabases")
@@ -119730,7 +119730,7 @@ ByVal PurchaseTaxName As String
         Dim tds As New DataSet
         Dim tdbname As String = "TEMPTABLEDB"
         strSql = " select name from master..sysdatabases where name = '" & tdbname & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(tds, "sysDatabases")
 
@@ -119740,12 +119740,12 @@ ByVal PurchaseTaxName As String
                 strSql += vbCrLf + "  On (Name = " & tdbname & "_dat,FILENAME = '" & dbPath & "\" & tdbname & ".mdf')"
                 strSql += vbCrLf + "  Log On (Name = '" & tdbname & "_log',FILENAME = '" & dbPath & "\" & tdbname & "_log.ldf')"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             Try
                 strSql = " DROP database " & tdbname & ""
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " CREATE database " & tdbname & ""
@@ -119753,7 +119753,7 @@ ByVal PurchaseTaxName As String
                     strSql += vbCrLf + "  On (Name = " & tdbname & "_dat,FILENAME = '" & dbPath & "\" & tdbname & ".mdf')"
                     strSql += vbCrLf + "  Log On (Name = '" & tdbname & "_log',FILENAME = '" & dbPath & "\" & tdbname & "_log.ldf')"
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Catch ex As Exception
 
@@ -119768,7 +119768,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + "  Log On (Name = '" & dbName & "_log',FILENAME = '" & dbPath & "\" & dbName & "_log.ldf')"
         End If
         If cn.State = ConnectionState.Closed Then cn.Open()
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -119779,7 +119779,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + "  On (Name = " & dbName & "_dat,FILENAME = '" & dbPath & "\" & dbName & ".mdf')"
             strSql += vbCrLf + "  Log On (Name = '" & dbName & "_log',FILENAME = '" & dbPath & "\" & dbName & "_log.ldf')"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -119802,7 +119802,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDFILE VARCHAR(30) DEFAULT ''"
         strSql += vbCrLf + "  ,UPDATED DATETIME "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -119822,7 +119822,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDFILE VARCHAR(30) DEFAULT ''"
         strSql += vbCrLf + "  ,UPDATED DATETIME "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
         STATUS = "CREATING " + dbName + "..TRANS_STATUS"
@@ -119838,7 +119838,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,MOVETYPE VARCHAR(1) "
         strSql += vbCrLf + "  ,TRANDATE DATETIME "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -119873,7 +119873,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[LINNO] ASC"
         strSql += vbCrLf + " )"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         ListTranTables.Add("VATFORMI")
         strSql = vbCrLf + " CREATE TABLE " & rootDb & "..[VATFORMI]("
@@ -119898,7 +119898,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " )"
         strSql += vbCrLf + " )"
         strSql += vbCrLf + " "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         ListTranTables.Add("TDS_INVDETAILS")
         strSql = vbCrLf + " CREATE TABLE " & rootDb & "..[TDS_INVDETAILS]("
@@ -119921,11 +119921,11 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[PAYMENTDATE] [datetime] NULL,"
         strSql += vbCrLf + " 	[UPDATED] [datetime] NULL"
         strSql += vbCrLf + " ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " ALTER TABLE " & rootDb & "..[TDS_INVDETAILS] ADD [CHALLANNO] [varchar](20) DEFAULT ('')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         ListTranTables.Add("VAT_TDS_DETAILS")
@@ -119957,7 +119957,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[TAXTYPE] ASC"
         strSql += vbCrLf + " ) ON [PRIMARY]"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Function AdmindbCreateTable(ByVal rootDB As String, Optional ByVal Primaryenable As Boolean = True) As Integer
@@ -119971,7 +119971,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -119983,7 +119983,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,FROMDATE SMALLDATETIME"
         strSql += vbCrLf + "  ,TODATE SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -119996,7 +119996,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  PAYMODE VARCHAR(2)"
         strSql += vbCrLf + "  ,PAYDESC VARCHAR(30)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120010,7 +120010,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,CONTENT IMAGE"
         strSql += vbCrLf + " ,USERID INT"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120037,7 +120037,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + " ,COSTID VARCHAR(2)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120050,7 +120050,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,CGROUPNAME VARCHAR(30) UNIQUE"
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120071,7 +120071,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120092,7 +120092,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DESCRIPTION VARCHAR(100)"
         strSql += vbCrLf + " )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120115,7 +120115,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DESCRIPTION VARCHAR(100)"
         strSql += vbCrLf + " )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120131,7 +120131,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,ACCODE VARCHAR(7)"
         strSql += vbCrLf + " ,TDSPER NUMERIC(15,2)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120147,7 +120147,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,ACCODE VARCHAR(7)"
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120182,7 +120182,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120212,7 +120212,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DISPLAYORDER INT"
         strSql += vbCrLf + " ,DISPLAY VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120236,7 +120236,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[CRUSERID] [int] NULL,"
         strSql += vbCrLf + " 	[REMARKS] [varchar](50) NULL"
         strSql += vbCrLf + " ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120254,7 +120254,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[PWDTYPE] [varchar](1) NULL,"
         strSql += vbCrLf + " 	[MOBILENO] [varchar](35) NULL"
         strSql += vbCrLf + " ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120277,7 +120277,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120300,7 +120300,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120322,7 +120322,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120347,7 +120347,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120399,7 +120399,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
         STATUS = "CREATING " + rootDB + "..BUSINESSINFO"
@@ -120426,7 +120426,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,BWEBSITE VARCHAR(75)"
         strSql += vbCrLf + " ,BFAX VARCHAR(30)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
         STATUS = "CREATING " + rootDB + "..OTHERINFO"
@@ -120445,7 +120445,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,AY VARCHAR(4)"
         strSql += vbCrLf + " ,SEX VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120520,7 +120520,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120532,7 +120532,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " , ACTIVE VARCHAR(1) DEFAULT 'Y'"
         strSql += vbCrLf + " , UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120573,7 +120573,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120589,7 +120589,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " , UPDATED SMALLDATETIME"
         strSql += vbCrLf + " , UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120606,7 +120606,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " , UPDATED SMALLDATETIME"
         strSql += vbCrLf + " , UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120617,7 +120617,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  COUNTRYID VARCHAR(7)"
         strSql += vbCrLf + " ,COUNTRYNAME VARCHAR(100)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120649,7 +120649,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120669,7 +120669,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120688,7 +120688,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         'If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         'If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120714,7 +120714,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120739,7 +120739,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120764,7 +120764,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120785,7 +120785,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120808,7 +120808,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -120906,7 +120906,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121005,7 +121005,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121065,7 +121065,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121083,7 +121083,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121102,7 +121102,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121122,7 +121122,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121150,7 +121150,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121180,7 +121180,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121202,7 +121202,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121248,7 +121248,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121275,7 +121275,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121331,7 +121331,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,RATE	NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,RATE_PUR NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121363,7 +121363,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ACTIVE	VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + "  ,ROLEID INT DEFAULT 0 "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121382,7 +121382,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121396,7 +121396,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DISPORDER INT "
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121411,7 +121411,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DISPORDER INT "
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121425,7 +121425,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DISPORDER INT "
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121445,7 +121445,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " ,USERID INT "
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121459,7 +121459,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DISPORDER INT "
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121473,7 +121473,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DISPORDER INT "
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121490,7 +121490,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,UNIQUEID VARCHAR(1)"
         strSql += vbCrLf + " ,UNIQUECODE VARCHAR(20)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121502,7 +121502,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " UNQDESC VARCHAR(20)"
         strSql += vbCrLf + " ,LASTNO INT "
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121536,7 +121536,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SALESPER NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,STNGRPID INT DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121555,7 +121555,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121570,7 +121570,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DISPORDER int"
         strSql += vbCrLf + "  ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121610,7 +121610,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121635,7 +121635,7 @@ ByVal PurchaseTaxName As String
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121649,7 +121649,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ACTIVE VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + "  ,AUTOGENERATOR VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121658,7 +121658,7 @@ ByVal PurchaseTaxName As String
         ListAdminTables.Add("MULTIDISCOUNT")
         strSql = " CREATE TABLE " + rootDB + "..MULTIDISCOUNT"
         strSql += vbCrLf + "  (DISCID VARCHAR(7),DISCNAME VARCHAR(30),FROMDATE SMALLDATETIME,TODATE SMALLDATETIME,DISCAUTHCODE VARCHAR(10),DISCAUTHAMT DECIMAL(10,2) DEFAULT 0)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121707,7 +121707,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,FLATWASTPER	NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,FLATMCPER	NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121723,7 +121723,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,VALUETO NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,DISCPER	NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121751,7 +121751,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,VATPER NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,EXTRAWAST_PER NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121770,7 +121770,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121786,7 +121786,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121822,7 +121822,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121842,7 +121842,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121862,7 +121862,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121883,12 +121883,12 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
         strSql = "USE " & cnAdminDb
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT table_name, column_name"
@@ -121898,25 +121898,25 @@ ByVal PurchaseTaxName As String
         Dim da As New OleDbDataAdapter
         Dim dt As New DataTable
         dt.Clear()
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         'cmd.ExecuteNonQuery()
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             strSql = " ALTER TABLE " + cnAdminDb + "..STKREORDER DROP COLUMN SNO"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " ALTER TABLE " + cnAdminDb + "..STKREORDER ADD SNO VARCHAR(20)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " ALTER TABLE " + cnAdminDb + "..STKREORDER ADD ID INT IDENTITY"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " UPDATE " + cnAdminDb + "..STKREORDER SET SNO=ID"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " ALTER TABLE " + cnAdminDb + "..STKREORDER DROP COLUMN ID"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -121955,7 +121955,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,RANGECAPTION VARCHAR(15) "
         strSql += vbCrLf + "  ,DISPLAYORDER INT "
         strSql += vbCrLf + "  ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121978,7 +121978,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  ,DISPLAYORDER INT "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -121991,7 +121991,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SUBITEMID	INT DEFAULT 0"
         strSql += vbCrLf + "  ,ACCODE VARCHAR(100) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122012,7 +122012,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122027,7 +122027,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ENDDATE SMALLDATETIME"
         strSql += vbCrLf + "  ,CLOSED VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122045,7 +122045,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122058,7 +122058,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SGROUPNAME VARCHAR(30) DEFAULT ''"
         strSql += vbCrLf + "  ,ACTIVE VARCHAR(1) DEFAULT 'Y'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122073,7 +122073,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,LANGNAME VARCHAR(20) DEFAULT ''"
         strSql += vbCrLf + "  ,FONT VARCHAR(60) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122087,7 +122087,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,CTRLID VARCHAR(200) DEFAULT ''"
         strSql += vbCrLf + "  ,CTRLCAPTION VARCHAR(200) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122099,7 +122099,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  WT NUMERIC(12,3) DEFAULT 0"
         strSql += vbCrLf + "  ,MM NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122122,7 +122122,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,PICFILENAME VARCHAR(100) DEFAULT ''"
         strSql += vbCrLf + "  ,ISTAG VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122159,7 +122159,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122179,7 +122179,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDFILE VARCHAR(30) DEFAULT ''"
         strSql += vbCrLf + "  ,UPDATED DATETIME "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122199,7 +122199,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDFILE VARCHAR(30) DEFAULT ''"
         strSql += vbCrLf + "  ,UPDATED DATETIME "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122217,7 +122217,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UID INT IDENTITY(1,1)"
         strSql += vbCrLf + "  ,UPDDATE DATETIME "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122232,7 +122232,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SYNC VARCHAR(1) DEFAULT 'Y'"
         strSql += vbCrLf + "  ,FLAG VARCHAR(1) DEFAULT 'A'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122255,7 +122255,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,WEBDBTBLPREFIX VARCHAR(10)"
         strSql += vbCrLf + "  ,WEBDBUSERNAME VARCHAR(10)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122273,7 +122273,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122291,7 +122291,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,PSC	NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,PASC	NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122304,7 +122304,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ITEMID INT"
         strSql += vbCrLf + "  ,CATCODE VARCHAR(5) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122347,7 +122347,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,USERCOMPANYID VARCHAR(3)"
         strSql += vbCrLf + "  ,BILLING BIT"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122366,7 +122366,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122415,7 +122415,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  	[DGRSNET] varchar(10) NULL, "
         strSql += vbCrLf + "  	[OGRSNET] varchar(10) NULL "
         strSql += vbCrLf + "  ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122444,7 +122444,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122463,7 +122463,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122473,7 +122473,7 @@ ByVal PurchaseTaxName As String
         ListAdminTables.Add("PRJCTRL")
         strSql = " CREATE TABLE " + rootDB + "..PRJCTRL"
         strSql += vbCrLf + "  (CTLID INT,CTLTEXT varchar(7000),BKIMAGE IMAGE)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122482,7 +122482,7 @@ ByVal PurchaseTaxName As String
         ListAdminTables.Add("USERS")
         strSql = " CREATE TABLE " + rootDB + "..USERS"
         strSql += vbCrLf + "  (APPID INT,USERID INT,COMPNAME VARCHAR(100))"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122512,7 +122512,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122534,7 +122534,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122561,7 +122561,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,MC NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,MCCALC VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122574,7 +122574,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,DEN_VALUE VARCHAR(10)"
         strSql += vbCrLf + " ,DEN_ORDER INT"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122603,7 +122603,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,VALUEINWTRAMT VARCHAR(1)"
         strSql += vbCrLf + "  ,POINTMUL VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122621,7 +122621,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  	UPTIME smalldatetime NULL,"
         strSql += vbCrLf + "  	COSTID varchar(10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL"
         strSql += vbCrLf + "  ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122641,7 +122641,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  	UPTIME smalldatetime ,"
         strSql += vbCrLf + "  	TABLENAME varchar(50) "
         strSql += vbCrLf + "  ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122656,7 +122656,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  	ALERT_TIME varchar(50),"
         strSql += vbCrLf + "  	ACTIVE int"
         strSql += vbCrLf + "  ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122675,7 +122675,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "    ITEMCTRID INT,"
         strSql += vbCrLf + "    WEIGHTUNIT VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122688,7 +122688,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  	TABLENAME VARCHAR(50),"
         strSql += vbCrLf + "  	PK_COLUMN VARCHAR(50)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122702,7 +122702,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  	COLUMNNAME VARCHAR(50),"
         strSql += vbCrLf + "  	SQLTEXT VARCHAR(500)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122715,7 +122715,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122728,7 +122728,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122859,7 +122859,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,NETWT NUMERIC(12, 3)"
         strSql += vbCrLf + "  ,TRANDATE SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122940,7 +122940,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,STNGRPID INT DEFAULT 0"
         strSql += vbCrLf + "  ,HALLMARK VARCHAR(1) DEFAULT 'Y'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -122988,7 +122988,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " , [HEIGHT] [numeric](18, 0) NULL"
         strSql += vbCrLf + " , [WIDTH] [numeric](18, 0) NULL"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123012,7 +123012,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123054,7 +123054,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DUSTWT NUMERIC(15,3) DEFAULT 0"
         strSql += vbCrLf + "  ,EXCESSWT NUMERIC(15,3) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123088,7 +123088,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " , [HEIGHT] [numeric](18, 0) NULL"
         strSql += vbCrLf + " , [WIDTH] [numeric](18, 0) NULL"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123120,7 +123120,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TRFNO VARCHAR(15)"
         strSql += vbCrLf + "  ,FLAG VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123137,7 +123137,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,MONTH VARCHAR(15)"
         strSql += vbCrLf + " ,COSTID VARCHAR(2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123152,7 +123152,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,WEIGHT DECIMAL(15,3)"
         strSql += vbCrLf + " ,COSTID VARCHAR(2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123167,7 +123167,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + " ,ITEMCTRID VARCHAR(30)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123189,7 +123189,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123214,7 +123214,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,EINVOICETYPE VARCHAR(10)"
         ''strSql += vbCrLf + "  ,BOUNZ_BATCHNO VARCHAR(100)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123246,7 +123246,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,RUNNO VARCHAR(15) DEFAULT ''"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123264,7 +123264,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123284,7 +123284,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123329,7 +123329,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SYSTEMID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123357,7 +123357,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123380,7 +123380,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123395,7 +123395,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DBTYPE VARCHAR(1)"
         strSql += vbCrLf + "  ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123414,7 +123414,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DEPOSIT VARCHAR(30)"
         strSql += vbCrLf + "  ,WITHDRAWAL VARCHAR(30)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123433,7 +123433,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  ,APPVER VARCHAR(12)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123449,7 +123449,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123467,7 +123467,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123482,7 +123482,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123506,7 +123506,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123523,7 +123523,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123548,7 +123548,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123564,7 +123564,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,IMAGEPATH IMAGE NULL"
         strSql += vbCrLf + "  ,ACCODE VARCHAR(250) NULL"
         strSql += vbCrLf + "  ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123580,7 +123580,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ACTIVE VARCHAR(1) NULL"
         strSql += vbCrLf + "  ,FONTSTYLE VARCHAR(100) NULL"
         strSql += vbCrLf + "  ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123593,7 +123593,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ACTYPE VARCHAR(2)"
         strSql += vbCrLf + "  ,DISORDER INT"
         strSql += vbCrLf + ")"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123607,7 +123607,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "DESCRIPTION VARCHAR(250),"
         strSql += vbCrLf + "FILENAME VARCHAR(250)"
         strSql += vbCrLf + ")"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123626,7 +123626,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123645,7 +123645,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         If Not Primaryenable Then strSql = Replace(strSql, "PRIMARY KEY", "")
         If Not Primaryenable Then strSql = Replace(strSql, "UNIQUE", "")
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123657,7 +123657,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,FROMDAYS INT"
         strSql += vbCrLf + "  ,TODAYS INT"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123682,7 +123682,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[REMARK1] [varchar](50) NULL,"
         strSql += vbCrLf + " 	[REMARK2] [varchar](50) NULL"
         strSql += vbCrLf + " ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123702,7 +123702,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DAYS INT"
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123715,7 +123715,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ITEMID INT  "
         strSql += vbCrLf + "  ,USERID INT  "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123729,7 +123729,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TOAMT NUMERIC(15,2)  "
         strSql += vbCrLf + "  ,DISCPER NUMERIC(15,2)  "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123746,7 +123746,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,GRSAMTPER NUMERIC(15,2)"
         strSql += vbCrLf + "  ,VATYPE VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123761,7 +123761,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,MOBILENO VARCHAR(30)"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123778,7 +123778,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TOWEIGHT NUMERIC(15,3) "
         strSql += vbCrLf + "  ,COSTID VARCHAR(2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123790,7 +123790,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,VALUE INT"
         strSql += vbCrLf + "  ,MASK VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123805,7 +123805,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + " ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123828,7 +123828,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,GSTPER NUMERIC(15,2)"
         strSql += vbCrLf + " ,RD VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123843,7 +123843,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,CONNECTTYPE VARCHAR(2)"
         strSql += vbCrLf + " ,CHARPERLINE VARCHAR(10)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123866,7 +123866,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + ",ISSUEDBY INT"
         strSql += vbCrLf + ",ENTERED INT"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123881,7 +123881,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [UPTIME] [smalldatetime] NULL,"
         strSql += vbCrLf + " [USERID] [int] NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123905,7 +123905,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[ORDER] [int] NULL,"
         strSql += vbCrLf + "	[USERID] [int] NULL"
         strSql += vbCrLf + ") ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123927,7 +123927,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[FLAG] [varchar](2) NULL,"
         strSql += vbCrLf + "	[ORDER] [int] NULL"
         strSql += vbCrLf + ") ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123941,7 +123941,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[ACTIVE] [varchar](1) NULL,"
         strSql += vbCrLf + "	[DISPLAYORDER] [int] NULL"
         strSql += vbCrLf + ") ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123955,7 +123955,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[ACTIVE] [varchar](1) NULL,"
         strSql += vbCrLf + "	[DISPLAYORDER] [int] NULL"
         strSql += vbCrLf + ") ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -123980,7 +123980,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[UPDATED] [smalldatetime] NULL,"
         strSql += vbCrLf + "	[UPTIME] [smalldatetime] NULL"
         strSql += vbCrLf + ") ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124001,7 +124001,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ACTIVE VARCHAR(1)"
         strSql += vbCrLf + "  ,DISPLAYORDER INT"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124019,7 +124019,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[ROWID] [int] IDENTITY(1,1) NOT NULL,"
         strSql += vbCrLf + "	[USERID] [varchar](50) NULL"
         strSql += vbCrLf + "	 )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124032,7 +124032,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,S_CGSTTAX NUMERIC(15,3)"
         strSql += vbCrLf + "  ,S_IGSTTAX NUMERIC(15,3)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124047,7 +124047,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,ACTIVE VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + " ,DISPLAYORDER INT DEFAULT 0"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124071,7 +124071,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [FROM_WT] [numeric](15, 3) NULL,"
         strSql += vbCrLf + " [TO_WT] [numeric](15, 3) NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124093,7 +124093,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + ",RANGECAPTION NVARCHAR(20)"
         strSql += vbCrLf + ",SIZEID INT"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124104,7 +124104,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + ",PONUMBER NVARCHAR(100)"
         strSql += vbCrLf + ",PRINTDATETIME datetime"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124122,7 +124122,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,CANCEL VARCHAR(1)"
         strSql += vbCrLf + "  ,USERID INT"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124138,7 +124138,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,POINTS NUMERIC(15,2)"
         strSql += vbCrLf + "  ,PVALUE NUMERIC(15,3)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124157,7 +124157,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124177,7 +124177,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  ,REF_DLL VARCHAR(20)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -124209,7 +124209,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124328,7 +124328,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,HSN VARCHAR(15)"
         strSql += vbCrLf + "  ,FIN_PURDISCOUNT NUMERIC(15,2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124377,7 +124377,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,STUDDEDUCT VARCHAR(1)"
         strSql += vbCrLf + "  ,STNGRPID INT "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124402,7 +124402,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  ,DISCOUNT NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124428,7 +124428,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,REMARKS VARCHAR(50) DEFAULT ''"
         strSql += vbCrLf + "  ,ENTRYORDER INT DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124467,7 +124467,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,CESS NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,DISCOUNT NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124590,7 +124590,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,HSN VARCHAR(15)"
         strSql += vbCrLf + "  ,FIN_PURDISCOUNT NUMERIC(15,2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124640,7 +124640,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,STNGRPID INT "
         strSql += vbCrLf + "  ,ISSNO VARCHAR(15) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124666,7 +124666,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DISCOUNT NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124705,7 +124705,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,CESS NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,DISCOUNT NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124753,7 +124753,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,STNGRPID INT  DEFAULT 0"
         strSql += vbCrLf + "  ,SEIVE VARCHAR(50)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124779,7 +124779,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SETREFNO VARCHAR(15) DEFAULT ''"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124792,7 +124792,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3)"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124815,7 +124815,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124844,7 +124844,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [CHECKED] [VARCHAR](1) NULL,"
         strSql += vbCrLf + " [TOFLAG] [varchar](2) NULL"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124872,7 +124872,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [UPDATED] [smalldatetime] NULL,"
         strSql += vbCrLf + " [UPTIME] [smalldatetime] NULL"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124934,7 +124934,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ESTBATCHNO VARCHAR(15) DEFAULT ''"
         strSql += vbCrLf + "  ,CHALLANNO INT"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124957,7 +124957,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[BUDCALMODE] [varchar](1) NULL,"
         strSql += vbCrLf + " 	[TRANMODE] [varchar](1) NULL"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -124973,7 +124973,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,COMPANYID VARCHAR(3)"
         strSql += vbCrLf + " ,ENTRYORDER INT"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125028,7 +125028,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DISC_EMPID INT DEFAULT 0"
         strSql += vbCrLf + "  ,GSTVAL NUMERIC(15,2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125062,7 +125062,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + " ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -125091,7 +125091,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + " ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -125113,7 +125113,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,COSTID VARCHAR(2)"
         strSql += vbCrLf + " ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -125132,7 +125132,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  ,STNSNO VARCHAR(15)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -125193,7 +125193,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SYSTEMID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,CASHID VARCHAR(6) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125299,7 +125299,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,WIDTH NUMERIC(15,2)"
         strSql += vbCrLf + "  ,TRFVALUE NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125341,7 +125341,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,WIDTH NUMERIC(15,2)"
         strSql += vbCrLf + "  ,TRFVALUE NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125454,7 +125454,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ENTORDER INT"
         strSql += vbCrLf + "  ,STNGRPID INT DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125496,7 +125496,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,WIDTH NUMERIC(15,2)"
         strSql += vbCrLf + "  ,TRFVALUE NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125614,7 +125614,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,ENTRYTYPE VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,RRECDATE SMALLDATETIME DEFAULT NULL"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125658,7 +125658,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TRFVALUE NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,STNGRPID INT DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125691,7 +125691,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  ,SNO VARCHAR(15) " & IIf(Not Duplicate, "PRIMARY KEY", "")
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125712,7 +125712,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125733,7 +125733,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125753,7 +125753,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SYSTEMID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125821,7 +125821,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TRFVALUE NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,STKTYPE VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125858,7 +125858,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  ,TRFVALUE NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125879,7 +125879,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,SYSTEMID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Sub
@@ -125900,7 +125900,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,COMPANYID VARCHAR(3)"
         strSql += vbCrLf + " ,CANCEL VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -125917,7 +125917,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,QRDATA xml NULL"
         strSql += vbCrLf + " ,CANCELDATE SMALLDATETIME NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -125943,7 +125943,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	,MAXMCGRM NUMERIC(15,2)"
         strSql += vbCrLf + " 	,TRANDATE SMALLDATETIME"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -125951,7 +125951,7 @@ ByVal PurchaseTaxName As String
         funcProgressStep()
         ListTranTables.Add("LBDETAIL")
         strSql = " CREATE TABLE " & rootDb & "..LBDETAIL(TRANNO INT,TRANDATE SMALLDATETIME,PUREWT NUMERIC(12,3),AMOUNT NUMERIC(15,2),CANCEL VARCHAR(1),BATCHNO VARCHAR(15),USERID INT,UPDATED SMALLDATETIME,UPTIME SMALLDATETIME,ACCODE VARCHAR(7))"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -125984,7 +125984,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DIFF_WT NUMERIC(15,3) DEFAULT 0 "
         strSql += vbCrLf + "  ,BAGWT NUMERIC(15,3) DEFAULT 0 "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         STATUS = "CREATING " + rootDb + "..MIMRRFID"
@@ -125997,7 +125997,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,ISSSNO VARCHAR(12)"
         strSql += vbCrLf + " ,TRANTYPE VARCHAR(2)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126018,7 +126018,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED SMALLDATETIME DEFAULT CONVERT(SMALLDATETIME,CONVERT(VARCHAR(12),GETDATE(),101))"
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME DEFAULT CONVERT(SMALLDATETIME,CONVERT(VARCHAR(12),GETDATE(),108))"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         STATUS = "CREATING " + rootDb + "..TBILLCONTROL"
@@ -126037,7 +126037,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME DEFAULT CONVERT(SMALLDATETIME,CONVERT(VARCHAR(12),GETDATE(),108))"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT '')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126056,7 +126056,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME DEFAULT CONVERT(SMALLDATETIME,CONVERT(VARCHAR(12),GETDATE(),108))"
 
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126077,7 +126077,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME DEFAULT CONVERT(SMALLDATETIME,CONVERT(VARCHAR(12),GETDATE(),108))"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT '')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126097,7 +126097,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,TRANTYPE VARCHAR(1)"
         strSql += vbCrLf + "  ,UID INT IDENTITY(1,1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126122,7 +126122,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPDATED smalldatetime"
         strSql += vbCrLf + "  ,UPTIME smalldatetime  "
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126182,7 +126182,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126227,7 +126227,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126308,7 +126308,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[DESIGNERID] [int] NULL,"
         strSql += vbCrLf + " 	[DUEDATE] [smalldatetime] NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126334,7 +126334,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,[CANCEL] [varchar](1) NULL"
         strSql += vbCrLf + "  ,[TRANDATE] [smalldatetime] NULL"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126360,7 +126360,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,VAT NUMERIC(15,2)"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126375,7 +126375,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [GRSWT] NUMERIC(15,3) DEFAULT 0,[ESTBATCHNO] [varchar](20) NULL,"
         strSql += vbCrLf + " [USERID] [int] NULL,[UPDATED] [smalldatetime] NULL,"
         strSql += vbCrLf + " [UPTIME] [smalldatetime] NULL,SYSTEMID VARCHAR(3) DEFAULT '') ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126401,7 +126401,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,FROMFLAG VARCHAR(1)"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126471,7 +126471,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126485,7 +126485,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126508,7 +126508,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COSTID VARCHAR(2)"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126537,7 +126537,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,CHQFORMAT INT"
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126560,7 +126560,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126626,7 +126626,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,CASHID VARCHAR(6) DEFAULT ''"
         strSql += vbCrLf + "  ,PSNO VARCHAR(15) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126652,7 +126652,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126686,7 +126686,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  ,TRANSFERED VARCHAR(1)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126776,7 +126776,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,BARPREFIX VARCHAR(2)"
         strSql += vbCrLf + "  ,HSN VARCHAR(15)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126825,7 +126825,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,HEIGHT NUMERIC(15,2)"
         strSql += vbCrLf + "  ,WIDTH NUMERIC(15,2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126850,7 +126850,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DISCOUNT NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,ESTBATCHNO VARCHAR(15)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126887,7 +126887,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,CESS NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,DISCOUNT NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -126909,7 +126909,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127002,7 +127002,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,FIN_DISCOUNT NUMERIC(15,2)"
         strSql += vbCrLf + "  ,HSN VARCHAR(15)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127051,7 +127051,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,HEIGHT NUMERIC(15,2)"
         strSql += vbCrLf + "  ,WIDTH NUMERIC(15,2)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127076,7 +127076,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,DISCOUNT NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,ESTBATCHNO VARCHAR(15)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127112,7 +127112,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,IGST NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  ,CESS NUMERIC(15,2) DEFAULT 0"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127134,7 +127134,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,COSTID VARCHAR(2) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127146,7 +127146,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [ADJOFFVAT] [decimal](10, 2) NULL,	[ADJOFFAMT] [decimal](12, 2) NULL,	[ADJTOTALAMT] [decimal](12, 2) NULL,	[ADJFINALAMT] [decimal](12, 2) NULL"
         strSql += vbCrLf + " )"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127161,7 +127161,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [OFFER_AMT] [decimal](10, 3) NULL,	[BONUS_AMT] [decimal](10, 2) NULL,	[BONUS_WT] [decimal](10, 3) NULL,"
         strSql += vbCrLf + " [GIFT_AMT] [decimal](10, 2) NULL,	[DED_AMT] [decimal](10, 2) NULL,[USERID] [int] NULL,"
         strSql += vbCrLf + " [UPDATED] [smalldatetime] NULL,	[UPTIME] [smalldatetime] NULL, [TOTREC_WT] [NUMERIC](15, 3) NULL) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127187,7 +127187,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + "  ,COMPANYID VARCHAR(3) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127214,7 +127214,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,RECSNO VARCHAR(15)"
         strSql += vbCrLf + "  ,STKTYPE VARCHAR(1) DEFAULT ''"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127241,7 +127241,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  ,RECSNO VARCHAR(15)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127264,7 +127264,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "   ,REMARK1 VARCHAR(100)"
         strSql += vbCrLf + "   ,REMARK2 VARCHAR(100)"
         strSql += vbCrLf + "   )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127281,7 +127281,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  ,REMARK VARCHAR(100)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127298,7 +127298,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + "  ,CATSNO VARCHAR(15)"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127321,7 +127321,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,NETWT NUMERIC(15,3)"
         strSql += vbCrLf + " ,PRINTCOUNT INT "
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127342,7 +127342,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,ITEMCTRID INT"
         strSql += vbCrLf + " ,FLAG VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127369,7 +127369,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,COMPANYID VARCHAR(3)"
         strSql += vbCrLf + " ,STUDDED VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127394,7 +127394,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,COMPANYID VARCHAR(3)"
         strSql += vbCrLf + " ,STUDDED VARCHAR(1)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127408,7 +127408,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " , PREVILEGEVALUE NUMERIC(15,2)"
         strSql += vbCrLf + " , AMOUNT NUMERIC(15,2)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127437,7 +127437,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,UPTIME SMALLDATETIME"
         strSql += vbCrLf + " ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127459,7 +127459,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,BATCHNO VARCHAR(15)"
         strSql += vbCrLf + " ,APPVER VARCHAR(12) DEFAULT ''"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127475,7 +127475,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " [ADJFINALAMT] [decimal](12, 2) NULL"
         strSql += vbCrLf + " )"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127501,7 +127501,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "CONVERTRATE [numeric](15, 2) NULL,"
         strSql += vbCrLf + "CONVERTAMT [numeric](15, 2) NULL"
         strSql += vbCrLf + ")"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127515,7 +127515,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "JOBNO VARCHAR(12)NOT NULL,"
         strSql += vbCrLf + "TYPE VARCHAR(1)"
         strSql += vbCrLf + ")"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127536,7 +127536,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "COMPANYID VARCHAR(3),"
         strSql += vbCrLf + "CANCEL VARCHAR(1)"
         strSql += vbCrLf + ")"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127587,7 +127587,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "GSTCATID INT"
         strSql += vbCrLf + ",ENTTYPE VARCHAR(1)"
         strSql += vbCrLf + ")"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127623,7 +127623,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[CNETWT] [numeric](15, 3) NULL,"
         strSql += vbCrLf + "	[CSNO] [VARCHAR](15) NULL"
         strSql += vbCrLf + " )	"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127657,7 +127657,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[UPTIME] [smalldatetime] NULL,"
         strSql += vbCrLf + "	[CSNO] [VARCHAR](15) NULL"
         strSql += vbCrLf + " )	"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127692,7 +127692,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	[UPDATED] [smalldatetime] NULL,"
         strSql += vbCrLf + "	[UPTIME] [smalldatetime] NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127710,7 +127710,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	SYSIPADDRESS VARCHAR(100) NULL, "
         strSql += vbCrLf + " 	ESTBATCHNO VARCHAR(15) NULL "
         strSql += vbCrLf + " ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127730,7 +127730,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " ,UPDATED SMALLDATETIME"
         strSql += vbCrLf + " , UPTIME SMALLDATETIME"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127858,7 +127858,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[SIZEID] [int] NULL,"
         strSql += vbCrLf + " 	[PURE] [numeric](15, 3) NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -127912,7 +127912,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[ISSNO] [varchar](15) NULL,"
         strSql += vbCrLf + " 	[ISMSNO] [varchar](15) NULL"
         strSql += vbCrLf + " ) "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -128038,7 +128038,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[ITEMMODE] [varchar](2) NULL,"
         strSql += vbCrLf + " 	[TRANMODE] [varchar](2) NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -128078,7 +128078,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[DUEDATE] [smalldatetime] NULL,"
         strSql += vbCrLf + " 	[DESIGNERID] [int] NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -128104,7 +128104,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	[CANCEL] [varchar](1) NULL,"
         strSql += vbCrLf + " 	[TRANDATE] [smalldatetime] NULL"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -128115,11 +128115,11 @@ ByVal PurchaseTaxName As String
         funcProgressStep()
         If cn.State = ConnectionState.Closed Then cn.Open()
         strSql = "Alter database " & dbname & " SET AUTO_CLOSE OFF"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "Drop database " & dbname & ""
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
         Return 0
@@ -128138,12 +128138,12 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + "  Log On (Name = 'Duplicate" & dbName & "_log',FILENAME = '" & dbPath & "\Duplicate" & dbName & "_log.ldf')"
         End If
         If cn.State = ConnectionState.Closed Then cn.Open()
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "ALTER DATABASE Duplicate" & dbName & " SET AUTO_CLOSE OFF "
         If cn.State = ConnectionState.Closed Then cn.Open()
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Return 0
@@ -128164,7 +128164,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " and name not in"
         strSql += vbCrLf + " (select name from " & dbName & "..sysobjects where xtype = 'u')"
         cmd = New OleDbCommand(strSql, cn, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds, "extraTables")
 
@@ -128178,7 +128178,7 @@ ByVal PurchaseTaxName As String
                 strSql += ds.Tables("extraTables").Rows(i).Item("name")
                 strSql += " where 1<>1"
                 If cnCostId = cnHOCostId Then
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " select co.name as ColName,st.name as ColType,case "
                     strSql += vbCrLf + " when st.name='varchar' then convert (varchar,co.length)"
@@ -128188,7 +128188,7 @@ ByVal PurchaseTaxName As String
                     strSql += vbCrLf + " from " & DupDbName & "..syscolumns  co"
                     strSql += vbCrLf + " inner join " & DupDbName & "..sysobjects ob on ob.id=co.id and ob.name='" & ds.Tables("extraTables").Rows(i).Item("name") & "'"
                     strSql += vbCrLf + " inner join " & DupDbName & "..systypes as st on st.xusertype =co.xusertype  "
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     DtTemp = New DataTable
                     da.Fill(DtTemp)
@@ -128214,7 +128214,7 @@ ByVal PurchaseTaxName As String
                     strSql += " end"
                     ExecQuery_DbCreator(SyncMode.Master, strSql, cn, tran, , , , , False)
                 Else
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             Next
@@ -128222,12 +128222,12 @@ ByVal PurchaseTaxName As String
 
         ''Importing fields into original db
         strSql = "select * from " & dbName & "..sysobjects where xtype = 'u'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds, "originalSysobjects")
 
         strSql = "select * from " & DupDbName & "..sysobjects where xtype = 'u'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds, "DupSysobjects")
 
@@ -128246,7 +128246,7 @@ ByVal PurchaseTaxName As String
                         strSql += vbCrLf + " )and name not in"
                         strSql += vbCrLf + " (select name from " & dbName & "..syscolumns where id in"
                         strSql += vbCrLf + " (select id from " & dbName & "..sysobjects where name = '" & OTableName & "'))"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         Dim intDs As New Data.DataSet
                         intDs.Clear()
@@ -128285,7 +128285,7 @@ ByVal PurchaseTaxName As String
                                 strSql += isectColumnName + "' and id in "
                                 strSql += vbCrLf + " (select id from " & DupDbName & "..sysobjects where name = '"
                                 strSql += OTableName + "'))"
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 da = New OleDbDataAdapter(cmd)
                                 da.Fill(ds, "insectFields")
                                 If ds.Tables("insectFields").Rows.Count > 0 Then
@@ -128311,7 +128311,7 @@ ByVal PurchaseTaxName As String
                                     If Not cnCostId Is Nothing And cnCostId = cnHOCostId Then
                                         ExecQuery_DbCreator(SyncMode.Master, strSql, cn, tran)
                                     Else
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         cmd.ExecuteNonQuery()
                                     End If
                                 End If
@@ -128340,7 +128340,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..TSNOCREATOR where ctlid = '" & ctlid & "' AND COMPANYID = '" & companyId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -128353,7 +128353,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  '" & companyId & "',"
         strSql += vbCrLf + "  '" & costId & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -128362,7 +128362,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..SoftcontrolTran where ctlid = '" & ctlid & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -128376,7 +128376,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  '" & ctltext & "',"
         strSql += vbCrLf + "  '" & ctlModule & "','',0,'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -128384,7 +128384,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..W_SoftcontrolTran where ctlid = '" & ctlid & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -128398,7 +128398,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  '" & ctltext & "',"
         strSql += vbCrLf + "  '" & ctlModule & "','',0,'" & Today.Date & "','" & Date.Now.ToLongTimeString & "','A'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -128505,7 +128505,7 @@ ByVal PurchaseTaxName As String
 
         Dim dtBillControl As New DataTable
         strSql = " SELECT CASHID,CASHNAME FROM " & compId & "ADMINDB..CASHCOUNTER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtBillControl)
         For Each roCnt As DataRow In dtBillControl.Rows
@@ -128515,7 +128515,7 @@ ByVal PurchaseTaxName As String
         Next
         dtBillControl = New DataTable
         strSql = " SELECT METALID,METALNAME FROM " & compId & "ADMINDB..METALMAST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtBillControl)
         For Each roCnt As DataRow In dtBillControl.Rows
@@ -128525,7 +128525,7 @@ ByVal PurchaseTaxName As String
         Next
         dtBillControl = New DataTable
         strSql = " SELECT TAXCODE,TAXNAME FROM " & compId & "ADMINDB..TAXMAST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtBillControl)
         For Each roCnt As DataRow In dtBillControl.Rows
@@ -128535,7 +128535,7 @@ ByVal PurchaseTaxName As String
         Next
         dtBillControl = New DataTable
         strSql = " SELECT CATCODE,CATNAME FROM " & compId & "ADMINDB..CATEGORY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtBillControl)
         For Each roCnt As DataRow In dtBillControl.Rows
@@ -128549,7 +128549,7 @@ ByVal PurchaseTaxName As String
         ''accounts entry master
         dtBillControl = New DataTable
         strSql = " SELECT PAYMODE,CAPTION FROM " & compId & "ADMINDB..ACCENTRYMASTER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtBillControl)
         For Each roCnt As DataRow In dtBillControl.Rows
@@ -128562,26 +128562,26 @@ ByVal PurchaseTaxName As String
         strSql = "  INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  select 'STKREORDERCODE','',C.companyid from " & compId & "ADMINDB..COMPANY AS C "
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'STKREORDERCODE' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  select 'DESIGNERSTONECODE','',C.companyid from " & compId & "ADMINDB..COMPANY AS C "
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'DESIGNERSTONECODE' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  select 'VACONTROLCODE','',C.companyid from " & compId & "ADMINDB..COMPANY AS C "
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'VACONTROLCODE' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = "   INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  SELECT 'ITEMNONTAGSNO','',C.companyid FROM  " & compId & "ADMINDB..COMPANY AS C"
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'ITEMNONTAGSNO' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -128591,7 +128591,7 @@ ByVal PurchaseTaxName As String
         strSql += "  SELECT CTLID,''CTLVALUE,C.COMPANYID"
         strSql += "  FROM " & tranDbName & "..SNOCREATOR," & compId & "ADMINDB..COMPANY AS C"
         strSql += "  )X WHERE NOT EXISTS (SELECT 1 FROM " & tranDbName & "..SNOCREATOR WHERE CTLID = X.CTLID AND COMPANYID = X.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -128730,11 +128730,11 @@ ByVal PurchaseTaxName As String
         strSql = ""
 
         strSql = " UPDATE " & compId & "ADMINDB..DEALER_WMCTABLE SET from_wt=0.001 where isnull(from_wt,0) = 0"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         strSql = " UPDATE " & compId & "ADMINDB..DEALER_WMCTABLE SET to_wt=9999 where isnull(to_wt,0) = 0"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         strSql = " UPDATE " & compId & "ADMINDB..ITEMMAST SET TOUCHBASED='Y' WHERE ISNULL(TOUCHBASED,'')=''"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = " UPDATE " & compId & "ADMINDB..ORIRDETAIL SET CATCODE = CA.CATCODE"
         strSql += " FROM " & compId & "ADMINDB..ORIRDETAIL AS IR"
@@ -128743,7 +128743,7 @@ ByVal PurchaseTaxName As String
         strSql += " WHERE ISNULL(IR.CATCODE,'') = ''"
         strSql += " UPDATE " & compId & "ADMINDB..ORIRDETAIL SET ORDSTATE_ID = CASE WHEN ORSTATUS = 'I' THEN '2' WHEN ORSTATUS = 'R' THEN '4' END"
         strSql += " WHERE ORDSTATE_ID IS NULL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -128767,7 +128767,7 @@ ByVal PurchaseTaxName As String
         strSql = " SELECT COUNT(*) FROM  " & cnAdminDb & "..ITEMTAG  WHERE ISNULL(TCOSTID,'') = ''"
         If GetSqlValue(strSql, 0, tran) > 0 Then
             strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TCOSTID = COSTID WHERE ISNULL(TCOSTID,'') = ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             funcProgressStep(1)
         End If
@@ -128778,23 +128778,23 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U'"
         strSql += vbCrLf + " WHERE SC.NAME in ('RUNNO','ORDREPNO','ORNO')"
         strSql += vbCrLf + " AND SC.LENGTH < 15"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim DtRunNo As New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtRunNo)
         If DtRunNo.Rows.Count > 0 Then
             For Each Ro As DataRow In DtRunNo.Rows
-                cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             Next
         End If
 
         strSql = "ALTER TABLE " & tranDbName & "..ESTISSUE ALTER COLUMN ORDERNO VARCHAR(15)"
         strSql += vbCrLf + "ALTER TABLE " & tranDbName & "..ESTRECEIPT ALTER COLUMN ORDERNO VARCHAR(15)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = "ALTER TABLE " & tranDbName & "..RECEIPT ALTER COLUMN RATE NUMERIC(15,4)"
         strSql += vbCrLf + "ALTER TABLE " & tranDbName & "..ISSUE ALTER COLUMN RATE NUMERIC(15,4)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         If chkRunnoUpd.Checked Then
             ''APPROVAL NO UPDATION
@@ -128802,7 +128802,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + " FROM " & tranDbName & "..ISSUE"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'')<>''"
             Dim dtTemp As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
@@ -128812,13 +128812,13 @@ ByVal PurchaseTaxName As String
                 strSql = " UPDATE " & tranDbName & "..ISSUE SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
                 strSql += vbCrLf + " AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             strSql = vbCrLf + " SELECT TOP 1 *"
             strSql += vbCrLf + " FROM " & tranDbName & "..APPISSUE"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'')<>''"
             dtTemp = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
@@ -128828,17 +128828,17 @@ ByVal PurchaseTaxName As String
                 strSql = " UPDATE " & tranDbName & "..APPISSUE SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
                 strSql += vbCrLf + " AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             dtTemp = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             strSql = vbCrLf + " SELECT TOP 1 *"
             strSql += vbCrLf + " FROM " & tranDbName & "..RECEIPT"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'')<>''"
             dtTemp = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
@@ -128848,31 +128848,31 @@ ByVal PurchaseTaxName As String
                 strSql = " UPDATE " & tranDbName & "..RECEIPT SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
                 strSql += vbCrLf + " AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             ''TEMP UPDATION ORNO,ORDREPNO,ORDERNO UPDATION
             strSql = vbCrLf + " SELECT 'ALTER TABLE " & tranDbName & "..'+SO.NAME+' ALTER COLUMN '+SC.NAME+' VARCHAR(15)' FROM " & tranDbName & "..SYSCOLUMNS SC"
             strSql += vbCrLf + " INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U'"
             strSql += vbCrLf + " WHERE SC.NAME IN ('ORNO','ORDREPNO','ORDERNO')"
             strSql += vbCrLf + " AND SC.LENGTH < 15"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dim DtOrNo As New DataTable
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtOrNo)
             If DtOrNo.Rows.Count > 0 Then
                 For Each Ro As DataRow In DtOrNo.Rows
-                    cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 Next
             End If
             strSql = vbCrLf + " IF NOT (SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'OORNO' AND ID = OBJECT_ID('" & compId & "ADMINDB..ORMAST'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..ORMAST ADD OORNO VARCHAR(15)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT top 1 *"
             strSql += vbCrLf + " FROM " & compId & "ADMINDB..ORMAST"
             strSql += vbCrLf + " WHERE SUBSTRING(ORNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(ORNO,'') <> ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             DtOrNo = New DataTable
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtOrNo)
@@ -128883,11 +128883,11 @@ ByVal PurchaseTaxName As String
 
                 strSql = " UPDATE " & compId & "ADMINDB..ORMAST SET OORNO = ORNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(ORNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE " & compId & "ADMINDB..ORMAST SET ORNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + ORNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(ORNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 ''TEMP UPDATION ORNO,ORDREPNO,ORDERNO UPDATION
                 strSql = vbCrLf + "  SELECT SO.NAME TBLNAME,SC.NAME COLNAME"
@@ -128895,7 +128895,7 @@ ByVal PurchaseTaxName As String
                 strSql += vbCrLf + "  INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U' AND SO.NAME NOT IN ('ORMAST')"
                 strSql += vbCrLf + "  WHERE SC.NAME IN ('ORNO','ORDREPNO')"
                 Dim DtRunnoUpdate As New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(DtRunnoUpdate)
                 For Each ro As DataRow In DtRunnoUpdate.Rows
@@ -128903,7 +128903,7 @@ ByVal PurchaseTaxName As String
                     strSql += " SET " & ro.Item("COLNAME").ToString & " = O.ORNO"
                     strSql += " FROM " & tranDbName & ".." & ro.Item("TBLNAME").ToString & " AS T"
                     strSql += " INNER JOIN " & compId & "ADMINDB..ORMAST AS O ON O.OORNO = T." & ro.Item("COLNAME").ToString & " AND ISNULL(O.OORNO,'') <> '' AND ISNULL(T." & ro.Item("COLNAME").ToString & ",'') <> ''"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 Next
             End If
 
@@ -128911,32 +128911,32 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..OUTSTANDING ADD ORUNNO VARCHAR(20)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF (SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'ORUNNO' AND ID = OBJECT_ID('" & compId & "ADMINDB..OUTSTANDING'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..OUTSTANDING ALTER COLUMN ORUNNO VARCHAR(20)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF (SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'RUNNO' AND ID = OBJECT_ID('" & compId & "ADMINDB..OUTSTANDING'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..OUTSTANDING ALTER COLUMN RUNNO VARCHAR(20)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF (SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'DESCRIP' AND ID = OBJECT_ID('" & compId & "ADMINDB..ITEMTAG'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..ITEMTAG ALTER COLUMN DESCRIP VARCHAR(60)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
 
             strSql = vbCrLf + " SELECT top 1 *"
             strSql += vbCrLf + " FROM " & compId & "ADMINDB..OUTSTANDING"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'') <> ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             DtRunNo = New DataTable
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtRunNo)
@@ -128946,18 +128946,18 @@ ByVal PurchaseTaxName As String
                 AlertMsg += vbCrLf + "(if you have exported data then kindly import and run)*"
                 strSql = " UPDATE " & compId & "ADMINDB..OUTSTANDING SET ORUNNO = RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE " & compId & "ADMINDB..OUTSTANDING SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + "  SELECT SO.NAME TBLNAME,SC.NAME COLNAME"
                 strSql += vbCrLf + "  FROM " & tranDbName & "..SYSCOLUMNS SC"
                 strSql += vbCrLf + "  INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U' AND SO.NAME <> 'OUTSTANDING'"
                 strSql += vbCrLf + "  WHERE SC.NAME = 'RUNNO'"
                 Dim DtRunnoUpdate As New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(DtRunnoUpdate)
                 For Each ro As DataRow In DtRunnoUpdate.Rows
@@ -128965,7 +128965,7 @@ ByVal PurchaseTaxName As String
                     strSql += " SET RUNNO = O.RUNNO"
                     strSql += " FROM " & tranDbName & ".." & ro.Item("TBLNAME").ToString & " AS T"
                     strSql += " INNER JOIN " & tranDbName & "..OUTSTANDING AS O ON O.ORUNNO = T.RUNNO  AND ISNULL(O.RUNNO,'') <> '' AND ISNULL(T.RUNNO,'') <> ''"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 Next
             End If
         End If
@@ -128977,7 +128977,7 @@ ByVal PurchaseTaxName As String
         Dim costid As String = ""
         Dim dtCostcentre As New DataTable
         strSql = " SELECT COSTID FROM " & compId & "ADMINDB..COSTCENTRE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCostcentre)
         For Each roCost As DataRow In dtCostcentre.Rows
@@ -129058,7 +129058,7 @@ ByVal PurchaseTaxName As String
 
             Dim dtBillControl As New DataTable
             strSql = " SELECT CASHID,CASHNAME FROM " & compId & "ADMINDB..CASHCOUNTER"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtBillControl)
             For Each roCnt As DataRow In dtBillControl.Rows
@@ -129068,7 +129068,7 @@ ByVal PurchaseTaxName As String
             Next
             dtBillControl = New DataTable
             strSql = " SELECT METALID,METALNAME FROM " & compId & "ADMINDB..METALMAST"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtBillControl)
             For Each roCnt As DataRow In dtBillControl.Rows
@@ -129078,7 +129078,7 @@ ByVal PurchaseTaxName As String
             Next
             dtBillControl = New DataTable
             strSql = " SELECT TAXCODE,TAXNAME FROM " & compId & "ADMINDB..TAXMAST"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtBillControl)
             For Each roCnt As DataRow In dtBillControl.Rows
@@ -129088,7 +129088,7 @@ ByVal PurchaseTaxName As String
             Next
             dtBillControl = New DataTable
             strSql = " SELECT CATCODE,CATNAME FROM " & compId & "ADMINDB..CATEGORY"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtBillControl)
             For Each roCnt As DataRow In dtBillControl.Rows
@@ -129102,7 +129102,7 @@ ByVal PurchaseTaxName As String
             ''accounts entry master
             dtBillControl = New DataTable
             strSql = " SELECT PAYMODE,CAPTION FROM " & compId & "ADMINDB..ACCENTRYMASTER"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtBillControl)
             For Each roCnt As DataRow In dtBillControl.Rows
@@ -129115,26 +129115,26 @@ ByVal PurchaseTaxName As String
         strSql = "  INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  select 'STKREORDERCODE','',C.companyid from " & compId & "ADMINDB..COMPANY AS C "
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'STKREORDERCODE' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  select 'DESIGNERSTONECODE','',C.companyid from " & compId & "ADMINDB..COMPANY AS C "
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'DESIGNERSTONECODE' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  select 'VACONTROLCODE','',C.companyid from " & compId & "ADMINDB..COMPANY AS C "
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'VACONTROLCODE' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = "   INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
         strSql += "  SELECT 'ITEMNONTAGSNO','',C.companyid FROM  " & compId & "ADMINDB..COMPANY AS C"
         strSql += "  WHERE NOT EXISTS (SELECT 1 FROM  " & compId & "ADMINDB..SNOCREATOR WHERE CTLID = 'ITEMNONTAGSNO' AND COMPANYID = C.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -129144,7 +129144,7 @@ ByVal PurchaseTaxName As String
         strSql += "  SELECT CTLID,''CTLVALUE,C.COMPANYID"
         strSql += "  FROM " & tranDbName & "..SNOCREATOR," & compId & "ADMINDB..COMPANY AS C"
         strSql += "  )X WHERE NOT EXISTS (SELECT 1 FROM " & tranDbName & "..SNOCREATOR WHERE CTLID = X.CTLID AND COMPANYID = X.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -129286,7 +129286,7 @@ ByVal PurchaseTaxName As String
         strSql += " WHERE ISNULL(IR.CATCODE,'') = ''"
         strSql += " UPDATE " & compId & "ADMINDB..ORIRDETAIL SET ORDSTATE_ID = CASE WHEN ORSTATUS = 'I' THEN '2' WHEN ORSTATUS = 'R' THEN '4' END"
         strSql += " WHERE ORDSTATE_ID IS NULL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -129308,7 +129308,7 @@ ByVal PurchaseTaxName As String
 
         ''TEMP UPDATION
         strSql = " UPDATE " & cnAdminDb & "..ITEMTAG SET TCOSTID = COSTID WHERE ISNULL(TCOSTID,'') = ''"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -129317,28 +129317,28 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U'"
         strSql += vbCrLf + " WHERE SC.NAME in ('RUNNO','ORDREPNO','ORNO')"
         strSql += vbCrLf + " AND SC.LENGTH < 15"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim DtRunNo As New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtRunNo)
         If DtRunNo.Rows.Count > 0 Then
             For Each Ro As DataRow In DtRunNo.Rows
-                cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             Next
         End If
 
         strSql = "ALTER TABLE " & tranDbName & "..ESTISSUE ALTER COLUMN ORDERNO VARCHAR(15)"
         strSql += vbCrLf + "ALTER TABLE " & tranDbName & "..ESTRECEIPT ALTER COLUMN ORDERNO VARCHAR(15)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = "ALTER TABLE " & tranDbName & "..RECEIPT ALTER COLUMN RATE NUMERIC(15,4)"
         strSql += vbCrLf + "ALTER TABLE " & tranDbName & "..ISSUE ALTER COLUMN RATE NUMERIC(15,4)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE " & compId & "ADMINDB..DISCMASTER ALTER COLUMN RANGEFROM DECIMAL(15,3)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         strSql = " ALTER TABLE " & compId & "ADMINDB..DISCMASTER ALTER COLUMN RANGETO DECIMAL(15,3)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         If chkRunnoUpd.Checked Then
             ''APPROVAL NO UPDATION
@@ -129346,7 +129346,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + " FROM " & tranDbName & "..ISSUE"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'')<>''"
             Dim dtTemp As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
@@ -129356,13 +129356,13 @@ ByVal PurchaseTaxName As String
                 strSql = " UPDATE " & tranDbName & "..ISSUE SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
                 strSql += vbCrLf + " AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             strSql = vbCrLf + " SELECT TOP 1 *"
             strSql += vbCrLf + " FROM " & tranDbName & "..APPISSUE"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'')<>''"
             dtTemp = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
@@ -129372,17 +129372,17 @@ ByVal PurchaseTaxName As String
                 strSql = " UPDATE " & tranDbName & "..APPISSUE SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
                 strSql += vbCrLf + " AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             dtTemp = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             strSql = vbCrLf + " SELECT TOP 1 *"
             strSql += vbCrLf + " FROM " & tranDbName & "..RECEIPT"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'')<>''"
             dtTemp = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTemp)
             If dtTemp.Rows.Count > 0 Then
@@ -129392,31 +129392,31 @@ ByVal PurchaseTaxName As String
                 strSql = " UPDATE " & tranDbName & "..RECEIPT SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
                 strSql += vbCrLf + " AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             ''TEMP UPDATION ORNO,ORDREPNO UPDATION
             strSql = vbCrLf + " SELECT 'ALTER TABLE " & tranDbName & "..'+SO.NAME+' ALTER COLUMN '+SC.NAME+' VARCHAR(15)' FROM " & tranDbName & "..SYSCOLUMNS SC"
             strSql += vbCrLf + " INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U'"
             strSql += vbCrLf + " WHERE SC.NAME IN ('ORNO','ORDREPNO','ORDERNO')"
             strSql += vbCrLf + " AND SC.LENGTH < 15"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dim DtOrNo As New DataTable
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtOrNo)
             If DtOrNo.Rows.Count > 0 Then
                 For Each Ro As DataRow In DtOrNo.Rows
-                    cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 Next
             End If
             strSql = vbCrLf + " IF NOT (SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'OORNO' AND ID = OBJECT_ID('" & compId & "ADMINDB..ORMAST'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..ORMAST ADD OORNO VARCHAR(15)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT top 1 *"
             strSql += vbCrLf + " FROM " & compId & "ADMINDB..ORMAST"
             strSql += vbCrLf + " WHERE SUBSTRING(ORNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(ORNO,'') <> ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             DtOrNo = New DataTable
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtOrNo)
@@ -129427,18 +129427,18 @@ ByVal PurchaseTaxName As String
 
                 strSql = " UPDATE " & compId & "ADMINDB..ORMAST SET OORNO = ORNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(ORNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE " & compId & "ADMINDB..ORMAST SET ORNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + ORNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(ORNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + "  SELECT SO.NAME TBLNAME,SC.NAME COLNAME"
                 strSql += vbCrLf + "  FROM " & tranDbName & "..SYSCOLUMNS SC"
                 strSql += vbCrLf + "  INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U' AND SO.NAME NOT IN ('ORMAST')"
                 strSql += vbCrLf + "  WHERE SC.NAME IN ('ORNO','ORDREPNO')"
                 Dim DtRunnoUpdate As New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(DtRunnoUpdate)
                 For Each ro As DataRow In DtRunnoUpdate.Rows
@@ -129446,7 +129446,7 @@ ByVal PurchaseTaxName As String
                     strSql += " SET " & ro.Item("COLNAME").ToString & " = O.ORNO"
                     strSql += " FROM " & tranDbName & ".." & ro.Item("TBLNAME").ToString & " AS T"
                     strSql += " INNER JOIN " & compId & "ADMINDB..ORMAST AS O ON O.OORNO = T." & ro.Item("COLNAME").ToString & " AND ISNULL(O.OORNO,'') <> '' AND ISNULL(T." & ro.Item("COLNAME").ToString & ",'') <> ''"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 Next
             End If
 
@@ -129454,7 +129454,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..OUTSTANDING ADD ORUNNO VARCHAR(20)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
 
@@ -129463,25 +129463,25 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..OUTSTANDING ALTER COLUMN ORUNNO VARCHAR(20)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF (SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'RUNNO' AND ID = OBJECT_ID('" & compId & "ADMINDB..OUTSTANDING'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..OUTSTANDING ALTER COLUMN RUNNO VARCHAR(20)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF (SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'DESCRIP' AND ID = OBJECT_ID('" & compId & "ADMINDB..ITEMTAG'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..ITEMTAG ALTER COLUMN DESCRIP VARCHAR(60)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
             strSql = vbCrLf + " SELECT top 1 *"
             strSql += vbCrLf + " FROM " & compId & "ADMINDB..OUTSTANDING"
             strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'') <> ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             DtRunNo = New DataTable
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtRunNo)
@@ -129491,18 +129491,18 @@ ByVal PurchaseTaxName As String
                 AlertMsg += vbCrLf + "(if you have exported data then kindly import and run)*"
                 strSql = " UPDATE " & compId & "ADMINDB..OUTSTANDING SET ORUNNO = RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'')"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE " & compId & "ADMINDB..OUTSTANDING SET RUNNO = REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') + RUNNO"
                 strSql += vbCrLf + " WHERE SUBSTRING(RUNNO,1,5) <> REPLICATE('0',2-LEN(ISNULL(COSTID,'')))+ISNULL(COSTID,'') + REPLICATE('0',3-LEN(ISNULL(COMPANYID,'')))+ISNULL(COMPANYID,'') AND ISNULL(RUNNO,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + "  SELECT SO.NAME TBLNAME,SC.NAME COLNAME"
                 strSql += vbCrLf + "  FROM " & tranDbName & "..SYSCOLUMNS SC"
                 strSql += vbCrLf + "  INNER JOIN " & tranDbName & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U' AND SO.NAME <> 'OUTSTANDING'"
                 strSql += vbCrLf + "  WHERE SC.NAME = 'RUNNO'"
                 Dim DtRunnoUpdate As New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(DtRunnoUpdate)
                 For Each ro As DataRow In DtRunnoUpdate.Rows
@@ -129510,7 +129510,7 @@ ByVal PurchaseTaxName As String
                     strSql += " SET RUNNO = O.RUNNO"
                     strSql += " FROM " & tranDbName & ".." & ro.Item("TBLNAME").ToString & " AS T"
                     strSql += " INNER JOIN " & tranDbName & "..OUTSTANDING AS O ON O.ORUNNO = T.RUNNO  AND ISNULL(O.RUNNO,'') <> '' AND ISNULL(T.RUNNO,'') <> ''"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 Next
             End If
         End If
@@ -129524,7 +129524,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & dbnames & ".." & tablename & " ALTER COLUMN TABLECODE VARCHAR(4)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         Catch ex As Exception
 
         End Try
@@ -129533,7 +129533,7 @@ ByVal PurchaseTaxName As String
         Dim dt As New DataTable
         dt.Clear()
         strSql = " select 1 from " & rootdb & "..MiscCharges where MiscId = '" & MiscId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -129545,7 +129545,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  )"
         strSql += vbCrLf + "  VALUES"
         strSql += vbCrLf + "  (" & Val(MiscId) & ",'" & MISCName & "','','','MIS" & Val(MiscId).ToString & "',0,'Y',0,GETDATE(),GETDATE())"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -129611,10 +129611,10 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToPwdOption(compId + suffix, "", "CHITMDATE_PRECLOSE", "", "OP")
 
         strSql = "ALTER TABLE " & compId & "ADMINDB..SOFTCONTROL ALTER COLUMN CTLTEXT VARCHAR(500)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = "ALTER TABLE " & compId & "ADMINDB..SOFTCONTROL ALTER COLUMN CTLNAME VARCHAR(300)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
         ''INSERT INTO SOFTCONTROL
@@ -129674,7 +129674,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "AUDITLOG", "AUDIT LOG MAINTANANCE", "T", "Y", "A")
         If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'AUDITLOG'", , tran) = "Y" Then
             strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = 'Y'  WHERE CTLID = 'AUDITLOG' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         AuditLog = IIf(GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'AUDITLOG'", , tran) = "Y", True, False)
@@ -129697,7 +129697,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "EXCESSWT_PSAL", "ALLOW EXCESS WT IN PARTLY SALE", "T", "N", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "MC_ON_GRSNET", "MC CALCULATION BASED ON GRSNET IN ITEM", "T", "Y", "S")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'MC CALCULATION BASED ON GRSNET FROM ITEM/SUBITEM[N]' WHERE CTLID = 'MC_ON_GRSNET'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         AdmindbInsertValuesToSoftControl(compId + suffix, "COMPANYID", "MAIN COMPANYID", "T", "" & compId & "", "S")
         AdmindbInsertValuesToSoftControl(compId + suffix, "COMPANYID_TRAN", "DEFAULT TRANSACTION COMPANYID", "T", "" & compId & "", "S")
@@ -129802,7 +129802,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "DAYRATE_APPLIED_POS", "RATE CHANGE IN POS WITHIN DATE RANGE APPLIED (Y/N)", "T", "N", "P")
 
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = 'RFID SET BAUDRATE/PORTNUM/CBOFLAG LIKE 38400/1/8E1' WHERE CTLID = 'RFID_PORT'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         AdmindbInsertValuesToSoftControl(compId + suffix, "MISWITHTOUCH", "MIS ISSUE WITH TOUCH WT", "T", "N", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "SR_GROSSAMT_EDIT", "SALE RETURN GROSS AMOUNT ALLOW TO EDIT", "T", "N", "P")
@@ -129823,7 +129823,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "HIDE-STOCKSUMMARY", "HIDE SUMMARY DETAILS IN ITEM WISE STOCK REPORT", "T", "N", "S")
         AdmindbInsertValuesToSoftControl(compId + suffix, "HIDE-NAMESEARCH", "HIDE PARTY NAME SEARCH WINDOW IN ADDRESS DIA-HIDE(Y)/NAME ONLY(N)/ALL COLUMNS(A)", "T", "Y", "S")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'HIDE PARTY NAME SEARCH WINDOW IN ADDRESS DIA-HIDE(Y)/NAME ONLY(N)/ALL COLUMNS(A)' WHERE CTLID = 'HIDE-NAMESEARCH'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         AdmindbInsertValuesToSoftControl(compId + suffix, "HIDE_ADVWT_RPT", "HIDE ADVANCE WEIGHT IN ABSTRACT REPORT", "T", "N", "S")
         AdmindbInsertValuesToSoftControl(compId + suffix, "GSTITLENAME", "TITLE NAME FOR GS11/GS12 ", "T", "", "A")
@@ -130102,7 +130102,7 @@ ByVal PurchaseTaxName As String
         'AdmindbInsertValuesToSoftControl(compId + suffix, "WASMCPERLOK", "WASTEGE % AND M C PER GRM LOCK (Y/N)", "T", "Y", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "ESTCALLING", "ESTIMATION CALLING REQUIRED (R/Y/N)", "T", "N", "P")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'ESTIMATION CALLING REQUIRED (R/S/P/Y/N) IN POS' WHERE CTLID = 'ESTCALLING'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         AdmindbInsertValuesToSoftControl(compId + suffix, "COMMONCASH", "COMMON CASH COUNTER CODE (SINGLE COUNTER NAME)", "T", "", "P")
@@ -130270,7 +130270,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "TCS_COMPONENT", "TAX COLLECT SOURCE COMPONENT IDS [TCS,VALUE]", "T", "", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "SRVT_COMPONENTS", "SERVICE TAX COMPONENT ID/ACC.CODE[01,000001]", "T", "", "P")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'SERVICE TAX COMPONENT ID/SGSTCODE/CGSTCODE/IGSTCODE[01,000001,000001,000001]' WHERE CTLID = 'SRVT_COMPONENTS'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         AdmindbInsertValuesToSoftControl(compId + suffix, "ORNBARVALUEFORTCS", "TCS VALUE LIMIT FOR ORNAMENT/BAR SALES[ORNVALUE,BARVALUE]", "T", "0,0", "P")
 
@@ -130291,7 +130291,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "ORDMINADVRATE", "MIN. ADV PERCENT TO BOOK CURRENT RATE(G,S,D)", "T", "0", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "ORDMINADVAMTLOCK", "ORDER WITHOUT ADVANCE AMOUNT OR WEIGHT TO BE LOCK [WARNING(Y)/NOT UPDATE(N)/RESTRICT(R)]", "T", "Y", "P")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'ORDER WITHOUT ADVANCE AMOUNT OR WEIGHT TO BE LOCK [WARNING(Y)/NOT UPDATE(N)/RESTRICT(R)]' WHERE CTLID = 'ORDMINADVAMTLOCK'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         AdmindbInsertValuesToSoftControl(compId + suffix, "CHECK_ADVADJDAYS", "MIN. ADVANCE ADJ DAYS ", "T", "0", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "STNRATEREVCAL", "IF STN RATE ZERO REV FROM STN AMOUNT", "T", "N", "P")
@@ -130448,7 +130448,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "RPT_DABS_ADVDATE", "DISPLAY ADVANCE RECEIVE DATE IN DAILY ABS BESIDE ADJUSTMENT NUMBER [Y]ES/[N]O", "T", "N", "A")
         AdmindbInsertValuesToSoftControl(compId + suffix, "HOMECOLLECTINBASE", "HOMECOLLECTION IN JOINED COSTCENTRE COLLECTION [Y]ES/[N]O", "T", "N", "A")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'TAGNO WISE OFFER LESS ON [W]ASTAGE/[D]ISCOUNT/[N]O % IN POS' WHERE CTLID = 'TAGWISEDISC_LESSWAST'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         AdmindbInsertValuesToSoftControl(compId + suffix, "PURTAB_GRSNET", "PURCHASE TAB GRS/NET OPTION BASED ON MATERIAL RECEIPT [Y]ES [N]O", "T", "N", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "POS_PANLOCK", "PAN INFO MUST,IF CUSTOMER PURCHASE MORE THEN PANVALUE ,LOCK BASED ON ACCODE[A],MOBILE[M],PAN[P]", "T", "M", "P")
@@ -130644,11 +130644,11 @@ ByVal PurchaseTaxName As String
         strSql = " SELECT 1 FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'ESTOFFER_COND' AND CTLTYPE='T'"
         If Val(GetSqlValue(strSql, "0", tran).ToString) = 1 Then
             strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'ESTOFFER CONDITION [MIN WAST,CHIT,PRIVILEGE,RESTRICT DISCOUNT WASTPER]'  WHERE CTLID = 'ESTOFFER_COND' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = '0,N,N,0'  WHERE CTLID = 'ESTOFFER_COND' AND CTLTEXT = '0,N,N' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         AdmindbInsertValuesToSoftControl(compId + suffix, "ESTOFFER_DESC", "ESTOFFER SLAB [GOLD,SILVER,DIAMOND,PLATINUM] [0,0,0,0]", "T", "0,0,0,0", "E")
@@ -130710,39 +130710,39 @@ ByVal PurchaseTaxName As String
         strSql = " SELECT 1 FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'COMPANY_APPROVALLIMIT_POS' AND CTLTYPE='T'"
         If Val(GetSqlValue(strSql, "0", tran).ToString) = 1 Then
             strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTYPE = 'N'  WHERE CTLID = 'COMPANY_APPROVALLIMIT_POS' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = 'I',CTLNAME='GST CALCULATION FOR ADVANCE [I(INCLUSIVE)/E(EXCLUSIVE)/N(NO)]'  WHERE CTLID = 'GSTADVCALC' AND CTLTEXT='Y' AND CTLNAME='GST CALCULATION FOR ADVANCE ON INCLUSIVE OF TAX(Y)ES/(N)O'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = 'E',CTLNAME='GST CALCULATION FOR ADVANCE [I(INCLUSIVE)/E(EXCLUSIVE)/N(NO)]'  WHERE CTLID = 'GSTADVCALC' AND CTLTEXT='N' AND CTLNAME='GST CALCULATION FOR ADVANCE ON INCLUSIVE OF TAX(Y)ES/(N)O'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'PANLOCK_ACCODE'"
         If GetSqlValue(strSql, "N", tran) = "Y" Then
             strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = 'A'  WHERE CTLID = 'POS_PANLOCK' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = 'N'  WHERE CTLID = 'POS_PANLOCK_FINYR' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " DELETE FROM  " & compId + suffix & "..SOFTCONTROL  WHERE CTLID = 'PANLOCK_ACCODE' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLTEXT = CTLTEXT+',D' ,AUTOGENERATOR='M' WHERE CTLID = 'TAG_CHECK_ADDINFO' AND AUTOGENERATOR='A'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL "
         strSql += " SET CTLNAME = 'DISABLE IN TAG EDIT[SUBITEM(SI),WASTAGE(WS),MAKING CHARGE(MC),TABLECODE(TC),ITEMTYPE(IT),STONE(SD),SALEVALUE(SV),PURCHASE VALUE(PV),RATE(RI),NARRATION(NR),COUNTER(CT),DESIGNER(DG),RATE(RT),DATE(DT),SIZE(SZ),RRECDATE(RDT)]' "
         strSql += " WHERE CTLID = 'TAGEDITDISABLE'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " DELETE FROM  " & compId + suffix & "..SOFTCONTROL WHERE CTLID='CHITDB_TES'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         ''NGOPALDAS DUBAI
@@ -130800,7 +130800,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "STUDEDSTNLOCK_POS", "STUDED STONE EDIT TO LOCK IN POS/EST(Y/N)", "T", "N", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "WAST_ON_GRSNET", "WASTAGE CALCULATION BASED ON GRSNET IN ITEM", "T", "Y", "S")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'WASTAGE CALCULATION BASED ON GRSNET FROM ITEM/SUBITEM [N]' WHERE CTLID = 'WAST_ON_GRSNET'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         AdmindbInsertValuesToSoftControl(compId + suffix, "WASTRND_CEIL_FLR", "WASTAGE ROUND WITH (C)EILING OR (N)ONE", "T", "", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "ADDRESSUPDATE", "ADDRESS EDIT AND UPDATE IN ACCOUNT HEAD", "T", "N", "P")
@@ -131207,7 +131207,7 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "TCS_PERCENT", "TAX COLLECT SOURCE PERCENT [0.075,1]", "T", "", "P")
         AdmindbInsertValuesToSoftControl(compId + suffix, "TCS_BASEDON", "TAX COLLECT SOURCE BASEDON [M]OBILE, [G]STNO, [P]ANNO", "T", "M", "P")
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'TAX COLLECT SOURCE BASEDON [M]OBILE, [G]STNO, [P]ANNO' WHERE CTLID = 'TCS_BASEDON'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         ''VBJ
         AdmindbInsertValuesToSoftControl(compId + suffix, "TCS_CENTDB", "TAX COLLECT SOURCE FROM HEADOFFICE IN POS [Y]ES, [N]O", "T", "N", "P")
@@ -131293,11 +131293,11 @@ ByVal PurchaseTaxName As String
         AdmindbInsertValuesToSoftControl(compId + suffix, "CHITGIFTVOUCH", "CHIT GIFT VOUCHER (Y/N)", "T", "N", "E")
 
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'PURCHASE RATE CALCULATION FROM PURCHASE GROSS VALUE [Y]ES/[N]O' WHERE CTLID = 'PUR_MRATECALC'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE " & compId + suffix & "..SOFTCONTROL SET CTLNAME = 'IN TAG ENTRY LOT COMPLETION CHECK BY (P)CS OR (W)EIGHT OR (E)EITHER PCS OR WEIGHT' WHERE CTLID = 'LOTCHECKBY'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         ''INSERT INTO ACGROUP
@@ -131723,7 +131723,7 @@ ByVal PurchaseTaxName As String
 
         Dim dtVBC As New DataTable
         strSql = " SELECT COMPANYID,COMPANYNAME FROM " & compId & "ADMINDB..COMPANY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtVBC)
         For Each roCnt As DataRow In dtVBC.Rows
@@ -131737,7 +131737,7 @@ ByVal PurchaseTaxName As String
         Next
         Dim dtCost As New DataTable
         strSql = " SELECT COSTID,COSTNAME FROM " & compId & "ADMINDB..COSTCENTRE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCost)
         For i As Integer = 0 To dtCost.Rows.Count - 1
@@ -131750,7 +131750,7 @@ ByVal PurchaseTaxName As String
 
         strSql = " SELECT * FROM " & compId + suffix & "..PRJCTRL"
         Dim dtPrjCtrl As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtPrjCtrl)
         If Not dtPrjCtrl.Rows.Count > 0 Then
@@ -131768,7 +131768,7 @@ ByVal PurchaseTaxName As String
             Dim sp As String = BrighttechPack.GlobalMethods.EncryptStr(str2)
             strSql = " INSERT INTO " & compId + suffix & "..PRJCTRL(CTLID,CTLTEXT)"
             strSql += vbCrLf + "  SELECT 2,'" & sp & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -131786,7 +131786,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  ,'CITEMTAG','CITEMTAGSTONE','CITEMTAGMISCCHAR','CITEMTAGMETAL','CITEMTAGHALLMARK'"
         strSql += vbCrLf + "  )"
         strSql += vbCrLf + "  ORDER BY O.NAME"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         DtTemp = New DataTable
         da.Fill(DtTemp)
@@ -131818,7 +131818,7 @@ ByVal PurchaseTaxName As String
         'Next
 
         strSql = " SELECT COMPANYID FROM " & compId & "ADMINDB..COMPANY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         DtTemp = New DataTable
         da.Fill(DtTemp)
@@ -131827,7 +131827,7 @@ ByVal PurchaseTaxName As String
         Next
 
         strSql = " SELECT METALID,METALNAME FROM " & compId & "ADMINDB..METALMAST"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         DtTemp = New DataTable
         da.Fill(DtTemp)
@@ -131862,7 +131862,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  SELECT 57 TDSCATID,'PAY OF PROFESSIONAL CHARGES' TDSCATNAME,'194J' TDSCATEGORY,7 DISPLAYORDER,'TDSIN' ACCODE,0 TDSPER"
         strSql += vbCrLf + "  )X"
         strSql += vbCrLf + "  WHERE TDSCATID NOT IN (SELECT TDSCATID FROM " & compId & "ADMINDB..TDSCATEGORY)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         ''for temp usage
         strSql = " DELETE FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'MCLOCK'"
@@ -131871,7 +131871,7 @@ ByVal PurchaseTaxName As String
         strSql += " DELETE FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'ESTMCLOCK'"
         strSql += " DELETE FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'ESTWASTLOK'"
         strSql += " DELETE FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'ESTWASMCPERLOK'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim TrigDisable As Boolean = True
@@ -131879,18 +131879,18 @@ ByVal PurchaseTaxName As String
         If Not TrigDisable Then funcTriggerDisable("ACHEAD", "ACHEAD_CHANGE_SMS_TRG")
         strSql = " UPDATE A SET A.ACTYPE = 'B' FROM " & compId & "ADMINDB..ACHEAD A WHERE A.ACGRPCODE IN"
         strSql += " (SELECT ACGRPCODE FROM " & compId & "ADMINDB..ACGROUP WHERE ACMAINCODE = 2)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "SELECT COUNT(*) FROM " & compId & "ADMINDB..ACHEAD WHERE ISNULL(POSPAYLIMIT,0)<>0"
         If GetSqlValue(strSql, 0, tran) = 0 Then
             strSql = "UPDATE " & compId & "ADMINDB..ACHEAD SET POSPAYLIMIT=(SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID ='CASHPAYMENT')"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         If Not TrigDisable Then funcTriggerEnable("ACHEAD", "ACHEAD_CHANGE_SMS_TRG")
 
         strSql = " UPDATE A SET A.INSFROM= 1,A.INSTO=99 FROM " & compId & "ADMINDB..SCHEMEOFFERMAST A WHERE ISNULL(A.INSFROM,0) = 0 AND ISNULL(A.INSTO,0) = 0 "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO " & compId & "ADMINDB..SNOCREATOR(CTLID,CTLVALUE,COMPANYID)"
@@ -131899,7 +131899,7 @@ ByVal PurchaseTaxName As String
         strSql += "  SELECT CTLID,''CTLVALUE,C.COMPANYID"
         strSql += "  FROM " & compId & suffix & "..SNOCREATOR," & compId & "ADMINDB..COMPANY AS C"
         strSql += "  )X WHERE NOT EXISTS (SELECT 1 FROM " & compId & suffix & "..SNOCREATOR WHERE CTLID = X.CTLID AND COMPANYID = X.COMPANYID)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -131931,7 +131931,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT 12,'200',0"
         strSql += vbCrLf + " )X WHERE ID NOT IN (SELECT DEN_ID FROM " & compId & "ADMINDB..DENOMMAST)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "INSERT INTO " & compId & "ADMINDB..BARCODESETTING (METALID,DESCRIPTION,FILENAME)"
@@ -131968,7 +131968,7 @@ ByVal PurchaseTaxName As String
 
         strSql += vbCrLf + ")X WHERE METALID NOT IN (SELECT METALID FROM " & compId & "ADMINDB..BARCODESETTING)"
         strSql += vbCrLf + "AND DESCRIPTION NOT IN (SELECT DESCRIPTION FROM " & compId & "ADMINDB..BARCODESETTING)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " INSERT INTO " & compId & "ADMINDB..ORDERSTATUS"
@@ -132002,7 +132002,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " SELECT 54 AS ORDSTATE_ID,'REORDER' AS ORDSTATE_NAME,'REORDER' AS SUBJECT,'N' SALESMAN,'N' CUSTOMER,'N' SMITH,'N' INCHARGE,'Y' AUTOGEN"
         strSql += vbCrLf + " )X"
         strSql += vbCrLf + " WHERE ORDSTATE_ID NOT IN (SELECT ORDSTATE_ID FROM " & compId & "ADMINDB..ORDERSTATUS)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -132058,7 +132058,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  UNION SELECT 'PE','PURCHASE EXPENSE'"
         strSql += vbCrLf + "  )X"
         strSql += vbCrLf + "  WHERE PAYMODE NOT IN (SELECT PAYMODE FROM " & compId & "ADMINDB..TRANPAYMODE)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         ''CHEQUE paymentmode
@@ -132073,33 +132073,33 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  UNION SELECT 'FUND TRANSFER' MODENAME"
         strSql += vbCrLf + "  )X"
         strSql += vbCrLf + "  WHERE MODENAME NOT IN (SELECT MODENAME FROM " & compId & "ADMINDB..PAYMENTMODE)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         ''TEMPRRY UPDATION
         Dim curCostId As String = ""
         strSql = " SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'COSTID' AND CTLTEXT <> ''"
         DtTemp = New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             strSql = " UPDATE " & compId & "ADMINDB..WMCTABLE SET COSTID = '" & DtTemp.Rows(0).Item(0).ToString & "' WHERE ISNULL(COSTID,'') = ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = " UPDATE " & compId & "ADMINDB..WMCTABLE SET VID = SLNO WHERE ISNULL(VID,0) = 0"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         ''TEMPRRY UPDATION
         strSql = " UPDATE " & compId & "ADMINDB..ITEMMAST SET BOOKSTOCK = 'B' WHERE ISNULL(BOOKSTOCK,'') = ''"
         strSql += vbCrLf + " UPDATE " & compId & "ADMINDB..SUBITEMMAST SET BOOKSTOCK = 'B' WHERE ISNULL(BOOKSTOCK,'') = ''"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         Dim dfCostId As String = ""
         strSql = " SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'COSTID' AND CTLTEXT <> '' "
         strSql += " AND EXISTS (SELECT 1 FROM " & compId & "admindb..CENTRATE WHERE ISNULL(COSTID,'') = '' )"
         Dim DtTemp1 As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTemp1)
         If DtTemp1.Rows.Count > 0 Then
@@ -132107,11 +132107,11 @@ ByVal PurchaseTaxName As String
             Dim tmptable1 As New DataTable
             Dim tmptable2 As New DataTable
             strSql = "select count(*) from " & compId & "ADMINDB..CENTRATE WHERE ISNULL(COSTID,'') = ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(tmptable1)
             strSql = "select count(*) from " & compId & "ADMINDB..CENTRATE "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(tmptable2)
             If tmptable1.Rows.Count = tmptable2.Rows.Count Then
@@ -132119,35 +132119,35 @@ ByVal PurchaseTaxName As String
                 strSql += "INSERT INTO " & compId & "ADMINDB..CENTRATE(ITEMID,SUBITEMID,FROMCENT,TOCENT,MAXRATE,MINRATE,PURRATE,ACCODE,CUTID,COLORID,CLARITYID,SHAPEID,DESIGNERID,COSTID)"
                 strSql += "SELECT ITEMID,SUBITEMID,FROMCENT,TOCENT,MAXRATE,MINRATE,PURRATE,A.ACCODE,CUTID,COLORID,CLARITYID,SHAPEID,DESIGNERID,B.COSTID"
                 strSql += " FROM " & compId & "ADMINDB..CENTRATE A ," & compId & "ADMINDB..COSTCENTRE B WHERE ISNULL(B.ACTIVE,'') <>'N' AND B.COSTID <> '" & dfCostId & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "UPDATE " & compId & "ADMINDB..CENTRATE SET COSTID = '" & dfCostId & "' WHERE ISNULL(COSTID,'') = ''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         strSql = "UPDATE " & compId & "ADMINDB..CENTRATE SET COSTID = '' WHERE COSTID IS NULL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE " & compId & "ADMINDB..SUBITEMMAST ALTER COLUMN SHORTNAME VARCHAR(50)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = "ALTER TABLE " & compId & "ADMINDB..ACHEAD ALTER COLUMN PREVILEGEID VARCHAR(15)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
         strSql = "ALTER TABLE " & compId & "ADMINDB..PERSONALINFO ALTER COLUMN PREVILEGEID VARCHAR(15)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = "ALTER TABLE " & compId & "ADMINDB..PRIVILIGE ALTER COLUMN POINTS NUMERIC(20,5)"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT = 'N' WHERE CTLID ='ESTMARGINMULTI' AND CTLTEXT = 'Y' AND (SELECT COUNT(*) FROM " & compId & "ADMINDB..VAMARGIN ) =0 "
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = "UPDATE " & compId & "ADMINDB..SYNCMAST SET SYNC= 'A' WHERE TABLENAME ='PERSONALINFO' AND SYNC= 'Y' "
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
 
@@ -132385,13 +132385,13 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..SYSOBJECTS SO ON SO.ID = SC.ID AND SO.XTYPE = 'U'"
         strSql += vbCrLf + " WHERE SC.NAME IN ('ORNO','ORDREPNO','ORDERNO')"
         strSql += vbCrLf + " AND SC.LENGTH < 15"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim DtOrNo As New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtOrNo)
         If DtOrNo.Rows.Count > 0 Then
             For Each Ro As DataRow In DtOrNo.Rows
-                cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(Ro.Item(0).ToString, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             Next
         End If
 
@@ -132402,7 +132402,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "@DBNAME = '" & Dbname & "'"
         strSql += vbCrLf + ",@COLUMNNAME = '" & ColumnName & "'"
         strSql += vbCrLf + ",@LENGTH = '" & Length & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'Dim CnCatalog As String = cn.Database
@@ -133109,7 +133109,7 @@ ByVal PurchaseTaxName As String
             STATUS = " Creating " & tranDbName & " Tables"
             funcProgressStep()
             strSql = " SELECT 1 FROM " & tranDbName & "..SYSOBJECTS WHERE NAME = 'ISSUE'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtDupCheck)
             If Not dtDupCheck.Rows.Count > 0 Then
@@ -133126,7 +133126,7 @@ ByVal PurchaseTaxName As String
             STATUS = " Creating " & udbname & " Tables"
             funcProgressStep()
             strSql = " SELECT 1 FROM " & udbname & "..SYSOBJECTS WHERE NAME = 'ISSUE'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtDupCheck)
             If Not dtDupCheck.Rows.Count > 0 Then
@@ -133322,7 +133322,7 @@ ByVal PurchaseTaxName As String
     End Sub
 
     Private Function GetSqlValue(ByVal qry As String, Optional ByVal defValue As String = Nothing, Optional ByVal ttran As OleDbTransaction = Nothing) As String
-        cmd = New OleDbCommand(qry, cn)
+        cmd = New OleDbCommand(qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If Not ttran Is Nothing Then cmd.Transaction = ttran
         da = New OleDbDataAdapter(cmd)
         Dim dt As New DataTable
@@ -133635,7 +133635,7 @@ ByVal PurchaseTaxName As String
         Dim newYear As Integer = Val(Mid(YEnd_toDate.Year, 3, 2))
         Dim oldYear As Integer = Val(Mid(YEnd_frmDate.Year, 3, 2))
         strSql = " IF OBJECT_ID('" & tranDbName & "..PROC_YEAREND_SEIVESTNGRP') IS NOT NULL DROP PROCEDURE PROC_YEAREND_SEIVESTNGRP"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[PROC_YEAREND_SEIVESTNGRP]"
@@ -133958,7 +133958,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	@POAPPROVAL = 'Y',"
         strSql += vbCrLf + " 	@POTOBE = 'Y'"
         strSql += vbCrLf + "  */"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -133975,7 +133975,7 @@ ByVal PurchaseTaxName As String
         Dim newYear As Integer = Val(Mid(YEnd_toDate.Year, 3, 2))
         Dim oldYear As Integer = Val(Mid(YEnd_frmDate.Year, 3, 2))
         strSql = " IF OBJECT_ID('" & tranDbName & "..PROC_YEAREND') IS NOT NULL DROP PROCEDURE PROC_YEAREND"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE PROC_YEAREND"
@@ -134288,14 +134288,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  WHERE N.CTLTYPE = 'B'"
         strSql += vbCrLf + "  END"
         strSql += vbCrLf + "  END /*Proc End*/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_UPDATE_SNO()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_UPDATE_SNO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_UPDATE_SNO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_UPDATE_SNO"
         strSql += vbCrLf + " ("
@@ -134332,13 +134332,13 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " CLOSE CUR"
         strSql += vbCrLf + " DEALLOCATE CUR'"
         strSql += vbCrLf + " EXEC (@STR)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_CLOSINGSTOCK_LIFO()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CLOSINGSTOCK_LIFO')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CLOSINGSTOCK_LIFO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_CLOSINGSTOCK_LIFO"
         strSql += vbCrLf + "(    "
@@ -135102,14 +135102,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "    SET @QRY = ' IF OBJECT_ID(''TEMPTABLEDB..TEMPCATEGORY'+ @SYSTEMID+''',''U'')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPCATEGORY'+ @SYSTEMID"
         strSql += vbCrLf + "    EXEC (@QRY)"
         strSql += vbCrLf + "END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_CLOSINGSTOCK()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CLOSING_STOCK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CLOSING_STOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_CLOSING_STOCK"
@@ -135898,13 +135898,13 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "   SET @QRY = ' IF OBJECT_ID(''TEMPTABLEDB..TEMPCATEGORY'+ @SYSTEMID+''',''U'')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPCATEGORY'+ @SYSTEMID"
         strSql += vbCrLf + "   EXEC (@QRY) "
         strSql += vbCrLf + "   END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_COUNTERSTOCKDIARY()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COUNTERSTOCKDIARY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COUNTERSTOCKDIARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  	CREATE PROCEDURE SP_RPT_COUNTERSTOCKDIARY"
         strSql += vbCrLf + "  	  	(     "
@@ -136268,14 +136268,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  	  	 /*EXEC LAXADMINDB..SP_RPT_COUNTERSTOCKDIARY @DBNAME = 'LAXT1314',@CATCODE = 'ALL',@ITEMIDS = 'ALL',@ASONDATE = '2013-09-21'"
         strSql += vbCrLf + "  	  	 ,@METAL = 'ALL',@DESIGNERID = 'ALL',@STOCKTYPE = 'B',@COSTIDS = 'ALL',@ITEMTYPEIDS = 'ALL',@COUNTERID = 'ALL'"
         strSql += vbCrLf + "  	  	 ,@COMPANYID = 'ALJ',@SYSTEMID = 'TEMP123'*/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_METERIALISSUE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_METERIALISSUE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_METERIALISSUE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = Nothing
@@ -136800,14 +136800,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	PRINT (@QRY)"
         strSql += vbCrLf + "	EXEC  (@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_STOCKREGISTER()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORM_ANNEXURE_8')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE AGR_SP_VATFORM_ANNEXURE_8"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE AGR_SP_VATFORM_ANNEXURE_8"
         strSql += vbCrLf + " (  "
@@ -138168,14 +138168,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "   	SELECT @QRY='SELECT * FROM TEMPTABLEDB..TEMPANNEX8B ORDER BY RESULT'  "
         strSql += vbCrLf + "   	EXEC(@QRY)  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_ALLOYDETAILS()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_ALLOYDETAILS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_ALLOYDETAILS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE procedure Sp_RPT_ALLOYDETAILS"
         strSql += vbCrLf + " @FROMDATE SMALLDATETIME,@TODATE SMALLDATETIME,@BMETAL VARCHAR(50), @AMETAL VARCHAR(50), @COSTCENTRE VARCHAR(300),@TRANTYPE varchar(1)"
@@ -138235,14 +138235,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " if OBJECT_ID('" & tranDbName & "..TEMPALLOYDETAILS') IS NOT NULL DROP TABLE " & tranDbName & "..TEMPALLOYDETAILS  "
         strSql += vbCrLf + " select * into " & tranDbName & "..TEMPALLOYDETAILS from #temp  order by RESULT,trandate,tranno"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_WASTAGEDETAILS()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_WASTAGEDETAILS')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_WASTAGEDETAILS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE procedure Sp_RPT_WASTAGEDETAILS"
         strSql += vbCrLf + " @FROMDATE SMALLDATETIME,@TODATE SMALLDATETIME,@METAL VARCHAR(30), @TRANTYPE VARCHAR(1),@MTYPE VARCHAR(1),@COSTCENTRE VARCHAR(300),@DPUR VARCHAR(1)"
@@ -138305,14 +138305,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	insert into  #temp  select NULL TRANNO ,null TRANDATE ,'TOTAL' METAL ,null PARTY ,sum(WASTAGE) WASTAGE , sum(weight) weight,1,'G'  from  #temp "
         strSql += vbCrLf + " 	if object_id('" & tranDbName & "..TEMPWASTAGEDETS') IS NOT NULL DROP TABLE " & tranDbName & "..TEMPWASTAGEDETS"
         strSql += vbCrLf + " 	select * INTO " & tranDbName & "..TEMPWASTAGEDETS from #temp order by RESULT,trandate,tranno"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SAL_DIFFERENCE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SAL_DIFFERENCE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SAL_DIFFERENCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "    CREATE PROCEDURE [dbo].[SP_RPT_SAL_DIFFERENCE]"
@@ -138679,14 +138679,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "           END  "
         strSql += vbCrLf + "           SELECT * FROM TEMPTABLEDB..TEMPSALDIFF ORDER BY METALID,CATCODE,RESULT,BILLNO1 "
         strSql += vbCrLf + "           END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SAL_DIFFERENCE_14_SEP_2021()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SAL_DIFFERENCE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SAL_DIFFERENCE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "    CREATE PROCEDURE [dbo].[SP_RPT_SAL_DIFFERENCE]"
@@ -139048,7 +139048,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "           END  "
         strSql += vbCrLf + "           SELECT * FROM TEMPTABLEDB..TEMPSALDIFF ORDER BY METALID,CATCODE,RESULT,BILLNO1 "
         strSql += vbCrLf + "           END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -139709,7 +139709,7 @@ ByVal PurchaseTaxName As String
     Private Function SP_RPT_STOCKREORDER_WTBASED() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSTOCK_WEIGHTBASED')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_REORDERSTOCK_WEIGHTBASED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE SP_RPT_REORDERSTOCK_WEIGHTBASED"
         strSql += vbCrLf + "( "
@@ -140274,14 +140274,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "          EXEC(@QRY)   "
         strSql += vbCrLf + "          END    "
         strSql += vbCrLf + "        END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Private Function SP_RPT_STOCKREORDERNEW() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_STOCKREORDERNEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_STOCKREORDERNEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE PROCEDURE SP_RPT_STOCKREORDERNEW"
         strSql += vbCrLf + "(  "
@@ -140944,13 +140944,13 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	IF OBJECT_ID('TEMPSUBITEMMAST') IS NOT NULL DROP TABLE TEMPSUBITEMMAST"
         strSql += vbCrLf + "	IF OBJECT_ID('TEMPCOSTCENTRE') IS NOT NULL DROP TABLE TEMPCOSTCENTRE"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Private Function SP_RPT_STOCKREORDERTYPE() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_STOCKREORDERTYPE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_STOCKREORDERTYPE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_STOCKREORDERTYPE"
         strSql += vbCrLf + "   (  "
@@ -141406,7 +141406,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "   SELECT SUBITEMNAME,[RANGE],REORDPCS,REORDRT,STKPCS,STKRT,DIFFPCS,DIFFRT,DESIGNER,ITEM,SUBITEM,FROMWEIGHT,TOWEIGHT,RESULT,COLHEAD FROM #DESIGNSTKORDER1 T ORDER BY DESIGNER,ITEM,SUBITEM,FROMWEIGHT,TOWEIGHT,[RANGE],RESULT,COLHEAD"
         strSql += vbCrLf + "   END"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -141414,7 +141414,7 @@ ByVal PurchaseTaxName As String
     Private Function SP_RPT_STOCKREORDERNEW_R() As Integer
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_STOCKREORDERNEW_R')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_STOCKREORDERNEW_R"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_STOCKREORDERNEW_R"
@@ -141527,14 +141527,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "    IF OBJECT_ID('TEMPCOSTCENTRE') IS NOT NULL DROP TABLE TEMPCOSTCENTRE"
         strSql += vbCrLf + "    End"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
     Private Sub SP_RPT_REORDERSTOCKPLAN_NEW()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSTOCKPLAN_NEW')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_REORDERSTOCKPLAN_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_REORDERSTOCKPLAN_NEW"
         strSql += vbCrLf + "(  "
@@ -141678,19 +141678,19 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	IF OBJECT_ID('TEMPSUBITEMMAST') IS NOT NULL DROP TABLE TEMPSUBITEMMAST  "
         strSql += vbCrLf + "	IF OBJECT_ID('TEMPCOSTCENTRE') IS NOT NULL DROP TABLE TEMPCOSTCENTRE"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_REORDERSTOCK_NEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSTOCK_NEW')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_REORDERSTOCK_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " IF(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME='TEMPRANGEWISE_RES' AND XTYPE='U')>0"
         strSql += vbCrLf + "  	DROP TABLE TEMPTABLEDB..TEMPRANGEWISE_RES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_REORDERSTOCK_NEW"
@@ -142103,7 +142103,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  END      "
         strSql += vbCrLf + "  END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -142111,11 +142111,11 @@ ByVal PurchaseTaxName As String
     Private Sub SP_RPT_REORDERSTOCK_NEW_FORMAT2()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSTOCK_NEW_FORMAT2')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_REORDERSTOCK_NEW_FORMAT2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME='TEMPRANGEWISE_RES' AND XTYPE='U')>0"
         strSql += vbCrLf + "  	DROP TABLE TEMPTABLEDB..TEMPRANGEWISE_RES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_REORDERSTOCK_NEW_FORMAT2]"
         strSql += vbCrLf + " ( "
@@ -142676,18 +142676,18 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "            EXEC(@QRY)   "
         strSql += vbCrLf + "            END    "
         strSql += vbCrLf + "          END   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_REORDERSTOCK_NEW_FORMAT2_20_AUG_2021()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSTOCK_NEW_FORMAT2')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_REORDERSTOCK_NEW_FORMAT2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME='TEMPRANGEWISE_RES' AND XTYPE='U')>0"
         strSql += vbCrLf + "  	DROP TABLE TEMPTABLEDB..TEMPRANGEWISE_RES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_REORDERSTOCK_NEW_FORMAT2]"
         strSql += vbCrLf + "  ( "
@@ -143238,18 +143238,18 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "            EXEC(@QRY)   "
         strSql += vbCrLf + "            END    "
         strSql += vbCrLf + "          END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME='TEMPRANGEWISE_RES' AND XTYPE='U')>0"
         strSql += vbCrLf + "  	DROP TABLE TEMPTABLEDB..TEMPRANGEWISE_RES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE]"
         strSql += vbCrLf + " ("
@@ -143819,18 +143819,18 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "  		EXEC(@QRY)   "
         strSql += vbCrLf + "  	END    "
         strSql += vbCrLf + "  END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE_20_AUG_2021()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME='TEMPRANGEWISE_RES' AND XTYPE='U')>0"
         strSql += vbCrLf + "  	DROP TABLE TEMPTABLEDB..TEMPRANGEWISE_RES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_RPT_REORDERSTOCK_NEW_FORMAT2_SIZEWISE]"
         strSql += vbCrLf + " ("
@@ -144381,14 +144381,14 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + " 	END    "
         strSql += vbCrLf + " END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Function SP_RPT_COUNTERWISESTOCKDETAIL()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_COUNTERWISEDETAIL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_COUNTERWISEDETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE PROCEDURE SP_RPT_COUNTERWISEDETAIL"
@@ -144513,13 +144513,13 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "PRINT @QRY "
         strSql += vbCrLf + "EXEC(@QRY)"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Private Sub funcTransferCitemtag()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_CITEMTAG_TRANSFER')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_CITEMTAG_TRANSFER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_CITEMTAG_TRANSFER(@TRANDBNAME VARCHAR(10))"
@@ -144587,7 +144587,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "	CLOSE CUR"
         strSql += vbCrLf + "	DEALLOCATE CUR"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcTransferTrandb_Admindb()
@@ -144635,10 +144635,10 @@ ByVal PurchaseTaxName As String
             funcProgressStep(0)
             STATUS = "Transfering Table " & Trim(T)
             strSql = "IF OBJECT_ID('" & compId & "ADMINDB.." & Trim(T) & "','U') IS NOT NULL DROP TABLE " & compId & "ADMINDB.." & Trim(T)
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "IF OBJECT_ID('" & tranDbName & ".." & Trim(T) & "','U') IS NOT NULL SELECT * INTO " & compId & "ADMINDB.." & Trim(T) & " FROM " & tranDbName & ".." & Trim(T)
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             funcProgressStep(1)
         Next
@@ -144646,7 +144646,7 @@ ByVal PurchaseTaxName As String
             funcProgressStep(0)
             STATUS = "Dropping Table " & Trim(T)
             strSql = "IF OBJECT_ID('" & tranDbName & ".." & Trim(T) & "','U') IS NOT NULL DROP TABLE  " & tranDbName & ".." & Trim(T)
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             funcProgressStep(1)
         Next
@@ -144654,20 +144654,20 @@ ByVal PurchaseTaxName As String
         funcTransferCitemtag()
 
         strSql = "EXEC  SP_CITEMTAG_TRANSFER @TRANDBNAME='" & tranDbName & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = "UPDATE " & compId & "UTILDB..SENDSYNC SET STATUS='Y' WHERE STATUS='M'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "UPDATE " & compId & "ADMINDB..SENDSYNC SET STATUS='Y' WHERE STATUS='M'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'Catch ex As Exception
@@ -144688,10 +144688,10 @@ ByVal PurchaseTaxName As String
             funcProgressStep(0)
             STATUS = "Transfering Table " & Trim(T)
             strSql = "IF OBJECT_ID('" & compId & "ADMINDB.." & Trim(T) & "','U') IS NOT NULL DROP TABLE " & compId & "ADMINDB.." & Trim(T)
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "IF OBJECT_ID('" & tranDbName & ".." & Trim(T) & "','U') IS NOT NULL SELECT * INTO " & compId & "ADMINDB.." & Trim(T) & " FROM " & tranDbName & ".." & Trim(T)
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             funcProgressStep(1)
         Next
@@ -144699,13 +144699,13 @@ ByVal PurchaseTaxName As String
             funcProgressStep(0)
             STATUS = "Dropping Table " & Trim(T)
             strSql = "IF OBJECT_ID('" & tranDbName & ".." & Trim(T) & "','U') IS NOT NULL DROP TABLE  " & tranDbName & ".." & Trim(T)
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             funcProgressStep(1)
         Next
 
         strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_ORD'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         'Catch ex As Exception
         '    MsgBox(ex.Message + ex.StackTrace)
@@ -144719,23 +144719,23 @@ ByVal PurchaseTaxName As String
         funcProgressStep(0)
         STATUS = "Transfering Table CustomerInfo"
         strSql = "IF OBJECT_ID('" & compId & "ADMINDB..CUSTOMERINFO','U') IS NOT NULL DROP TABLE " & compId & "ADMINDB..CUSTOMERINFO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "IF OBJECT_ID('" & tranDbName & "..CUSTOMERINFO','U') IS NOT NULL SELECT * INTO " & compId & "ADMINDB..CUSTOMERINFO FROM " & tranDbName & "..CUSTOMERINFO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
         STATUS = "Dropping Table CustomerInfo"
         strSql = "IF OBJECT_ID('" & tranDbName & "..CUSTOMERINFO','U') IS NOT NULL DROP TABLE  " & tranDbName & "..CUSTOMERINFO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
         Dim dtCus As New DataTable
         Dim LastDbName As String
         strSql = "SELECT DBNAME FROM " & compId & "ADMINDB..DBMASTER WHERE DBNAME <>'" & tranDbName & "'ORDER BY ENDDATE DESC"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCus)
         If dtCus.Rows.Count > 0 Then
@@ -144762,14 +144762,14 @@ ByVal PurchaseTaxName As String
                     strSql += vbCrLf + "SELECT @QRY = 'INSERT INTO " & compId & "ADMINDB..CUSTOMERINFO (' + @CNAMES + ') SELECT ' + @CNAMES + ' FROM " & LastDbName & "..CUSTOMERINFO "
                     strSql += vbCrLf + "WHERE BATCHNO NOT IN(SELECT BATCHNO FROM " & compId & "ADMINDB..CUSTOMERINFO) ' "
                     strSql += vbCrLf + "EXEC (@QRY)"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             Next
         End If
 
         strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_CUSINFO'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SoftControlLoad()
@@ -144816,7 +144816,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[USERID] ASC"
         strSql += vbCrLf + "     )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -144872,7 +144872,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[SNO] ASC"
         strSql += vbCrLf + "     )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -144896,7 +144896,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[SNO] ASC"
         strSql += vbCrLf + "     )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -144917,7 +144917,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[SNO] ASC"
         strSql += vbCrLf + "     )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -144938,7 +144938,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[FBID] ASC"
         strSql += vbCrLf + "     )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -144992,7 +144992,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[BATCHNO] [varchar](20) NULL,"
         strSql += vbCrLf + "     	[TEMPERATURE] [numeric](15,2) NULL DEFAULT(0)"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -145023,7 +145023,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[COSTID] ASC"
         strSql += vbCrLf + "     )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -145051,7 +145051,7 @@ ByVal PurchaseTaxName As String
         strSql += vbCrLf + "     	[COMPANYID] ASC"
         strSql += vbCrLf + "     )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]"
         strSql += vbCrLf + "     ) ON [PRIMARY]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
     End Function
@@ -145091,7 +145091,7 @@ ByVal PurchaseTaxName As String
             strSql += " CLOSE CUR"
             strSql += " DEALLOCATE CUR"
             Dim cmd As OleDbCommand
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT @@MICROSOFTVERSION/POWER(2,24)"
@@ -145199,7 +145199,7 @@ ByVal PurchaseTaxName As String
 
                     If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB'", "N", tran) = "N" Then
                         strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -145217,7 +145217,7 @@ ByVal PurchaseTaxName As String
 
                     If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB_ORD'", "N", tran) = "N" Then
                         strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_ORD'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -145235,7 +145235,7 @@ ByVal PurchaseTaxName As String
 
                     If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB_CUSINFO'", "N", tran) = "N" Then
                         strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_CUSINFO'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
 
@@ -145247,27 +145247,27 @@ ByVal PurchaseTaxName As String
                 If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB_ITEMDETAIL'", "N", tran) = "N" Then
                     STATUS = "Transfering Table ITEMDETAIL"
                     strSql = "IF OBJECT_ID('" & compId & "ADMINDB..ITEMDETAIL','U') IS NOT NULL DROP TABLE " & compId & "ADMINDB..ITEMDETAIL"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = "IF OBJECT_ID('" & tranDbName & "..ITEMDETAIL','U') IS NOT NULL SELECT * INTO " & compId & "ADMINDB..ITEMDETAIL FROM " & tranDbName & "..ITEMDETAIL"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     funcProgressStep(1)
 
                     STATUS = "Dropping Table ITEMDETAIL"
                     strSql = "IF OBJECT_ID('" & tranDbName & "..ITEMDETAIL','U') IS NOT NULL DROP TABLE  " & tranDbName & "..ITEMDETAIL"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     funcProgressStep(1)
 
                     strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_ITEMDETAIL'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
             Dim dtDupCheck As New DataTable
             strSql = " SELECT 1 FROM " & compId + suffix & "..SYSOBJECTS WHERE NAME = 'ITEMMAST'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtDupCheck)
             If dtDupCheck.Rows.Count > 0 Then
@@ -145284,7 +145284,7 @@ ByVal PurchaseTaxName As String
             ''Drop bounz batchno
             strSql = " IF (SELECT COUNT(*) FROM " & compId + suffix & "..SYSCOLUMNS WHERE NAME='BOUNZ_BATCHNO' AND ID=OBJECT_ID('" & compId + suffix & "..CUSTOMERINFO'))>0"
             strSql += " ALTER TABLE " & compId + suffix & "..CUSTOMERINFO  DROP COLUMN BOUNZ_BATCHNO"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             'strSql = " SELECT 1 FROM " & compId + usuffix & "..SYSOBJECTS WHERE NAME = 'SENDSYNC'"
@@ -145305,26 +145305,26 @@ ByVal PurchaseTaxName As String
 
             strSql = " IF (SELECT COUNT(*) FROM " & tranDbName & "..SYSCOLUMNS WHERE NAME='PONUMBER' AND ID=OBJECT_ID('" & tranDbName & "..ITEMLOT'))<0"
             strSql += " ALTER TABLE " & tranDbName & "..ITEMLOT ADD PONUMBER NVARCHAR(200)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM " & tranDbName & "..SYSCOLUMNS WHERE NAME='CANCEL' AND ID=OBJECT_ID('" & tranDbName & "..PURCHASEORDER'))<0"
             strSql += " ALTER TABLE " & tranDbName & "..PURCHASEORDER ADD CANCEL NVARCHAR(1)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             '''TEMPUPDATE
             '''             
             strSql = " IF (SELECT COUNT(*) FROM " & tranDbName & "..SYSCOLUMNS WHERE NAME='JJFRMNO' AND ID=OBJECT_ID('" & tranDbName & "..ISSSTONE'))>0"
             strSql += " ALTER TABLE " & tranDbName & "..ISSSTONE  DROP COLUMN JJFRMNO"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT COUNT(*) FROM " & tranDbName & "..SYSCOLUMNS WHERE NAME='MRKFLAG' AND ID=OBJECT_ID('" & tranDbName & "..ISSSTONE'))>0"
             strSql += " ALTER TABLE " & tranDbName & "..ISSSTONE  DROP COLUMN MRKFLAG"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " ALTER TABLE " & tranDbName & "..ISSUE ALTER COLUMN JJFRMNO VARCHAR(30)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -145336,7 +145336,7 @@ ByVal PurchaseTaxName As String
                 If Not Dr Is Nothing Then
                     strSql = " ALTER TABLE " & tranDbName & "..RECEIPT "
                     strSql += " ADD CONSTRAINT CHECK_DATES_RECEIPT CHECK (TRANDATE BETWEEN '" & Format(Dr(0), "yyyy-MM-dd") & "' AND '" & Format(Dr(1), "yyyy-MM-dd") & "')"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -145349,7 +145349,7 @@ ByVal PurchaseTaxName As String
                 If Not Dr Is Nothing Then
                     strSql = " ALTER TABLE " & tranDbName & "..ISSUE "
                     strSql += " ADD CONSTRAINT CHECK_DATES_ISSUE CHECK (TRANDATE BETWEEN '" & Format(Dr(0), "yyyy-MM-dd") & "' AND '" & Format(Dr(1), "yyyy-MM-dd") & "')"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -145362,7 +145362,7 @@ ByVal PurchaseTaxName As String
                 If Not Dr Is Nothing Then
                     strSql = " ALTER TABLE " & tranDbName & "..JWO_RECEIPT "
                     strSql += " ADD CONSTRAINT CHECK_DATES_JWO_RECEIPT CHECK (TRANDATE BETWEEN '" & Format(Dr(0), "yyyy-MM-dd") & "' AND '" & Format(Dr(1), "yyyy-MM-dd") & "')"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -145377,34 +145377,34 @@ ByVal PurchaseTaxName As String
             'funcCreateTransactionDbTables(compId + usuffix)
             strSql = " IF OBJECT_ID('" & compId & "ADMINDB..AV_TABLES','U') IS NOT NULL DROP TABLE " & compId & "ADMINDB..AV_TABLES"
             strSql += vbCrLf + " IF OBJECT_ID('" & compId & "ADMINDB..AV_TABLES_TRAN','U') IS NOT NULL DROP TABLE " & compId & "ADMINDB..AV_TABLES_TRAN"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " CREATE TABLE " & compId & "ADMINDB..AV_TABLES(TABLENAME VARCHAR(200))"
             strSql += vbCrLf + " CREATE TABLE " & compId & "ADMINDB..AV_TABLES_TRAN(TABLENAME VARCHAR(200))"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             For Each S As String In ListAdminTables
                 strSql = vbCrLf + "  INSERT INTO " & compId & "ADMINDB..AV_TABLES(TABLENAME)SELECT '" & Trim(S) & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
             For Each S As String In ListTranTables
                 strSql = vbCrLf + "  INSERT INTO " & compId & "ADMINDB..AV_TABLES(TABLENAME)SELECT '" & Trim(S) & "'"
                 strSql += vbCrLf + "  INSERT INTO " & compId & "ADMINDB..AV_TABLES_TRAN(TABLENAME)SELECT '" & Trim(S) & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
 
             strSql = " DELETE FROM " & compId + suffix & "..SYNCMAST"
             strSql += " WHERE TABLENAME NOT IN (SELECT TABLENAME FROM " & compId & "ADMINDB..AV_TABLES)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " INSERT INTO " & compId + suffix & "..SYNCMAST(TABLENAME,SYNC,FLAG)"
             strSql += vbCrLf + "  SELECT CONVERT(VARCHAR(200),TABLENAME) AS TABLENAME,'Y' AS SYNC,'A' FLAG FROM " & compId & "ADMINDB..AV_TABLES"
             strSql += vbCrLf + "  WHERE TABLENAME NOT IN (SELECT TABLENAME FROM " & compId & suffix & "..SYNCMAST)"
             strSql += vbCrLf + "  ORDER BY TABLENAME"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             'strSql = " INSERT INTO " & compId + suffix & "..SYNCMAST"
@@ -145419,7 +145419,7 @@ ByVal PurchaseTaxName As String
             'cmd = New OleDbCommand(strSql, cn, tran)
             'cmd.ExecuteNonQuery()
             strSql = "UPDATE " & cnAdminDb & "..ACCTYPE SET TYPENAME='INTERNAL' WHERE TYPEID='I' AND  TYPENAME='INTERAL'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "  UPDATE " & compId + suffix & "..SYNCMAST SET SYNC = 'N'"
@@ -145454,7 +145454,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + "   ,'SOFTCONTROLTRAN'"
             strSql += vbCrLf + "   )"
             strSql += vbCrLf + "   AND SYNC = 'Y'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             tran.Commit()
@@ -145728,7 +145728,7 @@ ByVal PurchaseTaxName As String
                 For Each s As String In My.Resources.DEMADMINDB_DATA.Split(ch)
                     Try
                         If s = "" Then Continue For
-                        cmd = New OleDbCommand(s, cn, tran)
+                        cmd = New OleDbCommand(s, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Catch ex As Exception
                         'MsgBox(ex.Message)
@@ -145739,7 +145739,7 @@ ByVal PurchaseTaxName As String
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_RECEIVESYNC')>0"
             strSql += vbCrLf + "  DROP TRIGGER TRIG_RECEIVESYNC"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -145762,7 +145762,7 @@ ByVal PurchaseTaxName As String
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_TSNOCREATOR')>0"
             strSql += vbCrLf + "  DROP TRIGGER TRIG_TSNOCREATOR"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " CREATE TRIGGER TRIG_TSNOCREATOR ON TSNOCREATOR FOR INSERT"
             strSql += vbCrLf + "  AS"
@@ -145772,7 +145772,7 @@ ByVal PurchaseTaxName As String
             strSql += vbCrLf + "  FROM INSERTED I," & compId & "ADMINDB..COMPANY AS C"
             strSql += vbCrLf + "  WHERE NOT EXISTS (SELECT 1 FROM SNOCREATOR WHERE CTLID = I.CTLID AND COMPANYID = I.COMPANYID)"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             CreateIndex("IND_RATERDATE", "RATEMAST", "SNO", "RDATE", "RATEGROUP")
             CreateIndexNonClust("IND_RECVSYNCSTAT", "RECEIVESYNC", "TOID", "STATUS")
@@ -145797,7 +145797,7 @@ TAGTRANKEY:
                 strSql += vbCrLf + " UPDATE " & compId & "ADMINDB..ITEMTAG SET TRANKEY=ISNULL(COSTID,'')+ISNULL(TCOSTID,'')+':'+CONVERT(VARCHAR(100),NEWID()) WHERE ISNULL(TRANKEY,'')=''"
                 strSql += vbCrLf + " SET ROWCOUNT 0 "
                 strSql += vbCrLf + " SET NOCOUNT OFF "
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 GoTo TAGTRANKEY
             End If
@@ -145808,7 +145808,7 @@ CTAGTRANKEY:
                 strSql += vbCrLf + " UPDATE " & compId & "ADMINDB..CITEMTAG SET TRANKEY=ISNULL(COSTID,'')+ISNULL(TCOSTID,'')+':'+CONVERT(VARCHAR(100),NEWID()) WHERE ISNULL(TRANKEY,'')=''"
                 strSql += vbCrLf + " SET ROWCOUNT 0 "
                 strSql += vbCrLf + " SET NOCOUNT OFF "
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 GoTo CTAGTRANKEY
             End If
@@ -145818,14 +145818,14 @@ CTAGTRANKEY:
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " 	ALTER TABLE " & compId & "ADMINDB..CITEMTAG ALTER COLUMN TRANKEY VARCHAR(200) NOT NULL"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF NOT EXISTS(SELECT * FROM " & compId & "ADMINDB.INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE TABLE_NAME='CITEMTAG' AND CONSTRAINT_TYPE='PRIMARY KEY')"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " 	ALTER TABLE " & compId & "ADMINDB..CITEMTAG ADD CONSTRAINT PK_CITEMTAG PRIMARY KEY (TRANKEY)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             'Dim objAgrIni As New AGR_Initializer
@@ -145848,7 +145848,7 @@ CTAGTRANKEY:
                 For Each s As String In My.Resources.DEMT1112_DATA.Split(ch)
                     Try
                         If s = "" Then Continue For
-                        cmd = New OleDbCommand(s, cn, tran)
+                        cmd = New OleDbCommand(s, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Catch ex As Exception
                         'MsgBox(ex.Message)
@@ -145859,7 +145859,7 @@ CTAGTRANKEY:
             funcProgressStep()
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_BILLCONTROL')>0"
             strSql += vbCrLf + "  DROP TRIGGER TRIG_BILLCONTROL"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " CREATE TRIGGER TRIG_BILLCONTROL ON TBILLCONTROL FOR INSERT"
             strSql += vbCrLf + "  AS"
@@ -145872,12 +145872,12 @@ CTAGTRANKEY:
             strSql += vbCrLf + "  FROM INSERTED I," & compId & "ADMINDB..COMPANY AS C"
             strSql += vbCrLf + "  WHERE NOT EXISTS (SELECT 1 FROM BILLCONTROL WHERE CTLID = I.CTLID AND COMPANYID = I.COMPANYID AND ISNULL(COSTID,'')= I.COSTID)"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF EXISTS (SELECT * FROM SYSOBJECTS WHERE NAME = 'TRIG_BOOKEDITEM_UNMARK')"
             strSql += vbCrLf + " 	DROP TRIGGER TRIG_BOOKEDITEM_UNMARK"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " CREATE TRIGGER TRIG_BOOKEDITEM_UNMARK ON BOOKEDITEM_HISTORY"
             strSql += vbCrLf + " AFTER INSERT"
@@ -145901,13 +145901,13 @@ CTAGTRANKEY:
             strSql += vbCrLf + " 		AND ISNULL(T.APPROVAL,'') = 'R' AND ISSDATE IS NULL"
             strSql += vbCrLf + " 	END"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_TSNOCREATOR')>0"
             strSql += vbCrLf + "  DROP TRIGGER TRIG_TSNOCREATOR"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " CREATE TRIGGER TRIG_TSNOCREATOR ON TSNOCREATOR FOR INSERT"
             strSql += vbCrLf + "  AS"
@@ -145917,12 +145917,12 @@ CTAGTRANKEY:
             strSql += vbCrLf + "  FROM INSERTED I," & compId & "ADMINDB..COMPANY AS C"
             strSql += vbCrLf + "  WHERE NOT EXISTS (SELECT 1 FROM SNOCREATOR WHERE CTLID = I.CTLID AND COMPANYID = I.COMPANYID)"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRG_PROTECT_ISS')>0"
             strSql += vbCrLf + "  DROP TRIGGER TRG_PROTECT_ISS"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " CREATE TRIGGER TRG_PROTECT_ISS"
@@ -145938,13 +145938,13 @@ CTAGTRANKEY:
             strSql += vbCrLf + " 		END"
             strSql += vbCrLf + " 	END"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRG_PROTECT_REC')>0"
             strSql += vbCrLf + "  DROP TRIGGER TRG_PROTECT_REC"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " CREATE TRIGGER TRG_PROTECT_REC"
@@ -145960,15 +145960,15 @@ CTAGTRANKEY:
             strSql += vbCrLf + " 		END"
             strSql += vbCrLf + " 	END"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='N' WHERE CTLNAME LIKE '%VAT BORN BY COMPANY FOR%'"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'ACCTRAN_CODECHK_TRG')>0"
             strSql += vbCrLf + "  DROP TRIGGER ACCTRAN_CODECHK_TRG"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "create trigger dbo.ACCTRAN_CODECHK_TRG on ACCTRAN after insert as"
             strSql += vbCrLf + "begin"
@@ -146015,12 +146015,12 @@ CTAGTRANKEY:
             strSql += vbCrLf + "    end"
             strSql += vbCrLf + "    end"
             strSql += vbCrLf + "end"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_PRIVILEDGE_DEL')>0"
             strSql += vbCrLf + "  DROP TRIGGER TRIG_PRIVILEDGE_DEL"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "CREATE TRIGGER TRIG_PRIVILEDGE_DEL ON PRIVILEDGETRAN FOR DELETE"
             strSql += vbCrLf + "AS"
@@ -146033,7 +146033,7 @@ CTAGTRANKEY:
             strSql += vbCrLf + "		RAISERROR ('TRIGGER FROM DATABASE ERROR: TRANSACTION AVAILABLE', 16, 1)"
             strSql += vbCrLf + "	END"
             strSql += vbCrLf + "END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Dim DT As New DataTable
             'Dim DA As New OleDbDataAdapter
@@ -146041,22 +146041,22 @@ CTAGTRANKEY:
             strSql = vbCrLf + "  SELECT 'ALTER TABLE " & compId & "ADMINDB..'+O.NAME+' ALTER COLUMN '+C.NAME+ ' NUMERIC(15,3)' "
             strSql += vbCrLf + " FROM " & compId & "ADMINDB..SYSOBJECTS O INNER JOIN " & compId & "ADMINDB..SYSCOLUMNS C ON  O.ID =C.ID "
             strSql += vbCrLf + " WHERE O.XTYPE='U' AND C.NAME LIKE '%TOUCH%' AND C.XTYPE=108 AND O.NAME NOT LIKE 'TEMP%'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(DT)
             If DT.Rows.Count > 0 Then
                 For cnt As Integer = 0 To DT.Rows.Count - 1
                     strSql = DT.Rows(cnt).Item(0).ToString()
                     Try
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Catch ex As Exception
                         If ex.Message.Contains("IND_PURITEMTAG_TAGNO") Then
-                            cmd = New OleDbCommand("DROP INDEX IND_PURITEMTAG_TAGNO ON " & compId & "DMINDB..PURITEMTAG;", cn, tran)
+                            cmd = New OleDbCommand("DROP INDEX IND_PURITEMTAG_TAGNO ON " & compId & "DMINDB..PURITEMTAG;", cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
 
                             strSql = DT.Rows(cnt).Item(0).ToString()
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     End Try
@@ -146067,13 +146067,13 @@ CTAGTRANKEY:
             strSql = vbCrLf + "  SELECT 'ALTER TABLE " & tranDbName & "..'+O.NAME+' ALTER COLUMN '+C.NAME+ ' NUMERIC(15,3)' "
             strSql += vbCrLf + " FROM " & tranDbName & "..SYSOBJECTS O INNER JOIN " & tranDbName & "..SYSCOLUMNS C ON  O.ID =C.ID "
             strSql += vbCrLf + " WHERE O.XTYPE='U' AND C.NAME LIKE '%TOUCH%' AND C.XTYPE=108 "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(DT)
             If DT.Rows.Count > 0 Then
                 For cnt As Integer = 0 To DT.Rows.Count - 1
                     strSql = DT.Rows(cnt).Item(0).ToString()
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
             End If
@@ -146309,21 +146309,21 @@ CTAGTRANKEY:
             If Val(GetSqlValue(strSql, "0", tran)) = 1 Then
                 If Val(GetSqlValue("SELECT COUNT(*) FROM " & compId & "ADMINDB..DEALER_WMCTABLE", "0", tran)) > 0 Then
                     strSql = " ALTER TABLE " & compId & "ADMINDB..DEALER_WMCTABLE ADD TSNO INT"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     strSql = " UPDATE " & compId & "ADMINDB..DEALER_WMCTABLE SET TSNO=SNO"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     strSql = " ALTER TABLE " & compId & "ADMINDB..DEALER_WMCTABLE DROP COLUMN SNO"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     strSql = " ALTER TABLE " & compId & "ADMINDB..DEALER_WMCTABLE ADD SNO INT"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     strSql = " UPDATE " & compId & "ADMINDB..DEALER_WMCTABLE SET SNO=TSNO"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     strSql = " ALTER TABLE " & compId & "ADMINDB..DEALER_WMCTABLE DROP COLUMN TSNO"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 Else
                     strSql = " ALTER TABLE " & compId & "ADMINDB..DEALER_WMCTABLE DROP COLUMN SNO"
                     strSql += " ALTER TABLE " & compId & "ADMINDB..DEALER_WMCTABLE ADD SNO INT"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 End If
             End If
 
@@ -146348,7 +146348,7 @@ CTAGTRANKEY:
             'insert VACONTROL
             If GetSqlValue("SELECT COUNT(*) FROM " & cnAdminDb & "..VACONTROL ", 0, tran) = 0 Then
                 strSql = " EXEC " & cnAdminDb & "..SP_INSERT_VACONTROL"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -146376,12 +146376,12 @@ CTAGTRANKEY:
                 strSql += vbCrLf + "  WHERE A.XTYPE = 'U' AND A.ID = B.ID AND B.XTYPE = C.XTYPE AND B.STATUS = 128"
                 strSql += vbCrLf + "  ORDER BY B.COLID"
                 Dim DtIdenTbl As New DataTable
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(DtIdenTbl)
                 For Each Ro As DataRow In DtIdenTbl.Rows
                     strSql = " set identity_insert " & compId & "AUDITLOG.DBO." & Ro.Item("TNAME").ToString & " OFF"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 Next
             End If
             If AuditLog Then
@@ -146394,41 +146394,41 @@ CTAGTRANKEY:
             funcProgressStep()
             If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB'", "N", tran) = "N" Then
                 strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB_ORD'", "N", tran) = "N" Then
                 strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_ORD'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB_CUSINFO'", "N", tran) = "N" Then
                 strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_CUSINFO'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='TRANDB_ADMINDB_ITEMDETAIL'", "N", tran) = "N" Then
                 strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID='TRANDB_ADMINDB_ITEMDETAIL'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
 
             'If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='CENTR_DB_ALLCOSTID'", "N", tran) = "Y" Then
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET COSTID='" & cnCostId & "' WHERE ISNULL(COSTID,'') = '' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE " & compId & "ADMINDB..SNOCREATOR SET COSTID='" & cnCostId & "' WHERE ISNULL(COSTID,'') = '' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE " & tranDbName & "..SOFTCONTROLTRAN SET COSTID='" & cnCostId & "' WHERE ISNULL(COSTID,'') = '' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE " & tranDbName & "..BILLCONTROL SET COSTID='" & cnCostId & "' WHERE ISNULL(COSTID,'') = '' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE " & tranDbName & "..SNOCREATOR SET COSTID='" & cnCostId & "' WHERE ISNULL(COSTID,'') = '' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             'End If
 
@@ -146436,19 +146436,19 @@ CTAGTRANKEY:
             strSql = "IF(SELECT COUNT(*) FROM " & compId & "ADMINDB..PRJMENUS WHERE MENUID IN('tStripPurchaseVatRpt','PurchaseVATPercentagewiseToolStripMenuItem'))>0"
             strSql += "AND (SELECT COUNT(*) FROM " & compId & "ADMINDB..PRJMENUS WHERE MENUID IN('PurchaseVATToolStripMenuItem'))<=0"
             strSql += "insert into " & compId & "ADMINDB..PRJMENUS(MENUID,MENUTEXT)VALUES('PurchaseVATToolStripMenuItem','Purchase VAT')"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "IF(SELECT COUNT(*) FROM " & compId & "ADMINDB..MENUMASTER WHERE MENUID IN('tStripPurchaseVatRpt','PurchaseVATPercentagewiseToolStripMenuItem'))>0"
             strSql += "AND (SELECT COUNT(*) FROM " & compId & "ADMINDB..MENUMASTER WHERE MENUID IN('PurchaseVATToolStripMenuItem'))<=0"
             strSql += "insert into " & compId & "ADMINDB..MENUMASTER(MENUID,MENUTEXT)VALUES('PurchaseVATToolStripMenuItem','Purchase VAT')"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
             strSql = "SELECT DISTINCT ROLEID FROM " & compId & "ADMINDB..ROLETRAN WHERE MENUID IN('tStripPurchaseVatRpt','PurchaseVATPercentagewiseToolStripMenuItem')"
             Dim dtm As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtm)
             If dtm.Rows.Count > 0 Then
@@ -146456,7 +146456,7 @@ CTAGTRANKEY:
                     With dtm.Rows(i)
                         strSql = "IF(SELECT COUNT(*) FROM " & compId & "ADMINDB..ROLETRAN WHERE MENUID ='PurchaseVATToolStripMenuItem' AND ROLEID='" & .Item("ROLEID").ToString & "')<=0"
                         strSql += "insert into " & compId & "ADMINDB..ROLETRAN(ROLEID,MENUID,USERID)VALUES('" & .Item("ROLEID").ToString & "','PurchaseVATToolStripMenuItem',999)"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End With
                 Next
@@ -146464,7 +146464,7 @@ CTAGTRANKEY:
             strSql = "IF(SELECT COUNT(*) FROM " & compId & "ADMINDB..PRJMENUS WHERE MENUID IN('CustomerTransactionFlowToolStripMenuItem'))>0"
             strSql += "AND (SELECT COUNT(*) FROM " & compId & "ADMINDB..PRJMENUS WHERE MENUID IN('tStripCustomerTransactionMenuItem'))<=0"
             strSql += "insert into " & compId & "ADMINDB..PRJMENUS(MENUID,MENUTEXT)VALUES('tStripCustomerTransactionMenuItem','Customer Transaction Flow')"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "IF(SELECT COUNT(*) FROM " & compId & "ADMINDB..MENUMASTER WHERE MENUID IN('CustomerTransactionFlowToolStripMenuItem'))>0"
@@ -146473,13 +146473,13 @@ CTAGTRANKEY:
             strSql += " insert into " & compId & "ADMINDB..MENUMASTER(MENUID,MENUTEXT)VALUES('tStripCustomerTransactionMenuItem','Customer Transaction Flow')"
             strSql += " update " & compId & "ADMINDB..menumaster set menutext='Customer Details' where menuid='CustomerTransactionFlowToolStripMenuItem'"
             strSql += " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
             strSql = "SELECT DISTINCT ROLEID FROM " & compId & "ADMINDB..ROLETRAN WHERE MENUID IN('CustomerTransactionFlowToolStripMenuItem')"
             dtm = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtm)
             If dtm.Rows.Count > 0 Then
@@ -146487,148 +146487,148 @@ CTAGTRANKEY:
                     With dtm.Rows(i)
                         strSql = "IF(SELECT COUNT(*) FROM " & compId & "ADMINDB..ROLETRAN WHERE MENUID ='tStripCustomerTransactionMenuItem' AND ROLEID='" & .Item("ROLEID").ToString & "')<=0"
                         strSql += "insert into " & compId & "ADMINDB..ROLETRAN(ROLEID,MENUID,USERID)VALUES('" & .Item("ROLEID").ToString & "','tStripCustomerTransactionMenuItem',999)"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End With
                 Next
             End If
             strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS  SET MENUID='tStripTrailBalance' WHERE MENUID='tStripTrailBal'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE " & compId & "ADMINDB..ROLETRAN SET MENUID='tStripTrailBalance' WHERE MENUID='tStripTrailBal'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE " & compId & "ADMINDB..MENUMASTER SET MENUID='tStripTrailBalance' WHERE MENUID='tStripTrailBal'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmCounterWiseStockCHECK~RPT~OWN' WHERE ACCESSID='CounterWiseStockCHECK~RPT~OWN'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmPasswordMaster' WHERE MENUID='PasswordMasterToolStripMenuItem'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmPasswordOption' WHERE MENUID='PasswordOptionToolStripMenuItem'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='REP_NEWSALESCOMM'"
             If GetSqlValue(strSql, "N", tran).ToString.ToUpper = "Y" Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmSalesCommission~RPT' WHERE MENUID='tStripSalesPersonCommision'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='RPT_SMITHBALDET_FORMAT'"
             If GetSqlValue(strSql, "1", tran).ToString.ToUpper = "3" Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmNewSmithBalanceDetailedReport~RPT' WHERE MENUID='SmithBalanceDetailedTStrip'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='RPT_CATEGORYSTK_FORMAT'"
             If GetSqlValue(strSql, "1", tran).ToString.ToUpper = "2" Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmCategoryStockNew~RPT' WHERE MENUID='tStripCatStock'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='RPT_SMITHBALSUM_FORMAT'"
             If GetSqlValue(strSql, "1", tran).ToString.ToUpper = "3" Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmSmithBalanceSummaryFormat3~RPT' WHERE MENUID='SmithBalanceSummaryTStrip'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             ElseIf GetSqlValue(strSql, "1", tran).ToString.ToUpper = "2" Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmSmithBalanceSummaryReportNew~RPT' WHERE MENUID='SmithBalanceSummaryTStrip'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='RPT_TAGEDITEM_FORMAT'"
             If Val(GetSqlValue(strSql, "1", tran).ToString) = 2 Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmTagitemPurchaseReport_format1~RPT' WHERE MENUID='ReportToolStripMenuItem'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='POS_FORMAT'"
             If Val(GetSqlValue(strSql, "1", tran).ToString) = 2 Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='RetailBill1~OWN~AUT~MISCISSUE' WHERE MENUID='RetailToolStripMenuItem'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='RPT_ITEMPROFIT_FORMAT'"
             If Val(GetSqlValue(strSql, "N", tran).ToString) = 2 Then
                 strSql = "UPDATE " & compId & "ADMINDB..PRJMENUS SET ACCESSID='frmItemWiseProfit~RPT' WHERE MENUID='ItemWiseProfitToolStripMenuItem'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "SELECT COUNT(*) FROM " & compId & "ADMINDB..METALMAST WHERE METALID IN('D','T')"
             If GetSqlValue(strSql, 0, tran) <> 0 Then
                 strSql = "UPDATE " & compId & "ADMINDB..METALMAST SET TTYPE='S' WHERE METALID IN('D','T')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
             strSql = "SELECT COUNT(*) FROM " & compId & "ADMINDB..ROLETRAN WHERE MENUID='SmithIssueReciptViewTStrip' AND ISNULL(_AUTHORIZE,'')='Y'"
             If GetSqlValue(strSql, 0, tran) = 0 Then
                 strSql = "UPDATE " & compId & "ADMINDB..ROLETRAN SET _AUTHORIZE='Y' WHERE MENUID='SmithIssueReciptViewTStrip' AND ISNULL(_AUTHORIZE,'')=''"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
             If GetSqlValue("SELECT COUNT(*) FROM " & compId & "ADMINDB..DISCMASTER WHERE ISNULL(RANGETYPE,'')<>''", 0, tran) = 0 And GetSqlValue("SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID ='TAG_DISCRANGETYPE'", "", tran) <> "" Then
                 strSql = "UPDATE " & compId & "ADMINDB..DISCMASTER SET RANGETYPE=(SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID ='TAG_DISCRANGETYPE')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLNAME='PENDING TRANSFER POST TO NONTAG ITEM [Y/N/P/B]' WHERE CTLID='PENDTRF2NONTAG'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLNAME='TCS VALUE LIMIT INCL PURCH(OP)/SCHEME(SC)/CRCARD(CC)/CHQ(CH)/ADVANCE(AD)/PUR-SALESRETURN(PS)' WHERE CTLID='TCSINCLOGVALUE'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "ALTER TABLE " & compId & "ADMINDB..ITEMLOT ALTER COLUMN TUCH NUMERIC(15,3)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " IF NOT(SELECT COUNT(*) FROM " & compId & "ADMINDB..SYSCOLUMNS WHERE NAME = 'PONUMBER' AND ID = OBJECT_ID('" & compId & "ADMINDB..ITEMLOT'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & compId & "ADMINDB..ITEMLOT ADD PONUMBER NVARCHAR(100)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & compId & "ADMINDB..TRANPAYMODE SET PAYDESC='MATERIAL ISSUE' WHERE PAYMODE='TI'"
             strSql += " UPDATE " & compId & "ADMINDB..TRANPAYMODE SET PAYDESC='MATERIAL RECEIPT' WHERE PAYMODE='TR'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             Dim Ctltext As String
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='ORDER_OLD_CAT' "
             Ctltext = GetSqlValue(strSql, "", tran)
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='" & Ctltext & "' WHERE CTLID='REPAIR_OLD_CAT' AND ISNULL(CTLTEXT,'')=''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='ORDER_NEW_CAT' "
             Ctltext = GetSqlValue(strSql, "", tran)
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='" & Ctltext & "' WHERE CTLID='REPAIR_NEW_CAT' AND ISNULL(CTLTEXT,'')=''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='ORDER_OLD_CAT_S' "
             Ctltext = GetSqlValue(strSql, "", tran)
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='" & Ctltext & "' WHERE CTLID='REPAIR_OLD_CAT_S' AND ISNULL(CTLTEXT,'')=''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID='ORDER_NEW_CAT_S' "
             Ctltext = GetSqlValue(strSql, "", tran)
             strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='" & Ctltext & "' WHERE CTLID='REPAIR_NEW_CAT_S' AND ISNULL(CTLTEXT,'')=''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & compId & "ADMINDB..DISCMASTER SET ACTIVE='N' WHERE ISNULL(TAGNO,'')='' AND RANGEFROM=0 AND RANGETO=0"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             funcAlterColumnWidth(tranDbName, "TAXTRAN", "TAXPER", "NUMERIC", 15, 3, "")
             funcAlterColumnWidth(tranDbName, "ESTTAXTRAN", "TAXPER", "NUMERIC", 15, 3, "")
@@ -146713,10 +146713,10 @@ CTAGTRANKEY:
 
             If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'AUTHORIZE_UPDATE'", "N", tran).ToString = "N" Then
                 strSql = "UPDATE " & compId & "ADMINDB..ROLETRAN SET _AUTHORIZE='Y' WHERE MENUID IN('tStripPurchase','tStripTranSummary','tStripTranDetailed','tStripItemWise')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = "UPDATE " & compId & "ADMINDB..SOFTCONTROL SET CTLTEXT='Y' WHERE CTLID = 'AUTHORIZE_UPDATE'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -146728,7 +146728,7 @@ CTAGTRANKEY:
                 Dim ConsName As String = GetSqlValue(strSql, "", tran)
                 If ConsName <> "" Then
                     strSql = "ALTER TABLE " & tranDbName & "..SOFTCONTROLTRAN DROP CONSTRAINT " & ConsName & " "
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
                 strSql = vbCrLf + "    SELECT CTLID,CTLNAME,CTLTYPE,CTLTEXT,CTLMODULE"
@@ -146738,7 +146738,7 @@ CTAGTRANKEY:
                 strSql += vbCrLf + "    FROM " & tranDbName & "..SOFTCONTROLTRAN I," & compId & "ADMINDB..COMPANY AS C"
                 strSql += vbCrLf + "    ," & compId & "ADMINDB..COSTCENTRE AS CC"
                 Dim dtBillCtrl As New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtBillCtrl)
                 For cc As Integer = 0 To dtBillCtrl.Rows.Count - 1
@@ -146752,7 +146752,7 @@ CTAGTRANKEY:
             End If
             strSql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER ORDER BY ENDDATE DESC "
             Dim dtName As New DataTable()
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtName)
             If dtName.Rows.Count > 0 Then
@@ -146768,24 +146768,24 @@ CTAGTRANKEY:
                         strSql = "SELECT COUNT(*) FROM " & dtName.Rows(i).Item("DBNAME").ToString & "..SYSCOLUMNS WHERE NAME='ISSSNO' AND ID=OBJECT_ID('" & dtName.Rows(i).Item("DBNAME").ToString & "..TAXTRAN')"
                         If GetSqlValue(strSql, 0, tran) = 0 Then
                             strSql = "ALTER TABLE " & dtName.Rows(i).Item("DBNAME").ToString & "..TAXTRAN ADD ISSSNO VARCHAR(15)"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                         strSql = "SELECT COUNT(*) FROM " & dtName.Rows(i).Item("DBNAME").ToString & "..TAXTRAN WHERE ISNULL(ISSSNO,'')='' AND TRANTYPE IN('SA','SR')"
                         If GetSqlValue(strSql, 0, tran) <> 0 Then
                             strSql = "ALTER TABLE " & dtName.Rows(i).Item("DBNAME").ToString & "..TAXTRAN ADD SNOID INT IDENTITY(1,1)"
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                             strSql = "UPDATE " & dtName.Rows(i).Item("DBNAME").ToString & "..TAXTRAN SET ISSSNO=SNO WHERE ISNULL(ISSSNO,'')='' AND TRANTYPE IN('SA','SR')"
                             cmd = New OleDbCommand(strSql, cn, tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                             strSql = "UPDATE " & dtName.Rows(i).Item("DBNAME").ToString & "..TAXTRAN SET SNO=SNOID "
                             cmd = New OleDbCommand(strSql, cn, tran)
-                            cmd.CommandTimeout = 1000
+                            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                             strSql = "ALTER TABLE " & dtName.Rows(i).Item("DBNAME").ToString & "..TAXTRAN DROP COLUMN SNOID "
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     End If
@@ -146795,7 +146795,7 @@ CTAGTRANKEY:
             If GetSqlValue("SELECT CTLTEXT FROM " & compId & "ADMINDB..SOFTCONTROL WHERE CTLID = 'GST'", "N", tran).ToString = "Y" Then
                 strSql = " SELECT CATCODE,CATNAME FROM " & compId & "ADMINDB..CATEGORY "
                 strSql += " WHERE ISNULL(S_SGSTID,'')=''"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dtCat As New DataTable
                 da.Fill(dtCat)
                 If dtCat.Rows.Count > 0 Then
@@ -146880,11 +146880,11 @@ CTAGTRANKEY:
             strSql += vbCrLf + "END"
             strSql += vbCrLf + "CLOSE CUR"
             strSql += vbCrLf + "DEALLOCATE CUR"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMP1','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP1"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "SELECT * "
             strSql += vbCrLf + ",IDENTITY(INT,1,1)AS SNO"
@@ -146908,49 +146908,49 @@ CTAGTRANKEY:
             strSql += vbCrLf + "AND ISNULL(CANCEL,'')=''"
             strSql += vbCrLf + "AND ISNULL(GSTVAL,0)>0"
             strSql += vbCrLf + ")X"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO " & tranDbName & "..TAXTRAN(SNO,TRANNO,TRANDATE,TRANTYPE,BATCHNO,TAXID,AMOUNT,TAXPER,TAXAMOUNT,TSNO)"
             strSql += vbCrLf + "SELECT CAST(SNO AS VARCHAR)+PAYMODE+TAXID+CAST(TRANNO AS VARCHAR),TRANNO,TRANDATE,PAYMODE,BATCHNO,TAXID"
             strSql += vbCrLf + ",AMOUNT,TAXPER,TAX,TSNO"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP1"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "UPDATE " & tranDbName & "..TAXTRAN SET TRANTYPE='AR' WHERE TRANTYPE='AD'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "UPDATE TT SET ISSSNO=O.SNO FROM " & cnAdminDb & "..OUTSTANDING O," & tranDbName & "..TAXTRAN TT "
             strSql += vbCrLf + " WHERE O.BATCHNO=TT.BATCHNO AND O.AMOUNT=TT.AMOUNT "
             strSql += vbCrLf + " AND O.PAYMODE=TT.TRANTYPE AND TT.TRANTYPE IN('AA','AP','AR','OR') "
             strSql += vbCrLf + " AND ISNULL(TT.ISSSNO,'')=''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " UPDATE " & cnAdminDb & "..CATEGORY SET SRETURNID=SALESID WHERE ISNULL(SRETURNID,'')='' "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE P SET STATEID=(SELECT TOP 1 STATEID FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME=P.STATE) "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P"
             strSql += vbCrLf + " WHERE ISNULL(STATEID,0)=0 "
             strSql += vbCrLf + " AND SNO IN(SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO IN(SELECT BATCHNO FROM " & tranDbName & "..ACCTRAN WHERE TRANDATE>='2017-07-01'))"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE " & tranDbName & "..TAXTRAN SET COMPANYID=SUBSTRING(BATCHNO,3,3) WHERE ISNULL(COMPANYID,'')=''"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If cnCostId <> "" Then
                 strSql = "UPDATE " & tranDbName & "..TAXTRAN SET COSTID=SUBSTRING(BATCHNO,1,2) WHERE ISNULL(COSTID,'')='' AND SUBSTRING(BATCHNO,1,2)<>'00'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
             strSql = vbCrLf + " UPDATE " & tranDbName & "..BOOKEDITEM_HISTORY SET TRANDATE=UPDATED WHERE TRANDATE IS NULL"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             STATUS = "CREATING TRIGGER FOR ALERT SMS - SAVINGS"
@@ -146984,7 +146984,7 @@ YEnd_Process:
                     strSql += vbCrLf + "  ,@POAPPROVAL = '" & IIf(chkApproval.Checked, "Y", "N") & "'"
                     strSql += vbCrLf + "  ,@POTOBE = '" & IIf(chkTobe.Checked, "Y", "N") & "'"
                     cmd = New OleDbCommand(strSql, cn, tran)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 Else
                     strSql = " EXEC " & tranDbName & "..PROC_YEAREND"
@@ -146997,7 +146997,7 @@ YEnd_Process:
                     strSql += vbCrLf + "  ,@POAPPROVAL = '" & IIf(chkApproval.Checked, "Y", "N") & "'"
                     strSql += vbCrLf + "  ,@POTOBE = '" & IIf(chkTobe.Checked, "Y", "N") & "'"
                     cmd = New OleDbCommand(strSql, cn, tran)
-                    cmd.CommandTimeout = 2000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
 
@@ -147005,14 +147005,14 @@ YEnd_Process:
                 strSql += vbCrLf + "  WHERE ISNULL(DEBIT,0)=0 AND ISNULL(CREDIT,0)=0 "
                 strSql += vbCrLf + "  AND ISNULL(DEBITWT,0)=0 AND ISNULL(CREDITWT,0)=0"
                 strSql += vbCrLf + "  AND ISNULL(TRANSFERED,'') <> ''"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 Dim DbCloseUpdate As Boolean = IIf(GetSqlValue("SELECT CTLTEXT FROM " & compId + suffix & "..SOFTCONTROL WHERE CTLID = 'DB_FIN_CLOSE'", , tran) = "Y", True, False)
                 If DbCloseUpdate = True Then
                     Dim oldStockDb As String = compId + "T" + Mid(YEnd_frmDate.Year - 1, 3, 2) + Mid(YEnd_toDate.Year - 1, 3, 2)
                     strSql = " UPDATE " & cnAdminDb & "..DBMASTER SET CLOSED='Y' WHERE DBNAME='" & oldStockDb & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000
+                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
 
@@ -147038,14 +147038,14 @@ YEnd_Process:
                     strSql += vbCrLf + " BEGIN"
                     strSql += vbCrLf + " ALTER TABLE CUSTOMERINFO ALTER COLUMN BATCHNO VARCHAR(15) NOT NULL"
                     strSql += vbCrLf + " END"
-                    cmd = New OleDbCommand(strSql, tCn) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, tCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " IF NOT(SELECT COUNT(*) FROM SYSOBJECTS WHERE XTYPE = 'PK'"
                     strSql += vbCrLf + " AND ID IN (SELECT CONSTID FROM SYSCONSTRAINTS WHERE ID = OBJECT_ID('CUSTOMERINFO'))"
                     strSql += vbCrLf + " )<> 0"
                     strSql += vbCrLf + " BEGIN"
                     strSql += vbCrLf + " ALTER TABLE CUSTOMERINFO ADD PRIMARY KEY (BATCHNO)"
                     strSql += vbCrLf + " END"
-                    cmd = New OleDbCommand(strSql, tCn) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, tCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     tCn.Close()
                 Catch ex As Exception
                     Throw New Exception("Error occured when create primary key in customerinfo" + vbCrLf + "Please constact Administrator" + vbCrLf + ex.Message)
@@ -147213,12 +147213,12 @@ YEnd_Process:
     End Sub
     Public Function DupCheck(ByVal qry As String, Optional ByVal tran As OleDbTransaction = Nothing) As Boolean
         Dim G_DAdapter As New OleDbDataAdapter
-        Dim G_Cmd As New OleDbCommand
+        Dim G_Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Dim G_DTable As New DataTable
         If tran Is Nothing Then
-            G_DAdapter = New OleDbDataAdapter(qry, cn)
+            G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
         Else
-            G_Cmd = New OleDbCommand(qry, cn, tran)
+            G_Cmd = New OleDbCommand(qry, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(G_Cmd)
         End If
         G_DTable = New DataTable
@@ -147231,7 +147231,7 @@ YEnd_Process:
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & tranDbName & "..BILLCONTROL WHERE CTLID = '" & ctlId & "' AND ISNULL(COSTID,'')='" & CtlCostId & "' AND COMPANYID='" & CtlCompId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -147244,7 +147244,7 @@ YEnd_Process:
         strSql += vbCrLf + "  '" & ctlId & "','" & ctlName & "','" & ctlType & "'"
         strSql += vbCrLf + "  ,'" & ctlText & "','" & ctlMode & "','" & ctlModule & "','" & CtlCompId & "','" & CtlCostId & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -147254,7 +147254,7 @@ YEnd_Process:
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & rootdb & "..SOFTCONTROLTRAN WHERE CTLID = '" & ctlid & "'  AND ISNULL(COSTID,'')='" & CtlCostId & "' AND COMPANYID='" & CtlCompId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -147270,7 +147270,7 @@ YEnd_Process:
         strSql += vbCrLf + "  ,'" & CtlCompId & "'"
         strSql += vbCrLf + "  ,'" & CtlCostId & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -147288,7 +147288,7 @@ YEnd_Process:
             ElseIf Type.ToUpper = "NUMERIC" Then
                 strSql = "ALTER TABLE " & Dbname & " .." & TblName & " ALTER COLUMN " & ColName & " numeric (" & Length & "," & Position & ") " & Cons & ""
             End If
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -147313,7 +147313,7 @@ YEnd_Process:
         If GetSqlValue(strSql, 0, tran) = 0 Then
             strSql = " ALTER TABLE " & Dbname & ".." & TblName & " "
             strSql += " ADD CONSTRAINT CHECK_BATCHNO_" & TblName & " CHECK (ISNULL(BATCHNO,'')<>'' AND ISNULL(BATCHNO,'')<>'0')"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -147321,7 +147321,7 @@ YEnd_Process:
     Private Sub CreateTriggerTRANSAUDIT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_TRANSAUDIT')>0"
         strSql += vbCrLf + "  DROP TRIGGER TRIG_TRANSAUDIT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -147365,7 +147365,7 @@ YEnd_Process:
         Dim OriginalQry As String = qry
         Dim cmd As OleDbCommand
         If LocalExecution Then
-            cmd = New OleDbCommand(qry, cn)
+            cmd = New OleDbCommand(qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Not tran Is Nothing Then cmd.Transaction = tran
             cmd.ExecuteNonQuery()
         End If
@@ -147380,7 +147380,7 @@ YEnd_Process:
 
         Dim dtCostId As New DataTable
         strSql = "SELECT COSTID,STATEID FROM " & cnAdminDb & "..SYNCCOSTCENTRE where COSTID <> '" & cnCostId & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If Not tran Is Nothing Then cmd.Transaction = tran
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtCostId)
@@ -147401,7 +147401,7 @@ YEnd_Process:
             strSql += " VALUES"
             strSql += " ('" & cnCostId & "','" & ro!COSTID.ToString & "','" & qry & "'"
             strSql += " )"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
         Next
@@ -147430,7 +147430,7 @@ YEnd_Process:
     Private Sub CreateTriggerOrderToRegular()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_OrderToRegular_INS')>0"
         strSql += vbCrLf + "  DROP TRIGGER TRIG_OrderToRegular_INS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -147446,7 +147446,7 @@ YEnd_Process:
         End If
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_MISCISSUETORECEIPT_INS')>0"
         strSql += vbCrLf + "  DROP TRIGGER TRIG_MISCISSUETORECEIPT_INS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If cnHOCostId = "" Then Exit Sub
         If cnHOCostId <> cnCostId Then Exit Sub
@@ -147516,14 +147516,14 @@ YEnd_Process:
         strSql += vbCrLf + "			DELETE FROM RECEIPT WHERE ISSNO=@DSNO AND ISSNO<>''"
         strSql += vbCrLf + "	END/* DELETE RECEIPT */"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If TrigDisable Then funcTriggerDisable("ISSUE", "TRIG_MISCISSUETORECEIPT_INS")
     End Sub
     Private Sub CreateTriggerIssueInsert()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_ISSUE_INS')>0"
         strSql += vbCrLf + "  DROP TRIGGER TRIG_ISSUE_INS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE TRIGGER TRIG_ISSUE_INS ON ISSUE AFTER INSERT"
@@ -147669,14 +147669,14 @@ YEnd_Process:
         strSql += vbCrLf + "  	IF ISNULL(@ORSNO,'') <> '' /** Update Delivered Sno into OrMast **/"
         strSql += vbCrLf + "  		UPDATE " & compId & "ADMINDB..ORMAST SET ODBATCHNO = @BATCHNO ,ODSNO = @SNO WHERE SNO = @ORSNO"
         strSql += vbCrLf + "  	END /** TRIG **/"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub CreateTriggerReceiptInsertion()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRIG_RECEIPT_INS')>0"
         strSql += vbCrLf + "  DROP TRIGGER TRIG_RECEIPT_INS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE TRIGGER TRIG_RECEIPT_INS ON RECEIPT FOR INSERT"
@@ -147798,14 +147798,14 @@ YEnd_Process:
         strSql += vbCrLf + "    END"
         strSql += vbCrLf + "  END"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub CreateTriggerCancelTran()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'TRI_CANCELLEDTRAN_INS')>0"
         strSql += vbCrLf + "  DROP TRIGGER TRI_CANCELLEDTRAN_INS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE TRIGGER TRI_CANCELLEDTRAN_INS ON CANCELLEDTRAN FOR INSERT  "
         strSql += vbCrLf + " AS  "
@@ -147989,7 +147989,7 @@ YEnd_Process:
         strSql += vbCrLf + " END /** TRIG **/"
         ' printline(strSql)
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub btnInstall_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnInstall.Click
@@ -148352,7 +148352,7 @@ Customer_Portal_Continue:
             strSql = " SELECT * FROM " & compId & "ADMINDB..COMPANY WHERE ISNULL(ACTIVE,'Y') = 'Y'"
             Dim dtComp As New DataTable
             Dim daa As New OleDbDataAdapter
-            daa = New OleDbDataAdapter(strSql, cn)
+            daa = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             daa.Fill(dtComp)
             If dtComp.Rows.Count > 0 Then
                 strCompanyId = dtComp.Rows(0).Item("COMPANYID").ToString
@@ -148366,7 +148366,7 @@ Customer_Portal_Continue:
             Try
                 STATUS = "ALTERING CONSTRAINTS"
                 strSql = "IF OBJECT_ID('" & cnAdminDb & "..SP_ALTERPKCONSTRAINT','P')IS NOT NULL EXEC " & cnAdminDb & "..SP_ALTERPKCONSTRAINT"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Catch ex As Exception
                 Dim errorMsg As String = "Error in " + STATUS
@@ -148379,7 +148379,7 @@ Customer_Portal_Continue:
             strSql = "SELECT * FROM " & cnAdminDb & "..ERRORLOG"
             Dim dt As New DataTable
             Dim da As New OleDbDataAdapter
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 Dim objLog As New frmErrorLog
@@ -148420,7 +148420,7 @@ Customer_Portal_Continue:
             strSql += " CLOSE CUR"
             strSql += " DEALLOCATE CUR"
             Dim cmd As OleDbCommand
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Catch ex As Exception
         End Try
@@ -148439,7 +148439,7 @@ Customer_Portal_Continue:
         If param5 <> Nothing Then strSql += vbCrLf + "  ," & param5 & ""
         strSql += vbCrLf + "  )"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -148457,7 +148457,7 @@ Customer_Portal_Continue:
         If param5 <> Nothing Then strSql += vbCrLf + "  ," & param5 & ""
         strSql += vbCrLf + "  )"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub CreateIndexInclude()
@@ -148466,7 +148466,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  CREATE NONCLUSTERED INDEX [INDACCTRANNEW] ON [dbo].[ACCTRAN]"
         strSql += vbCrLf + "  ([ACCODE],[COSTID],[COMPANYID],[TRANDATE],[TRANMODE], [AMOUNT], [CANCEL])"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -148574,7 +148574,7 @@ Customer_Portal_Continue:
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT * FROM " & tranDbName & "..TBILLCONTROL WHERE CTLID = '" & ctlId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -148588,7 +148588,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  ,'" & ctlText & "','" & ctlMode & "','" & ctlModule & "','" & CtlCompId & "'"
         strSql += vbCrLf + "  )"
         cmd = New OleDbCommand(strSql, cn, tran)
-        cmd.CommandTimeout = 1000 'Newly Add
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited 'Newly Add
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -148598,7 +148598,7 @@ Customer_Portal_Continue:
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & tranDbName & "..TBILLCONTROL WHERE CTLID = '" & ctlId & "' and isnull(costid,'')='" & CtlCostId & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -148611,7 +148611,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  '" & ctlId & "','" & ctlName & "','" & ctlType & "'"
         strSql += vbCrLf + "  ,'" & ctlText & "','" & ctlMode & "','" & ctlModule & "','" & CtlCompId & "','" & CtlCostId & "'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -148620,7 +148620,7 @@ Customer_Portal_Continue:
         Dim dt As New DataTable
         dt.Clear()
         strSql = " SELECT 1 FROM " & compId + suffix & "..COMPANY "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -148636,7 +148636,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  ,'" & Email & "','" & LocalTaxNo & "','" & CSTNo & "','" & TINNo & "'"
         strSql += vbCrLf + "  ,'" & PANNo & "','" & TDSNo & "',1,'A'"
         strSql += vbCrLf + "  )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -148652,7 +148652,7 @@ Customer_Portal_Continue:
         strSql = vbCrLf + " SELECT NAME FROM " & DbName & "..SYSOBJECTS "
         strSql += vbCrLf + " WHERE XTYPE = 'U' AND NAME IN (SELECT TABLENAME FROM " & compId & "ADMINDB..AV_TABLES)"
         Dim DtTables As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTables)
         Dim TblName As String
@@ -148682,22 +148682,22 @@ Customer_Portal_Continue:
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " SELECT * INTO " & AuditDbName & ".." & TblName & " FROM " & DbName & ".." & Ro.Item("NAME").ToString & " WHERE 1<>1"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             strSql = " IF NOT(SELECT COUNT(*) FROM " & AuditDbName & "..SYSCOLUMNS WHERE NAME = 'AUDIT_MODE' AND ID = OBJECT_ID('" & AuditDbName & ".." & TblName & "'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & AuditDbName & ".." & TblName & " ADD AUDIT_MODE VARCHAR(1)"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             strSql = " IF NOT(SELECT COUNT(*) FROM " & AuditDbName & "..SYSCOLUMNS WHERE NAME = 'AUDIT_ORD' AND ID = OBJECT_ID('" & AuditDbName & ".." & TblName & "'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & AuditDbName & ".." & TblName & " ADD AUDIT_ORD INT"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             strSql = " IF NOT(SELECT COUNT(*) FROM " & AuditDbName & "..SYSCOLUMNS WHERE NAME = 'UPDATED' AND ID = OBJECT_ID('" & AuditDbName & ".." & TblName & "'))>0"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + " ALTER TABLE " & AuditDbName & ".." & TblName & " ADD UPDATED SMALLDATETIME"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
             ''CHECKING EXTRA COLUMNS IN ORIGINAL TABLE AND ADDING IN AUDITLOG TABLE
             strSql = vbCrLf + "  DECLARE @QRY VARCHAR(8000)"
@@ -148758,19 +148758,19 @@ Customer_Portal_Continue:
             strSql += vbCrLf + "  	END"
             strSql += vbCrLf + "  CLOSE CUR"
             strSql += vbCrLf + "  DEALLOCATE CUR"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         Next
 
     End Sub
 
     Private Sub AuditTriggerDrop()
         strSql = " SELECT 'DROP TRIGGER ' + NAME AS QRY FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME LIKE 'TRIG_%' AND (NAME LIKE '%AUDIT_4UPD' OR NAME LIKE '%AUDIT_4DEL')"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim DtTriggers As New DataTable
         da.Fill(DtTriggers)
         For Each Ro As DataRow In DtTriggers.Rows
-            cmd = New OleDbCommand(Ro.Item("QRY").ToString, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(Ro.Item("QRY").ToString, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         Next
     End Sub
 
@@ -148784,7 +148784,7 @@ Customer_Portal_Continue:
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'RECEIVESYNC_DATEUPD_TRG')>0"
         strSql += vbCrLf + "  DROP TRIGGER RECEIVESYNC_DATEUPD_TRG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "   CREATE TRIGGER [DBO].[RECEIVESYNC_DATEUPD_TRG] ON [RECEIVESYNC] "
@@ -148795,14 +148795,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "         UPDATE B SET B.UPDATED = GETDATE() FROM INSERTED INS, RECEIVESYNC  B WHERE B.UID = INS.UID"
         strSql += vbCrLf + "       END"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'TR' AND NAME = 'SENDSYNC_DATEUPD_TRG')>0"
         strSql += vbCrLf + "  DROP TRIGGER SENDSYNC_DATEUPD_TRG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "   CREATE TRIGGER [DBO].[SENDSYNC_DATEUPD_TRG] ON [SENDSYNC] "
@@ -148813,7 +148813,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "         UPDATE B SET B.UPDATED = GETDATE() FROM INSERTED INS, SENDSYNC  B WHERE B.UID = INS.UID"
         strSql += vbCrLf + "       END"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         funcProgressStep(1)
 
@@ -148833,7 +148833,7 @@ Customer_Portal_Continue:
         cn.Open()
         auditcn.Open()
         strSql = " SELECT NAME FROM SYSOBJECTS WHERE XTYPE = 'U'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim DtTables As New DataTable
         da.Fill(DtTables)
@@ -148861,7 +148861,7 @@ Customer_Portal_Continue:
             strSql += vbCrLf + " AND XUSERTYPE <> 34 AND COLSTAT<>1/** PREVENT IMAGE DATATYPE **/"
             strSql += " ORDER BY COLID"
             Dim DtColNames As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DtColNames)
             ColNames = ""
             For Each RoCol As DataRow In DtColNames.Rows
@@ -148869,7 +148869,7 @@ Customer_Portal_Continue:
             Next
             ColNames = Mid(ColNames, 1, ColNames.Length - 1)
             strSql = " IF OBJECT_ID('TRIG_" & TblName & "_INSINTOAUDIT_4UPD','TR') IS NOT NULL DROP TRIGGER TRIG_" & TblName & "_INSINTOAUDIT_4UPD"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = " CREATE TRIGGER TRIG_" & TblName & "_INSINTOAUDIT_4UPD ON " & TblName & " FOR UPDATE"
             strSql += " AS"
             strSql += " IF @@ROWCOUNT = 0 GOTO END_TRIG"
@@ -148888,9 +148888,9 @@ Customer_Portal_Continue:
             strSql += " FROM DELETED"
             strSql += " END_TRIG:"
             strSql += " "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = " IF OBJECT_ID('TRIG_" & TblName & "_INSINTOAUDIT_4DEL','TR') IS NOT NULL DROP TRIGGER TRIG_" & TblName & "_INSINTOAUDIT_4DEL"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = " CREATE TRIGGER TRIG_" & TblName & "_INSINTOAUDIT_4DEL ON " & TblName & " FOR DELETE"
             strSql += " AS"
             strSql += " IF @@ROWCOUNT = 0 GOTO END_TRIG"
@@ -148908,10 +148908,10 @@ Customer_Portal_Continue:
             strSql += ColNames & ",'D' AS AUDIT_MODE,@AUDIT_ORD AS AUDIT_ORD"
             strSql += " FROM DELETED"
             strSql += " END_TRIG:"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " IF OBJECT_ID('TRIG_AUDIT_" & xdbType & "_" & TblName & "_DATEUPD','TR') IS NOT NULL DROP TRIGGER TRIG_AUDIT_" & xdbType & "_" & TblName & "_DATEUPD"
-            cmd = New OleDbCommand(strSql, auditcn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, auditcn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " CREATE TRIGGER [TRIG_AUDIT_" & xdbType & "_" & TblName & "_DATEUPD] ON [AUDIT_" & xdbType & "_" & TblName & "] "
             strSql += " AFTER INSERT AS"
@@ -148921,7 +148921,7 @@ Customer_Portal_Continue:
             strSql += " UPDATE B SET B.UPDATED = CONVERT(VARCHAR(14),GETDATE(),111) FROM INSERTED INS,AUDIT_" & xdbType & "_" & TblName & "  B WHERE B.AUDIT_ORD = INS.AUDIT_ORD"
             'strSql += " End"
             strSql += " End"
-            cmd = New OleDbCommand(strSql, auditcn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, auditcn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Next
         auditcn.Close()
         cn.Close()
@@ -148931,7 +148931,7 @@ Customer_Portal_Continue:
     Private Sub Sp_RPT_WALL_LEDGER_DETAILS()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'Sp_RPT_WALL_LEDGER_DETAILS')>0"
         strSql += vbCrLf + "  DROP PROCEDURE Sp_RPT_WALL_LEDGER_DETAILS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE procedure Sp_RPT_WALL_LEDGER_DETAILS "
         strSql += vbCrLf + " @FROMDATE SMALLDATETIME,@TODATE SMALLDATETIME,@CUMULATIVE VARCHAR(1),      "
@@ -149207,13 +149207,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " ,ISSAMT = CASE WHEN ISSAMT = 0 THEN NULL ELSE ISSAMT END "
         strSql += vbCrLf + " "
         strSql += vbCrLf + " SELECT * FROM MASTER..CUSTLEDGER ORDER BY ACCODE,TRESULT,TRANNO,BATCHNO,RESULT,TRANTYPE DESC   "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub Sp_RPT_WALL_LEDGER_SUMMARY()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'Sp_RPT_WALL_LEDGER_SUMMARY')>0"
         strSql += vbCrLf + "  DROP PROCEDURE Sp_RPT_WALL_LEDGER_SUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE Procedure  Sp_RPT_WALL_LEDGER_SUMMARY "
         strSql += vbCrLf + " @FROMDATE SMALLDATETIME,@TODATE SMALLDATETIME,@CUMULATIVE VARCHAR(1),         "
@@ -149375,13 +149375,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " CLSAMT = CASE WHEN CLSAMT=0 THEN NULL ELSE CLSAMT END    "
         strSql += vbCrLf + " "
         strSql += vbCrLf + " SELECT PARTICULAR,ACNAME,TRANDATE,RECWT,RECAMT,ISSWT,ISSAMT,CLSWT,CLSAMT,RESULT,COLHEAD FROM MASTER..TEMP_WTLEDGERRESULT ORDER BY ACNAME,RESULT "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_ISSUERECEIPT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_ISSUERECEIPT')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_ISSUERECEIPT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  CREATE PROCEDURE [dbo].[SP_RPT_ISSUERECEIPT]"
@@ -149495,7 +149495,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  SELECT * FROM #OPENISSUERECEIPT ORDER BY CATEGORY,PARTYNAME"
         strSql += vbCrLf + "  END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -149503,7 +149503,7 @@ Customer_Portal_Continue:
     Private Sub SP_RPT_WDailyAbstract()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_WDailyAbstract')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_WDailyAbstract"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE procedure SP_RPT_WDailyAbstract"
         strSql += vbCrLf + "              "
@@ -149962,13 +149962,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "    SELECT *,'' AS SCROLL FROM MASTER..TEMP_Final_Result_TRANS order by result  "
         strSql += vbCrLf + " "
         strSql += vbCrLf + " --EXEC " & tranDbName & "..SP_RPT_WDailyAbstract_New       @FromDate='2011-01-28', @Todate='2011-01-28', @SUMMARY='N' ,@PARTLYSALES ='Y' ,@APPPENDINGS ='Y' ,@CANCELEDBILL ='Y' ,@METALSTOCK ='N'    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_WDAILYRATE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_WDAILYRATE')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_WDAILYRATE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_WDAILYRATE @FROMDATE SMALLDATETIME,@TODATE SMALLDATETIME,@METAL  VARCHAR(10),@RATE NUMERIC(12,2)      "
         strSql += vbCrLf + ""
@@ -150093,13 +150093,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " CIRATE =convert(numeric(12,2),CIRATE)      "
         strSql += vbCrLf + ""
         strSql += vbCrLf + " SELECT * FROM MASTER..TEMP_RESULT ORDER BY RESULT      "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_WINTERESTCAL()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_WINTERESTCAL')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_WINTERESTCAL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_WINTERESTCAL "
         strSql += vbCrLf + "  @RPTOPTION VARCHAR(1),@CALTYPE VARCHAR(1),"
@@ -150322,13 +150322,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  BEGIN"
         strSql += vbCrLf + "  SELECT PARTICULAR,TRANDATE,METALRECEIPT,CASHRECEIPT,DAYS,METALINT,CASHINT FROM MASTER..TEMP_RES"
         strSql += vbCrLf + "  END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_WMETALSTOCK_DETAILS()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_WMETALSTOCK_DETAILS')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_WMETALSTOCK_DETAILS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_WMETALSTOCK_DETAILS     "
         strSql += vbCrLf + "  (    "
@@ -150408,13 +150408,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  ORDER BY COLHEAD "
         strSql += vbCrLf + "  --EXEC   SP_RPT_METALBALANCE_DETAILS '2010-12-04','2010-12-04','GOLD BAR','P'   "
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_PROC_W_LEDGER()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_PROC_W_LEDGER')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_PROC_W_LEDGER"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'WJEWELADMINDB'"
         Dim WAdmindb As String = GetSqlValue(strSql, , tran)
@@ -151111,13 +151111,13 @@ Customer_Portal_Continue:
         'strSql += vbCrLf + " UPDATE MASTER..TEMPTOTLEDGER SET BALAMOUNT = NULL,BALWEIGHT=NULL WHERE RESULT =0  "
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_WMETALSTOCK_SUMMARY()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_WMETALSTOCK_SUMMARY')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_WMETALSTOCK_SUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_WMETALSTOCK_SUMMARY "
         strSql += vbCrLf + " /* THE METAL BALANCE SUMMARY CHANGED TO SP_RPT_WMETALSTOCK_SUMMARY */    "
@@ -151210,13 +151210,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  SELECT PARTICULAR,OPWT,RECWT,ISSWT,CLWT,COLHEAD,'SUMMARY' AS TABLENAME FROM  MASTER..TEMP_METALBALANCE    "
         strSql += vbCrLf + "       "
         strSql += vbCrLf + "  ORDER BY  TYPE,RESULT    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_WTRIALSUMMARY()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_WTRIALSUMMARY')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_WTRIALSUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE  PROCEDURE SP_RPT_WTRIALSUMMARY  @ASONDATE SMALLDATETIME,  @CURRATE NUMERIC(12,2)  ,@SUMMARY VARCHAR(1)   "
         strSql += vbCrLf + " AS     "
@@ -151768,7 +151768,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " ) AS X     "
         strSql += vbCrLf + "     "
         strSql += vbCrLf + " SELECT LPARTICULAR,LCLSWT,LCOLHEAD,LRESULT,RPARTICULAR,RCLSWT,RCOLHEAD,RRESULT  FROM MASTER..TEMP_RESULT_SHOW    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -151776,11 +151776,11 @@ Customer_Portal_Continue:
     Private Sub SP_RPT_DISCOUNT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_DISCOUNT')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_DISCOUNT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'PROC_DISCOUNT')>0"
         strSql += vbCrLf + "  DROP PROCEDURE PROC_DISCOUNT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE PROC_DISCOUNT"
@@ -152092,14 +152092,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  	  		  	END"
         strSql += vbCrLf + "  	  		   END"
         strSql += vbCrLf + "  	  		   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_DISCOUNT_FORMAT3()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'PROC_DISCOUNT_FORMAT3')>0"
         strSql += vbCrLf + "  DROP PROCEDURE PROC_DISCOUNT_FORMAT3"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE PROC_DISCOUNT_FORMAT3"
         strSql += vbCrLf + "  	  		   ("
@@ -152190,14 +152190,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 					PRINT @QRY"
         strSql += vbCrLf + "  		  				EXEC (@QRY)"
         strSql += vbCrLf + "  	  		        END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_DISCOUNT_FORMAT2()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'PROC_DISCOUNT_FORMAT2')>0"
         strSql += vbCrLf + "  DROP PROCEDURE PROC_DISCOUNT_FORMAT2"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE PROC_DISCOUNT_FORMAT2"
         strSql += vbCrLf + "  	  		   ("
@@ -152886,14 +152886,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  	  		  	END"
         strSql += vbCrLf + "  	  		   END"
         strSql += vbCrLf + "  	  		   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TAGTRANSIT()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_TAGTRANSIT')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_TAGTRANSIT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_TAGTRANSIT"
@@ -152993,13 +152993,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "	PRINT @STRQRY    "
         strSql += vbCrLf + "	EXEC (@STRQRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_REORDERPIECESANDWEIGHTWISESTOCK()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_REORDERPIECESANDWEIGHTWISESTOCK')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_REORDERPIECESANDWEIGHTWISESTOCK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [SP_RPT_REORDERPIECESANDWEIGHTWISESTOCK]"
         strSql += vbCrLf + "  (  "
@@ -153316,13 +153316,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 				EXEC(@QRY)"
         strSql += vbCrLf + " 		END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_REORDERSTKPIECE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'SP_RPT_REORDERSTKPIECE')>0"
         strSql += vbCrLf + "  DROP PROCEDURE SP_RPT_REORDERSTKPIECE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE [dbo].[SP_RPT_REORDERSTKPIECE]"
         strSql += vbCrLf + "        (  "
@@ -153613,7 +153613,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "         SELECT @QRY =' SELECT * FROM TEMPTABLEDB..TEMPSTK ORDER BY ITEM,SUBITEM,RESULT,COLHEAD'"
         strSql += vbCrLf + "         PRINT @QRY "
         strSql += vbCrLf + "         EXEC (@QRY)"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 #End Region
@@ -153626,12 +153626,12 @@ Customer_Portal_Continue:
     End Function
     Private Sub funcTriggerDisable(ByVal TableName As String, ByVal TrigName As String)
         strSql = "ALTER TABLE " & TableName & " DISABLE TRIGGER " & TrigName
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcTriggerEnable(ByVal TableName As String, ByVal TrigName As String)
         strSql = "ALTER TABLE " & TableName & " ENABLE TRIGGER " & TrigName
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub AdmindbTriggerforAlertSms()
@@ -153689,7 +153689,7 @@ Customer_Portal_Continue:
     Public Sub CUSTOMERSALES_REGD_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='CUSTOMERSALES_REGD_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER CUSTOMERSALES_REGD_SMS_TRG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER CUSTOMERSALES_REGD_SMS_TRG ON CUSTOMERINFO"
         strSql += vbCrLf + " FOR INSERT AS"
@@ -153730,14 +153730,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " END"
         strSql += vbCrLf + " END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
     Public Sub ITEMMAST_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='ITEMMAST_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [ITEMMAST_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER ITEMMAST_CHANGE_SMS_TRG ON ITEMMAST"
         strSql += vbCrLf + " FOR INSERT,UPDATE AS"
@@ -153857,13 +153857,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf & " 		End"
         strSql += vbCrLf & " 	End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub SUBITEMMAST_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SUBITEMMAST_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [SUBITEMMAST_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[SUBITEMMAST_CHANGE_SMS_TRG] ON SUBITEMMAST"
@@ -153970,13 +153970,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf & " 	End"
 
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub ACHEAD_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='ACHEAD_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [ACHEAD_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = vbCrLf + "CREATE TRIGGER [dbo].[ACHEAD_CHANGE_SMS_TRG] ON ACHEAD"
@@ -154150,13 +154150,13 @@ Customer_Portal_Continue:
 
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub ACGROUP_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='ACGROUP_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [ACGROUP_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[ACGROUP_CHANGE_SMS_TRG] ON ACGROUP"
@@ -154225,13 +154225,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub CATEGORY_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='CATEGORY_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [CATEGORY_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[CATEGORY_CHANGE_SMS_TRG] ON CATEGORY"
@@ -154299,13 +154299,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub CASHCOUNTER_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='CASHCOUNTER_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [CASHCOUNTER_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[CASHCOUNTER_CHANGE_SMS_TRG] ON CASHCOUNTER"
         strSql += vbCrLf + " FOR INSERT,UPDATE AS"
@@ -154388,13 +154388,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub CASHTRAN_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='CASHTRAN_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [CASHTRAN_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[CASHTRAN_CHANGE_SMS_TRG] ON CASHTRAN"
         strSql += vbCrLf + " FOR INSERT,UPDATE AS"
@@ -154465,13 +154465,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub CREDITCARD_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='CREDITCARD_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [CREDITCARD_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[CREDITCARD_CHANGE_SMS_TRG] ON CREDITCARD"
         strSql += vbCrLf + " FOR INSERT,UPDATE AS"
@@ -154539,13 +154539,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub EMPMASTER_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='EMPMASTER_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [EMPMASTER_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[EMPMASTER_CHANGE_SMS_TRG] ON EMPMASTER"
         strSql += vbCrLf + " FOR INSERT,UPDATE AS"
@@ -154622,13 +154622,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         'StrSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub ITEMTAG_CHANGE_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='ITEMTAG_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [ITEMTAG_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "CREATE TRIGGER [dbo].[ITEMTAG_CHANGE_SMS_TRG] ON [dbo].[ITEMTAG]"
@@ -154913,13 +154913,13 @@ Customer_Portal_Continue:
         'strSql += vbCrLf + "End"
         'strSql += vbCrLf + "End"
         'strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub CRBILL_ISSUE_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='CRBILL_ISSUE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [CRBILL_ISSUE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[CRBILL_ISSUE_SMS_TRG] ON [dbo].[OUTSTANDING]"
         strSql += vbCrLf + "FOR INSERT AS"
@@ -154982,7 +154982,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 #End Region
@@ -155005,7 +155005,7 @@ Customer_Portal_Continue:
     Public Sub ISSUECANCEL_CHANGE_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='ISSUECANCEL_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [ISSUECANCEL_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[ISSUECANCEL_CHANGE_SMS_TRG] ON [dbo].[ISSUE]"
         strSql += vbCrLf + "FOR UPDATE AS"
@@ -155086,13 +155086,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub ACCTRAN_CHANGE_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='ACCTRAN_CHANGE_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [ACCTRAN_CHANGE_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER [dbo].[ACCTRAN_CHANGE_SMS_TRG] ON [dbo].[ACCTRAN]"
         strSql += vbCrLf + "FOR INSERT,UPDATE AS"
@@ -155163,13 +155163,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub BILLCANCELDUP_SMS_TRG()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='BILLCANCELDUP_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [BILLCANCELDUP_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "CREATE TRIGGER BILLCANCELDUP_SMS_TRG ON CANCELLEDTRAN"
         strSql += vbCrLf + "FOR INSERT AS"
@@ -155252,14 +155252,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 #End Region
 #Region "Savings Db Alert Trigerrs for Sms"
     Function funcCheckTriggerStatusSavings(ByVal CnCon As OleDbConnection, ByVal CnTran As OleDbTransaction, ByVal TrigName As String) As Boolean
         strSql = "SELECT ISNULL(OBJECTPROPERTY(OBJECT_ID('" & TrigName & "'),'EXECISTRIGGERDISABLED'),1)"
-        cmd = New OleDbCommand(strSql, CnCon, CnTran)
+        cmd = New OleDbCommand(strSql, CnCon, CnTran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim dt As New DataTable
         da.Fill(dt)
@@ -155274,7 +155274,7 @@ Customer_Portal_Continue:
     End Function
     Private Sub funcTriggerDisableSavings(ByVal CnCon As OleDbConnection, ByVal CnTran As OleDbTransaction, ByVal TableName As String, ByVal TrigName As String)
         strSql = "ALTER TABLE " & TableName & " DISABLE TRIGGER " & TrigName
-        cmd = New OleDbCommand(strSql, CnCon, CnTran)
+        cmd = New OleDbCommand(strSql, CnCon, CnTran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SavingsTriggerforAlertSms()
@@ -155305,7 +155305,7 @@ Customer_Portal_Continue:
     Public Sub MONTHENTRY_SMS_TRG(ByVal ChitDbName As String, ByVal CnCon As OleDbConnection, ByVal CnTran As OleDbTransaction)
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='MONTHENTRY_SMS_TRG')>0"
         strSql += vbCrLf + " DROP TRIGGER [MONTHENTRY_SMS_TRG]"
-        cmd = New OleDbCommand(strSql, CnCon, CnTran)
+        cmd = New OleDbCommand(strSql, CnCon, CnTran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE TRIGGER MONTHENTRY_SMS_TRG ON SCHEMETRAN"
         strSql += vbCrLf + "FOR INSERT,UPDATE AS"
@@ -155370,7 +155370,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
         strSql += vbCrLf + "End"
-        cmd = New OleDbCommand(strSql, CnCon, CnTran)
+        cmd = New OleDbCommand(strSql, CnCon, CnTran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 #End Region
@@ -155378,7 +155378,7 @@ Customer_Portal_Continue:
     Private Sub funcDump_TRIG()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='TRIG_INSERT_RECEIPT_SR' AND XTYPE='TR')>0"
         strSql += vbCrLf + "  	DROP TRIGGER TRIG_INSERT_RECEIPT_SR"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If TagCostId = "" Or TagDumpCostId = "" Then Exit Sub
         strSql = vbCrLf + "CREATE TRIGGER TRIG_INSERT_RECEIPT_SR ON RECEIPT AFTER INSERT"
@@ -155427,7 +155427,7 @@ Customer_Portal_Continue:
     Private Sub funcDump_SP_INSERT_TITEMTAG()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERT_TITEMTAG')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_INSERT_TITEMTAG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If TagCostId = "" Or TagDumpCostId = "" Then Exit Sub
         strSql = vbCrLf + "CREATE PROCEDURE SP_INSERT_TITEMTAG"
@@ -155620,13 +155620,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "		EXECUTE SP_EXECUTESQL @SQLQRY"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcDump_SP_GEN_INSERT_QUERY()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_GEN_INSERT_QUERY')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_GEN_INSERT_QUERY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If TagCostId = "" Or TagDumpCostId = "" Then Exit Sub
         strSql = vbCrLf + "CREATE PROCEDURE SP_GEN_INSERT_QUERY"
@@ -155741,13 +155741,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "        EXEC SP_EXECUTESQL @SQL"
         strSql += vbCrLf + "    END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcDump_TRIG_INSERT_TITEMTAG()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='TRIG_INSERT_TITEMTAG' AND XTYPE='TR')>0"
         strSql += vbCrLf + "  	DROP TRIGGER TRIG_INSERT_TITEMTAG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If TagCostId = "" Or TagDumpCostId = "" Then Exit Sub
         strSql = vbCrLf + "CREATE TRIGGER TRIG_INSERT_TITEMTAG ON ITEMTAG FOR UPDATE"
@@ -155987,13 +155987,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "		END"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcDump_TRIG_INSERT_CITEMTAG()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='TRIG_INSERT_CITEMTAG' AND XTYPE='TR')>0"
         strSql += vbCrLf + "  	DROP TRIGGER TRIG_INSERT_CITEMTAG"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If TagIssCostId = "" Then Exit Sub
         If TagCostId <> "" Then Exit Sub
@@ -156072,7 +156072,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "		END"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 #End Region
@@ -156098,7 +156098,7 @@ Customer_Portal_Continue:
     Private Sub funcSp_FOURCSTOCKDETAILS()
         strSql = vbCrLf + "IF OBJECT_ID('RPT_PROC_FOURCSTOCKDETAILS','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC RPT_PROC_FOURCSTOCKDETAILS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[RPT_PROC_FOURCSTOCKDETAILS]"
@@ -156225,14 +156225,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  	PRINT @QRY"
         strSql += vbCrLf + "  	EXEC(@QRY)"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
     Private Sub funcSp_ProcDiamondSales()
         strSql = vbCrLf + "IF OBJECT_ID('PROC_DIAMONDSALES','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC PROC_DIAMONDSALES"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE PROC_DIAMONDSALES"
         strSql += vbCrLf + " ("
@@ -156313,14 +156313,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "   	PRINT @QRY"
         strSql += vbCrLf + "   	EXEC (@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_TAGEDITEMPURCHASEREPORT()
         strSql = vbCrLf + "IF OBJECT_ID('SP_RPT_TAGEDITEMPURCHASEREPORT','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC SP_RPT_TAGEDITEMPURCHASEREPORT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_TAGEDITEMPURCHASEREPORT      "
         strSql += vbCrLf + " (  "
@@ -156500,14 +156500,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " EXEC(@QRY) "
         strSql += vbCrLf + " END  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub TRADINGSTOCKPURCHASE()
         strSql = vbCrLf + "IF OBJECT_ID('TRADINGSTOCKPURCHASE','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC TRADINGSTOCKPURCHASE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[TRADINGSTOCKPURCHASE]  "
         strSql += vbCrLf + " (  "
@@ -156804,14 +156804,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "		PRINT @QRY  "
         strSql += vbCrLf + "		EXEC (@QRY)"
         strSql += vbCrLf + " END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_DAYWISESTOCKDETAIL()
         strSql = vbCrLf + "IF OBJECT_ID('SP_RPT_DAYWISESTOCKDETAIL','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC SP_RPT_DAYWISESTOCKDETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_DAYWISESTOCKDETAIL"
         strSql += vbCrLf + "  ("
@@ -157109,13 +157109,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "  	EXEC (@QRY)"
         strSql += vbCrLf + "  	PRINT @QRY "
         strSql += vbCrLf + "  END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_DAYWISEIOSUMMARY()
         strSql = vbCrLf + "IF OBJECT_ID('SP_RPT_DAYWISEIOSUMMARY','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC SP_RPT_DAYWISEIOSUMMARY"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_DAYWISEIOSUMMARY"
         strSql += vbCrLf + " ("
@@ -157320,13 +157320,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 	EXEC (@QRY)"
         strSql += vbCrLf + " 	PRINT @QRY "
         strSql += vbCrLf + " END 	"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_SALRPTWASTMCPAYMODE()
         strSql = vbCrLf + "IF OBJECT_ID('SP_RPT_SALRPTWASTMCPAYMODE','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC SP_RPT_SALRPTWASTMCPAYMODE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_SALRPTWASTMCPAYMODE"
         strSql += vbCrLf + " (  "
@@ -157359,7 +157359,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " PRINT @QRY"
         strSql += vbCrLf + " EXEC(@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -157367,7 +157367,7 @@ Customer_Portal_Continue:
     Private Sub RPT_ORDERSMITH()
         strSql = vbCrLf + "IF OBJECT_ID('RPT_ORDERSMITH','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC RPT_ORDERSMITH"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE RPT_ORDERSMITH"
@@ -157429,13 +157429,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 	PRINT @QRY"
         strSql += vbCrLf + " 	EXEC(@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub tageditemcostcenterwise()
         strSql = vbCrLf + "IF OBJECT_ID('SP_COSTCENTREWISERECEIPTVIEW','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC SP_COSTCENTREWISERECEIPTVIEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_COSTCENTREWISERECEIPTVIEW"
@@ -157577,13 +157577,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "   PRINT @STR"
         strSql += vbCrLf + "   EXEC SP_EXECUTESQL @STR "
         strSql += vbCrLf + "   END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_OrderDetails()
         strSql = vbCrLf + "IF OBJECT_ID('SP_ORDERDETILS','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC SP_ORDERDETILS"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_ORDERDETILS"
@@ -157647,13 +157647,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "   	EXEC(@QRY)"
 
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub RPT_SALESBILLDETAIL()
         strSql = vbCrLf + "IF OBJECT_ID('RPT_SALESBILLDETAIL','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC RPT_SALESBILLDETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE RPT_SALESBILLDETAIL"
@@ -157771,13 +157771,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " END"
 
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub RPT_SALESBILLDETAIL_ED()
         strSql = vbCrLf + "IF OBJECT_ID('RPT_SALESBILLDETAIL_ED','P')IS NOT NULL "
         strSql += vbCrLf + " DROP PROC RPT_SALESBILLDETAIL_ED"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE  RPT_SALESBILLDETAIL_ED"
         strSql += vbCrLf + " ("
@@ -157898,14 +157898,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 	PRINT @QRY"
         strSql += vbCrLf + " 	EXEC(@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SALESABSTRACT_SALESBILLWISE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESABSTRACT_SALESBILLWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESABSTRACT_SALESBILLWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " 	CREATE PROCEDURE SP_RPT_SALESABSTRACT_SALESBILLWISE  	“
@@ -158415,14 +158415,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 	PRINT @QRY  	“
         strSql += vbCrLf + " 	EXEC(@QRY)  	“
         strSql += vbCrLf + " 	END	“
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_SALESABSTRACT_SALESBILLWISE_09_SEP_2021()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESABSTRACT_SALESBILLWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESABSTRACT_SALESBILLWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "CREATE PROCEDURE SP_RPT_SALESABSTRACT_SALESBILLWISE"
@@ -158909,7 +158909,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 	PRINT @QRY"
         strSql += vbCrLf + " 	EXEC(@QRY)"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -158919,7 +158919,7 @@ Customer_Portal_Continue:
     Private Sub SP_RPT_SALESABSTRACT_SALESWISE_SUM()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESABSTRACT_SALESWISE_SUM')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESABSTRACT_SALESWISE_SUM"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE PROCEDURE SP_RPT_SALESABSTRACT_SALESWISE_SUM"
@@ -159316,14 +159316,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "     			PRINT @QRY    "
         strSql += vbCrLf + "     			EXEC(@QRY)"
         strSql += vbCrLf + "             END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_METALVSCOSTCENTRE()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_METALVSCOSTCENTRE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_METALVSCOSTCENTRE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "  CREATE PROCEDURE [dbo].[SP_RPT_METALVSCOSTCENTRE]"
         strSql += vbCrLf + "   ("
@@ -159592,14 +159592,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "          PRINT @QRY"
         strSql += vbCrLf + "          EXEC (@QRY)"
         strSql += vbCrLf + "  END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_RPT_BRANCHPENDINGSTK()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_BRANCHPENDINGSTK')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_BRANCHPENDINGSTK"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_BRANCHPENDINGSTK"
@@ -159673,13 +159673,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " END"
         strSql += vbCrLf + ""
         strSql += vbCrLf + " --EXEC SP_RPT_BRANCHPENDINGSTK @TRANDB = 'CORT1920', @FROMDATE = '2019-04-01',@TODATE = '2019-04-10'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub SP_RPT_SALESABSTRACT_SALESWISEDETAIL()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_RPT_SALESABSTRACT_SALESWISEDETAIL')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_RPT_SALESABSTRACT_SALESWISEDETAIL"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE SP_RPT_SALESABSTRACT_SALESWISEDETAIL"
@@ -159889,7 +159889,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "   			PRINT @QRY    "
         strSql += vbCrLf + "   			EXEC(@QRY)"
         strSql += vbCrLf + "           END  "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -159897,7 +159897,7 @@ Customer_Portal_Continue:
     Private Sub SP_BILLPRINT()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_BILLPRINT')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_BILLPRINT"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [SP_BILLPRINT]"
         strSql += vbCrLf + " ("
@@ -160559,7 +160559,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "	SELECT * FROM FOOTINFO"
         strSql += vbCrLf + "END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -160568,7 +160568,7 @@ Customer_Portal_Continue:
 
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_VIEWITEMVSMETALSTOCKSUMMARY ')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE SP_VIEWITEMVSMETALSTOCKSUMMARY "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_VIEWITEMVSMETALSTOCKSUMMARY]"
         strSql += vbCrLf + "("
@@ -160741,7 +160741,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -160749,7 +160749,7 @@ Customer_Portal_Continue:
     Private Sub PROC_ORDERBILLPRINTVIEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_ORDERBILLPRINTVIEW')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_ORDERBILLPRINTVIEW "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE PROC_ORDERBILLPRINTVIEW"
@@ -160882,14 +160882,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_ADVANCEBILLPRINTVIEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_ADVANCEBILLPRINTVIEW')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_ADVANCEBILLPRINTVIEW "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE PROC_ADVANCEBILLPRINTVIEW"
@@ -161145,14 +161145,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "		EXEC (@QRY)"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_ORDERBILLPRINTVIEW_A4N()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_ORDERBILLPRINTVIEW_A4N')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_ORDERBILLPRINTVIEW_A4N "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE PROC_ORDERBILLPRINTVIEW_A4N"
@@ -161285,14 +161285,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_ADVANCEBILLPRINTVIEW_A4N()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_ADVANCEBILLPRINTVIEW_A4N')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_ADVANCEBILLPRINTVIEW_A4N "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE PROC_ADVANCEBILLPRINTVIEW_A4N"
@@ -161612,14 +161612,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "   		EXEC (@QRY)"
         strSql += vbCrLf + "   	END"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_ADVANCEBILLPRINTVIEW_03_FEB_2022()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_ADVANCEBILLPRINTVIEW')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_ADVANCEBILLPRINTVIEW "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE PROC_ADVANCEBILLPRINTVIEW"
@@ -161874,14 +161874,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "		EXEC (@QRY)"
         strSql += vbCrLf + "	END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_GIFTVOUCHERBILLPRINTVIEW_A4N()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_GIFTVOUCHERBILLPRINTVIEW_A4N')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_GIFTVOUCHERBILLPRINTVIEW_A4N "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE PROC_GIFTVOUCHERBILLPRINTVIEW_A4N"
@@ -161963,13 +161963,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "    		EXEC (@QRY)"
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub WEB_STKTAGSTONEVIEWDETAIL()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='WEB_STKTAGSTONEVIEWDETAIL')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE WEB_STKTAGSTONEVIEWDETAIL "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql = ""
@@ -162036,14 +162036,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " PRINT @QRY"
         strSql += vbCrLf + " EXEC (@QRY)"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub WEB_STKTAGVIEWDETAIL()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='WEB_STKTAGVIEWDETAIL')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE WEB_STKTAGVIEWDETAIL "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[WEB_STKTAGVIEWDETAIL] "
@@ -162144,13 +162144,13 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " PRINT @QRY"
         strSql += vbCrLf + " EXEC (@QRY)"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub RPT_SALEBILLWISETRANSACTIONSUMMARYVIEW()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='RPT_SALEBILLWISETRANSACTIONSUMMARYVIEW')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE RPT_SALEBILLWISETRANSACTIONSUMMARYVIEW "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql = ""
@@ -162232,19 +162232,19 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "	PRINT @QRY"
         strSql += vbCrLf + "	EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub RPT_WEB_GAL_TAGDETAILS()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='WEB_GAL_TAGDETAILS')>0 "
         strSql += vbCrLf + " DROP PROCEDURE WEB_GAL_TAGDETAILS "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS (SELECT 1 FROM SYS.OBJECTS I WHERE I.NAME = 'TEMPTAGINFO') "
         strSql += vbCrLf + " DROP TABLE TEMPTAGINFO "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[WEB_GAL_TAGDETAILS] "
@@ -162627,7 +162627,7 @@ Customer_Portal_Continue:
 
         strSql += vbCrLf + " /*EXEC JMPADMINDB..WEB_GAL_TAGDETAILS  @ITEMGROUP='ALL',  @IMGNAME='',  @ITEMID='ALL',  @SUBITEMID='ALL',  @TAGNO='ALL', @COST='ALL', @DESIGNER='ALL', @FROMNETWT='', @TONETWT='', @STATUS='ALL',  @FROMDAYS='',  @TODAYS='' , @FROMDATE='' , @TODATE='',  @METALID='ALL' */"
         strSql += vbCrLf + " /*EXEC JMPADMINDB..WEB_GAL_TAGDETAILS  @ITEMGROUP='ALL',  @IMGNAME='',  @ITEMID='ALL',  @SUBITEMID='ALL',  @TAGNO='ALL', @COST='ALL', @DESIGNER='ALL', @FROMNETWT='', @TONETWT='', @STATUS='LIVE',  @FROMDAYS='',  @TODAYS='' , @FROMDATE='' , @TODATE='',  @METALID='ALL' */ "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -162635,7 +162635,7 @@ Customer_Portal_Continue:
     Private Sub RPT_WEB_TAGIMAGEVIEWDETAIL()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='TAGIMAGEVIEWDETAIL')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE TAGIMAGEVIEWDETAIL "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[TAGIMAGEVIEWDETAIL]      "
@@ -162845,14 +162845,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " --,@FNETWT ='',@TNETWT ='',@FSALVALUE =''"
         strSql += vbCrLf + " --,@TSALVALUE ='',@FDIAWT ='',@TDIAWT ='',@STNITEMID ='',@STNSUBITEMID ='',@STNFROMWEIGHT ='',@STNTOWEIGHT ='',@COMPANYID ='',@SYSID ='101'"
 
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub WEB_SP_OTPVALIDATE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_OTPVALIDATE')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_OTPVALIDATE "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_OTPVALIDATE]"
@@ -163005,14 +163005,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " 		SELECT '' [OTP],'RESENTOTP' [STATUS],@MOBILENO [MOBILENO]"
         strSql += vbCrLf + " 	END"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub WEB_SP_INSERTSMS_WMCTABLE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_INSERTSMS_WMCTABLE')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_INSERTSMS_WMCTABLE "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " CREATE PROCEDURE [dbo].[SP_INSERTSMS_WMCTABLE]"
@@ -163111,14 +163111,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " ,@COSTID = 'PA'"
         strSql += vbCrLf + " ,@MOBILENO = '9840538818'"
         strSql += vbCrLf + " */"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
     End Sub
     Private Sub TAGCHECKREMARKS()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='TAGCHECKREMARKS')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE TAGCHECKREMARKS "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE [dbo].[TAGCHECKREMARKS]"
@@ -163155,14 +163155,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "PRINT @QRY"
         strSql += vbCrLf + "EXEC(@QRY)"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub SP_PURCHASETDS_DEDUCTION_CALC()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='SP_PURCHASETDS_DEDUCTION_CALC')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE SP_PURCHASETDS_DEDUCTION_CALC "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + "CREATE PROCEDURE [dbo].[SP_PURCHASETDS_DEDUCTION_CALC]"
@@ -163239,14 +163239,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " PRINT @QRY  "
         strSql += vbCrLf + " EXEC(@QRY)  "
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub INSERT_DEALER_STUDDED()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='INSERT_DEALER_STUDDED')>0 "
         strSql += vbCrLf + "  	DROP PROCEDURE INSERT_DEALER_STUDDED "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = ""
         strSql += vbCrLf + " CREATE PROCEDURE [dbo].[INSERT_DEALER_STUDDED]    "
@@ -163341,7 +163341,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + " END     "
         strSql += vbCrLf + " END  "
         strSql += vbCrLf + " END    "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -163349,7 +163349,7 @@ Customer_Portal_Continue:
     Private Sub INSERT_DEALERVA()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='INSERT_DEALERVA')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE INSERT_DEALERVA"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = vbCrLf + "CREATE PROCEDURE [dbo].[INSERT_DEALERVA]            "
         strSql += vbCrLf + "(            "
@@ -163508,14 +163508,14 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "   END       "
         strSql += vbCrLf + "  END       "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub PROC_TRANSFERSUMMARYCOSTCENTREWISE()
         strSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='PROC_TRANSFERSUMMARYCOSTCENTREWISE')>0"
         strSql += vbCrLf + "  	DROP PROCEDURE PROC_TRANSFERSUMMARYCOSTCENTREWISE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " /*============================================="
@@ -164126,7 +164126,7 @@ Customer_Portal_Continue:
         strSql += vbCrLf + "		EXEC (@QRY)"
         strSql += vbCrLf + " END"
         strSql += vbCrLf + "END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 

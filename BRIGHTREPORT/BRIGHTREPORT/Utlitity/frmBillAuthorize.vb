@@ -50,7 +50,7 @@ Public Class frmbillauthorize
         gridview_OWN.Columns.Clear()
         Me.Refresh()
         Dim dtGridView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         If Not dtGridView.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -117,7 +117,7 @@ Public Class frmbillauthorize
             Dim DiffDays As Integer = Val(gridview_OWN.Rows(e.RowIndex).Cells("DAYS").Value.ToString)
             strSql = "SELECT USERID FROM " & cnAdminDb & "..BILLAUTHORIZE WHERE " & DiffDays & " BETWEEN FROMDAYS AND TODAYS"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 For i As Integer = 0 To dt.Rows.Count - 1
@@ -135,7 +135,7 @@ Public Class frmbillauthorize
             strSql += " AUTHORIZE='Y'"
             strSql += " ,USERID=" & userId
             strSql += " WHERE PWDID= '" & Val(gridview_OWN.Rows(e.RowIndex).Cells("PWDID").Value.ToString) & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             MsgBox("Authorized Successfully...", MsgBoxStyle.Information)
             funcview()

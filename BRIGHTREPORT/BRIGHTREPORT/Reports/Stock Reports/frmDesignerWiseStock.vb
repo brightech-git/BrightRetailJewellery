@@ -261,7 +261,7 @@ Public Class frmDesignerWiseStock
         strSql += vbCrLf + " @OTHERDB ='" & otherdb & "',"
         strSql += vbCrLf + " @WITHSUB ='" & IIf(chkWithSubItem.Checked = True, "Y", "N") & "',"
         strSql += vbCrLf + " @COMPANYID = '" & GetSelectedComId(chkCmbCompany, False) & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         'strSql += vbCrLf + " @AMETAL ='" & chkCmbALLOY.Text & "', "
         'strSql += vbCrLf + " @TRANTYPE ='" & IIf(rbtReceipt.Checked = True, "R", "I") & "'"
@@ -272,7 +272,7 @@ Public Class frmDesignerWiseStock
         dtSource.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource.Columns("KEYNO").AutoIncrementStep = 1
         strSql = "SELECT * FROM " & cnAdminDb & "..TEMPDESIGNERSTOCK ORDER BY ITEM,SNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtSource)
         If Not dtSource.Rows.Count > 0 Then
@@ -435,7 +435,7 @@ Public Class frmDesignerWiseStock
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'Y')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -445,7 +445,7 @@ Public Class frmDesignerWiseStock
         strSql += " WHERE TTYPE='M'"
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         'strSql = " SELECT 'ALL' METALNAME,'ALL' METALID,1 RESULT"
@@ -462,7 +462,7 @@ Public Class frmDesignerWiseStock
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -474,7 +474,7 @@ Public Class frmDesignerWiseStock
         strSql += " FROM " & cnAdminDb & "..DBMASTER"
         strSql += " ORDER BY RESULT,enddate"
         dttranyear = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dttranyear)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dttranyear, "tranyear", , "ALL")
 
@@ -483,7 +483,7 @@ Public Class frmDesignerWiseStock
         strSql += " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
         dtpFrom.MaximumDate = (New DateTimePicker).MaxDate

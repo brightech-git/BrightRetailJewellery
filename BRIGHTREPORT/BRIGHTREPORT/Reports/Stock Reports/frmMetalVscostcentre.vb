@@ -136,10 +136,10 @@ Public Class frmMetalVscostcentre
             strsql += vbCrLf + ",@TAGANDNONTAG = ''"
             strsql += vbCrLf + ",@WITHCUMMULATIVE = '" & IIf(chkwithCummulative.Checked = True, "Y", "N") & "' "
             strsql += vbCrLf + ",@CARAT = 'N' "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strsql = "SELECT * FROM  TEMPTABLEDB..TEMPFINAL3 ORDER BY COSTID "
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -175,7 +175,7 @@ Public Class frmMetalVscostcentre
             strsql += vbCrLf + "@TRANDB = '" & cnStockDb & "' "
             strsql += vbCrLf + ",@FROMDATE = '" & Format(dtpFrom.Value.Date, "yyyy-MM-dd") & "'"
             strsql += vbCrLf + ",@TODATE = '" & Format(dtpTodate.Value.Date, "yyyy-MM-dd") & "'"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strsql = vbCrLf + " SELECT COSTNAME"
@@ -183,7 +183,7 @@ Public Class frmMetalVscostcentre
             strsql += vbCrLf + " ,PU_GOLD_PCS,PU_GOLD_GRSWT,PU_SILVER_PCS,PU_SILVER_GRSWT,PU_PLATINUM_PCS,PU_PLATINUM_GRSWT,PU_DIAMOND_PCS,PU_DIAMOND_GRSWT"
             strsql += vbCrLf + " ,SR_GOLD_PCS,SR_GOLD_GRSWT,SR_SILVER_PCS,SR_SILVER_GRSWT,SR_PLATINUM_PCS,SR_PLATINUM_GRSWT,SR_DIAMOND_PCS,SR_DIAMOND_GRSWT"
             strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP_PENDREP "
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -243,7 +243,7 @@ Public Class frmMetalVscostcentre
         strsql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

@@ -202,7 +202,7 @@ Getnext:
             strSql += vbCrLf + " ,'" & Date.Now.ToLongTimeString & "'" 'UPTIME
             strSql += vbCrLf + " ,'" & systemId & "'" 'SYSTEMID
             strSql += vbCrLf + " )"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             tran.Commit()
             tran = Nothing
 
@@ -263,7 +263,7 @@ Getnext:
         strSql = " SELECT * FROM " & cnStockDb & "..ESTWEIGHT WHERE "
         strSql += " TRANDATE='" & billdate.ToString("yyyy-MM-dd") & "'"
         strSql += " AND TRANNO='" & billno & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtestwt)
 
         If dtestwt.Rows.Count > 0 Then

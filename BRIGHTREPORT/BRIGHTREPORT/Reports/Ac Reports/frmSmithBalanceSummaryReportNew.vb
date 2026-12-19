@@ -374,7 +374,7 @@ Public Class frmSmithBalanceSummaryReportNew
             strSql += vbCrLf + "  AND S.TRANTYPE NOT IN ('IPU','RPU')"
             strSql += vbCrLf + "  )X"
             strSql += vbCrLf + "  GROUP BY ACNAME,METALID"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             If rbtDouble.Checked Then
                 strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & SYSID & "SMITHAMTBAL') > 0 DROP TABLE TEMP" & SYSID & "SMITHAMTBAL"
@@ -515,7 +515,7 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + "  GROUP BY ACCODE"
                 End If
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMP" & SYSID & "SMITHBAL(GRSWT,NETWT,PUREWT,PARTICULAR,METALID,ACNAME)"
         strSql += vbCrLf + "  SELECT"
@@ -523,7 +523,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + "  ,ACNAME AS PARTICULAR,'G' METALID,ACNAME"
         strSql += vbCrLf + " FROM TEMP" & SYSID & "SMITHAMTBAL"
         strSql += vbCrLf + " WHERE ACNAME NOT IN (SELECT ACNAME FROM TEMP" & SYSID & "SMITHBAL)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Dim ColName As String = "GRSWT"
         If rbtGrsWt.Checked Then
             ColName = "GRSWT"
@@ -592,8 +592,8 @@ Public Class frmSmithBalanceSummaryReportNew
             strSql += vbCrLf + "  END"
             strSql += vbCrLf + "  CLOSE CUR"
             strSql += vbCrLf + "  DEALLOCATE CUR"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & SYSID & "SMITHBALSUMMARY1')>0 DROP TABLE TEMP" & SYSID & "SMITHBALSUMMARY1"
             strSql += vbCrLf + "  SELECT DISTINCT PARTICULAR,ACNAME "
@@ -628,13 +628,13 @@ Public Class frmSmithBalanceSummaryReportNew
             strSql += vbCrLf + "  CLOSE CUR"
             strSql += vbCrLf + "  DEALLOCATE CUR"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtDouble.Checked Then
             strSql = ""
             strSql += " ALTER TABLE TEMP" & SYSID & "SMITHBALSUMMARY ADD COLHEAD VARCHAR(3)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If chkAmtbal.Checked Then
                 strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT_DEBIT = A.DEBITAMOUNT, AMOUNT_CREDIT = A.CREDITAMOUNT" + vbCrLf
@@ -648,25 +648,25 @@ Public Class frmSmithBalanceSummaryReportNew
                 strSql += vbCrLf + "  GROUP BY ACNAME"
                 strSql += vbCrLf + "  )A" + vbCrLf
                 strSql += vbCrLf + "  ON T.ACNAME = A.ACNAME" + vbCrLf
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT_DEBIT=ISNULL(AMOUNT_DEBIT,0)-ISNULL(AMOUNT_CREDIT,0)"
                 strSql += vbCrLf + "  ,AMOUNT_CREDIT=NULL WHERE ISNULL(AMOUNT_DEBIT,0)-ISNULL(AMOUNT_CREDIT,0) >0 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT_CREDIT=ABS(ISNULL(AMOUNT_DEBIT,0)-ISNULL(AMOUNT_CREDIT,0))"
                 strSql += vbCrLf + "  ,AMOUNT_DEBIT=NULL WHERE ISNULL(AMOUNT_DEBIT,0)-ISNULL(AMOUNT_CREDIT,0)<=0 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT_CREDIT=NULL WHERE AMOUNT_CREDIT=0"
                 strSql += " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT_DEBIT=NULL WHERE AMOUNT_DEBIT=0"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
         Else
             strSql = ""
             strSql += " ALTER TABLE TEMP" & SYSID & "SMITHBALSUMMARY ADD COLHEAD VARCHAR(3)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If chkAmtbal.Checked Then
                 strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT = A.AMOUNT" + vbCrLf
@@ -680,11 +680,11 @@ Public Class frmSmithBalanceSummaryReportNew
                 strSql += vbCrLf + "  GROUP BY ACNAME"
                 strSql += vbCrLf + "  )A" + vbCrLf
                 strSql += vbCrLf + "  ON T.ACNAME = A.ACNAME" + vbCrLf
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT=NULL WHERE AMOUNT=0"
                 strSql += " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY SET AMOUNT=NULL WHERE AMOUNT=0"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & SYSID & "SMITHCD') > 0 DROP TABLE TEMP" & SYSID & "SMITHCD"
@@ -768,7 +768,7 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + "  GROUP BY ACCODE"
                 End If
                 strSql += vbCrLf + " )X GROUP BY ACNAME"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If chkAmtbal.Checked Then
                     strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY1 SET AMOUNT_DEBIT = A.DEBIT,AMOUNT_CREDIT=A.CREDIT " + vbCrLf
@@ -782,11 +782,11 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + "  GROUP BY ACNAME"
                     strSql += vbCrLf + "  )A" + vbCrLf
                     strSql += vbCrLf + "  ON T.ACNAME = A.ACNAME" + vbCrLf
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY1 SET AMOUNT_DEBIT=NULL WHERE AMOUNT_DEBIT=0"
                     strSql += " UPDATE TEMP" & SYSID & "SMITHBALSUMMARY1 SET AMOUNT_CREDIT=NULL WHERE AMOUNT_CREDIT=0"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -883,7 +883,7 @@ Public Class frmSmithBalanceSummaryReportNew
             If Not chkWithNillBalance.Checked Then
                 Dim DtColInfo As New DataTable
                 strSql = " SELECT * FROM TEMP" & SYSID & "SMITHBALSUMMARY WHERE 1<>1"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(DtColInfo)
                 For Each Col As DataColumn In DtColInfo.Columns
                     Select Case Col.ColumnName
@@ -938,7 +938,7 @@ Public Class frmSmithBalanceSummaryReportNew
                 Next
                 strSql += vbCrLf + ",'G' AS COLHEAD FROM TEMP" & SYSID & "SMITHBALSUMMARY1"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -1041,7 +1041,7 @@ Public Class frmSmithBalanceSummaryReportNew
                 strSql += " ,''[AMOUNT]"
             End If
             strSql += " ,''SCROLL"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtHead)
             With gridviewHead
                 .DataSource = Nothing
@@ -1116,7 +1116,7 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += " ,''[" & ChkMetalStr(j) & "_DEBIT~" & ChkMetalStr(j) & "_CREDIT]"
                 Next
                 strSql += " ,''SCROLL"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtHead)
                 With gridviewHead
                     .DataSource = Nothing
@@ -1154,7 +1154,7 @@ Public Class frmSmithBalanceSummaryReportNew
                 Head = Mid(Head, 1, Head.Length - 1)
                 strSql += " ,''[" & Head & "]"
                 strSql += " ,''SCROLL"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtHead)
                 With gridviewHead
                     .DataSource = Nothing
@@ -1477,7 +1477,7 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + ",@ACCODE='" & Accode & "'"
                     strSql += vbCrLf + ",@PUREWTPER='" & PurewtPer & "'"
                     strSql += vbCrLf + ",@WITHWAST='" & IIf(ChkwithWast.Checked, "Y", "N") & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     Dim ds1 As New DataSet()
                     Dim dt As New DataTable("DETAILED")
                     da.Fill(ds1)
@@ -1650,7 +1650,7 @@ Public Class frmSmithBalanceSummaryReportNew
         If ChkApproval.Checked = False Then Apptrantype = "IAP,RAP,AI,AR"
         If Apptrantype = "" Then Apptrantype = "''"
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & sysId & "SMITHBALDET')>0 DROP TABLE TEMP" & sysId & "SMITHBALDET"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = vbCrLf + " SELECT CONVERT(VARCHAR(75),'OPENING..')PARTICULAR,CONVERT(VARCHAR(75),'')CATNAME,CONVERT(VARCHAR(75),'')OCATNAME,CONVERT(INT,NULL) TRANNO,CONVERT(VARCHAR(10),NULL)REFNO,CONVERT(VARCHAR(12),NULL)TDATE"
         strSql += vbCrLf + " ,CONVERT(VARCHAR(50),NULL)[ITEM],CONVERT(VARCHAR(50),NULL)[SUBITEM]"
         strSql += vbCrLf + " ,CONVERT(NUMERIC(15,2),CASE WHEN SUM(ISSWT)-SUM(RECWT) > 0 THEN SUM(ISSWT)-SUM(RECWT) ELSE 0 END) AS ISSWT"
@@ -1885,11 +1885,11 @@ Public Class frmSmithBalanceSummaryReportNew
         If Apptrantype.Trim <> "" Then strSql += vbCrLf + "  AND I.TRANTYPE NOT IN ('" & Apptrantype.Replace(",", "','") & "')"
         strSql += vbCrLf + "  AND S.COMPANYID = '" & strCompanyId & "'"
         strSql += vbCrLf + "  ORDER BY TRANDATE,TRANNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMP" & sysId & "SMITHBALDET ADD SNO INT IDENTITY(1,1)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1909,7 +1909,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " GROUP BY BATCHNO"
         strSql += vbCrLf + " )X"
         strSql += vbCrLf + " "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMP" & sysId & "SMITHBALDET(METALNAME,PARTICULAR,DEBIT,CREDIT,RESULT,COLHEAD,TFILTER)"
@@ -1928,7 +1928,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " "
         strSql += vbCrLf + " )X WHERE NOT(DEBIT = 0 AND CREDIT = 0)"
         strSql += vbCrLf + " "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1951,7 +1951,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " AND T.COMPANYID = '" & strCompanyId & "'"
         'strSql += vbCrLf + " AND BATCHNO  IN (SELECT ISNULL(BATCHNO,'') FROM TEMP" & sysId & "SMITHBALDET "
         'If chkMetalName <> "" Then strSql += vbCrLf + "   WHERE METALNAME IN (" & chkMetalName & " ))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If ChkRelatedtran.Checked = False Then
             strSql = " INSERT INTO TEMP" & sysId & "SMITHBALDET(PARTICULAR,TRANNO,TDATE,ISSWT,RECWT,RPCS,DEBIT,CREDIT,RESULT,TRANDATE,METALNAME,BATCHNO,COLHEAD,TFILTER)"
@@ -1972,7 +1972,7 @@ Public Class frmSmithBalanceSummaryReportNew
             strSql += vbCrLf + " AND BATCHNO NOT IN (SELECT ISNULL(BATCHNO,'') FROM TEMP" & sysId & "SMITHBALDET "
             If chkMetalName <> "" Then strSql += vbCrLf + "   WHERE METALNAME IN (" & chkMetalName & " )"
             strSql += vbCrLf + " )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = " IF (SELECT COUNT(*) FROM TEMP" & sysId & "SMITHBALDET)>0"
@@ -1996,12 +1996,12 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " ,5 RESULT,'G'COLHEAD,'N'"
         strSql += vbCrLf + " FROM TEMP" & sysId & "SMITHBALDET WHERE RESULT = 3"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtsmithbal As New DataTable
         strSql = " SELECT * FROM TEMP" & sysId & "SMITHBALDET ORDER BY METALNAME,RESULT,TRANDATE,TRANNO "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtsmithbal)
         Dim BALPCS As Integer = 0
@@ -2025,12 +2025,12 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + " BALPUREWT = (" & BALPUREWT & ")"
                     strSql += vbCrLf + " WHERE SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & ""
                     strSql += vbCrLf + " AND  TFILTER <> 'Y' "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " UPDATE TEMP" & sysId & "SMITHBALDET SET BALAMT=(" & BALAMT & ")"
                     strSql += vbCrLf + " WHERE SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & " AND  TFILTER <> 'Y' "
                     'If ChkRelatedtran.Checked And chkAmtbal.Checked Then strSql += vbCrLf + " AND  TFILTER <> 'Y' "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     dtsmithbal.Rows(I).Item("BALPCS") = BALPCS
                     dtsmithbal.Rows(I).Item("BALGRSWT") = BALGRSWT
@@ -2044,12 +2044,12 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + " BALPUREWT = (" & BALPUREWT & "+ ISNULL(IPUREWT, 0) - ISNULL(RPUREWT, 0))"
                     strSql += vbCrLf + " WHERE SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & ""
                     strSql += vbCrLf + " AND  TFILTER <> 'Y' "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " UPDATE TEMP" & sysId & "SMITHBALDET SET BALAMT = (" & BALAMT & "+ ISNULL(DEBIT, 0)  - ISNULL(CREDIT, 0))"
                     strSql += vbCrLf + " WHERE SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & " AND  TFILTER <> 'Y' "
                     'If ChkRelatedtran.Checked And chkAmtbal.Checked Then strSql += vbCrLf + " AND  TFILTER <> 'Y' "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     dtsmithbal.Rows(I).Item("BALPCS") = BALPCS + Val(dtsmithbal.Rows(I).Item("IPCS").ToString) - Val(dtsmithbal.Rows(I).Item("RPCS").ToString)
@@ -2090,7 +2090,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " UPDATE TEMP" & sysId & "SMITHBALDET SET BALAMT= NULL WHERE BALAMT = 0"
         strSql += vbCrLf + " UPDATE TEMP" & sysId & "SMITHBALDET SET DEBIT = NULL WHERE DEBIT = 0"
         strSql += vbCrLf + " UPDATE TEMP" & sysId & "SMITHBALDET SET CREDIT = NULL WHERE CREDIT = 0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'strSql = " IF (SELECT COUNT(*) FROM TEMP" & sysId & "SMITHBALDET1)>0"
@@ -2120,7 +2120,7 @@ Public Class frmSmithBalanceSummaryReportNew
         dtCol.AutoIncrementSeed = 0
         dtCol.AutoIncrementStep = 1
         dtGrid.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Return dtGrid
     End Function
@@ -2135,7 +2135,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += " ,''[GRSWT~NETWT~PUREWT~TOUCH~ITEM~SUBITEM~REMARK1~REMARK2]"
         strSql += " ,''[CATNAME~OCATNAME~USERNAME]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR~TDATE~TRANNO").HeaderText = ""
@@ -2273,7 +2273,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += " ,''[RRGRWT~RRNETWT~RRPUREWT]"
         strSql += " ,''[NARRATION]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR~TRANNO~TRANDATE~ITEM").HeaderText = ""
@@ -2438,7 +2438,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += " ,''[BALPCS~BALGRSWT~BALNETWT~BALPUREWT~BALAMT]"
         strSql += " ,''[TOUCH~DESCRIPTION~REMARK1~REMARK2]"
         strSql += " ,''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = Nothing
         gridviewHead.DataSource = dtHead
@@ -2468,7 +2468,7 @@ Public Class frmSmithBalanceSummaryReportNew
         If ChkApproval.Checked = False Then Apptrantype = "IAP,RAP,AI,AR"
         If Apptrantype = "" Then Apptrantype = "''"
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & sysId & "SMITHBALDET')>0 DROP TABLE TEMP" & sysId & "SMITHBALDET"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         strSql = vbCrLf + " SELECT CONVERT(VARCHAR(75),'OPENING..')PARTICULAR,CONVERT(INT,NULL) TRANNO,CONVERT(VARCHAR(12),NULL)TDATE"
         strSql += vbCrLf + " ,CONVERT(VARCHAR(50),NULL)[DESCRIPTION]"
         strSql += vbCrLf + " ,CONVERT(NUMERIC(15,3),CASE WHEN SUM(ISSWT)-SUM(RECWT) > 0 THEN SUM(ISSWT)-SUM(RECWT) ELSE 0 END) AS ISSWT"
@@ -2694,11 +2694,11 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + "  AND S.COMPANYID = '" & strCompanyId & "'"
         strSql += vbCrLf + "  AND ISNULL(I.CANCEL,'') = ''"
         strSql += vbCrLf + "  ORDER BY TRANDATE,TRANNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMP" & sysId & "SMITHBALDET ADD SNO INT IDENTITY(1,1)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -2731,7 +2731,7 @@ Public Class frmSmithBalanceSummaryReportNew
         'strSql += vbCrLf + " FROM TEMP" & sysId & "SMITHBALDET AS DE,TEMP" & sysId & "SMITHBALAMT AS AM"
         'strSql += vbCrLf + " WHERE DE.BATCHNO = AM.BATCHNO"
         'strSql += vbCrLf + " AND DE.SNO = (SELECT TOP 1 SNO FROM TEMP" & sysId & "SMITHBALDET WHERE BATCHNO = AM.BATCHNO ORDER BY SNO)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO TEMP" & sysId & "SMITHBALDET(METALNAME,PARTICULAR,DEBIT,CREDIT,RESULT,COLHEAD,TFILTER)"
@@ -2750,7 +2750,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " "
         strSql += vbCrLf + " )X WHERE NOT(DEBIT = 0 AND CREDIT = 0)"
         strSql += vbCrLf + " " + vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -2800,7 +2800,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " AND BATCHNO IN(SELECT BATCHNO FROM TEMP" & SYSID & "SMITHBALDET)"
         'strSql += vbCrLf + "     AND BATCHNO  IN (SELECT ISNULL(BATCHNO,'') FROM TEMP" & sysId & "SMITHBALDET "
         'If chkMetalName <> "" Then strSql += vbCrLf + "   WHERE METALNAME IN (" & chkMetalName & " ))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If ChkRelatedtran.Checked = False Then
@@ -2822,7 +2822,7 @@ Public Class frmSmithBalanceSummaryReportNew
             strSql += vbCrLf + " AND BATCHNO NOT IN (SELECT ISNULL(BATCHNO,'') FROM TEMP" & sysId & "SMITHBALDET "
             If chkMetalName <> "" Then strSql += vbCrLf + "   WHERE METALNAME IN (" & chkMetalName & " )"
             strSql += vbCrLf + " )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -2865,12 +2865,12 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " ,5 RESULT,'G'COLHEAD,'N'"
         strSql += vbCrLf + " FROM TEMP" & sysId & "SMITHBALDET WHERE RESULT = 3 GROUP BY METALNAME"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtsmithbal As New DataTable
         strSql = " SELECT * FROM TEMP" & sysId & "SMITHBALDET ORDER BY METALNAME,RESULT,TRANDATE,TRANNO "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtsmithbal)
         Dim BALPCS As Integer = 0
@@ -2893,12 +2893,12 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + " BALNETWT = (" & BALNETWT & "),"
                     strSql += vbCrLf + " BALPUREWT = (" & BALPUREWT & ")"
                     strSql += vbCrLf + " WHERE TFILTER <> 'Y' AND SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & ""
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " UPDATE TEMP" & sysId & "SMITHBALDET SET BALAMT=(" & BALAMT & ")"
                     strSql += vbCrLf + " WHERE SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & "" ' AND  TFILTER <> 'N' "
                     'If ChkRelatedtran.Checked And chkAmtbal.Checked Then strSql += vbCrLf + " AND  TFILTER <> 'Y' "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     dtsmithbal.Rows(I).Item("BALPCS") = BALPCS
                     dtsmithbal.Rows(I).Item("BALGRSWT") = BALGRSWT
@@ -2911,12 +2911,12 @@ Public Class frmSmithBalanceSummaryReportNew
                     strSql += vbCrLf + " BALNETWT = (" & BALNETWT & "+ ISNULL(ISSWT, 0) - ISNULL(RECWT, 0)),"
                     strSql += vbCrLf + " BALPUREWT = (" & BALPUREWT & "+ ISNULL(IPUREWT, 0) - ISNULL(RPUREWT, 0))"
                     strSql += vbCrLf + " WHERE TFILTER <> 'Y' AND SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & ""
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " UPDATE TEMP" & sysId & "SMITHBALDET SET BALAMT = (" & BALAMT & "+ ISNULL(DEBIT, 0)  - ISNULL(CREDIT, 0))"
                     strSql += vbCrLf + " WHERE SNO=" & dtsmithbal.Rows(I).Item("SNO").ToString & " AND  TFILTER <> 'N' "
                     'If ChkRelatedtran.Checked And chkAmtbal.Checked Then strSql += vbCrLf + " AND  TFILTER <> 'Y' "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     dtsmithbal.Rows(I).Item("BALPCS") = BALPCS + Val(dtsmithbal.Rows(I).Item("IPCS").ToString) - Val(dtsmithbal.Rows(I).Item("RPCS").ToString)
                     dtsmithbal.Rows(I).Item("BALGRSWT") = BALGRSWT + Val(dtsmithbal.Rows(I).Item("ISSWT").ToString) - Val(dtsmithbal.Rows(I).Item("RECWT").ToString)
@@ -2958,7 +2958,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += vbCrLf + " UPDATE TEMP" & SYSID & "SMITHBALDET SET BALPUREWT = NULL WHERE BALPUREWT = 0"
         strSql += vbCrLf + " UPDATE TEMP" & sysId & "SMITHBALDET SET BALAMT = NULL WHERE BALAMT= 0"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'strSql = " IF (SELECT COUNT(*) FROM TEMP" & sysId & "SMITHBALDET1)>0"
@@ -2989,7 +2989,7 @@ Public Class frmSmithBalanceSummaryReportNew
         dtCol.AutoIncrementSeed = 0
         dtCol.AutoIncrementStep = 1
         dtGrid.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Return dtGrid
     End Function
@@ -3075,7 +3075,7 @@ Public Class frmSmithBalanceSummaryReportNew
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -3112,7 +3112,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += " SELECT 'MISC ISSUE',11 RESULT"
         strSql += " ORDER BY result"
         DtTrantype = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTrantype)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbTranType, DtTrantype, "TTYPE", , "ALL")
         'FillAcname()
@@ -3160,7 +3160,7 @@ Public Class frmSmithBalanceSummaryReportNew
         strSql += "  AND ACTYPE IN (" & Actype & ")"
         strSql += " ORDER BY RESULT,ACNAME"
         Dim DtAcname As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtAcname)
         CmbAcname.Items.Clear()
         BrighttechPack.FillCombo(CmbAcname, DtAcname, "ACNAME", True)

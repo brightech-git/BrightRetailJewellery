@@ -20,7 +20,7 @@ Public Class frmCatLogItemDetail
         strsql += vbCrLf + " UNION ALL"
         strsql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         strsql += vbCrLf + " ORDER BY RESULT,METALNAME"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtMetal)
         cmbMetal.Items.Clear()
         BrighttechPack.GlobalMethods.FillCombo(cmbMetal, dtMetal, "METALNAME", , "ALL")
@@ -188,17 +188,17 @@ Public Class frmCatLogItemDetail
                 For t As Integer = 0 To dtDistinctItemId.Rows.Count - 1
                     strsql = "SELECT * FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = '" & dtDistinctItemId.Rows(t).Item("ITEMID").ToString & "'"
                     dtTemp = New DataTable
-                    da = New OleDbDataAdapter(strsql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                     da.Fill(dtTemp)
                     If dtTemp.Rows.Count > 0 Then
                         dtTemp.TableName = "ITEMMAST"
                         strsql = " DELETE " & split(0) & "..ITEMMAST WHERE ITEMID = '" & dtDistinctItemId.Rows(t).Item("ITEMID").ToString & "' "
-                        cmd = New OleDbCommand(strsql, Webcn)
+                        cmd = New OleDbCommand(strsql, Webcn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         For Each ro As DataRow In dtTemp.Rows
                             Dim Qry As String
                             Qry = InsertQry(ro, split(0))
-                            cmd = New OleDbCommand(Qry, Webcn)
+                            cmd = New OleDbCommand(Qry, Webcn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                     End If
@@ -213,17 +213,17 @@ Public Class frmCatLogItemDetail
                     strsql = " SELECT * FROM " & cnAdminDb & "..SUBITEMMAST "
                     strsql += " WHERE ITEMID = '" & dtDistinctItemidSubItemId.Rows(t).Item("ITEMID").ToString & "' AND SUBITEMID = '" & dtDistinctItemidSubItemId.Rows(t).Item("SUBITEMID").ToString & "' "
                     dtTemp = New DataTable
-                    da = New OleDbDataAdapter(strsql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                     da.Fill(dtTemp)
                     If dtTemp.Rows.Count > 0 Then
                         dtTemp.TableName = "SUBITEMMAST"
                         strsql = " DELETE " & split(0) & "..SUBITEMMAST WHERE ITEMID = '" & dtDistinctItemidSubItemId.Rows(t).Item("ITEMID").ToString & "' AND SUBITEMID = '" & dtDistinctItemidSubItemId.Rows(t).Item("SUBITEMID").ToString & "'"
-                        cmd = New OleDbCommand(strsql, Webcn)
+                        cmd = New OleDbCommand(strsql, Webcn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         For Each ro As DataRow In dtTemp.Rows
                             Dim Qry As String
                             Qry = InsertQry(ro, split(0))
-                            cmd = New OleDbCommand(Qry, Webcn)
+                            cmd = New OleDbCommand(Qry, Webcn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                     End If
@@ -332,7 +332,7 @@ Public Class frmCatLogItemDetail
                             strsql += vbCrLf + " , '" & subitemName & "' AS [SUBITEMNAME]"
                             strsql += vbCrLf + " , '" & imageurl & "' AS [IMAGEURL]"
                             Dim dtTransfer As New DataTable
-                            da = New OleDbDataAdapter(strsql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                             da.Fill(dtTransfer)
                             If dtTransfer.Rows.Count > 0 Then
                                 dtTransfer.TableName = "ITEMDETAIL"
@@ -340,12 +340,12 @@ Public Class frmCatLogItemDetail
 
                                     strsql = " DELETE " & split(0) & "..ITEMDETAIL WHERE ITEMID = '" & .Rows(i).Item("ITEMID").ToString & "' "
                                     strsql += vbCrLf + " AND TAGNO = '" & .Rows(i).Item("TAGNO").ToString & "' "
-                                    cmd = New OleDbCommand(strsql, Webcn)
+                                    cmd = New OleDbCommand(strsql, Webcn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
 
                                     Dim Qry As String
                                     Qry = InsertQry(ro, split(0))
-                                    cmd = New OleDbCommand(Qry, Webcn)
+                                    cmd = New OleDbCommand(Qry, Webcn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
 
                                     If imagePath.Length > 0 Then
@@ -432,7 +432,7 @@ Public Class frmCatLogItemDetail
             Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
             dtCol.DefaultValue = chkSelect.Checked 'True
             dtGridview.Columns.Add(dtCol)
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtGridview)
             If dtGridview.Rows.Count = 0 Then
                 MsgBox("No Record Found", MsgBoxStyle.Information)

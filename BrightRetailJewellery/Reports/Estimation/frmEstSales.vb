@@ -42,7 +42,7 @@ Public Class frmEstSales
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ACTIVE = 'Y'"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
 
@@ -69,7 +69,7 @@ Public Class frmEstSales
 
         strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ESTIMATE')>0"
         strSql += vbCrLf + "  DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ESTIMATE "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Dim dtGridView As New DataTable
         Dim dtCol As DataColumn
@@ -82,7 +82,7 @@ Public Class frmEstSales
         If rdbSales.Checked Then
             strSql = vbCrLf + " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ESTIMATESA')>0"
             strSql += vbCrLf + "  DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ESTIMATESA "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT "
             If chkEstWiseSummary.Checked Then
@@ -143,13 +143,13 @@ Public Class frmEstSales
             strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..ITEMGROUPMAST AS IGM ON IC.CTRGROUP = IGM.GROUPID and IGM.GROUPTYPE='C'"
             strSql += Condition()
             strSql += vbCrLf + " ORDER BY CTRGROUP,ITEMCTRNAME,TRANDATE,TRANNO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             If ChkWithPaymode.Checked Then
                 strSql = vbCrLf + " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ESTIMATEACC')>0"
                 strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ESTIMATEACC "
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " SELECT ESTBATCHNO,SUM(ISNULL(CASH,0))CASH,SUM(ISNULL(CRCARD,0))CRCARD,SUM(ISNULL(CHEQUE,0))CHEQUE,SUM(ISNULL(PURCHASE,0))PURCHASE "
@@ -163,13 +163,13 @@ Public Class frmEstSales
                 strSql += vbCrLf + " ,ISNULL((SELECT SUM(ISNULL(AMOUNT,0)+ISNULL(TAX,0)) FROM " & cnStockDb & "..ESTRECEIPT WHERE ESTBATCHNO =A.ESTBATCHNO AND TRANTYPE='SR' ),NULL) SRRETURN "
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "ESTIMATESA A "
                 strSql += vbCrLf + " GROUP BY A.ESTBATCHNO) X GROUP BY X.ESTBATCHNO"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " UPDATE A SET A.CASH=B.CASH,A.CRCARD=B.CRCARD,A.CHEQUE=B.CHEQUE,A.PURCHASE=B.PURCHASE,A.SRRETURN=B.SRRETURN "
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "ESTIMATESA A,TEMPTABLEDB..TEMP" & systemId & "ESTIMATEACC B WHERE A.ESTBATCHNO =B.ESTBATCHNO "
                 strSql += vbCrLf + " AND A.UPDSNO=1 "
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             strSql = vbCrLf + " SELECT * INTO TEMPTABLEDB..TEMP" & systemId & "ESTIMATE FROM TEMPTABLEDB..TEMP" & systemId & "ESTIMATESA "
@@ -226,13 +226,13 @@ Public Class frmEstSales
             strSql += vbCrLf + " ORDER BY ORDATE,ORNO"
         End If
 
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         If rdbSales.Checked Or rdbSaReturn.Checked Then
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "ESTIMATE(PARTICULAR,SNO,CTRGROUP,RESULT,STATUS)"
             strSql += vbCrLf + " SELECT DISTINCT CTRGROUP AS PARTICULAR,''SNO,CTRGROUP,0,'' RESULT FROM TEMPTABLEDB..TEMP" & systemId & "ESTIMATE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If chkEstWiseSummary.Checked Then
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "ESTIMATE(PARTICULAR,SNO,CTRGROUP,TRANNO,TRANDATE,PCS,GRSWT,NETWT"
@@ -246,7 +246,7 @@ Public Class frmEstSales
                 strSql += vbCrLf + " ,SUM(STNPCS) AS STNPCS,SUM(STNWT) AS STNWT,SUM(STNAMT) AS STNAMT,SUM(AMOUNT) AS AMOUNT,2 RESULT,'' [STATUS] "
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "ESTIMATE WHERE RESULT=1 "
                 strSql += vbCrLf + " GROUP BY TRANNO,TRANDATE"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -257,7 +257,7 @@ Public Class frmEstSales
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "ESTIMATE ORDER BY TRANDATE,TRANNO"
         End If
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         'Dim dtRow As DataRow = Nothing
         'For Each dtRo As DataRow In dtGridView.Rows
         '    dtRo = dtGridView.NewRow
@@ -379,7 +379,7 @@ Public Class frmEstSales
             strSql += " ORDER BY TTRANDATE,TRANNO"
         End If
         'Dim dtGridView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)

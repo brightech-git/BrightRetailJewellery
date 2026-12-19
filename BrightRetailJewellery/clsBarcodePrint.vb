@@ -10,7 +10,7 @@ Public Class clsBarcodePrint
         Try
             Dim systemName As String = My.Computer.Name
             strSql = " IF OBJECT_ID('TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE]') IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE]"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Dim WastMask As Boolean
             strSql = "SELECT COUNT(*)CNT FROM " & cnAdminDb & "..WASTMCCODE WHERE MASKTYPE='W'"
@@ -60,11 +60,11 @@ Public Class clsBarcodePrint
             strSql += vbCrLf + " INTO TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE] "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG AS T"
             strSql += vbCrLf + " WHERE ITEMID='" & ItemId & "' AND TAGNO='" & Tagno & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "SELECT * FROM TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE]"
             Dim dtTag As DataTable
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTag = New DataTable
             da.Fill(dtTag)
@@ -135,7 +135,7 @@ Public Class clsBarcodePrint
             strSql += vbCrLf + " (SELECT TOP 1 SHORTNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID=S.STNITEMID)STNSHITEMNAME,"
             strSql += vbCrLf + " (SELECT TOP 1 SHORTNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID=S.STNSUBITEMID)STNSHSUBITEMNAME,"
             strSql += vbCrLf + " * FROM " & cnAdminDb & "..ITEMTAGSTONE AS S WHERE TAGSNO ='" & dtTag.Rows(0)("SNO").ToString & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTagStone = New DataTable
             da.Fill(dtTagStone)
@@ -146,7 +146,7 @@ Public Class clsBarcodePrint
             strSql += vbCrLf + " (SELECT TOP 1 SHORTNAME FROM " & cnAdminDb & "..CATEGORY WITH (NOLOCK) WHERE CATCODE=M.CATCODE)CATSHNAME,"
             strSql += vbCrLf + " (CASE WHEN ISNULL(M.MCGRM,0)= 0 THEN M.MC ELSE M.MCGRM END) MCHARGE,"
             strSql += vbCrLf + " * FROM " & cnAdminDb & "..ITEMTAGMETAL M WITH (NOLOCK) WHERE TAGSNO ='" & dtTag.Rows(0)("SNO").ToString & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTagMutliMetal = New DataTable
             da.Fill(dtTagMutliMetal)
@@ -155,7 +155,7 @@ Public Class clsBarcodePrint
             Dim dtTagHmDetails As New DataTable
             strSql = "SELECT "
             strSql += vbCrLf + " * FROM " & cnAdminDb & "..ITEMTAGHALLMARK AS S WHERE TAGSNO ='" & dtTag.Rows(0)("SNO").ToString & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTagHmDetails = New DataTable
             da.Fill(dtTagHmDetails)
@@ -497,7 +497,7 @@ Public Class clsBarcodePrint
 
             Dim dtTemplate As DataTable
             strSql = "SELECT * FROM " & cnAdminDb & "..BARCODESETTING WHERE METALID='" & MetalId.ToString & "' AND ISNULL(FILENAME,'')<>''"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTemplate = New DataTable
             da.Fill(dtTemplate)
@@ -1337,14 +1337,14 @@ Public Class clsBarcodePrint
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG AS T"
             strSql += vbCrLf + " WHERE ITEMID='" & ItemId & "' AND TAGNO='" & Tagno & "'"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " SELECT COUNT(*) FROM TEMPTABLEDB..TEMPBARCODE" & systemName & " AS T"
             If Val(objGPack.GetSqlValue(strSql, , "").ToString) < PrintFormat Then Exit Function
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMPBARCODE" & systemName & " AS T"
             Dim dtTag As DataTable
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTag = New DataTable
             da.Fill(dtTag)
@@ -1451,7 +1451,7 @@ Public Class clsBarcodePrint
             Dim objBarcodePrint As New RawPrinterHelper
             objBarcodePrint.SendFileToPrinter(barWrite)
             strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPBARCODE" & systemName & "') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPBARCODE" & systemName & " "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             fileWriter.Dispose()
             My.Computer.FileSystem.DeleteFile(barWrite)
@@ -1503,7 +1503,7 @@ Public Class clsBarcodePrint
             Dim dtTag As New DataTable
             Dim dtTagStone As New DataTable
             strSql = "SELECT * FROM TEMP" & systemName & "STICKERPRINT"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTag)
 
             ItemId = dtTag.Rows(0)("ITEMID").ToString

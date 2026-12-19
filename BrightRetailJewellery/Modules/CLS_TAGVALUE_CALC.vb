@@ -22,7 +22,7 @@ Public Class CLS_TAGVALUE_CALC
 
     Private Function GetSqlValue(ByVal Qry As String, Optional ByVal DefValue As String = "") As String
         Dim DtTemp As New DataTable
-        Cmd = New OleDbCommand(StrSql, Cn, Tran)
+        Cmd = New OleDbCommand(StrSql, Cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         DtTemp = New DataTable
         Da.Fill(DtTemp)
@@ -45,7 +45,7 @@ Public Class CLS_TAGVALUE_CALC
         Me.AdminDbName = AdminDbName
         StrSql = " SELECT * FROM " & AdminDbName & ".." & TagTblPrefix & "ITEMTAG"
         StrSql += " WHERE SNO = '" & TagSno & "'"
-        Cmd = New OleDbCommand(StrSql, Cn, Tran)
+        Cmd = New OleDbCommand(StrSql, Cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         DtTemp = New DataTable
         Da.Fill(DtTemp)
@@ -171,7 +171,7 @@ Public Class CLS_TAGVALUE_CALC
                 Return False
         End Select
         Dim DtWmc As New DataTable
-        Cmd = New OleDbCommand(StrSql, Me.Cn, Me.Tran)
+        Cmd = New OleDbCommand(StrSql, Me.Cn, Me.Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDbDataAdapter(Cmd)
         Da.Fill(DtWmc)
         If Not DtWmc.Rows.Count > 0 Then

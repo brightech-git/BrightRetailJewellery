@@ -72,7 +72,7 @@ Public Class frmAgeWiseAnalysis
         strSql += " SELECT DISTINCT TABLECODE,1 RESULT FROM " & cnAdminDb & "..ITEMTAG WHERE ISNULL(TABLECODE,'')<>''  "
         strSql += " ORDER BY RESULT,TABLECODE"
         dtTablecode = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTablecode)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbtablecode, dtTablecode, "TABLECODE", , "ALL")
         'objGPack.FillCombo(strSql, CmbTableCode, False)
@@ -88,7 +88,7 @@ Public Class frmAgeWiseAnalysis
         strSql = " SELECT COMPANYNAME,COMPANYID,1 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'Y')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         btnNew_Click(Me, e)
@@ -212,7 +212,7 @@ Public Class frmAgeWiseAnalysis
         strSql += vbCrLf + " where t.tagNO in (select tagNo from TEMPTABLEDB..temp" & systemId & "Age)"
         strSql += vbCrLf + " and t.itemId in(select itemId from TEMPTABLEDB..temp" & systemId & "Age)"
         If Not chkason.Checked Then strSql += vbCrLf + " AND " & IIf(chkActualDate.Checked, "TT.ACTUALRECDATE", "TT.RECDATE") & " BETWEEN '" & dtpAsOnDate.Value.Date.ToString("yyyy-MM-dd") & "'AND'" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -369,7 +369,7 @@ Public Class frmAgeWiseAnalysis
         strSql += vbCrLf + " ,COLHEAD VARCHAR(1)"
         strSql += vbCrLf + " ,TAGNO VARCHAR(100)"
         strSql += vbCrLf + " ,SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         max = 0
@@ -395,7 +395,7 @@ Public Class frmAgeWiseAnalysis
             strSql += " AND " & IIf(chkActualDate.Checked, "T.ACTUALRECDATE", "T.RECDATE") & " BETWEEN '" & dtpAsOnDate.Value.Date.ToString("yyyy-MM-dd") & "'AND'" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
         End If
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If chkSubItem.Checked Then
@@ -430,7 +430,7 @@ Public Class frmAgeWiseAnalysis
             End If
 
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If chkWithStone.Checked = True Then
@@ -752,7 +752,7 @@ Public Class frmAgeWiseAnalysis
         strSql += vbCrLf + " )"
         strSql += vbCrLf + " order by " + IIf(chkCounterWise.Checked, "ITEMCTRNAME,", "") + IIf(chkitemgrp.Checked, "ITEMGROUPNAME,", "") + IIf(Chktablegrpwise.Checked, "TABLECODE,", "") + IIf(ChkDesignerGrp.Checked, "DESIGNER,", "") + "itemId," + IIf((chkCounterWise.Checked Or chkitemgrp.Checked Or Chktablegrpwise.Checked Or ChkDesignerGrp.Checked), "ITEMNAME,", "") + "result"
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -943,7 +943,7 @@ Public Class frmAgeWiseAnalysis
             strSql += vbCrLf + " )"
             strSql += vbCrLf + " order by " + IIf(chkCounterWise.Checked, "ITEMCTRNAME,", "") + IIf(chkitemgrp.Checked, "ITEMGROUPNAME,", "") + IIf(Chktablegrpwise.Checked, "TABLECODE,", "") + IIf(ChkDesignerGrp.Checked, "DESIGNER,", "") + "itemId," + IIf((chkCounterWise.Checked Or chkitemgrp.Checked Or Chktablegrpwise.Checked Or ChkDesignerGrp.Checked), "ITEMNAME,", "") + "result"
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -1059,7 +1059,7 @@ Public Class frmAgeWiseAnalysis
 
             strSql += vbCrLf + " END "
             strSql += vbCrLf + "END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -1143,7 +1143,7 @@ Public Class frmAgeWiseAnalysis
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & "AGE1 where colhead <> 'S' and colhead <> 'G' AND RESULT=1"
         strSql += vbCrLf + " END "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1156,7 +1156,7 @@ Public Class frmAgeWiseAnalysis
             strSql += vbCrLf + " SELECT DISTINCT ITEMNAME,ITEMID,-1 RESULT" + IIf(chkSubItem.Checked, ",''", "") + ",STONE,'T'" + IIf(chkCounterWise.Checked, ",ITEMCTRNAME", "") + IIf(chkitemgrp.Checked, ",ITEMGROUPNAME", "") + IIf(Chktablegrpwise.Checked, ",TABLECODE", "") + IIf(ChkDesignerGrp.Checked, ",DESIGNER", "") + " FROM TEMPTABLEDB..TEMP" & systemId & "AGE1 WHERE RESULT = 1"
             strSql += vbCrLf + " END "
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -1169,7 +1169,7 @@ Public Class frmAgeWiseAnalysis
             strSql += vbCrLf + " SELECT DISTINCT " & IIf(chkCounterWise.Checked, "ITEMCTRNAME,", IIf(chkitemgrp.Checked, "ITEMGROUPNAME,", IIf(Chktablegrpwise.Checked, "TABLECODE,", IIf(ChkDesignerGrp.Checked, "DESIGNER,", "")))) & "0,0 RESULT" + IIf(chkSubItem.Checked, ",''", "") + ",STONE,'B'," & IIf(chkCounterWise.Checked, "ITEMCTRNAME", IIf(chkitemgrp.Checked, "ITEMGROUPNAME", IIf(Chktablegrpwise.Checked, "TABLECODE", IIf(ChkDesignerGrp.Checked, "DESIGNER", "")))) & " FROM TEMPTABLEDB..TEMP" & systemId & "AGE1 WHERE RESULT = 4"
             strSql += vbCrLf + " END "
             strSql += vbCrLf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -1184,7 +1184,7 @@ Public Class frmAgeWiseAnalysis
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "AGE1 ORDER BY " + IIf(chkCounterWise.Checked, "ITEMCTRNAME,", "") + IIf(chkitemgrp.Checked, "ITEMGROUPNAME,", "") + IIf(Chktablegrpwise.Checked, "TABLECODE,", "") + IIf(ChkDesignerGrp.Checked, "DESIGNER,", "") + "ITEMID,RESULT" + IIf((chkCounterWise.Checked Or chkitemgrp.Checked Or Chktablegrpwise.Checked Or ChkDesignerGrp.Checked), ",ITEMNAME", "")
         strSql += vbCrLf + " END "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "AGE)>0"
@@ -1204,7 +1204,7 @@ Public Class frmAgeWiseAnalysis
         End If
         strSql += vbCrLf + " END "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1290,31 +1290,31 @@ Public Class frmAgeWiseAnalysis
 
         strSql += vbCrLf + " END "
         strSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If chkDetails.Checked Then
 
             strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = TAGNO WHERE RESULT = 0 "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET RESULT = 3 WHERE RESULT = 1 "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
             If chkCounterWise.Checked Then
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME WHERE RESULT = -1 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME,COLHEAD = 'Z' WHERE RESULT = 3 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMCTRNAME WHERE COLHEAD = 'B' "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1328,15 +1328,15 @@ Public Class frmAgeWiseAnalysis
                 'cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME WHERE RESULT = -1 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME,COLHEAD = 'Z' WHERE RESULT = 3 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMGROUPNAME WHERE COLHEAD = 'B' "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1350,15 +1350,15 @@ Public Class frmAgeWiseAnalysis
                 'cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME WHERE RESULT = -1 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME,COLHEAD = 'Z' WHERE RESULT = 3 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = TABLECODE WHERE COLHEAD = 'B' "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1372,15 +1372,15 @@ Public Class frmAgeWiseAnalysis
                 'cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME WHERE RESULT = -1 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = ITEMNAME,COLHEAD = 'Z' WHERE RESULT = 3 "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "AGEWISE SET PARTICULAR = DESIGNER WHERE COLHEAD = 'B' "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1389,7 +1389,7 @@ Public Class frmAgeWiseAnalysis
         strSql = "SELECT PARTICULAR, " & STRQRYSTRING & IIf(chkWithStone.Checked, ",'' SAM1,'' SAM2", "") & ",TOTPCS,TOTGRSWT " & IIf(chkWithStone.Checked, ",TOTCARATPCS,TOTCARATWT,TOTGRMPCS,TOTGRMWT", "") & " "
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "AGEWISE ORDER BY SNO "
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView_OWN.DataSource = Nothing
         tabView.Show()
@@ -1506,7 +1506,7 @@ Public Class frmAgeWiseAnalysis
         If STRQRYSTRINGHEAD <> "" Then
             strSql = " SELECT " & STRQRYSTRINGHEAD & ",'' SCROLL WHERE 1=2"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             With gridViewHead
                 .DataSource = dt
@@ -1787,7 +1787,7 @@ Public Class frmAgeWiseAnalysis
         strSql += " FROMDAY INT"
         strSql += " ,TODAY INT"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = ""
         If Not chkrangefrmmaster.Checked Then
@@ -1813,7 +1813,7 @@ Public Class frmAgeWiseAnalysis
             End If
         End If
         If strSql <> "" Then
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -2036,18 +2036,18 @@ Public Class frmAgeWiseAnalysis
             strSql += vbCrLf + " ,SUM(PCS),SUM(GRSWT),SUM(NETWT),3 RESULT,'G'COLHEAD FROM TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS WHERE RESULT = 1"
             strSql += vbCrLf + " END"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If agestkview = True Then
                 strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS ADD SUBITEM VARCHAR(200)"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " update TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS SET SUBITEM=PARTICULAR "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS  WHERE RESULT='1'"
                 Dim DTT As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 DTT = New DataTable
                 da.Fill(DTT)
                 If DTT.Rows.Count > 0 Then
@@ -2057,12 +2057,12 @@ Public Class frmAgeWiseAnalysis
                         strSql += vbCrLf + " SELECT ITEMID  FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME='" & DTT.Rows(I).Item("PARTICULAR").ToString & "'))"
                         strSql += vbCrLf + "  WHERE PARTICULAR='" & DTT.Rows(I).Item("PARTICULAR").ToString & "'"
                         strSql += vbCrLf + "  AND TAGNO='" & DTT.Rows(I).Item("TAGNO").ToString & "'"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     Next
                 End If
                 strSql = " update TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS SET SUBITEM=NULL WHERE RESULT <>'1' "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " SELECT PARTICULAR,SUBITEM,TAGNO,PCS,GRSWT,NETWT ,RECDATE ,DAYS ,COLHEAD ,SNO,RESULT FROM TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS "
             Else
@@ -2075,7 +2075,7 @@ Public Class frmAgeWiseAnalysis
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
             If Not dtGrid.Rows.Count > 0 Then
@@ -2213,18 +2213,18 @@ Public Class frmAgeWiseAnalysis
                 strSql += vbCrLf + " WHERE RESULT=1 "
                 'strSql += vbCrLf + " AND A.DAYS BETWEEN B.FROMDAY AND B.TODAY "
                 strSql += vbCrLf + " END"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 If agestkview = True Then
                     strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS ADD SUBITEM VARCHAR(200)"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " update TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS SET SUBITEM=PARTICULAR "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS  WHERE RESULT='1'"
                     Dim DTT As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     DTT = New DataTable
                     da.Fill(DTT)
                     If DTT.Rows.Count > 0 Then
@@ -2234,12 +2234,12 @@ Public Class frmAgeWiseAnalysis
                             strSql += vbCrLf + " SELECT ITEMID  FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME='" & DTT.Rows(I).Item("PARTICULAR").ToString & "'))"
                             strSql += vbCrLf + "  WHERE PARTICULAR='" & DTT.Rows(I).Item("PARTICULAR").ToString & "'"
                             strSql += vbCrLf + "  AND TAGNO='" & DTT.Rows(I).Item("TAGNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         Next
                     End If
                     strSql = " update TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS SET SUBITEM=NULL WHERE RESULT <>'1' "
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     strSql = " SELECT PARTICULAR,SUBITEM,TAGNO,PCS,GRSWT,NETWT ,RECDATE ,DAYS ,COLHEAD ,SNO,RESULT FROM TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS "
                 Else
@@ -2250,7 +2250,7 @@ Public Class frmAgeWiseAnalysis
                 dtGrid.Columns("KEYNO").AutoIncrement = True
                 dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
                 dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGrid)
                 dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
                 If Not dtGrid.Rows.Count > 0 Then
@@ -2392,7 +2392,7 @@ Public Class frmAgeWiseAnalysis
                 strSql += vbCrLf + " End"
 
 
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DETAGEANALYSIS2 ORDER BY ITEMCOUNTER,ITEMNAME,SNO,SUBITEMNAME"
@@ -2401,7 +2401,7 @@ Public Class frmAgeWiseAnalysis
                 dtGrid.Columns("KEYNO").AutoIncrement = True
                 dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
                 dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGrid)
                 dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
                 If Not dtGrid.Rows.Count > 0 Then
@@ -2662,7 +2662,7 @@ Public Class frmAgeWiseAnalysis
         strSql = "SELECT FROMDAY,TODAY FROM " & cnAdminDb & "..STKREORDER WHERE FROMFLAG='D' AND ITEMID='" & itemid & "' ORDER BY FROMDAY"
         dtrange = New DataTable()
         dtrange.Columns.Add("Check", Type.GetType("System.Boolean"))
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtrange)
         If dtrange.Rows.Count > 0 Then
             gridrange.DataSource = Nothing

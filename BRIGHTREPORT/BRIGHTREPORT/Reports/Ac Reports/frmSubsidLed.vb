@@ -42,7 +42,7 @@ Public Class frmSubsidLed
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtcostcentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcostcentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtcostcentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -89,7 +89,7 @@ Public Class frmSubsidLed
         Dim IsNewFormat As Boolean = False
         strSql = " SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID='ACBOOKRPTFORMAT_NEW'"
         Dim dtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If dtTemp.Rows.Count > 0 Then
             If dtTemp.Rows(0).Item("CTLTEXT").ToString.ToUpper = "Y" Then
@@ -114,7 +114,7 @@ Public Class frmSubsidLed
         strSql += vbCrLf + ",@SUBDYLEDG='" & paymode & "'"
         strSql += vbCrLf + ",@ACCODE='" & selectedAccCode & "'"
         strSql += vbCrLf + ",@WITHCANCEL='" & IIf(chkwithcancel.Checked, "Y", "N") & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         ds = New DataSet()
         dt = New DataTable()
         da.Fill(ds)
@@ -189,7 +189,7 @@ Public Class frmSubsidLed
       
         strSql += " ORDER BY RESULT,ACNAME"
         dtAcName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcName)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbAcName, dtAcName, "ACNAME", , "ALL")
     End Sub

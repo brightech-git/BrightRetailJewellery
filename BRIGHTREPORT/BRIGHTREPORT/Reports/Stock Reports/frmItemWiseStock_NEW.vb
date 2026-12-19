@@ -58,7 +58,7 @@ Public Class frmItemWiseStock_NEW
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -1564,7 +1564,7 @@ Public Class frmItemWiseStock_NEW
         strSql += itemCondStr
         strSql += tagCondStr
         strSql += vbCrLf + " )XY"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
     End Sub
     '/* ORIGINAL */
     Private Sub Report()
@@ -1582,7 +1582,7 @@ Public Class frmItemWiseStock_NEW
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMNONTAGSTOCK')>0 DROP TABLE TEMP" & systemId & "ITEMNONTAGSTOCK"
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER1')>0 DROP TABLE TEMPCTRANSFER1"
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER')>0 DROP TABLE TEMPCTRANSFER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " CREATE TABLE TEMP" & systemId & "ITEMSTOCK1"
@@ -1592,7 +1592,7 @@ Public Class frmItemWiseStock_NEW
         strSql += vbCrLf + " ,NETWT NUMERIC(15,3),VALUE NUMERIC(15,2),SNO VARCHAR(15),STYLENO VARCHAR(20),RATE NUMERIC(15,2)"
         strSql += vbCrLf + " ,DIAPCS INT,DIAWT NUMERIC(15,2),STNPCS INT,STNWT NUMERIC(15,4),CHKAPP VARCHAR(20)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         If chkOnlyApproval.Checked Then
             AppStock("")
@@ -1750,7 +1750,7 @@ Public Class frmItemWiseStock_NEW
                 strSql += tagCondStr
                 strSql += funcApproval()
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         If rbtNonTag.Checked Or rbtBoth.Checked Then
             strSql = " DECLARE @ASONDATE SMALLDATETIME"
@@ -1876,8 +1876,8 @@ Public Class frmItemWiseStock_NEW
                 strSql += vbCrLf + "  FROM " & cnAdminDb & "..ITEMNONTAGSTONE AS T INNER JOIN TEMP" & systemId & "ITEMNONTAGSTOCK AS S ON T.TAGSNO = S.SNO"
                 strSql += vbCrLf + "  WHERE T.STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE IN (" & diaStone & "))"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -1892,23 +1892,23 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + " ,ITEMCTRID"
             strSql += vbCrLf + " ,DESIGNERID"
             strSql += vbCrLf + " ,COSTID"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             If rbtTag.Checked Or rbtBoth.Checked Then
                 strSql = " SELECT *"
                 strSql += vbCrLf + "  INTO TEMP" & systemId & "ITEMSTOCK"
                 strSql += vbCrLf + "  FROM TEMP" & systemId & "ITEMSTOCK1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 100
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else 'nontag
                 strSql = " SELECT *"
                 strSql += vbCrLf + "  INTO TEMP" & systemId & "ITEMSTOCK"
                 strSql += vbCrLf + "  FROM TEMP" & systemId & "ITEMNONTAGSTOCK"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 100
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -1969,8 +1969,8 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + "  GROUP BY SEP,ITEMID,TITEMID,STONE,ITEMCTRID,DESIGNERID,COSTID,SUBITEMID,STYLENO,RATE,VALUE,CHKAPP"
         End If
         strSql += " )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1984,8 +1984,8 @@ Public Class frmItemWiseStock_NEW
         'If Not ChkLstGroupBy.CheckedItems.Contains("ITEM") Then strSql += vbCrLf + " UPDATE MASTER..TEMP_ITEMSTKVIEW SET ITEM = NULL"
         If Not chkWithSubItem.Checked Then strSql += vbCrLf + " UPDATE MASTER..TEMP_ITEMSTKVIEW SET SUBITEM = NULL"
         If strSql <> "" Then
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -2087,8 +2087,8 @@ Public Class frmItemWiseStock_NEW
         strSql += vbCrLf + " ,DESIGNERID"
         strSql += vbCrLf + " ,COSTID"
         strSql += vbCrLf + " ,SUBITEM,STYLENO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'Dim GroupColumn As String = Nothing
@@ -2154,8 +2154,8 @@ Public Class frmItemWiseStock_NEW
             Else
                 strSql += vbCrLf + "WHERE ITEM IN (SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(METALID,'') = 'T' AND ISNULL(STUDDED,0) = 'L')	"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -2216,8 +2216,8 @@ Public Class frmItemWiseStock_NEW
         If chkWithSubItem.Checked Then
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "ITEMSTK SET SUBITEM = '    '+SUBITEM WHERE STONE = 1"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -2270,7 +2270,7 @@ Public Class frmItemWiseStock_NEW
         dtSource.Columns("KEYNO").AutoIncrement = True
         dtSource.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSource)
         Dim ObjGrouper As New BrighttechPack.DataGridViewGrouper(gridView, dtSource)
         For cnt As Integer = 0 To ChkLstGroupBy.CheckedItems.Count - 1
@@ -2492,8 +2492,8 @@ Public Class frmItemWiseStock_NEW
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMNONTAGSTOCK')>0 DROP TABLE TEMP" & systemId & "ITEMNONTAGSTOCK"
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER1')>0 DROP TABLE TEMPCTRANSFER1"
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER')>0 DROP TABLE TEMPCTRANSFER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtTag.Checked Or rbtBoth.Checked Then
             strSql = " DECLARE @ASONDATE SMALLDATETIME"
@@ -2721,8 +2721,8 @@ Public Class frmItemWiseStock_NEW
                 strSql += itemCondStr
                 strSql += tagCondStr
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If rbtNonTag.Checked Or rbtBoth.Checked Then
@@ -2829,8 +2829,8 @@ Public Class frmItemWiseStock_NEW
                 strSql += vbCrLf + "  FROM " & cnAdminDb & "..ITEMNONTAGSTONE AS T INNER JOIN TEMP" & systemId & "ITEMNONTAGSTOCK AS S ON T.TAGSNO = S.SNO"
                 strSql += vbCrLf + "  WHERE T.STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE IN (" & diaStone & "))"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -2845,23 +2845,23 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + " ,ITEMCTRID"
             strSql += vbCrLf + " ,DESIGNERID"
             strSql += vbCrLf + " ,COSTID"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             If rbtTag.Checked Or rbtBoth.Checked Then
                 strSql = " SELECT *"
                 strSql += vbCrLf + "  INTO TEMP" & systemId & "ITEMSTOCK"
                 strSql += vbCrLf + "  FROM TEMP" & systemId & "ITEMSTOCK1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 100
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else 'nontag
                 strSql = " SELECT *"
                 strSql += vbCrLf + "  INTO TEMP" & systemId & "ITEMSTOCK"
                 strSql += vbCrLf + "  FROM TEMP" & systemId & "ITEMNONTAGSTOCK"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 100
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -2921,8 +2921,8 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + "  GROUP BY SEP,ITEMID,TITEMID,STONE,ITEMCTRID,DESIGNERID,COSTID,SUBITEMID,STYLENO,RATE,VALUE"
         End If
         strSql += " )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -2936,8 +2936,8 @@ Public Class frmItemWiseStock_NEW
         'If Not ChkLstGroupBy.CheckedItems.Contains("ITEM") Then strSql += vbCrLf + " UPDATE MASTER..TEMP_ITEMSTKVIEW SET ITEM = NULL"
         If Not chkWithSubItem.Checked Then strSql += vbCrLf + " UPDATE MASTER..TEMP_ITEMSTKVIEW SET SUBITEM = NULL"
         If strSql <> "" Then
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -3015,8 +3015,8 @@ Public Class frmItemWiseStock_NEW
         strSql += vbCrLf + " ,DESIGNERID"
         strSql += vbCrLf + " ,COSTID"
         strSql += vbCrLf + " ,SUBITEM,STYLENO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'Dim GroupColumn As String = Nothing
@@ -3082,8 +3082,8 @@ Public Class frmItemWiseStock_NEW
             Else
                 strSql += vbCrLf + "WHERE ITEM IN (SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(METALID,'') = 'T' AND ISNULL(STUDDED,0) = 'L')	"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -3144,8 +3144,8 @@ Public Class frmItemWiseStock_NEW
         If chkWithSubItem.Checked Then
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "ITEMSTK SET SUBITEM = '    '+SUBITEM WHERE STONE = 1"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -3198,7 +3198,7 @@ Public Class frmItemWiseStock_NEW
         dtSource.Columns("KEYNO").AutoIncrement = True
         dtSource.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSource)
         Dim ObjGrouper As New BrighttechPack.DataGridViewGrouper(gridView, dtSource)
         For cnt As Integer = 0 To ChkLstGroupBy.CheckedItems.Count - 1
@@ -3406,8 +3406,8 @@ Public Class frmItemWiseStock_NEW
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMSTOCK1APP')>0 DROP TABLE TEMP" & systemId & "ITEMSTOCK1APP"
         strSql += " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMSTOCK1APPOPE')>0 DROP TABLE TEMP" & systemId & "ITEMSTOCK1APPOPE"
         strSql += " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMSTOCK1APPTRAN')>0 DROP TABLE TEMP" & systemId & "ITEMSTOCK1APPTRAN"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtTag.Checked Or rbtBoth.Checked Then
             strSql = " DECLARE @ASONDATE SMALLDATETIME"
@@ -3522,8 +3522,8 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + " AND I.TRANTYPE = 'AR'"
             strSql += itemCondStr
             strSql += tagCondStr
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT ITEMID,TAGNO "
@@ -3538,8 +3538,8 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + " OR SUM(CASE WHEN SEP = 'REC' THEN DIAPCS ELSE -1 * DIAPCS END) <> 0"
             strSql += vbCrLf + " OR SUM(CASE WHEN SEP = 'REC' THEN STNWT ELSE -1 * STNWT END) <> 0"
             strSql += vbCrLf + " OR SUM(CASE WHEN SEP = 'REC' THEN STNPCS ELSE -1 * STNPCS END) <> 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT ITEMID,TAGNO "
@@ -3554,8 +3554,8 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + " OR SUM(CASE WHEN SEP = 'REC' THEN DIAPCS ELSE -1 * DIAPCS END) <> 0"
             strSql += vbCrLf + " OR SUM(CASE WHEN SEP = 'REC' THEN STNWT ELSE -1 * STNWT END) <> 0"
             strSql += vbCrLf + " OR SUM(CASE WHEN SEP = 'REC' THEN STNPCS ELSE -1 * STNPCS END) <> 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
         End If
@@ -3575,8 +3575,8 @@ Public Class frmItemWiseStock_NEW
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMNONTAGSTOCK')>0 DROP TABLE TEMP" & systemId & "ITEMNONTAGSTOCK"
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER1')>0 DROP TABLE TEMPCTRANSFER1"
         strSql += vbCrLf + " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMPCTRANSFER')>0 DROP TABLE TEMPCTRANSFER"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtTag.Checked Or rbtBoth.Checked Then
             strSql = " DECLARE @ASONDATE SMALLDATETIME"
@@ -3842,8 +3842,8 @@ Public Class frmItemWiseStock_NEW
             '        strSql += itemCondStr
             '        strSql += tagCondStr
             '    End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -3967,23 +3967,23 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + " ,ITEMCTRID"
             strSql += vbCrLf + " ,DESIGNERID"
             strSql += vbCrLf + " ,COSTID"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             If rbtTag.Checked Or rbtBoth.Checked Then
                 strSql = " SELECT *"
                 strSql += vbCrLf + "  INTO TEMP" & systemId & "ITEMSTOCK"
                 strSql += vbCrLf + "  FROM TEMP" & systemId & "ITEMSTOCK1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 100
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else 'nontag
                 strSql = " SELECT *"
                 strSql += vbCrLf + "  INTO TEMP" & systemId & "ITEMSTOCK"
                 strSql += vbCrLf + "  FROM TEMP" & systemId & "ITEMNONTAGSTOCK"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-                cmd.CommandTimeout = 100
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -4043,8 +4043,8 @@ Public Class frmItemWiseStock_NEW
             strSql += vbCrLf + "  GROUP BY SEP,ITEMID,TITEMID,STONE,ITEMCTRID,DESIGNERID,COSTID,SUBITEMID,STYLENO,RATE,VALUE"
         End If
         strSql += " )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -4058,8 +4058,8 @@ Public Class frmItemWiseStock_NEW
         'If Not ChkLstGroupBy.CheckedItems.Contains("ITEM") Then strSql += vbCrLf + " UPDATE MASTER..TEMP_ITEMSTKVIEW SET ITEM = NULL"
         If Not chkWithSubItem.Checked Then strSql += vbCrLf + " UPDATE MASTER..TEMP_ITEMSTKVIEW SET SUBITEM = NULL"
         If strSql <> "" Then
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -4145,8 +4145,8 @@ Public Class frmItemWiseStock_NEW
         strSql += vbCrLf + " ,DESIGNERID"
         strSql += vbCrLf + " ,COSTID"
         strSql += vbCrLf + " ,SUBITEM,STYLENO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'Dim GroupColumn As String = Nothing
@@ -4212,8 +4212,8 @@ Public Class frmItemWiseStock_NEW
             Else
                 strSql += vbCrLf + "WHERE ITEM IN (SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(METALID,'') = 'T' AND ISNULL(STUDDED,0) = 'L')	"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 100
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -4274,8 +4274,8 @@ Public Class frmItemWiseStock_NEW
         If chkWithSubItem.Checked Then
             strSql += vbCrLf + " UPDATE TEMP" & systemId & "ITEMSTK SET SUBITEM = '    '+SUBITEM WHERE STONE = 1"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 100
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -4328,7 +4328,7 @@ Public Class frmItemWiseStock_NEW
         dtSource.Columns("KEYNO").AutoIncrement = True
         dtSource.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSource)
         Dim ObjGrouper As New BrighttechPack.DataGridViewGrouper(gridView, dtSource)
         For cnt As Integer = 0 To ChkLstGroupBy.CheckedItems.Count - 1
@@ -4801,7 +4801,7 @@ Public Class frmItemWiseStock_NEW
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL' COMPANYNAME,'ALL' COMPANYID,1 RESULT"
@@ -4809,7 +4809,7 @@ Public Class frmItemWiseStock_NEW
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strSql = " SELECT 'ALL' ITEMCTRNAME,'ALL' ITEMCTRID,1 RESULT"
@@ -4817,7 +4817,7 @@ Public Class frmItemWiseStock_NEW
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
         strSql = " SELECT 'ALL' NAME,'ALL' ITEMTYPEID,1 RESULT"
@@ -4825,7 +4825,7 @@ Public Class frmItemWiseStock_NEW
         strSql += " SELECT NAME,CONVERT(vARCHAR,ITEMTYPEID),2 RESULT FROM " & cnAdminDb & "..ITEMTYPE"
         strSql += " ORDER BY RESULT,NAME"
         dtItemType = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemType)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemType, dtItemType, "NAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -4833,7 +4833,7 @@ Public Class frmItemWiseStock_NEW
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -4842,7 +4842,7 @@ Public Class frmItemWiseStock_NEW
         strSql += " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
 

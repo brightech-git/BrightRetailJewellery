@@ -46,7 +46,7 @@ Public Class FRM_TAGWISEPROFIT
         End If
         StrSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -94,9 +94,9 @@ Public Class FRM_TAGWISEPROFIT
                 StrSql += vbCrLf + " ,@DESIGNERIDS ='" & desigr & "' "
             End If
         End If
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
-        da = New OleDbDataAdapter(StrSql, cn)
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("KEYNO", GetType(Integer))
         dtGrid.Columns("KEYNO").AutoIncrement = True
@@ -225,7 +225,7 @@ Public Class FRM_TAGWISEPROFIT
         StrSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         StrSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         funcLoadCategory()

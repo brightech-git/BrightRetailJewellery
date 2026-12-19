@@ -64,7 +64,7 @@ Public Class frmReorderOrderReport
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -211,7 +211,7 @@ Public Class frmReorderOrderReport
         strSql += vbCrLf + $" select PARTICULAR,REORDERPCS,CLSPCS,(case when (REORDERPCS-CLSPCS) > 0 then (REORDERPCS-CLSPCS) else 0 end) SHORTAGE,"
         strSql += vbCrLf + $" (case when (REORDERPCS-CLSPCS) < 0 then (REORDERPCS-CLSPCS)*-1 else 0 end) EXCESS,ITEMID,SIZEID,RANGECAPTION from cte"
         strSql += vbCrLf + $" order by PARTICULAR"
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
 
         dtSource = New DataTable
@@ -320,7 +320,7 @@ Public Class frmReorderOrderReport
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -383,7 +383,7 @@ Public Class frmReorderOrderReport
                 strSql += vbCrLf + $" and (ITEMTAG.GRSWT between STKREORDER.FROMWEIGHT and STKREORDER.TOWEIGHT)"
                 strSql += vbCrLf + $" order by PARTICULAR desc"
                 Dim dt As New DataTable
-                cmd = New OleDb.OleDbCommand(strSql, cn)
+                cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then

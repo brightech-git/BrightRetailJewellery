@@ -25,7 +25,7 @@ Public Class frmSizewiseStockReport
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT COSTNAME,COSTID,2 RESULT FROM " & CNADMINDB & "..COSTCENTRE"
         StrSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCostCentre)
         cmbCostCentre.Items.Clear()
         For Each Row As DataRow In dtCostCentre.Rows
@@ -44,7 +44,7 @@ Public Class frmSizewiseStockReport
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         StrSql += vbCrLf + " ORDER BY RESULT,METALNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtItem)
         cmbMetal.Items.Clear()
         For Each Row As DataRow In dtItem.Rows
@@ -55,7 +55,7 @@ Public Class frmSizewiseStockReport
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT SIZENAME,CONVERT(VARCHAR,SIZEID),2 RESULT FROM " & cnAdminDb & "..ITEMSIZE"
         StrSql += vbCrLf + " ORDER BY RESULT,SIZENAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtSize)
         cmbSize.Items.Clear()
         For Each Row As DataRow In dtSize.Rows
@@ -87,7 +87,7 @@ Public Class frmSizewiseStockReport
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -113,7 +113,7 @@ Public Class frmSizewiseStockReport
             strSql += vbCrLf + " ORDER BY RESULT,DISPLAYORDER,SUBITEMNAME"
         End If
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtSubItem = New DataTable
         da.Fill(dtSubItem)
         For Each ro As DataRow In dtSubItem.Rows
@@ -131,7 +131,7 @@ Public Class frmSizewiseStockReport
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         
@@ -140,7 +140,7 @@ Public Class frmSizewiseStockReport
         strSql += " SELECT NAME,CONVERT(vARCHAR,ITEMTYPEID),2 RESULT FROM " & cnAdminDb & "..ITEMTYPE"
         strSql += " ORDER BY RESULT,NAME"
         dtItemType = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemType)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemType, dtItemType, "NAME", , "ALL")
        
@@ -149,7 +149,7 @@ Public Class frmSizewiseStockReport
         strSql += " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
         btnNew_Click(Me, e)
@@ -214,7 +214,7 @@ Public Class frmSizewiseStockReport
         ElseIf chkCmbItem.Text <> "" Then
             Dim sql As String = "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & GetQryString(chkCmbItem.Text) & ")"
             Dim dtItem As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtItem)
             If dtItem.Rows.Count > 0 Then
                 'selItemId = "'"
@@ -262,7 +262,7 @@ Public Class frmSizewiseStockReport
         ElseIf cmbMetal.Text <> "" Then
             Dim sql As String = "SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & GetQryString(cmbMetal.Text) & ")"
             Dim dtTMETAL As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtTMETAL)
             If dtTMETAL.Rows.Count > 0 Then
                 'selItemId = "'"
@@ -296,8 +296,8 @@ Public Class frmSizewiseStockReport
         DtGrid.Columns("KEYNO").AutoIncrement = True
         DtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         DtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtGrid)
 

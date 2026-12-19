@@ -21,7 +21,7 @@ Public Class frmAdjCrCard
         gridView.SelectionMode = DataGridViewSelectionMode.RowHeaderSelect
         strSql = " SELECT NAME,CONVERT(NUMERIC(15,2),NULL)AS AMOUNT FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE='R'"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If gridView.Rows.Count > 0 Then gridView.Focus() : gridView.CurrentCell = gridView.Rows(0).Cells("AMOUNT") : Exit Sub
         gridView.DataSource = dtGrid

@@ -40,7 +40,7 @@ Public Class frmStuddedAmtRateUpdate
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -50,7 +50,7 @@ Public Class frmStuddedAmtRateUpdate
             strSql = " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , cnCostName)
         Else
@@ -92,14 +92,14 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPISSDIA','U') > 0 DROP TABLE TEMPTABLEDB..TEMPISSDIA"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPCOMPANY','U') > 0 DROP TABLE TEMPTABLEDB..TEMPCOMPANY"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPCOSTCENTRE','U') > 0 DROP TABLE TEMPTABLEDB..TEMPCOSTCENTRE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT COMPANYID INTO TEMPTABLEDB..TEMPCOMPANY FROM " & cnAdminDb & "..COMPANY "
             If selectedcompid <> "" And selectedcompid <> "ALL" Then strSql += vbCrLf + " Then WHERE CompanyName IN ('" & SelectedCompanyName & "')"
             strSql += vbCrLf + " SELECT COSTID INTO TEMPTABLEDB..TEMPCOSTCENTRE FROM " & cnAdminDb & "..COSTCENTRE "
             If selectedcompid <> "" And selectedcompid <> "ALL" Then strSql += vbCrLf + " WHERE COSTCE IN ('" & SelectedCompanyName & "')"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             If StuddedCatCodes = "" Then MsgBox("Check SoftControl UPDT_STUDDED_CATCODE") : Exit Sub
@@ -124,7 +124,7 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + "AND COSTID IN (SELECT COSTID FROM TEMPTABLEDB..TEMPCOSTCENTRE)"
             strSql += vbCrLf + "AND ITEMID IN "
             strSql += vbCrLf + "(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CATCODE IN ('" & StuddedCatCodes & "'))"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "/*STEP2*/"
@@ -147,7 +147,7 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + " FROM " & cnStockDb & "..ISSSTONE AS I"
             strSql += vbCrLf + " WHERE ISSSNO IN (SELECT SNO FROM TEMPTABLEDB..TEMPISSUE)"
             strSql += vbCrLf + " AND STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID='T')"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " /*STEP3*/"
@@ -164,7 +164,7 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + " FROM " & cnStockDb & "..ISSSTONE AS I"
             strSql += vbCrLf + " WHERE ISSSNO IN (SELECT SNO FROM TEMPTABLEDB..TEMPISSUE)"
             strSql += vbCrLf + " AND STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID='D')"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " /*STEP4*/"
@@ -186,11 +186,11 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + "	 CLOSE CUR"
             strSql += vbCrLf + "	 DEALLOCATE CUR"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "/*STEP5*/"
             strSql += vbCrLf + "UPDATE  TEMPTABLEDB..TEMPISSUE  SET DIAAMOUNT = ISNULL(AMOUNT,0)-(ISNULL(METALRATE,0)+ISNULL(NEW_MCHARGE,0)+ISNULL(STNAMOUNT,0) )"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "/*STEP6*/"
@@ -212,7 +212,7 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + "	 CLOSE CUR"
             strSql += vbCrLf + "	 DEALLOCATE CUR"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " /*STEP7*/"
@@ -234,13 +234,13 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + "	 CLOSE CUR"
             strSql += vbCrLf + "	 DEALLOCATE CUR"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "/*STEP8*/"
             strSql += vbCrLf + "UPDATE I SET I.MCHARGE = T.NEW_MCHARGE  FROM " & cnStockDb & "..ISSUE AS I, TEMPTABLEDB..TEMPISSUE AS T WHERE I.SNO = T.SNO "
             strSql += vbCrLf + "UPDATE I SET I.MCGRM = '" & Val(txtMcPerGrm.Text) & "'  FROM " & cnStockDb & "..ISSUE AS I, TEMPTABLEDB..TEMPISSUE AS T WHERE I.SNO = T.SNO "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "/*STEP9*/"
@@ -248,24 +248,24 @@ Public Class frmStuddedAmtRateUpdate
             strSql += vbCrLf + "UPDATE I SET I.STNRATE = T.DIARATE  FROM " & cnStockDb & "..ISSSTONE AS I, TEMPTABLEDB..TEMPISSDIA AS T WHERE I.SNO = T.SNO "
             strSql += vbCrLf + "UPDATE I SET I.STNAMT = T.PUR_STNAMT  FROM " & cnStockDb & "..ISSSTONE AS I, TEMPTABLEDB..TEMPISSSTONE AS T WHERE I.SNO = T.SNO "
             strSql += vbCrLf + "UPDATE I SET I.STNRATE = T.PUR_STNRATE  FROM " & cnStockDb & "..ISSSTONE AS I, TEMPTABLEDB..TEMPISSSTONE AS T WHERE I.SNO = T.SNO "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "/*STEP10*/"
             strSql += vbCrLf + "UPDATE I SET I.STNAMT = T.STNAMT  FROM " & cnStockDb & "..ISSUE AS I, TEMPTABLEDB..TEMPISSUE AS T WHERE I.SNO = T.SNO "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "/*STEP11*/"
             strSql = vbCrLf + "UPDATE I SET I.STNAMT = (SELECT SUM(ISNULL(STNAMT,0)) FROM " & cnStockDb & "..ISSSTONE WHERE ISSSNO = I.SNO) FROM " & cnStockDb & "..ISSUE I WHERE SNO  IN (SELECT DISTINCT SNO FROM TEMPTABLEDB..TEMPISSUE)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMPISSUE','U') > 0 DROP TABLE TEMPTABLEDB..TEMPISSUE"
             strSql += vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMPISSSTONE','U') > 0 DROP TABLE TEMPTABLEDB..TEMPISSSTONE"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPISSDIA','U') > 0 DROP TABLE TEMPTABLEDB..TEMPISSDIA"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPCOMPANY','U') > 0 DROP TABLE TEMPTABLEDB..TEMPCOMPANY"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPCOSTCENTRE','U') > 0 DROP TABLE TEMPTABLEDB..TEMPCOSTCENTRE"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             tran.Commit()
             tran = Nothing

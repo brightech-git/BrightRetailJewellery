@@ -66,7 +66,7 @@ Public Class frmDiscAuthorize
             strSql += " AND METALID = (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME = '" & cmbMetalName_Man.Text & "')"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 MsgBox(E0002, MsgBoxStyle.Information)
@@ -84,7 +84,7 @@ Public Class frmDiscAuthorize
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " select EmpId from " & cnAdminDb & "..EmpMaster where EmpName = '" & cmbEmplyeeName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "Empid")
         If ds.Tables("EmpId").Rows.Count > 0 Then
             EmpId = ds.Tables("Empid").Rows(0).Item("EmpId")
@@ -92,7 +92,7 @@ Public Class frmDiscAuthorize
             EmpId = Nothing
         End If
         strSql = " Select MetalId from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "MetalId")
         If ds.Tables("MetalId").Rows.Count > 0 Then
             MetalId = ds.Tables("MetalId").Rows(0).Item("MetalId")
@@ -154,7 +154,7 @@ Public Class frmDiscAuthorize
         strSql += " Where EmpId = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

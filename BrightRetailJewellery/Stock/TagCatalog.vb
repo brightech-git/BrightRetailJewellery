@@ -127,7 +127,7 @@ Public Class TagCatalog
         StrSql += " ,@PATH + PCTFILE  AS PICPATH"
         StrSql += " FROM " & cnAdminDb & "..TAGCATALOG AS T"
         StrSql += " WHERE SNO = '" & updSno & "'"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then
             Me.Close()
@@ -163,7 +163,7 @@ Public Class TagCatalog
             StrSql += vbCrLf + " ,STONEUNIT UNIT,CALCMODE CALC"
             StrSql += vbCrLf + " FROM " & cnAdminDb & "..TAGCATALOGSTONE T"
             StrSql += " WHERE TAGSNO = '" & updSno & "'"
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(objStone.dtGridStone)
             objStone.dtGridStone.AcceptChanges()
             objStone.CalcStoneWtAmount()
@@ -408,7 +408,7 @@ GETNTAGSNO:
             ''CATSNO INTO SOFTCONTROL
             StrSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
             StrSql += " WHERE CTLID = 'TAGCATALOGSNO' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-            Cmd = New OleDbCommand(StrSql, cn, Tran)
+            Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Cmd.ExecuteNonQuery() = 0 Then
                 GoTo GETNTAGSNO
             End If
@@ -425,7 +425,7 @@ GenCatNo:
             TNo = Val(Mid(txtStyleNo_NUM.Text, 5, 12))
             StrSql = " UPDATE " & cnAdminDb & "..ITEMMAST SET CURRENT_STYLENO = '" & TNo & "' "
             StrSql += " WHERE ITEMID = " & ItemId & ""
-            Cmd = New OleDbCommand(StrSql, cn, Tran)
+            Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             StrSql = " SELECT STYLENO FROM " & cnAdminDb & "..TAGCATALOG WHERE STYLENO = '" & txtStyleNo_NUM.Text & "'"
             If objGPack.GetSqlValue(StrSql, , "-1", Tran) <> "-1" Then
@@ -470,7 +470,7 @@ GenCatNo:
             If InsertData(SyncMode.Master, dt, cn, Tran) = False Then Exit Sub
             If IO.File.Exists(DefalutDestination & txtStyleNo_NUM.Text & "." & PicExtension) Then
                 StrSql = "SELECT COSTID,STATEID FROM " & cnAdminDb & "..SYNCCOSTCENTRE where COSTID <> '" & cnCostId & "'"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 If Not Tran Is Nothing Then Cmd.Transaction = Tran
                 Dim dtCostId As New DataTable
                 Da = New OleDbDataAdapter(Cmd)
@@ -481,7 +481,7 @@ GenCatNo:
                     StrSql += " )"
                     StrSql += " VALUES"
                     StrSql += " ('" & cnCostId & "','" & row.Item("COSTID").ToString & "',?,?,'TAGCATALOGPATH')"
-                    Cmd = New OleDbCommand(StrSql, cn, Tran)
+                    Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Dim fileStr As New IO.FileStream(DefalutDestination & txtStyleNo_NUM.Text & "." & PicExtension, IO.FileMode.Open, IO.FileAccess.Read)
                     Dim reader As New IO.BinaryReader(fileStr)
                     Dim result As Byte() = reader.ReadBytes(CType(fileStr.Length, Integer))
@@ -504,7 +504,7 @@ GETCatStoneSno:
                 ''CATSNO INTO SOFTCONTROL
                 StrSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
                 StrSql += " WHERE CTLID = 'TAGCATALOGSTONESNO' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-                Cmd = New OleDbCommand(StrSql, cn, Tran)
+                Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Cmd.ExecuteNonQuery() = 0 Then
                     GoTo GETCatStoneSno
                 End If
@@ -564,7 +564,7 @@ GenCatNo:
                 TNo = Val(Mid(txtStyleNo_NUM.Text, 5, 12))
                 StrSql = " UPDATE " & cnAdminDb & "..ITEMMAST SET CURRENT_STYLENO = '" & TNo & "' "
                 StrSql += " WHERE ITEMID = " & ItemId & ""
-                Cmd = New OleDbCommand(StrSql, cn, Tran)
+                Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
                 StrSql = " SELECT STYLENO FROM " & cnAdminDb & "..TAGCATALOG WHERE STYLENO = '" & txtStyleNo_NUM.Text & "'"
                 If objGPack.GetSqlValue(StrSql, , "-1", Tran) <> "-1" Then
@@ -622,7 +622,7 @@ GETCatStoneSno:
                 ''CATSNO INTO SOFTCONTROL
                 StrSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
                 StrSql += " WHERE CTLID = 'TAGCATALOGSTONESNO' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-                Cmd = New OleDbCommand(StrSql, cn, Tran)
+                Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Cmd.ExecuteNonQuery() = 0 Then
                     GoTo GETCatStoneSno
                 End If

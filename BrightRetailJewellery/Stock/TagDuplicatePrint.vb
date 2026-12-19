@@ -76,7 +76,7 @@ Public Class TagDuplicatePrint
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("CHK", GetType(Boolean))
         dtGrid.Columns("CHK").DefaultValue = chkSelectAll.Checked
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found this selection criteria", MsgBoxStyle.Information)
@@ -109,7 +109,7 @@ Public Class TagDuplicatePrint
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT COSTNAME,COSTID,2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         cmbCostCentre.Items.Clear()
         For Each Row As DataRow In dtCostCentre.Rows
@@ -206,7 +206,7 @@ Public Class TagDuplicatePrint
         If CallBarcodeExe = False Then
             For Each ro As DataRow In roSelected
                 strSql = "UPDATE " & cnAdminDb & "..ITEMTAG SET RESDATE = '" & GetServerDate() & "' WHERE SNO = '" & ro!SNO & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Dim objBar As New clsBarcodePrint
                 strSql = "SELECT (SELECT TOP 1 METALID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID=T.ITEMID)METALID FROM"
@@ -238,7 +238,7 @@ Public Class TagDuplicatePrint
                 strSql += " AND IM.DIASTONE IN('D','S','P')"
                 strSql += " GROUP BY IM.DIASTONE"
                 Dim dtStone As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtStone)
                 If dtStone.Rows.Count > 0 Then
                     DiaWt = IIf(IsDBNull(dtStone.Compute("SUM(STNWT)", "DIASTONE='D'").ToString), 0, Val(dtStone.Compute("SUM(STNWT)", "DIASTONE='D'").ToString))
@@ -268,11 +268,11 @@ Public Class TagDuplicatePrint
                 strSql += vbCrLf + ",'" & objMiscRemark.cmbRemark1_OWN.Text & "'" 'REMARK1
                 strSql += vbCrLf + ",'" & objMiscRemark.cmbRemark2_OWN.Text & "'" 'REMARK2
                 strSql += vbCrLf + ")"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "UPDATE " & cnAdminDb & "..ITEMTAG SET RESDATE = '" & GetServerDate() & "' WHERE SNO = '" & ro!SNO & "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 If oldItem <> Val(ro!itemid.ToString) Then
                     write.WriteLine(LSet("PROC", 7) & ":" & ro!ITEMID.ToString)
@@ -316,7 +316,7 @@ Public Class TagDuplicatePrint
         Try
             Dim systemName As String = My.Computer.Name
             strSql = " IF OBJECT_ID('TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE]') IS NOT NULL DROP TABLE TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE]"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " SELECT "
             strSql += vbCrLf + " SNO,(SELECT TOP 1 ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID=T.ITEMID)ITEMNAME,"
@@ -333,11 +333,11 @@ Public Class TagDuplicatePrint
             strSql += vbCrLf + " ,ISNULL((SELECT SUM(STNWT) FROM " & cnAdminDb & "..ITEMTAGSTONE WHERE TAGSNO=T.SNO AND STNITEMID IN (SELECT DISTINCT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(BEEDS,'')='Y') GROUP BY TAGSNO,ITEMID),0)BDSWT"
             strSql += vbCrLf + " INTO TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE] FROM " & cnAdminDb & "..ITEMTAG AS T"
             strSql += vbCrLf + " WHERE ITEMID='" & ItemId & "' AND TAGNO='" & Tagno & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "SELECT * FROM TEMPTABLEDB..[TEMPBARCODE" & systemName & "SINGLE]"
             Dim dtTag As DataTable
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTag = New DataTable
             da.Fill(dtTag)
@@ -362,7 +362,7 @@ Public Class TagDuplicatePrint
             strSql = "SELECT (SELECT TOP 1 ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID=S.STNITEMID)STNITEMNAME,"
             strSql += vbCrLf + " (SELECT TOP 1 SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID=S.STNSUBITEMID)STNSUBITEMNAME,"
             strSql += vbCrLf + " * FROM " & cnAdminDb & "..ITEMTAGSTONE AS S WHERE TAGSNO ='" & dtTag.Rows(0)("SNO").ToString & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTagStone = New DataTable
             da.Fill(dtTagStone)
@@ -445,7 +445,7 @@ Public Class TagDuplicatePrint
 
             Dim dtTemplate As DataTable
             strSql = "SELECT * FROM " & cnAdminDb & "..BARCODESETTING WHERE METALID='" & MetalId.ToString & "' AND ISNULL(FILENAME,'')<>''"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTemplate = New DataTable
             da.Fill(dtTemplate)
@@ -635,14 +635,14 @@ Public Class TagDuplicatePrint
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG AS T"
             strSql += vbCrLf + " WHERE ITEMID='" & ItemId & "' AND TAGNO='" & Tagno & "'"
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " SELECT COUNT(*) FROM TEMPTABLEDB..TEMPBARCODE" & systemName & " AS T"
             If Val(objGPack.GetSqlValue(strSql, , "").ToString) < PrintFormat Then Exit Function
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMPBARCODE" & systemName & " AS T"
             Dim dtTag As DataTable
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dtTag = New DataTable
             da.Fill(dtTag)
@@ -748,7 +748,7 @@ Public Class TagDuplicatePrint
             Dim objBarcodePrint As New RawPrinterHelper
             objBarcodePrint.SendFileToPrinter(barWrite)
             strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPBARCODE" & systemName & "') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPBARCODE" & systemName & " "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             fileWriter.Dispose()
             My.Computer.FileSystem.DeleteFile(barWrite)
@@ -792,7 +792,7 @@ Public Class TagDuplicatePrint
         strSql += " AND '" & Format(dtpTo.Value, "yyyy-MM-dd") & "'"
         strSql += " ORDER BY UPDATED DESC"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If dtGrid.Rows.Count > 0 Then
             dgvView.DataSource = Nothing

@@ -27,7 +27,7 @@ Public Class MaterialIssRecPosting
         dt = New DataTable
         dt.Clear()
 
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Exclamation)
@@ -46,7 +46,7 @@ Public Class MaterialIssRecPosting
         str = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY where ISNULL(ACTIVE,'')<>'N'"
         str += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(Cmbcompany, dtCompany, "COMPANYNAME", True)
 
@@ -55,7 +55,7 @@ Public Class MaterialIssRecPosting
         str += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         str += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(CheckedComboBox2, dtCostCentre, "COSTNAME", , "ALL")
 
@@ -64,7 +64,7 @@ Public Class MaterialIssRecPosting
         str += " SELECT  ACNAME,ACCODE,2 RESULT FROM " & cnAdminDb & "..ACHEAD"
         str += " ORDER BY ACNAME,ACCODE"
         dtAcname = New DataTable
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dtAcname)
         If dtAcname.Rows.Count > 0 Then
             cmbAcName.DataSource = Nothing
@@ -102,7 +102,7 @@ End Sub
                     If Val(.Cells("balance").Value.ToString) < 0 Then
                         Dim dtrec As New DataTable
                         strSql = "SELECT * FROM " & cnStockDb & "..RECEIPT WHERE  SNO='" & .Cells("sno").Value.ToString & "'"
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         da.Fill(dtrec)
                         If dtrec.Rows.Count > 0 Then
                             Dim issSno As String = GetNewSno(TranSnoType.RECEIPTCODE, tran)
@@ -196,7 +196,7 @@ End Sub
                             'ExecQuery(SyncMode.Transaction, strSql, cn, tran, IIf(IsDBNull(dtrec.Rows(0).Item("COSTID").ToString), "", dtrec.Rows(0).Item("COSTID").ToString))
                             'ExecQuery(SyncMode.Transaction, strSql, cn, tran, COSTID)
 
-                            cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                         End If
 
@@ -205,7 +205,7 @@ End Sub
 
 
                             strSql = "SELECT * FROM " & cnAdminDb & "..ITEMTAG WHERE LOTSNO='" & .Cells("lotsno").Value.ToString & "'"
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             da.Fill(dtitem)
                             If dtitem.Rows.Count > 0 Then
                                 Dim TagSno As String = Nothing
@@ -320,7 +320,7 @@ End Sub
                                 strSql += " ," & Val(dtitem.Rows(0).Item("INDRS").ToString) & ""
                                 strSql += " )"
 
-                                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                                 'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID, , IIf(picPath <> Nothing, (defalutDestination + "L" + txtLotNo_Num_Man.Text + "I" + itemId.ToString + "T" + txtTagNo__Man.Text.Replace(":", "") + "." + picExtension), Nothing), "TITEMTAG", , False)
 
                             End If

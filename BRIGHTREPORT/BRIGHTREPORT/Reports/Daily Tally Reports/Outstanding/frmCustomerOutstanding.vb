@@ -108,8 +108,8 @@ Public Class frmCustomerOutstanding
         strSql += vbCrLf + ",@TYPEID='" & TranId & "'"
         strSql += vbCrLf + ",@SystemId='" & systemId & "'"
         strSql += vbCrLf + ",@COMPANYID='" & SelectedCompany & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rbtDetailWise.Checked = True Then
@@ -132,7 +132,7 @@ Public Class frmCustomerOutstanding
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
             Dim da1 As New OleDbDataAdapter
-            da1 = New OleDbDataAdapter(strSql, cn)
+            da1 = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da1.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
             If Not dtGrid.Rows.Count > 0 Then
@@ -148,7 +148,7 @@ Public Class frmCustomerOutstanding
         ElseIf rbtSummaryWise.Checked = True Then
             strSql = "SELECT RUNNO PARTICULAR,CUSTNAME"
             strSql += ",DEBIT,CREDIT,BALANCE,PHONE,MOBILE,SALESPERSON,COSTNAME  FROM MASTER..TEMP" & systemId & "SUMFINAL "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCusDetail)
             gridView.DataSource = dtCusDetail
         End If
@@ -290,7 +290,7 @@ Public Class frmCustomerOutstanding
             CrPurchase = "N"
         End If
         strSql = "IF  EXISTS (SELECT * FROM TEMPTABLEDB..SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP_OUTSTANDING') DROP TABLE  TEMPTABLEDB..TEMP_OUTSTANDING"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If chkBasedOnAccode.Checked And chkCreditRpt.Checked = False Then
             strSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_RPT_CUSTOMEROUTSTANDING_ACCODE"
@@ -344,7 +344,7 @@ EXESP:
         gridView.DataSource = Nothing
         Dim dtGrid As New DataTable
         Dim ds As New DataSet
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds)
         If ds.Tables.Count > 0 Then
             dtGrid = ds.Tables(0)
@@ -804,7 +804,7 @@ EXESP:
                     dtRunNo.Clear()
                     gridRunNoFocus.DataSource = Nothing
                     strSql = "select TRANNO,TRANDATE,NAME,DEBIT,CREDIT from TEMPTABLEDB..TEMP_OUTSTANDING where RUNNO='" & gridView.CurrentRow.Cells("RUNNO").Value & "' ORDER BY TRANNO"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtRunNo)
                     gridRunNoFocus.DataSource = dtRunNo
                     grbRunNoFocus.Text = gridView.CurrentRow.Cells(0).Value & " " & "DETAILS"

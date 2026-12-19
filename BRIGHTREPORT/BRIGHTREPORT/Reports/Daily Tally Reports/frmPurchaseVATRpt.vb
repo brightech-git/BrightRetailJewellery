@@ -70,7 +70,7 @@ Public Class frmPurchaseVATRpt
             strSql += " ,@GroupBy='" & GroupBy & "'"
             strSql += "  ,@SystemID='" & systemId & "',@cnAdminDB='" & cnAdminDb & "',@cnStockDB='" & cnStockDb & "'"
             strSql += " ,@COMPANYID='" & SelectedCompany & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "PURVATREP')"
@@ -98,11 +98,11 @@ Public Class frmPurchaseVATRpt
             strSql += " METALID VARCHAR(1),"
             strSql += " COLHEAD VARCHAR(1),"
             strSql += " SNO INT IDENTITY)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "ALTER TABLE TEMP" & systemId & "PURCHASEVATRES2 ADD PARTICULAR VARCHAR(150) "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If chkCategoryWise.Checked Then
@@ -113,7 +113,7 @@ Public Class frmPurchaseVATRpt
                 strSql += " SELECT DISTINCT CATEGORYNAME, CATEGORYNAME, CATCODE,0 RESULT,'','' "
                 strSql += " FROM TEMP" & systemId & "PURCHASEVATRES2 WHERE RESULT = 1"
                 strSql += " END "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -156,7 +156,7 @@ Public Class frmPurchaseVATRpt
                 strSql += " ORDER BY METALID,RESULT"
             End If
             strSql += " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If chkCategoryWise.Checked Then
@@ -170,7 +170,7 @@ Public Class frmPurchaseVATRpt
                 ElseIf rbtBillNoWise.Checked Then
                     strSql += " UPDATE TEMP" & systemId & "PURVATREP SET PARTICULAR = BILLNO WHERE RESULT = 1"
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 strSql = " UPDATE TEMP" & systemId & "PURVATREP SET PARTICULAR = METALNAME WHERE RESULT = 2"
@@ -183,7 +183,7 @@ Public Class frmPurchaseVATRpt
                 ElseIf rbtBillNoWise.Checked Then
                     strSql += " UPDATE TEMP" & systemId & "PURVATREP SET PARTICULAR = BILLNO WHERE RESULT = 1"
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
             strSql = " UPDATE TEMP" & systemId & "PURVATREP SET COLHEAD = 'T' WHERE RESULT = 0"
@@ -195,13 +195,13 @@ Public Class frmPurchaseVATRpt
             strSql += " UPDATE TEMP" & systemId & "PURVATREP SET TAX = NULL WHERE TAX = 0"
             strSql += " UPDATE TEMP" & systemId & "PURVATREP SET TOTAL = NULL WHERE TOTAL = 0"
             strSql += " UPDATE TEMP" & systemId & "PURVATREP SET VATNO = NULL WHERE VATNO = 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
             strSql = "select * from TEMP" & systemId & "PURVATREP ORDER BY SNO"
             dtPurchaseVAT = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtPurchaseVAT)
 
             If dtPurchaseVAT.Rows.Count < 1 Then

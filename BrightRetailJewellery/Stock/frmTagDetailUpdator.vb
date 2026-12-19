@@ -54,7 +54,7 @@ Public Class frmTagDetailUpdator
         strSql += " SELECT ITEMCTRNAME,ITEMCTRID,2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER "
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         Dim dtcounter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcounter, dtcounter, "ITEMCTRNAME", , "ALL")
 
@@ -68,7 +68,7 @@ Public Class frmTagDetailUpdator
         objGPack.FillCombo(strSql, cmbDesignerOld)
         objGPack.FillCombo(strSql, cmbDesignerNew)
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLstDesigner.Items.Add(ro(0).ToString)
@@ -90,7 +90,7 @@ Public Class frmTagDetailUpdator
         strSql += " AND METALID IN ('T','D')"
         strSql += " ORDER BY RESULT,ITEMNAME"
         Dim dtsItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtsItem, "ITEMNAME", , "ALL")
 
@@ -270,7 +270,7 @@ Public Class frmTagDetailUpdator
         dtCol.DefaultValue = True
         dtGrid.Columns.Add(dtCol)
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.AcceptChanges()
         If Not dtGrid.Rows.Count > 0 Then
@@ -360,7 +360,7 @@ Public Class frmTagDetailUpdator
         dtCol.DefaultValue = True
         dtGrid.Columns.Add(dtCol)
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.AcceptChanges()
         If Not dtGrid.Rows.Count > 0 Then
@@ -546,7 +546,7 @@ Public Class frmTagDetailUpdator
         dtCol.DefaultValue = True
         dtGrid.Columns.Add(dtCol)
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.AcceptChanges()
         If Not dtGrid.Rows.Count > 0 Then
@@ -675,7 +675,7 @@ Public Class frmTagDetailUpdator
         dtCol.DefaultValue = True
         dtGrid.Columns.Add(dtCol)
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.AcceptChanges()
         If Not dtGrid.Rows.Count > 0 Then
@@ -810,7 +810,7 @@ Public Class frmTagDetailUpdator
         cmbMode.Items.Add("ItemSize")
         strSql = "SELECT * FROM " & cnAdminDb & "..OTHERMASTERENTRY WHERE ISNULL(ACTIVE,'')<>'N'"
         Dim dtOther As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtOther)
         If dtOther.Rows.Count > 0 Then
             For v As Integer = 0 To dtOther.Rows.Count - 1
@@ -1089,7 +1089,7 @@ txtRateOld_AMT.GotFocus _
         strSql += " ORDER BY RESULT,SUBITEMNAME"
         Dim dtsItems = New DataTable
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsItems)
         BrighttechPack.GlobalMethods.FillCombo(chkSubItem, dtsItems, "SUBITEMNAME", , "ALL")
     End Sub

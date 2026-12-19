@@ -52,7 +52,7 @@ Public Class W_LotBulkIssue
         StrSql += vbCrLf + "  (SUM(I.PCS - ISNULL(L.PCS,0)) > 0"
         StrSql += vbCrLf + "  OR SUM(I.GRSWT - ISNULL(L.GRSWT,0)) > 0)"
         StrSql += vbCrLf + "  ORDER BY I.TRANDATE,I.TRANNO"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -112,7 +112,7 @@ GENLOTNO:
             LotNo = Val(ObjGPack.GetSqlValue(StrSql, , , Tran))
             StrSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & LotNo + 1 & "' "
             StrSql += " WHERE CTLID = 'LOTNO' AND CTLTEXT = " & LotNo & ""
-            Cmd = New OleDbCommand(StrSql, CN, Tran)
+            Cmd = New OleDbCommand(StrSql, CN, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Cmd.ExecuteNonQuery() = 0 Then
                 GoTo GENLOTNO
             End If

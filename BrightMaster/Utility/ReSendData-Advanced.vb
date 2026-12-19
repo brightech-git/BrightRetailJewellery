@@ -53,7 +53,7 @@ Public Class ReSendMaster
             StrSql += " AND SQLTEXT LIKE '%" & txtSearchText.Text.Trim & "%'"
         End If
         Dim dtsync As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtsync)
         If dtsync.Rows.Count > 0 Then
             gridView_OWN.DataSource = dtsync
@@ -84,7 +84,7 @@ Public Class ReSendMaster
                 If gridView_OWN.Rows(k).Cells("STATUS").Value.ToString <> "" Then
                     StrSql = " UPDATE " & Syncdb & "..SENDSYNC SET STATUS='" & gridView_OWN.Rows(k).Cells("STATUS").Value.ToString & "'"
                     StrSql += " WHERE UID='" & gridView_OWN.Rows(k).Cells("UID").Value.ToString & "' AND UPDFILE='" & gridView_OWN.Rows(k).Cells("UPDFILE").Value.ToString & "'"
-                    Cmd = New OleDbCommand(StrSql, cn)
+                    Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     'Cmd.CommandTimeout = 500
                     Cmd.ExecuteNonQuery()
                 End If

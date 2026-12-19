@@ -149,7 +149,7 @@ Public Class frmAdvanceAdj
 
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
             strSql += " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE"
@@ -158,7 +158,7 @@ Public Class frmAdvanceAdj
             strSql += " INTO TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO "
             strSql += " FROM " & cnAdminDb & "..PERSONALINFO P "
             strSql += " INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
@@ -189,7 +189,7 @@ Public Class frmAdvanceAdj
             strSql += " )X"
             strSql += " INNER JOIN TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO AS V ON V.BATCHNO = X.BATCHNO"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 If RunNoCheck = False And RunNoChecked = False Then
@@ -330,7 +330,7 @@ Public Class frmAdvanceAdj
             End If
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO' AND XTYPE='U') > 0"
             strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
@@ -345,12 +345,12 @@ Public Class frmAdvanceAdj
             strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P "
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_OUTST' AND XTYPE='U') > 0"
             strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_OUTST"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT RUNNO "
@@ -361,7 +361,7 @@ Public Class frmAdvanceAdj
             strSql += vbCrLf + " AND ISNULL(CANCEL,'') = '' "
             strSql += vbCrLf + " GROUP BY RUNNO "
             strSql += vbCrLf + " HAVING SUM(CASE WHEN RECPAY = 'R' THEN AMOUNT ELSE -1*AMOUNT END) > 0 "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
@@ -668,7 +668,7 @@ Public Class frmAdvanceAdj
                     strSql += " ,'" & Today.Date.ToString("yyyy-MM-dd") & "'" 'Updated
                     strSql += " ,'" & GetServerDate() & "'" 'Updated
                     strSql += " )"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     MsgBox("Authorization Required from " & dr("USERNAME").ToString, MsgBoxStyle.Information)
                     Return True
@@ -717,7 +717,7 @@ Public Class frmAdvanceAdj
                     sqlqry = "Select CHQCARDREF,CHQCARDNO,SUM(AMOUNT)AMOUNT,PAYMODE FROM " & cnStockDb & "..ACCTRAN WHERE PAYMODE IN('SS','CB') AND ISNULL(CANCEL,'') <> 'Y' AND BATCHNO = '" & advbatchno & "'"
                     sqlqry += " GROUP BY CHQCARDREF,CHQCARDNO,PAYMODE ORDER BY PAYMODE DESC"
                     Dim dtAdvCheck As New DataTable
-                    da = New OleDbDataAdapter(sqlqry, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sqlqry, cn))
                     da.Fill(dtAdvCheck)
                     If dtAdvCheck.Rows.Count > 0 Then
                         MsgBox("Saving scheme card Advance adjusted" & vbCrLf & "No more advance to adjust", MsgBoxStyle.Information)
@@ -815,7 +815,7 @@ Public Class frmAdvanceAdj
 
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO' AND TYPE='U') > 0"
             strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT C.PSNO AS SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE"
@@ -824,12 +824,12 @@ Public Class frmAdvanceAdj
             strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P "
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_OUTST' AND XTYPE='U') > 0"
             strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_OUTST"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT RUNNO "
@@ -840,7 +840,7 @@ Public Class frmAdvanceAdj
             strSql += vbCrLf + " AND ISNULL(CANCEL,'') = '' "
             strSql += vbCrLf + " GROUP BY RUNNO "
             strSql += vbCrLf + " HAVING SUM(CASE WHEN RECPAY = 'R' THEN AMOUNT ELSE -1*AMOUNT END) > 0 "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If txtAdvanceNo.Text.Substring(0, 1).ToUpper = "C" Then
@@ -848,7 +848,7 @@ Public Class frmAdvanceAdj
                 AdvCostid = selectcostid
                 strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO' AND XTYPE='U') > 0"
                 strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID"
@@ -857,7 +857,7 @@ Public Class frmAdvanceAdj
                 strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P "
                 strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
@@ -980,7 +980,7 @@ Public Class frmAdvanceAdj
                     strSql += vbCrLf + " AND ISNULL(CANCEL,'') = ''"
                     strSql += vbCrLf + " AND RECPAY='P' ORDER BY TRANDATE DESC"
                     Dim dtAdvAdj As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtAdvAdj)
                     If dtAdvAdj.Rows.Count > 0 Then
                         Dim Msg As String = "Already Adjusted" & vbCrLf &
@@ -1024,7 +1024,7 @@ Public Class frmAdvanceAdj
                 strSql += vbCrLf + " )X"
                 strSql += vbCrLf + " INNER JOIN TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO AS V ON V.BATCHNO = X.BATCHNO"
                 Dim dt As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If Not dt.Rows.Count > 0 Then
                     If RunNoCheck = False Then
@@ -1055,7 +1055,7 @@ Public Class frmAdvanceAdj
                                 strSql += vbCrLf + " AND ISNULL(CANCEL,'') = ''"
                                 strSql += vbCrLf + " ORDER BY TRANDATE DESC"
                                 Dim DtAdjInfo As New DataTable
-                                da = New OleDbDataAdapter(strSql, cn)
+                                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                                 da.Fill(DtAdjInfo)
                                 If DtAdjInfo.Rows.Count > 0 Then
                                     Dim adjStr As String = "Already Adjusted" + vbCrLf
@@ -1156,7 +1156,7 @@ Public Class frmAdvanceAdj
                         AdvCostid = selectcostid
                         strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO' AND XTYPE='U') > 0"
                         strSql += vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
 
                         strSql = vbCrLf + " SELECT C.PSNO AS SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE"
@@ -1165,7 +1165,7 @@ Public Class frmAdvanceAdj
                         strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & "_CUSTOMERINFO"
                         strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P "
                         strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
 
                         strSql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
@@ -1310,7 +1310,7 @@ Public Class frmAdvanceAdj
                             strSql += vbCrLf + " AND ISNULL(CANCEL,'') = ''"
                             strSql += vbCrLf + " AND RECPAY='P' ORDER BY TRANDATE DESC"
                             Dim dtAdvAdj As New DataTable
-                            da = New OleDbDataAdapter(strSql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                             da.Fill(dtAdvAdj)
                             If dtAdvAdj.Rows.Count > 0 Then
                                 Dim Msg As String = "Advance Already Adjusted" & vbCrLf &
@@ -1328,7 +1328,7 @@ Public Class frmAdvanceAdj
                 strSql += vbCrLf + " WHERE TRANDATE='" + BILLDATE.ToString("yyyy-MM-dd") + "'"
                 strSql += vbCrLf + " AND TRANTYPE='SA' AND COMPANYID<>'" + strCompanyId + "' AND ISNULL(CANCEL,'') = '' AND TRANNO=" + txtAdvanceNo.Text.Substring(1).ToString()
                 Dim dt As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 Dim batchno As String = Nothing
                 If Not dt.Rows.Count > 0 Then
@@ -1354,7 +1354,7 @@ Public Class frmAdvanceAdj
                 strSql += vbCrLf + "   (SELECT DISTINCT COMPANYID,TRANNO,TRANDATE,BATCHNO FROM " & cnStockDb & "..ISSUE ) X ON V.BATCHNO = X.BATCHNO "
                 strSql += vbCrLf + " WHERE v.BATCHNO  = '" + batchno + "'"
                 dt = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If Not dt.Rows.Count > 0 Then
                     MessageBox.Show("Runno Info Not Found. Do you wish to continue?", "Invalid Runno Alert", MessageBoxButtons.OK, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1)

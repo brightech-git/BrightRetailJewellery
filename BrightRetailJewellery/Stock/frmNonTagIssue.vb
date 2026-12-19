@@ -91,7 +91,7 @@ Public Class frmNonTagIssue
         strSql += " AND ISNULL(CANCEL,'') = ''"
         If Not cnCentStock Then strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim balPcs As Integer = Val(dt.Rows(0).Item("BalPcs").ToString)
@@ -123,7 +123,7 @@ Public Class frmNonTagIssue
             tran = cn.BeginTransaction()
             ''Find ItemId
             strSql = " Select ItemId from " & cnAdminDb & "..itemMast where ItemName = '" & txtItem__Man.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 itemId = dReader.Item("ItemId")
@@ -131,7 +131,7 @@ Public Class frmNonTagIssue
             dReader.Close()
             ''Find SubItemid
             strSql = " Select SubItemId from  " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItem.Text & "' AND ITEMID = " & itemId & ""
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 subItemId = dReader.Item("SubItemId")
@@ -139,7 +139,7 @@ Public Class frmNonTagIssue
             dReader.Close()
             ''Find itemCtrId
             strSql = " Select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbCounter.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 itemCtrId = dReader.Item("ItemCtrId")
@@ -147,7 +147,7 @@ Public Class frmNonTagIssue
             dReader.Close()
             ''Find COSTID
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 COSTID = dReader.Item("CostId")
@@ -155,7 +155,7 @@ Public Class frmNonTagIssue
             dReader.Close()
             ''Find DesignerId
             strSql = " Select DesignerId from  " & cnAdminDb & "..Designer where DesignerName = '" & cmbDesigner.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 designerId = dReader.Item("DesignerId")
@@ -163,7 +163,7 @@ Public Class frmNonTagIssue
             dReader.Close()
             ''Find itemType
             strSql = " Select itemTypeId from " & cnAdminDb & "..itemType where Name = '" & cmbItemType.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dReader = cmd.ExecuteReader
             If dReader.Read = True Then
                 itemType = dReader.Item("itemTypeId")
@@ -310,7 +310,7 @@ Public Class frmNonTagIssue
         strSql += " AND PURITY = (SELECT PURITY FROM " & cnAdminDb & "..PURITYMAST WHERE PURITYID = (SELECT PURITYID FROM " & cnAdminDb & "..CATEGORY "
         strSql += "     WHERE CATCODE = (SELECT CATCODE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & txtItem__Man.Text & "'))))"
         strSql += " ORDER BY SNO DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Dim rate As Double = Nothing
         If dt.Rows.Count > 0 Then
@@ -324,7 +324,7 @@ Public Class frmNonTagIssue
         strSql = " SELECT 1 FROM " & cnAdminDb & "..ITEMNONTAG WHERE "
         strSql += " ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & txtItem__Man.Text & "')"
         strSql += " AND PACKETNO = '" & txtPacketNo__Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             MsgBox(E0004 + Me.GetNextControl(txtPacketNo__Man, False).Text, MsgBoxStyle.Exclamation)
@@ -404,7 +404,7 @@ Public Class frmNonTagIssue
             strSql += " ISNULL((SELECT ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRID = DEFAULTCOUNTER),'')AS DEFAULTCOUNTER"
             strSql += " FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & txtItem__Man.Text & "' AND ACTIVE = 'Y'"
             strSql += GetItemQryFilteration("S")
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 MsgBox("Invalid Item", MsgBoxStyle.Information)

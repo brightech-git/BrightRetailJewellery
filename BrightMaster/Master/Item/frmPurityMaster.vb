@@ -21,7 +21,7 @@ Public Class frmPurityMaster
         strSql += " (Select MetalName from " & cnAdminDb & "..MetalMast where MetalId = P.MetalId)as METALNAME,"
         strSql += " case when metaltype = 'M' then 'METAL' else 'ORNAMENT' end as METALTYPE"
         strSql += " from " & cnAdminDb & "..PurityMast as P"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("PURITYID").Visible = False
@@ -35,7 +35,7 @@ Public Class frmPurityMaster
         cmbMetalName_Man.Items.Clear()
         funcClear()
         strSql = " Select MetalName from " & cnAdminDb & "..MetalMast Order by displayorder,MetalName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim cnt As Integer
@@ -51,7 +51,7 @@ Public Class frmPurityMaster
         Dim dt As New DataTable
         dt.Clear()
         strSql = " Select isnull(Max(PurityId),0) +1 PurityId from " & cnAdminDb & "..PurityMast WHERE ISNUMERIC(PurityId) = 1 "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             PurityId = funcSetNumberStyle(dt.Rows(0).Item("PurityId").ToString, 2)
@@ -89,7 +89,7 @@ Public Class frmPurityMaster
         dt.Clear()
         Dim Id As String = Nothing
         strSql = " Select MetalId from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Id = dt.Rows(0).Item("MetalId")
@@ -132,7 +132,7 @@ Public Class frmPurityMaster
         ds.Clear()
         Dim Id As String = Nothing
         strSql = " Select MetalId from " & cnAdminDb & "..MetalMast where MetalName = '" & cmbMetalName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "MetalId")
         If ds.Tables("MetalId").Rows.Count > 0 Then
             Id = ds.Tables("Metalid").Rows(0).Item("MetalId")
@@ -170,7 +170,7 @@ Public Class frmPurityMaster
         strSql += " Case When MetalType = 'M' then 'METAL' else 'ORNAMENT' end as MetalType,"
         strSql += " (select MetalName from " & cnAdminDb & "..MetalMast where MetalId = p.Metalid)as MetalName"
         strSql += " from " & cnAdminDb & "..PurityMast as P where Purityid = '" & tempPurityId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

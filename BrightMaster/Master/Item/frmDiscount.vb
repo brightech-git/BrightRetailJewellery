@@ -150,7 +150,7 @@ Public Class frmDiscount
         strSql += " ,(SELECT TYPENAME FROM " & cnAdminDb & "..PRIVILEGETYPE WHERE TYPEID=D.PREVILEGETYPEID)PREVILEGETYPE,FLATWASTPER,FLATMCPER"
         strSql += " fROM " & cnAdminDb & "..DISCMASTER D"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         gridView.Columns("COSTNAME").Visible = chkLstCostcentre.Enabled
@@ -235,7 +235,7 @@ Public Class frmDiscount
         strSql += " ,'" & Format(Todate, "yyyy-MM-dd") & "'" 'Todate
         strSql += " )"
         'ExecQuery(SyncMode.Master, strSql, cn, tran)
-        _Cmd = New OleDbCommand(strSql, cn, tran)
+        _Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _Cmd.ExecuteNonQuery()
     End Sub
 
@@ -283,7 +283,7 @@ Public Class frmDiscount
         strSql += " ,TODATE = '" & Format(Todate, "yyyy-MM-dd") & "'" 'TODATE
         strSql += " WHERE DISCID = '" & _DiscId & "'"
         'ExecQuery(SyncMode.Master, strSql, cn, tran)
-        _Cmd = New OleDbCommand(strSql, cn, tran)
+        _Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _Cmd.ExecuteNonQuery()
     End Function
 
@@ -414,7 +414,7 @@ Public Class frmDiscount
                     strSql += " ,(SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMID = D.SUBITEMID)AS SUBITEM"
                     strSql += " FROM " & cnAdminDb & "..DISCMASTER AS D WHERE DISCID = " & _DiscId & ""
                     _DtTemp = New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(_DtTemp)
                     cmbItemName_Man.Text = _DtTemp.Rows(0).Item("ITEM").ToString
                     cmbSubItem.Text = _DtTemp.Rows(0).Item("SUBITEM").ToString
@@ -423,7 +423,7 @@ Public Class frmDiscount
                     strSql += " (SELECT ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRID = D.ITEMCTRID)AS ITEMCOUNTER"
                     strSql += " FROM " & cnAdminDb & "..DISCMASTER AS D WHERE DISCID = " & _DiscId & ""
                     _DtTemp = New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(_DtTemp)
                     CmbItemCounter.Text = _DtTemp.Rows(0).Item("ITEMCOUNTER").ToString
                 Else
@@ -431,7 +431,7 @@ Public Class frmDiscount
                     strSql += " DISTINCT (SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = D.ITEMID)AS ITEM"
                     strSql += " FROM " & cnAdminDb & "..DISCMASTER AS D WHERE DISCID = " & _DiscId & ""
                     _DtTemp = New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(_DtTemp)
                     For Each ro As DataRow In _DtTemp.Rows
                         chkLstItem.Items.Add(ro("ITEM").ToString)
@@ -443,7 +443,7 @@ Public Class frmDiscount
                     strSql += " DISTINCT (SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID = D.COSTID)AS COSTNAME"
                     strSql += " FROM " & cnAdminDb & "..DISCMASTER AS D WHERE DISCID = " & _DiscId & ""
                     _DtTemp = New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(_DtTemp)
                     For Each ro As DataRow In _DtTemp.Rows
                         chkLstCostcentre.Items.Add(ro("COSTNAME").ToString)
@@ -726,7 +726,7 @@ Public Class frmDiscount
         End If
         chkLstCostcentre.Items.Clear()
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLstCostcentre.Items.Add(ro.Item(0))
@@ -774,7 +774,7 @@ Public Class frmDiscount
             objGPack.FillCombo(strSql, cmbItemName_Man, True, False)
         Else
             _DtTemp = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(_DtTemp)
             For Each ro As DataRow In _DtTemp.Rows
                 chkLstItem.Items.Add(ro(0).ToString)
@@ -789,7 +789,7 @@ Public Class frmDiscount
         End If
         chkLstCostcentre.Items.Clear()
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLstCostcentre.Items.Add(ro.Item(0))
@@ -847,7 +847,7 @@ Public Class frmDiscount
         strSql = " SELECT A.itemid,b.itemname FROM " & cnAdminDb & "..ITEMTAG A INNER JOIN " & cnAdminDb & "..ITEMMAST B ON A.ITEMID =B.ITEMID"
         strSql += " WHERE TAGNO = '" & txtTagNo.Text & "'"
         Dim dtTagCheck As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTagCheck)
         If dtTagCheck.Rows.Count <> 0 Then
             cmbItemName_Man.Text = dtTagCheck.Rows(0).Item(1)

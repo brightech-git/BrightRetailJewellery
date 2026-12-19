@@ -23,7 +23,7 @@ Public Class frmSalesAbsNew
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl"
         strSql += vbCrLf + " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -45,8 +45,8 @@ Public Class frmSalesAbsNew
             strSql += vbCrLf + " ,@SYSTEMID ='" & Sysid & "'"
             strSql += vbCrLf + " ,@COMPANYID ='" & strCompanyId & "'"
             strSql += vbCrLf + " ,@COSTID ='" & GetSelectedCostId(chkCmbCostCentre, False) & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             Dim DtGr As New DataTable
             Dim dss As New DataSet
@@ -126,7 +126,7 @@ Public Class frmSalesAbsNew
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%'"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

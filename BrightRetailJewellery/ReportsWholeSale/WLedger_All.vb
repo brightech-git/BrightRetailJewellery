@@ -35,7 +35,7 @@ Public Class WLedger_All
             Strsql = " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE IN ('G','D','I') ORDER BY ACNAME"
         End If
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dt)
         chkLstName.Items.Clear()
         For Each ro As DataRow In dt.Rows
@@ -56,7 +56,7 @@ Public Class WLedger_All
             Strsql += vbCrLf + ",'N'"
         End If
         Strsql += vbCrLf + ",'" + CustName + "'"
-        Cmd = New OleDbCommand(Strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(Strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         Dim dtGrid As New DataTable
         dtGrid.Columns.Add("KEYNO", GetType(Integer))
@@ -64,7 +64,7 @@ Public Class WLedger_All
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         dtGrid.TableName = "DETAILED"
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         Return dtGrid
@@ -95,7 +95,7 @@ Public Class WLedger_All
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
         dtGrid.TableName = "SUMMARY"
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         Return dtGrid
@@ -176,7 +176,7 @@ Public Class WLedger_All
         Dim dtHead As New DataTable
         gridviewHead.Visible = True
         Strsql = "SELECT ''[PARTICULAR],''[RECWT~RECAMT],''[ISSWT~ISSAMT],''[CLSWT~CLSAMT]"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR").HeaderText = ""

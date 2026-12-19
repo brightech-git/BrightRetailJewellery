@@ -65,7 +65,7 @@ Public Class frmTransferVoucherGeneration
 
         strSql = " SELECT * FROM " & cnAdminDb & "..CATEGORY "
         Dim daCat As New OleDbDataAdapter()
-        daCat = New OleDbDataAdapter(strSql, cn)
+        daCat = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtCatMast = New DataTable
         daCat.Fill(dtCatMast)
 
@@ -162,7 +162,7 @@ Public Class frmTransferVoucherGeneration
             If issrec = "I" Then
                 strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
                 strSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
 
@@ -195,7 +195,7 @@ GenerateNewBillNo:
                 strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
                 strSql += " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
                 If strBCostid <> Nothing Then strSql += " AND ISNULL(COSTID,'') ='" & strBCostid & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If cmd.ExecuteNonQuery() = 0 Then
                     If strBCostid <> Nothing Then MsgBox("No bill control for this cost id " & strBCostid) : Exit Sub
                     GoTo GenerateNewBillNo
@@ -216,7 +216,7 @@ GenerateNewBillNoX:
                     End If
                     strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TransistNo.ToString & "'"
                     strSql += " WHERE CTLID ='" & billcontrolidX & "' AND COMPANYID = '" & strCompanyId & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If cmd.ExecuteNonQuery() = 0 Then
                         GoTo GenerateNewBillNoX
                     End If
@@ -225,7 +225,7 @@ GenerateNewBillNoX:
             Else
                 strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
                 strSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 billcontrolid = "GEN-SM-INTREC"
                 strSql = "SELECT CTLMODE FROM " & cnStockDb & "..BILLCONTROL"
@@ -249,7 +249,7 @@ GenerateNewBillNorec:
 
                 strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
                 strSql += " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If cmd.ExecuteNonQuery() = 0 Then
                     GoTo GenerateNewBillNorec
                 End If
@@ -320,7 +320,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         ': cmd.CommandTimeout = 1000 : 
         cmd.ExecuteNonQuery()
 
@@ -568,7 +568,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " WHERE IM.BOOKSTOCK NOT IN ('W','N') AND T.SNO IN (SELECT TAGSNO FROM " & cnStockDb & "..TRANSIT_AUDIT WHERE TRANDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "' and refno='" & txtTransferRefNo.Text & "' AND COSTID='" & cnCostId & "')"
         strSql += vbCrLf + " GROUP BY IM.CATCODE,T.ITEMID,T.COMPANYID,IM.METALID,CA.PURITYID,T.STKTYPE"
         strSql += vbCrLf + " ) AX"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT IDENTITY(INT,1,1)AS KEYNO,CONVERT(VARCHAR(15),NULL)AS SNO"
@@ -578,7 +578,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " ,ACCODE,METALID,53 ORDSTATE_ID,STKTYPE"
         strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS"
         strSql += vbCrLf + " GROUP BY CATCODE,ITEMID,COMPANYID,METALID,ACCODE,COSTID,STKTYPE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -591,7 +591,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSUE'"
         strSql += vbCrLf + " ,@UPD_DBNAME = 'TEMPTABLEDB'"
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_NEW'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT AXX.*"
@@ -714,18 +714,18 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " ,@CHECK_TABLENAME = 'ISSSTONE'"
         strSql += vbCrLf + " ,@UPD_DBNAME = 'TEMPTABLEDB'"
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_STONE'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim DtTag As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTag)
 
         Dim DtTagStone As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTagStone)
 
@@ -733,7 +733,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         ': cmd.CommandTimeout = 1000 : 
         cmd.ExecuteNonQuery()
 
@@ -961,7 +961,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         ': cmd.CommandTimeout = 1000 : 
         cmd.ExecuteNonQuery()
 
@@ -1277,7 +1277,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " ,YY.ACCODE,YY.METALID,STKTYPE"
 
         cmd = New OleDbCommand(strSql, cn, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1293,7 +1293,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " GROUP BY SNO,TRANTYPE, YY.REFNO ,YY.COSTID,YY.COMPANYID,YY.CATCODE,YY.ITEMID"
         strSql += vbCrLf + " ,YY.ACCODE,YY.METALID,STKTYPE"
         cmd = New OleDbCommand(strSql, cn, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT CONVERT(VARCHAR(15),NULL)ISSSNO"
@@ -1407,7 +1407,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " ,YY.COMPANYID,YY.TRANINVNO ,YY.CATCODE ,YY.TCATCODE, YY.TCOMPANYID,YY.TPURITY ,YY.TMETALID "
         cmd = New OleDbCommand(strSql, cn, tran)
         ': cmd.CommandTimeout = 1000 :
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW SET SNO = KEYNO"
@@ -1421,7 +1421,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_NEW'"
         strSql += vbCrLf + " "
         cmd = New OleDbCommand(strSql, cn, tran)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -1449,20 +1449,20 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_" & systemId & "TRANTRANS_STONE'"
         cmd = New OleDbCommand(strSql, cn, tran)
         ': cmd.CommandTimeout = 1000 :
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
 
         Dim DtTag As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTag)
 
         Dim DtTagStone As New DataTable
         strSql = "  SELECT * FROM TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtTagStone)
 
@@ -1470,7 +1470,7 @@ GenerateNewBillNorec:
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE_VIEW"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_STONE"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_" & systemId & "TRANTRANS_NEW"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim DtReceipt As New DataTable

@@ -760,7 +760,7 @@ app:
         StrSql += vbCrLf + "  FROM " & cnStockDb & "..ACCTRAN WHERE ACCODE = '" & _Accode & "' AND ISNULL(CANCEL,'') = ''"
         StrSql += vbCrLf + "  )X"
         dt = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         If dt.Rows.Count > 0 Then
             pWt = Val(dt.Rows(0).Item("WEIGHT").ToString)
@@ -777,7 +777,7 @@ app:
         StrSql += vbCrLf + "  FROM " & cnStockDb & "..RECEIPT WHERE ACCODE = '" & _Accode & "' AND ISNULL(CANCEL,'') = '' AND TRANTYPE IN ('AR','RAP')"
         StrSql += vbCrLf + "  )X"
         dt = New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         If dt.Rows.Count > 0 Then
             aWt = Val(dt.Rows(0).Item("WEIGHT").ToString)

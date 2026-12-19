@@ -25,7 +25,7 @@ Public Class frmDaywiseIOSummary
         strSql = " SELECT 'ALL' AS METALNAME ,1 AS RESULT UNION ALL"
         strSql += " SELECT METALNAME,2 AS RESULT FROM " & cnAdminDb & "..METALMAST WHERE ACTIVE = 'Y' ORDER BY RESULT,METALNAME"
         dtMetalMast = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetalMast)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbMetalid, dtMetalMast, "METALNAME", , "ALL")
 
@@ -35,7 +35,7 @@ Public Class frmDaywiseIOSummary
             strSql = " SELECT 'ALL' AS COSTNAME ,1 AS RESULT UNION ALL"
             strSql += " SELECT COSTNAME,2 AS RESULT FROM " & cnAdminDb & "..COSTCENTRE ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
         Else
@@ -71,7 +71,7 @@ Public Class frmDaywiseIOSummary
         strSql += vbCrLf + ",@METAL='" & Selectedmetalid & "'"
         strSql += vbCrLf + ",@TEMPTABLE= 'TEMP" & systemId & "DAYWISEIOSUMMARY'"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim ds As New DataSet
         da.Fill(ds)
         dtGrid = ds.Tables(0)

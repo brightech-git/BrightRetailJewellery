@@ -107,7 +107,7 @@ Public Class frmSubItemDesignerLink
             Exit Sub
         End If
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName= '" & cmb_itemName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         If dtItem.Rows.Count > 0 Then
             ItemId = dtItem.Rows(0).Item("ITEMID").ToString
@@ -116,7 +116,7 @@ Public Class frmSubItemDesignerLink
         End If
 
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName= '" & cmbSubitemName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSubItem)
         If dtSubItem.Rows.Count > 0 Then
             SubItemId = dtSubItem.Rows(0).Item("SUBITEMID").ToString
@@ -125,7 +125,7 @@ Public Class frmSubItemDesignerLink
         End If
 
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName= '" & cmb_StuddedItemName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStnItem)
         If dtStnItem.Rows.Count > 0 Then
             StnItemId = dtStnItem.Rows(0).Item("ITEMID").ToString
@@ -134,7 +134,7 @@ Public Class frmSubItemDesignerLink
         End If
 
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName= '" & cmbStuddedSubitem.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStnSubItem)
         If dtStnSubItem.Rows.Count > 0 Then
             StnSubItemId = dtStnSubItem.Rows(0).Item("SUBITEMID").ToString
@@ -144,7 +144,7 @@ Public Class frmSubItemDesignerLink
 
         If cmb_Designer.Text <> "ALL" Then
             Dim sql As String = "SELECT DESIGNERID  FROM " & cnAdminDb & "..DESIGNER WHERE DESIGNERNAME= '" & cmb_Designer.Text & "'"
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             'dtAccode.Clear()
             da.Fill(dtDesignerId)
             If dtDesignerId.Rows.Count > 0 Then
@@ -205,7 +205,7 @@ Public Class frmSubItemDesignerLink
         ''Find ItemId
 
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName= '" & cmb_itemName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         If dtItem.Rows.Count > 0 Then
             ItemId = dtItem.Rows(0).Item("ITEMID").ToString
@@ -216,7 +216,7 @@ Public Class frmSubItemDesignerLink
         ''Find SubItemId
 
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName ='" & cmbSubitemName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSubItem)
         If dtSubItem.Rows.Count > 0 Then
             SubItemId = dtSubItem.Rows(0).Item("SubItemid").ToString
@@ -225,7 +225,7 @@ Public Class frmSubItemDesignerLink
         End If
 
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName= '" & cmb_StuddedItemName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStnItem)
         If dtStnItem.Rows.Count > 0 Then
             StnItemId = dtStnItem.Rows(0).Item("ITEMID").ToString
@@ -234,7 +234,7 @@ Public Class frmSubItemDesignerLink
         End If
 
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName= '" & cmbStuddedSubitem.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStnSubItem)
         If dtStnSubItem.Rows.Count > 0 Then
             StnSubItemId = dtStnSubItem.Rows(0).Item("SUBITEMID").ToString
@@ -244,7 +244,7 @@ Public Class frmSubItemDesignerLink
 
         ''Find DESIGNERID
         Dim sql As String = "SELECT DESIGNERID  FROM " & cnAdminDb & "..DESIGNER WHERE DESIGNERNAME= '" & cmb_Designer.Text & "'"
-        da = New OleDbDataAdapter(sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
         'dtAccode.Clear()
         da.Fill(dtDesignerId)
         If dtDesignerId.Rows.Count > 0 Then
@@ -336,7 +336,7 @@ Public Class frmSubItemDesignerLink
         strSql += " WHERE SNO='" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
             Return 0

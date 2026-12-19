@@ -25,7 +25,7 @@ Public Class frmTDScategory
         strSql += " ,TDSPER,DISPLAYORDER as [ORD.ID],TDSCATID "
         strSql += " FROM	" & cnAdminDb & "..TDSCATEGORY TC ORDER BY DISPLAYORDER,TDSCATNAME"
         Try
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
         Catch ex As Exception
             MsgBox(ex.Message + vbCrLf + ex.StackTrace)
@@ -93,7 +93,7 @@ Public Class frmTDScategory
         Try
             tran = cn.BeginTransaction()
             strSql = " select max(substring(accode,4,10)) as Accode from " & cnAdminDb & "..achead where Acgrpcode=11 and substring(accode,1,3) ='TDS' and accode <>'TDSIN'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "Accode")
             CardCode = Val(ds.Tables("Accode").Rows(0).Item("Accode").ToString) + 1
@@ -101,7 +101,7 @@ Public Class frmTDScategory
             AcCode = "TDS" + Replace(Space(4 - Len(CardCode)), " ", 0) & CardCode
 
             strSql = " select top 1 AcCode from " & cnAdminDb & "..achead where ACName = '" & cmbDefaultAcCode.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultAcCode")
             If ds.Tables("DefaultAcCode").Rows.Count > 0 Then
@@ -113,7 +113,7 @@ Public Class frmTDScategory
             End If
 
             strSql = " select 1 as Accode from " & cnAdminDb & "..tdscategory where tdscatname='" & Trim(txtCardName__Man.Text) & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "Accode")
             If ds.Tables("Accode").Rows.Count > 0 Then
@@ -123,7 +123,7 @@ Public Class frmTDScategory
             End If
 
             strSql = " select isnull(max(Tdscatid),0) + 1 as Tdscatid from " & cnAdminDb & "..tdscategory "
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "Tdscat")
             If ds.Tables("Tdscat").Rows.Count > 0 Then
@@ -184,7 +184,7 @@ Public Class frmTDScategory
             tran = cn.BeginTransaction()
 
             strSql = " select TDSCATNAME as AcCode from " & cnAdminDb & "..TDSCATEGORY where TDSCATNAME = '" & txtCardName__Man.Text & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(ds, "DefaultAcCode")
             If ds.Tables("DefaultAcCode").Rows.Count > 0 Then
@@ -219,7 +219,7 @@ Public Class frmTDScategory
         dt.Clear()
         Dim QRY As String
         QRY = " Select CtlText from " & cnAdminDb & "..Softcontrol where ctlId = 'ChitDb' and ctlText = 'Y'"
-        da = New OleDbDataAdapter(QRY, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(QRY, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False
@@ -230,7 +230,7 @@ Public Class frmTDScategory
         Dim dt As New DataTable
         dt.Clear()
         strSql = " Select Name from " & cnAdminDb & "..CreditCard where Name = '" & txtCardName__Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False
@@ -248,7 +248,7 @@ Public Class frmTDScategory
         cmbDefaultAcCode.Text = ""
         'strSql = " select Acname as Name from " & cnAdminDb & "..achead where substring(accode,1,3) ='TDS' order by 1"
         strSql = " SELECT ACNAME AS NAME FROM " & cnAdminDb & "..ACHEAD WHERE ACTYPE='O' ORDER BY ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -304,7 +304,7 @@ Public Class frmTDScategory
         dt.Clear()
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl where ctlId = 'ChitDbPrefix'"
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cnChitCompanyid = dt.Rows(0).Item("ctlText").ToString
@@ -373,7 +373,7 @@ Public Class frmTDScategory
             strSql += " ,TDSPER,DISPLAYORDER "
             strSql += " FROM	" & cnAdminDb & "..TDSCATEGORY TC where TDSCATNAME = '" & tempCardCode & "'"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 Return 0
@@ -504,7 +504,7 @@ Public Class frmTDScategory
                     Dim dt As New DataTable
                     dt.Clear()
                     strSql = " Select DISPLAYORDER from " & cnAdminDb & "..TDSCATEGORY where DISPLAYORDER = '" & txtorderid.Text & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
                         MsgBox("This Display Orderid Alredy Exist")

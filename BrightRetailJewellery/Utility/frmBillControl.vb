@@ -95,7 +95,7 @@ Public Class frmBillControl
             strSql += vbcrlf + "AND ISNULL(B.COSTNAME,'') ='" & cmbCostCenter_MAN.Text & "'"
         End If
         strSql += vbcrlf + "ORDER BY CTLMODULE,CTLID,CTLNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
 
         Dim dtModule As New DataTable
@@ -453,7 +453,7 @@ REACH_LASTROW:
                 strSql += vbcrlf + "WHERE CTLID = '" & dvCol.Cells("CTLID").Value.ToString & "'"
                 strSql += vbCrLf + "AND COMPANYID = '" & strCompanyId & "'"
                 If strBCostid <> "" Then strSql += vbCrLf + "AND ISNULL(COSTID,'') = '" & selectcostid & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
             tran.Commit()

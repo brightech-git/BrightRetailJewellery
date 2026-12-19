@@ -6,7 +6,7 @@ Public Class FRM_PRINTDIA
     Dim oWrite As System.IO.StreamWriter = Nothing
     Dim strSql As String
     Dim da As New OleDbDataAdapter
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim dt As New DataTable
     Public Sub New()
 
@@ -100,7 +100,7 @@ Public Class FRM_PRINTDIA
             strSql += "             WHERE T.TAGNO ='" & BarcodeTagNo & "' AND T.SNO =" & BarcodeSno & ""
             'strSql += "             AND DESCRIP LIKE 'NAKSHATHRA%'"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             Dim diaQlt As String = ""
             Dim diaStyle As String = ""
@@ -179,7 +179,7 @@ Public Class FRM_PRINTDIA
             'strSql += "             WHERE T.TAGNO ='" & BarcodeTagNo & "' AND T.SNO =" & BarcodeSno & ""
             'strSql += "             )X ORDER BY STNITEMID"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             Dim sETTING As String = ""
             Dim RHODIUM As String = ""

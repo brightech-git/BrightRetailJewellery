@@ -19,7 +19,7 @@ Public Class frmQCHMReport
             strSql &= vbCrLf & $"	and a.TRANDATE <= '{dtpAsOn.Value.ToString("yyyy-MM-dd")}'	"
             strSql &= vbCrLf & "    order by a.Tranno"
             Dim receipt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(receipt)
             If Not receipt.Rows.Count > 0 Then
                 Me.Cursor = Cursors.Default
@@ -47,7 +47,7 @@ Public Class frmQCHMReport
                 strSql &= vbCrLf & "	where 1=1	"
                 strSql &= vbCrLf & $"	and b.SNO = '{dr("BATCHNO")}'	"
                 Dim qc As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(qc)
                 If qc.Rows.Count > 0 Then
                     For i As Integer = 1 To qc.Rows.Count - 1
@@ -83,7 +83,7 @@ Public Class frmQCHMReport
                 strSql &= vbCrLf & "	where 1=1	"
                 strSql &= vbCrLf & $"	and a.SNO = '{dr("BATCHNO")}'	"
                 Dim hm As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(hm)
                 If hm.Rows.Count > 0 Then
                     Dim xtraRows As Integer = hm.Rows.Count - qc.Rows.Count

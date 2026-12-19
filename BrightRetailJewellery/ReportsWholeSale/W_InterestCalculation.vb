@@ -60,7 +60,7 @@ Public Class W_InterestCalculation
 
 
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If dt.Rows.Count < 1 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -174,7 +174,7 @@ Public Class W_InterestCalculation
         Dim dtHead As New DataTable
         gridviewHead.Visible = True
         StrSql = "SELECT ''[PARTICULAR],''[METALRECEIPT~METALISSUE],''[CASHRECEIPT~CASHISSUE],''[DAYS],''[METALINT~CASHINT]"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
 

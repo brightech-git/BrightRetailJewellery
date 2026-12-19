@@ -270,7 +270,7 @@ Public Class frmOrderMerge
         ElseIf e.KeyCode = Keys.Insert Then
             strSql = vbCrLf + " IF OBJECT_ID('TEMP" & systemId & "ORMAST','V') IS NOT NULL DROP VIEW TEMP" & systemId & "ORMAST"
             strSql += vbCrLf + " IF OBJECT_ID('TEMP" & systemId & "ORMAST','U') IS NOT NULL DROP TABLE TEMP" & systemId & "ORMAST"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " CREATE VIEW TEMP" & systemId & "ORMAST"
             strSql += vbCrLf + " AS"
@@ -287,7 +287,7 @@ Public Class frmOrderMerge
             strSql += vbCrLf + " AND ISNULL(COSTID,'') = '" & cnCostId & "'"
             strSql += vbCrLf + " AND ISNULL(COMPANYID,'') = '" & strCompanyId & "'"
             strSql += vbCrLf + " AND ISNULL(ORDCANCEL,'') = ''"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT (SELECT PNAME FROM " & cnAdminDb & "..PERSONALINFO WHERE SNO = (SELECT TOP 1 PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = O.BATCHNO))AS NAME"
@@ -339,7 +339,7 @@ Public Class frmOrderMerge
                 strSql += vbCrLf + " AND ISNULL(ORDCANCEL,'') = ''"
                 strSql += vbCrLf + "  )X"
 
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtorder)
                 If Not dtorder.Rows.Count > 0 Then
                     MsgBox("OrderNo Not Found", , "BrighttechGold")
@@ -351,7 +351,7 @@ Public Class frmOrderMerge
                     strSql += vbCrLf + " FROM " & cnAdminDb & "..OUTSTANDING O"
                     strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..ACHEAD AC ON AC.ACCODE =O.ACCODE "
                     strSql += vbCrLf + " WHERE RUNNO ='" & OrderNo & "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     dt = New DataTable
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
@@ -543,7 +543,7 @@ GETORDERNO:
             strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TranNo + 1 & "' "
             strSql += " WHERE CTLID = 'ORDERNO' AND COMPANYID = '" & strCompanyId & "'"
             strSql += " AND CONVERT(INT,CTLTEXT) = " & TranNo & ""
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GETORDERNO
             End If
@@ -667,7 +667,7 @@ GETORDERNO:
             OrderNum = Mid(OrderNum, 1, Len(OrderNum) - 1)
             dt = New DataTable
             strSql = "SELECT * FROM " & cnAdminDb & "..OUTSTANDING WHERE RUNNO IN (" & OrderNum & ")"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             Dim GrsWt, NetWt, Value, Rate, Purity As Decimal

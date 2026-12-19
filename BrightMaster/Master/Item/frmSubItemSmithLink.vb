@@ -53,7 +53,7 @@ Public Class frmSubItemSmithLink
         Dim chkSubItemName As String = GetChecked_CheckedList(chkListSubItem)
         If chkListSubItem.CheckedItems.Count > 0 Then
             strSql = " SELECT ACCODE FROM " & cnAdminDb & "..SMITHSUBITEMDETAIL WHERE SUBITEMID IN (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & chkSubItemName & "))"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtRow)
             If dtRow.Rows.Count > 0 Then
                 dAccode += dtRow.Rows(0).Item("ACCODE").ToString
@@ -66,7 +66,7 @@ Public Class frmSubItemSmithLink
                     dAccode = Mid(dAccode, 1, dAccode.Length - 1)
                 End If
                 strSql = " SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE IN (" & dAccode & ") ORDER BY ACNAME"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt As New DataTable()
                 dAccode = ""
                 dt.Clear()
@@ -176,7 +176,7 @@ Public Class frmSubItemSmithLink
             For i As Integer = 0 To gridShow.Rows.Count - 1
 
                 strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName= '" & gridShow("SUBITEMNAME", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtSubItem)
                 If dtSubItem.Rows.Count > 0 Then
                     SubItemId = dtSubItem.Rows(i).Item("SUBITEMID").ToString
@@ -185,7 +185,7 @@ Public Class frmSubItemSmithLink
                 End If
 
                 Dim sql As String = "SELECT ACCODE as  ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME= '" & gridShow("ACNAME", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 Accode = ""
                 'dtAccode.Clear()
                 da.Fill(dtAccode)
@@ -223,7 +223,7 @@ Public Class frmSubItemSmithLink
             ''Find SubItemId
 
             strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName ='" & gridShow("SUBITEMNAME", i).Value.ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSubItem)
             If dtSubItem.Rows.Count > 0 Then
                 SubItemId = dtSubItem.Rows(i).Item("SubItemid").ToString
@@ -233,7 +233,7 @@ Public Class frmSubItemSmithLink
 
             ''Find ACCODE
             strSql = " Select Accode from " & cnAdminDb & "..Achead where AcName ='" & gridShow("ACNAME", i).Value.ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAccode)
             If dtAccode.Rows.Count > 0 Then
                 Accode = dtAccode.Rows(i).Item("Accode")
@@ -308,7 +308,7 @@ Public Class frmSubItemSmithLink
         strSql += " Where SNO = " & temp & ""
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

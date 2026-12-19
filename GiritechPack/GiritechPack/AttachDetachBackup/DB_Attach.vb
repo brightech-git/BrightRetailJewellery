@@ -161,7 +161,7 @@ Public Class DB_Attach
     Private Function GetSQl(ByVal str As String) As String
         Dim dtVal As New DataTable
         Dim retValue As String = Nothing
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dtVal)
         If dtVal.Rows.Count > 0 Then
             retValue = dtVal.Rows(0).Item(0).ToString
@@ -253,7 +253,7 @@ Public Class DB_Attach
                 End If
                 strSql += " ,@FILENAME2 = '" & file2Path & "'"
             End If
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             MsgBox("Task Completed")
             Me.Close()

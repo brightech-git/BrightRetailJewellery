@@ -6,7 +6,7 @@ Public Class frmStoneDiaAc
     End Enum
     Public dtGridStone As New DataTable
     Dim strSql As String
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public oMaterial As Material
     Public _Accode As String = Nothing
     Public grsWt As Double = Nothing
@@ -64,7 +64,7 @@ Public Class frmStoneDiaAc
         strSql += " WHERE METALID in('P','T','D')"
         strSql += " ORDER BY DISPLAYORDER,CATNAME"
         Dim dtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then
             cmbIssRecCat.Enabled = False
@@ -1191,7 +1191,7 @@ MoveType:
                 strSql += vbCrLf + " ) X WHERE ISNULL(PCS,0)<>0 OR ISNULL(WEIGHT,0)<>0 "
                 dtGrid = New DataTable
                 dtGrid.Columns.Add("CHECK", GetType(Boolean))
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGrid)
                 If Not dtGrid.Rows.Count > 0 Then
                     strSql = " SELECT STARTDATE-1 FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME = '" & cnStockDb & "'"
@@ -1235,7 +1235,7 @@ MoveType:
 
                     dtGrid = New DataTable
                     dtGrid.Columns.Add("CHECK", GetType(Boolean))
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtGrid)
                     If Not dtGrid.Rows.Count > 0 Then
                         txtTranno_OWN.Select()
@@ -1480,7 +1480,7 @@ MoveType:
                 mStrSql += vbCrLf + " )X GROUP BY DESCRIP,JOBNO,ITEM,SUBITEM,UNIT,CALC,RATE,AMOUNT,METALID,RESULT HAVING SUM(STNWT)<>0 "
             End If
             Dim dtJob As New DataTable
-            cmd = New OleDbCommand(mStrSql, cn)
+            cmd = New OleDbCommand(mStrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtJob)
 showjobs:

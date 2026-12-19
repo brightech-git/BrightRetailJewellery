@@ -20,7 +20,7 @@ Public Class frmPaymodeType
     End Sub
     Private Sub LoadGrid()
         strSql = "SELECT MODEID,MODENAME FROM " & cnAdminDb & "..PAYMENTMODE ORDER BY MODEID"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtGrid As New DataTable
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid

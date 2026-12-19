@@ -12,7 +12,7 @@ Public Class frmTaggingReportNew
         strsql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentre.Enabled = False
@@ -91,7 +91,7 @@ Public Class frmTaggingReportNew
         strsql += " AND '" & dtpToDate.Value.ToString("yyyy/MM/dd") & "'"
         If chkCmbCostCentre.Text <> "ALL" And chkCmbCostCentre.Text <> "" Then strsql += " AND IL.COSTID ='" & CHKCOSTID & "'"
         Dim ds As New DataSet
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(ds)
         If ds.Tables(0).Rows.Count > 0 Then
             dGrid.DataSource = ds.Tables(0)

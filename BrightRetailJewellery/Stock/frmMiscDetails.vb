@@ -2,7 +2,7 @@
 Imports System.Data.OleDb
 Public Class frmMiscDetails
     Dim strsql As String = ""
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Public dtMiscDetails As New DataTable
     Dim dtLoadMisc As New DataTable
@@ -141,7 +141,7 @@ AFTERINSERT:
     Private Sub LoadMiscName()
         strsql = " SELECT MISCNAME FROM " & cnAdminDb & "..MISCCHARGES WHERE ACTIVE = 'Y'"
         dtLoadMisc = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtLoadMisc)
         BrighttechPack.FillCombo(cmbMiscDetails, dtLoadMisc, "MISCNAME", True)
     End Sub

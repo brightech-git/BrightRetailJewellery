@@ -36,7 +36,7 @@ Public Class frmGvgenerate
         Dim dt As New DataTable
         ''CostCentre Checking..
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             cmbCostCentre.Items.Clear()
@@ -55,7 +55,7 @@ Public Class frmGvgenerate
         objGPack.FillCombo(strSql, cmbItem_MAN)
         If GV_QRCODE = True Then
             strSql = " ALTER TABLE " & cnStockDb & "..GVTRAN ALTER COLUMN QTY NUMERIC (15,3) "
-            cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
             Dim str As String = txtDeno_Num.Name
             txtDeno_Num.Name = str.Replace("_Num", "_AMT")
             txtQty_NUM.Name = str.Replace("_Num", "_WET")
@@ -188,7 +188,7 @@ Public Class frmGvgenerate
                 TagSno = GetNewSno(TranSnoType.GVTRANCODE, tran) ' GetTagSno()
                 GiftNo = GetGvNo(tran)
                 strSql = funcGenItemTagStrSql(TagSno, COSTID, CARDID, GiftNo, Val(txtDeno_Num.Text))
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 UpdateGvNo(GiftNo, COSTID, tran)
             Else
                 If GV_QRCODE = True And GIFTWT2WT <> "" And GIFTWT2WT_RANGE(0) = "Y" Then
@@ -205,7 +205,7 @@ Public Class frmGvgenerate
                     End If
 
                     strSql = funcGenItemTagStrSqlNew(TagSno, COSTID, CARDID, GiftNo, 1)
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                     If txtPrefix.Text = "" Then
                         UpdateGvNo(GiftNo, COSTID, tran)
@@ -234,7 +234,7 @@ RunnoChk:
                         bulkPcs = cnt
 
                         strSql = funcGenItemTagStrSql(TagSno, COSTID, CARDID, GiftNo, 1)
-                        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                         'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID)
 
                         If txtPrefix.Text = "" Then

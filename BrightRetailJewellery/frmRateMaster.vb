@@ -56,7 +56,7 @@ Public Class frmRateMaster
         strSql = " SELECT RATEPER,CONVERT(VARCHAR,COSTID)AS COSTID,2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " WHERE ISNULL(ACTIVE,'Y')<>'N'"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
 
         strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPRATE')>0"
@@ -76,7 +76,7 @@ Public Class frmRateMaster
             strSql += " AND COSTID='" & cnCostId & "'"
         End If
         strSql += vbCrLf + "  ORDER BY METALID,PURITY DESC"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT METALID"
@@ -98,12 +98,12 @@ Public Class frmRateMaster
         'strsql += vbcrlf + "  WHERE METALID NOT IN ('T')"
         strSql += vbCrLf + "  )P"
         strSql += vbCrLf + "  ORDER BY METALID,PURITY DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
 
         strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPRATE')>0"
         strSql += vbCrLf + "      DROP TABLE TEMPTABLEDB..TEMPRATE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         For cnt As Integer = 1 To dt.Rows.Count - 1
@@ -245,7 +245,7 @@ Public Class frmRateMaster
                         strSql += " ,'" & Date.Now.ToLongTimeString & "'" 'UpTime
                         strSql += " ,'" & CostId & "'" 'CostId
                         strSql += " )"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Next
                 Next
@@ -287,10 +287,10 @@ Public Class frmRateMaster
                         'ExecQuery(SyncMode.Master, strSql, cn, tran, cnCostId)
                         ExecQuery(SyncMode.Master, strSql, cn, tran, cnCostId)
                     Else
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         If TAG_DUMP_DBID <> "" Then
-                            cmd = New OleDbCommand(Replace(strSql, cnAdminDb & "..RateMast", TAG_DUMP_DBID & "ADMINDB..RateMast"), cn, tran)
+                            cmd = New OleDbCommand(Replace(strSql, cnAdminDb & "..RateMast", TAG_DUMP_DBID & "ADMINDB..RateMast"), cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     End If
@@ -342,7 +342,7 @@ Public Class frmRateMaster
         strSql += vbCrLf + " AND RATEGROUP='" & _rategrp & "'"
         strSql += vbCrLf + " ORDER BY RATEGROUP,METAL,R.PURITY DESC"
         Dim dtRateView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtRateView)
         If dtRateView.Rows.Count > 0 Then
             For Each Raterow As DataRow In dtRateView.Rows
@@ -353,7 +353,7 @@ Public Class frmRateMaster
         strSql = " SELECT  DISTINCT B.GROUPMOBILES FROM " & cnAdminDb & "..ALERTTRAN A "
         strSql += " LEFT JOIN " & cnAdminDb & "..ALERTGROUP B ON A.GROUPID=B.GROUPID "
         Dim dtAlert As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtAlert)
         If dtAlert.Rows.Count > 0 Then
@@ -629,7 +629,7 @@ Public Class frmRateMaster
             strSql = " DELETE FROM " & cnAdminDb & "..RATEMAST"
             strSql += " WHERE RDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "'"
             strSql += " AND RATEGROUP = " & Val(RateGroup) & ""
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
     End Sub
@@ -646,7 +646,7 @@ Public Class frmRateMaster
         strSql += vbCrLf + " WHERE R.RDATE = '" & dtpDate.Value.ToString("yyyy-MM-dd") & "'"
         strSql += vbCrLf + " ORDER BY RATEGROUP,METAL,R.PURITY DESC"
         Dim dtRateView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtRateView)
         If Not dtRateView.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -726,7 +726,7 @@ Public Class frmRateMaster
             strSql = " select PURITYID,OWNPURLESSPER,OWNPURLESSAMT,OTHPURLESSPER,OTHPURLESSAMT,OWNEXLESSPER,OWNEXLESSAMT,OTHEXLESSPER,OTHEXLESSAMT,ISNULL(RATEGET,'Y') AS RATEGET"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTYPE  WHERE PURITYID = '" & temppurityname & "'" ' AND RATEGET = 'Y'"
             Dim dtItemType As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemType)
             If dtItemType.Rows.Count > 0 And Val(Temprate) <> 0 Then
                 If Val(dtItemType.Rows(0).Item("OTHEXLESSPER").ToString) <> 0 Then

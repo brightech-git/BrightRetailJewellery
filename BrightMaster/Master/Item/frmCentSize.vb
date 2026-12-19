@@ -247,7 +247,7 @@ Public Class frmCentSize
         If flagUpdate Then
             STR += " AND SLNO <> " & updSno & ""
         End If
-        Da = New OleDbDataAdapter(STR, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(STR, cn))
         Da.Fill(DT)
         If DT.Rows.Count > 0 Then
             Return True ''ALREADY EXIST
@@ -301,7 +301,7 @@ Public Class frmCentSize
         StrSql += " WHERE SLNO = " & temp & ""
         Dim dt As New DataTable
         dt.Clear()
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

@@ -23,7 +23,7 @@ Public Class frmProcessTypeSelection
     Private Sub LoadProcess(ByVal Cmb As ComboBox)
         strSql = vbCrLf + " SELECT ORDSTATE_NAME,ORDSTATE_ID FROM " & cnAdminDb & "..ORDERSTATUS ORDER BY ORDSTATE_NAME"
         Dim dtMetal As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         Cmb.DataSource = dtMetal
         Cmb.DisplayMember = "ORDSTATE_NAME"

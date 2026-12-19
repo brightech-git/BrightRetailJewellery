@@ -25,7 +25,7 @@ Public Class CatalogView
         strSql = vbCrLf + " SELECT STYLENO FROM " & cnAdminDb & "..TAGCATALOG"
         strSql += vbCrLf + " WHERE SNO = '" & Sno & "'"
         Dim DtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             StyleNo = DtTemp.Rows(0).Item("STYLENO").ToString
@@ -39,7 +39,7 @@ Public Class CatalogView
         strSql = vbCrLf + " SELECT PCTFILE FROM " & cnAdminDb & "..TAGCATALOG"
         strSql += vbCrLf + " WHERE STYLENO = '" & StyleNo & "'"
         Dim DtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             vPicBox.Size = New Size(650, 500)
@@ -58,7 +58,7 @@ Public Class CatalogView
         strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = T.ITEMID AND SM.SUBITEMID = T.SUBITEMID"
         strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..ITEMTYPE AS IT ON IT.ITEMTYPEID = T.ITEMTYPEID"
         strSql += vbCrLf + " WHERE T.STYLENO = '" & StyleNo & "'"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         strSql = " SELECT 'ITEM' AS DESC1,ITEM DESC2 ,'STYLENO' DESC3,STYLENO DESC4,'PCS' DESC5 ,CONVERT(VARCHAR,PCS) DESC6,'GRSWT' DESC7,CONVERT(VARCHAR,GRSWT) DESC8"
@@ -67,7 +67,7 @@ Public Class CatalogView
         strSql += " SELECT 'SUBITEM' AS DESC1,SUBITEM DESC2 ,'ITEMTYPE' DESC3,ITEMTYPE DESC4,'DIA PCS' DESC5 ,CONVERT(VARCHAR,DIAPCS) DESC6,'DIA WT' DESC7,CONVERT(VARCHAR,DIAWT) DESC8"
         strSql += " FROM MASTER..TEMP_STYLEINFO"
         Dim vDtCatalogInfo As New BrightPosting.GDatatable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(vDtCatalogInfo)
         vDtCatalogInfo.pRowHeight = 21
         vDtCatalogInfo.pColHeaderVisible = False
@@ -90,7 +90,7 @@ Public Class CatalogView
         strSql += vbCrLf + " AND (T.STNWT/CASE WHEN T.STNPCS <> 0 THEN T.STNPCS ELSE 1 END)*100 BETWEEN CZ.FROMCENT AND CZ.TOCENT"
         strSql += vbCrLf + " WHERE T.TAGSNO = (SELECT SNO FROM " & cnAdminDb & "..TAGCATALOG WHERE STYLENO = '" & StyleNo & "')"
         Dim vDtCatalogStone As New BrightPosting.GDatatable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(vDtCatalogStone)
         vDtCatalogStone.pRowHeight = 21
         vDtCatalogStone.Columns("DESCRIPTION").Caption = 220
@@ -190,7 +190,7 @@ Public Class CatalogView
     Function funcLoadCheckedList(ByRef obj As CheckedListBox, ByVal Qry As String) As Integer
         obj.Items.Clear()
         Dim dtList As New DataTable
-        da = New OleDbDataAdapter(Qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, cn))
         da.Fill(dtList)
         If Not dtList.Rows.Count > 0 Then
             Exit Function
@@ -304,7 +304,7 @@ Public Class CatalogView
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = C.ITEMID"
             strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = C.ITEMID AND SM.SUBITEMID = C.SUBITEMID "
             strSql += funcFiltration()
-            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
             strSql = vbCrLf + " IF OBJECT_ID('MASTER..VTAGCATALOGSTONE','U') IS NOT NULL DROP TABLE MASTER..VTAGCATALOGSTONE"
             strSql += vbCrLf + " SELECT IM.ITEMNAME AS ITEM,SM.SUBITEMNAME AS SUBITEM,STNPCS AS STNPCS,STNWT"
             strSql += vbCrLf + " ,(SELECT SIZEDESC FROM " & cnadmindb & "..CENTSIZE WHERE ITEMID = T.STNITEMID AND SUBITEMID = T.STNSUBITEMID "
@@ -315,11 +315,11 @@ Public Class CatalogView
             strSql += vbCrLf + " INNER JOIN MASTER..VTAGCATALOG AS C ON C.SNO = T.TAGSNO"
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = T.STNITEMID"
             strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = T.STNITEMID AND SM.SUBITEMID = T.STNSUBITEMID "
-            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM MASTER..VTAGCATALOG"
             Dim dtUpd As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtUpd)
             If Not dtUpd.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -335,7 +335,7 @@ Public Class CatalogView
                     fileStr.Read(result, 0, result.Length)
                     fileStr.Close()
                     strSql = " UPDATE MASTER..VTAGCATALOG SET CATIMAGE = ? WHERE SNO = '" & ro!SNO.ToString & "'"
-                    Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
+                    Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     Cmd.Parameters.AddWithValue("@image", result)
                     Cmd.ExecuteNonQuery()
                 End If
@@ -398,7 +398,7 @@ Public Class CatalogView
                 If Val(txtDiaWtFrom_Wet.Text) > 0 And Val(txtDiaWtTo_Wet.Text) > 0 Then
                     strSql += " WHERE DIAWT BETWEEN " & Val(txtDiaWtFrom_Wet.Text) & " AND " & Val(txtDiaWtTo_Wet.Text) & ""
                 End If
-                Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " SELECT "
                 strSql += vbCrLf + " (SELECT CASE WHEN SHORTNAME <> '' THEN SHORTNAME ELSE ITEMNAME END FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = T.STNITEMID)AS ITEM"
@@ -406,7 +406,7 @@ Public Class CatalogView
                 strSql += vbCrLf + " FROM " & cnAdminDb & "..TAGCATALOGSTONE AS T"
                 strSql += vbCrLf + " WHERE TAGSNO IN (SELECT SNO FROM MASTER..TEMP" & systemId & "CATALOG)"
                 dtCatalogStone = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtCatalogStone)
             Else
                 strSql = "IF(Select top 1 1 from master..sysobjects where NAME='TEMP" & systemId & "CATALOG')>0"
@@ -429,7 +429,7 @@ Public Class CatalogView
                 If txtDiaWtFrom_Wet.Text <> "" Or txtDiaWtTo_Wet.Text <> "" Then
                     strSql += " and ((select sum(stnwt) from " & cnAdminDb & "..TAGCATALOGSTONE WHERE TAGSNO = C.SNO AND STNITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE DIASTONE = 'D')) between '" & Val(txtDiaWtFrom_Wet.Text) & "' and '" & Val(txtDiaWtTo_Wet.Text) & "')"
                 End If
-                Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 strSql = "IF (SELECT TOP 1 1 FROM MASTER..SYSOBJECTS WHERE NAME='TEMPCATELOGVIEWSTONE')>0"
                 strSql += " DROP TABLE MASTER..TEMPCATELOGVIEWSTONE"
@@ -445,17 +445,17 @@ Public Class CatalogView
                 strSql += "  INNER JOIN " & cnAdminDb & "..ITEMMAST AS I ON I.ITEMID = T.STNITEMID "
                 strSql += " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS S ON S.ITEMID = T.STNITEMID AND S.SUBITEMID = T.STNSUBITEMID "
 
-                Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
                 strSql = "Select * from Master..TEMP" & systemId & "CATALOG ORDER BY SNO"
                 dtGridResult.Columns.Clear()
                 dtGridResult.Rows.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGridResult)
 
                 strSql = "select * from master..TEMPCATELOGVIEWSTONE where  TAGSNO in ('637','1400','1814','1967') ORDER BY TAGSNO"
                 Dim dtGrid As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGrid)
                 count = Val(objGPack.GetSqlValue("SELECT TOP 1 COUNT(*) T FROM MASTER..TEMPCATELOGVIEWSTONE GROUP BY TAGSNO ORDER BY COUNT(*) DESC"))
 
@@ -533,7 +533,7 @@ Public Class CatalogView
                 strSql = " SELECT * FROM MASTER..TEMP" & systemId & "CATALOG "
                 strSql += "ORDER BY ITEM,SUBITEM"
 
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtImagePath)
                 If Not dtImagePath.Rows.Count > 0 Then
                     btnSearch.Enabled = True
@@ -1188,7 +1188,7 @@ Public Class CatalogView
         strSql += " ," & Val(objGPack.GetMax("SID", "STYLECARD", cnStockDb)) & ""
         strSql += " ,'" & lblCatSno.Text & "'"
         strSql += " )"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         If cmbOrderName_OWN.Items.Contains(cmbOrderName_OWN.Text) = False Then cmbOrderName_OWN.Items.Add(cmbOrderName_OWN.Text)
         MsgBox("Successfully Added", MsgBoxStyle.Information)

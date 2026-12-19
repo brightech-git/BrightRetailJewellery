@@ -92,7 +92,7 @@ Public Class frmCashCounter
         strSql = "Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CostId = dt.Rows(0).Item("CostId")
@@ -149,7 +149,7 @@ Public Class frmCashCounter
         strSql += " ,'" & Mid(cmbActive.Text, 1, 1) & "'" 'ACTIVE
         strSql += " )"
         Try
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             InsertIntoBillControl("COU-" & txtCounterId_NUM_MAN.Text & "-SAL", "" & txtCounterName.Text & " SALE BILLNO", "N", "N", "", "P")
             InsertIntoBillControl("COU-" & txtCounterId_NUM_MAN.Text & "-SAL-OTH", "" & txtCounterName.Text & " (NON CASH) SALE BILLNO", "N", "N", "", "P")
@@ -179,7 +179,7 @@ Public Class frmCashCounter
         strSql = "Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CostId = dt.Rows(0).Item("CostId")
@@ -256,7 +256,7 @@ Public Class frmCashCounter
         strSql += " WHERE CASHID = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -344,7 +344,7 @@ Public Class frmCashCounter
         strSql += " UNION ALL"
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER "
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemCounter, dtCounter, "ITEMCTRNAME", , "ALL")
         txtPassword.CharacterCasing = CharacterCasing.Normal

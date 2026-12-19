@@ -32,7 +32,7 @@ Public Class frmCategoryTransfer
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -42,7 +42,7 @@ Public Class frmCategoryTransfer
             strSql = " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , cnCostName)
         Else
@@ -61,12 +61,12 @@ Public Class frmCategoryTransfer
         Dim Dreader As OleDb.OleDbDataReader
         If cmbCatNamefrom.Enabled = True And cmbCategoryTo.Enabled = True Then
             strSql = " SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME='" & cmbCatNamefrom.Text.ToString & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dreader = cmd.ExecuteReader()
             frmcatcode = IIf(Dreader.Read = True, Dreader.Item("CATCODE"), "")
 
             strSql = " SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME='" & cmbCategoryTo.Text.ToString & "'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Dreader = cmd.ExecuteReader()
             tocatcode = IIf(Dreader.Read = True, Dreader.Item("CATCODE"), "")
         Else
@@ -102,7 +102,7 @@ Public Class frmCategoryTransfer
                 If txtTranno.Text.Trim <> "" Then strSql += " AND ISNULL(TRANNO,0)=" & Val(txtTranno.Text.Trim)
                 If selectedcompid <> Nothing And selectedcompid <> "''" Then strSql += " AND ISNULL(COMPANYID,'') IN (" & selectedcompid & ") AND FROMFLAG = 'P'"
                 If selectedcostid <> Nothing And selectedcostid <> "''" Then strSql += " AND ISNULL(COSTID,'') IN(" & selectedcostid & ")"
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnStockDb & "..ACCTRAN "
                 strSql += " WHERE TRANDATE BETWEEN '" & dtpFrom.Value.Date.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
@@ -170,7 +170,7 @@ Public Class frmCategoryTransfer
                 If selectedcostid <> Nothing And selectedcostid <> "''" Then strSql += vbCrLf + " AND ISNULL(T.COSTID,'') IN(" & selectedcostid & ")"
                 strSql += vbCrLf + ")X"
 
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnStockDb & "..ACCTRAN "
                 strSql += vbCrLf + " WHERE TRANDATE BETWEEN '" & dtpFrom.Value.Date.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.Date.ToString("yyyy-MM-dd") & "'"
@@ -388,9 +388,9 @@ Public Class frmCategoryTransfer
             strSql += vbCrLf + "  OR BATCHNO IN (SELECT BATCHNO FROM " & cnStockDb & "..RECEIPT)"
             strSql += vbCrLf + "  GROUP BY I.TRANNO,I.TRANDATE,I.TRANMODE,I.PAYMODE,I.BATCHNO,I.COMPANYID,I.COSTID,I.ACCODE"
             strSql += vbCrLf + "  ,I.USERID,I.UPDATED,I.SYSTEMID"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = " UPDATE TEMP" & systemId & "ISSREC SET SNO = KEYNO"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " EXEC " & cnAdminDb & "..SP_UPDATE_SNO"
             strSql += vbCrLf + " @PROCNAME = 'GET_TRANSNO_TRAN'"
@@ -399,16 +399,16 @@ Public Class frmCategoryTransfer
             strSql += vbCrLf + " ,@CHECK_TABLENAME = 'ACCTRAN'"
             strSql += vbCrLf + " ,@UPD_DBNAME = 'MASTER'"
             strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP" & systemId & "ISSREC'"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT COUNT(*) FROM " & cnStockDb & "..SYSOBJECTS WHERE NAME = '" & mtempacctran & "')> 0"
             strSql += " DROP TABLE " & cnStockDb & ".." & mtempacctran
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT  SNO,TRANNO,TRANDATE,TRANMODE,ACCODE,SACCODE,AMOUNT,BALANCE,PCS,GRSWT,NETWT,PUREWT,REFNO,REFDATE,PAYMODE,CHQCARDNO,CARDID,CHQCARDREF,CHQDATE,BRSFLAG, RELIASEDATE, FROMFLAG, REMARK1, REMARK2, CONTRA, BATCHNO, USERID, UPDATED, UPTIME, SYSTEMID, CANCEL, CASHID, COSTID, SCOSTID,  APPVER, COMPANYID, TRANSFERED, WT_ENTORDER,RATE,TRANFLAG,PCODE,DISC_EMPID,CASHPOINTID,TDSCATID,TDSPER,TDSAMOUNT,FLAG,ENTREFNO,ESTBATCHNO"
             strSql += " INTO " & cnStockDb & ".." & mtempacctran & " FROM " & cnStockDb & "..ACCTRAN WHERE 1=2"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -434,30 +434,30 @@ Public Class frmCategoryTransfer
             strSql += " ,(SELECT TOP 1 CASHID FROM SAF_OLDACCTRAN WHERE TRANDATE = T.TRANDATE AND BATCHNO = T.BATCHNO AND TRANNO = T.TRANNO AND COMPANYID = T.COMPANYID AND COSTID = T.COSTID)CASHID"
             strSql += " ,COSTID,COMPANYID,'" & VERSION & "'"
             strSql += " FROM TEMP" & systemId & "ISSREC as T"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " INSERT INTO " & cnStockDb & ".." & mtempacctran & "(SNO,TRANNO,TRANDATE,TRANMODE,ACCODE,SACCODE,AMOUNT,BALANCE,PCS,GRSWT,NETWT,PUREWT,REFNO,REFDATE,PAYMODE,CHQCARDNO,CARDID,CHQCARDREF,CHQDATE,BRSFLAG, RELIASEDATE, FROMFLAG, REMARK1, REMARK2, CONTRA, BATCHNO, USERID, UPDATED, UPTIME, SYSTEMID, CANCEL, CASHID, COSTID, SCOSTID,  APPVER, COMPANYID, TRANSFERED, WT_ENTORDER,RATE,TRANFLAG,PCODE,DISC_EMPID,CASHPOINTID,TDSCATID,TDSPER,TDSAMOUNT,FLAG,ENTREFNO,ESTBATCHNO)"
             strSql += " SELECT SNO,TRANNO,TRANDATE,TRANMODE,ACCODE,SACCODE,AMOUNT,BALANCE,PCS,GRSWT,NETWT,PUREWT,REFNO,REFDATE,PAYMODE,CHQCARDNO,CARDID,CHQCARDREF,CHQDATE,BRSFLAG, RELIASEDATE, FROMFLAG, REMARK1, REMARK2, CONTRA, BATCHNO, USERID, UPDATED, UPTIME, SYSTEMID, CANCEL, CASHID, COSTID, SCOSTID,  APPVER, COMPANYID, TRANSFERED, WT_ENTORDER,RATE,TRANFLAG,PCODE,DISC_EMPID,CASHPOINTID,TDSCATID,TDSPER,TDSAMOUNT,FLAG,ENTREFNO,ESTBATCHNO"
             strSql += " FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO IN(SELECT BATCHNO FROM " & cnStockDb & ".." & mtempacctran & ")"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "  UPDATE " & cnStockDb & ".." & mtempacctran & " SET CONTRA = (SELECT TOP 1 ACCODE FROM " & cnStockDb & ".." & mtempacctran & " WHERE TRANDATE = T.TRANDATE AND BATCHNO = T.BATCHNO AND TRANMODE = 'D' AND ACCODE <> '' AND ACCODE <> T.ACCODE)"
             strSql += "  FROM " & cnStockDb & ".." & mtempacctran & " AS T WHERE TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "' AND BATCHNO = T.BATCHNO AND TRANMODE = 'C' AND ISNULL(CONTRA,'') = ''"
             strSql += "  UPDATE " & cnStockDb & ".." & mtempacctran & " SET CONTRA = (SELECT TOP 1 ACCODE FROM " & cnStockDb & ".." & mtempacctran & " WHERE TRANDATE = T.TRANDATE AND BATCHNO = T.BATCHNO AND TRANMODE = 'C' AND ACCODE <> '' AND ACCODE <> T.ACCODE)"
             strSql += "  FROM " & cnStockDb & ".." & mtempacctran & " AS T WHERE TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "' AND BATCHNO = T.BATCHNO AND TRANMODE = 'D' AND ISNULL(CONTRA,'') = ''"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " DELETE FROM " & cnStockDb & ".." & mtempacctran & " WHERE SNO IN("
             strSql += " SELECT SNO FROM " & cnStockDb & "..ACCTRAN WHERE BATCHNO IN(SELECT BATCHNO FROM " & cnStockDb & ".." & mtempacctran & "))"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
             strSql = " EXEC " & cnStockDb & "..INSERTQRYGENERATOR_TABLE "
             strSql += vbCrLf + " @DBNAME = '" & cnStockDb & "',@TABLENAME = '" & mtempacctran & "',@MASK_TABLENAME = 'ACCTRAN'"
             Dim DtTempQry As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtTempQry)
             For Each ro As DataRow In DtTempQry.Rows
@@ -467,7 +467,7 @@ Public Class frmCategoryTransfer
             Next
             strSql = " IF (SELECT COUNT(*) FROM " & cnStockDb & "..SYSOBJECTS WHERE NAME = '" & mtempacctran & "')> 0"
             strSql += " DROP TABLE " & cnStockDb & ".." & mtempacctran
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -556,7 +556,7 @@ Public Class frmCategoryTransfer
             strSql += " UNION ALL /**/"
             strSql += " SELECT * FROM TEMP_RECVSTRAN /**/"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 2000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP_OLDACCTRAN') > 0 /**/"
@@ -567,7 +567,7 @@ Public Class frmCategoryTransfer
             strSql += " AND ISNULL(CANCEL,'') = ''"
             strSql += " AND ISNULL(COMPANYID,'') = '" & strCompanyId & "' /**/"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 2000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " DELETE FROM " & cnStockDb & "..ACCTRAN "
@@ -575,7 +575,7 @@ Public Class frmCategoryTransfer
             strSql += " AND PAYMODE IN ('SA','SV','PU','PV','SR','RV') /**/"
             strSql += " AND ISNULL(COMPANYID,'') = '" & strCompanyId & "' /**/"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 2000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP_NEWACCTRAN') > 0 /**/"
@@ -644,7 +644,7 @@ Public Class frmCategoryTransfer
             strSql += " ORDER BY T.BATCHNO,T.TRANNO,T.TRANDATE /**/"
 
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 2000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE TEMP_NEWACCTRAN SET CONTRA = ISNULL((SELECT TOP 1 ACCODE FROM TEMP_NEWACCTRAN WHERE TRANMODE = 'D' AND BATCHNO = T.BATCHNO AND TRANDATE = T.TRANDATE),ACCODE) /**/"
@@ -677,24 +677,24 @@ Public Class frmCategoryTransfer
             strSql += " SYSTEMID = ISNULL((SELECT TOP 1 SYSTEMID FROM TEMP_NEWACCTRAN WHERE BATCHNO = T.BATCHNO AND TRANDATE = T.TRANDATE AND ISNULL(SYSTEMID,'') <> ''),T.SYSTEMID) /**/"
             strSql += " FROM TEMP_NEWACCTRAN AS T WHERE ISNULL(SYSTEMID,'') = '' /**/"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 2000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMP_NEWACCTRAN /**/"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 2000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'Dim tranSno As Integer = GetNewSno(TranSnoType.ACCTRANCODE, tran)
             strSql = " ALTER TABLE TEMP_NEWACCTRAN ADD KEYSNO INT IDENTITY(1,1)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " ALTER TABLE TEMP_NEWACCTRAN ADD SNO VARCHAR(15)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " UPDATE TEMP_NEWACCTRAN SET SNO = KEYSNO"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -705,7 +705,7 @@ Public Class frmCategoryTransfer
             strSql += vbCrLf + " ,@CHECK_TABLENAME = 'ACCTRAN'"
             strSql += vbCrLf + " ,@UPD_DBNAME = 'MASTER'"
             strSql += vbCrLf + " ,@UPD_TABLENAME = 'TEMP_NEWACCTRAN'"
-            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
             strSql = " INSERT INTO " & cnStockDb & "..ACCTRAN"
@@ -726,7 +726,7 @@ Public Class frmCategoryTransfer
             strSql += " ,'" & systemId & "' SYSTEMID,'' CANCEL,CASHID,COSTID,COMPANYID"
             strSql += " FROM TEMP_NEWACCTRAN"
             strSql += " WHERE AMOUNT <> 0"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             'strSql = " UPDATE " & cnStockDb & "..SOFTCONTROLTRAN SET CTLTEXT = STR((SELECT ISNULL(MAX(SNO),0) FROM " & cnStockDb & "..ACCTRAN)) "

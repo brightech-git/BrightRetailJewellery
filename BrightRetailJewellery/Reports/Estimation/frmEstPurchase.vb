@@ -92,7 +92,7 @@ Public Class frmEstPurchase
             If txtEstNo_NUM.Text <> "" Then
                 strSql += " AND ISNULL(TRANNO,'') = '" & Val(txtEstNo_NUM.Text) & "'"
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If Not dtGridView.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)

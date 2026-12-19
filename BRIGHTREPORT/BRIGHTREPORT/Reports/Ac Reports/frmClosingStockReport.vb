@@ -41,7 +41,7 @@ Public Class frmClosingStockReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' "
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         btnNew_Click(Me, New EventArgs)
@@ -70,7 +70,7 @@ Public Class frmClosingStockReport
         ElseIf cmbMetal.Text <> "" Then
             Dim sql As String = "SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & GetQryString(cmbCategory.Text) & ")"
             Dim dtCat As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtCat)
             If dtCat.Rows.Count > 0 Then
                 'selCatCode = "'"
@@ -108,7 +108,7 @@ Public Class frmClosingStockReport
         strSql += vbCrLf + " ,@RPTTYPE = '" & IIf(rbtSummary.Checked, "S", "R") & "'"
         Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
         strSql += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim dtGrid As New DataTable
         Dim dCol As New DataColumn("KEYNO")
@@ -127,7 +127,7 @@ Public Class frmClosingStockReport
             strSql = strSql + " ORDER BY METALNAME,RESULT"
         End If
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record Not found", MsgBoxStyle.Information)
@@ -207,7 +207,7 @@ Public Class frmClosingStockReport
     Function DateSelection()
         Dim Dtemp As New DataTable
         strSql = "SELECT STARTDATE,ENDDATE FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME = '" & cnStockDb & "' "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(Dtemp)
         If Dtemp.Rows(0).Item("ENDDATE") > Today.ToString("yyyy-MM-dd") Then
             dtpFrom.Value = If(chkAsOnDate.Checked, Today, Dtemp.Rows(0).Item("STARTDATE"))

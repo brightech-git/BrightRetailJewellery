@@ -193,7 +193,7 @@ Public Class frmGstRegister
         strSql += vbCrLf + " WHERE ENTTYPE='" & Enttype & "' "
         strSql += vbCrLf + "  AND ACTIVE ='Y'"
         strSql += vbCrLf + " ORDER BY DISPLAYORDER"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -406,7 +406,7 @@ Public Class frmGstRegister
             strSql = " SELECT ACCODE,ACNAME FROM " & cnAdminDb & "..ACHEAD "
             strSql += vbCrLf + " WHERE ACTYPE IN (SELECT TYPEID FROM " & cnAdminDb & "..ACCTYPE /*WHERE ACTYPE='E'*/)"
             strSql += vbCrLf + " ORDER BY ACNAME"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -420,7 +420,7 @@ Public Class frmGstRegister
             '    crAccode = objGPack.GetSqlValue(strSql, "", "")
             'End If
             strSql = " SELECT ACCODE,ACNAME FROM " & cnAdminDb & "..ACHEAD " '/*WHERE ACNAME IN ('SUNDRY CREDITORS','CRS')*/
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -507,7 +507,7 @@ GenBillNo:
                 strSql += " WHERE CTLID = '" & ctrlId & "' AND COMPANYID = '" & strCompanyId & "'"
                 If Isfirst And strBCostid <> Nothing Then strSql += " AND COSTID ='" & strBCostid & "'"
                 strSql += " AND CONVERT(INT,CTLTEXT) = '" & Tranno & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Not cmd.ExecuteNonQuery() > 0 Then
                     If strBCostid <> Nothing Then MsgBox("Tran No. empty. Please check Bill control") : tran.Rollback() : tran.Dispose() : tran = Nothing : Exit Sub
                     Isfirst = False
@@ -991,7 +991,7 @@ GenBillNo:
             'strSql += vbCrLf + " WHERE ACTYPE ='E' "
             strSql += vbCrLf + " ORDER BY ACNAME"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -2287,7 +2287,7 @@ GenBillNo:
         strSql += vbCrLf + "  FROM " & cnStockDb & "..GSTREGISTER AS I"
         strSql += vbCrLf + "  WHERE BATCHNO = '" & editBatchno & "' AND ISNULL(CANCEL,'')=''"
         Dim DtCommanInfo As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtCommanInfo)
         If Not DtCommanInfo.Rows.Count > 0 Then Exit Sub
         Dim Ro As DataRow = DtCommanInfo.Rows(0)
@@ -2313,7 +2313,7 @@ GenBillNo:
         strSql += vbCrLf + "  WHERE BATCHNO = '" & editBatchno & "' "
         strSql += vbCrLf + "  And ISNULL(CANCEL,'')='' "
         Dim dtTranInfo As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTranInfo)
         If Not dtTranInfo.Rows.Count > 0 Then Exit Sub
         For Each Ro In dtTranInfo.Rows
@@ -2421,7 +2421,7 @@ GenBillNo:
             dtBck = New DataTable
             strSql = " SELECT BCKOPTIONTYPE,BCKVALUE,BCKVALUEDATE,BCKID,BCKYEAR,BCKMONTH  FROM " & cnAdminDb & "..BACKDATEENTRY WHERE BCKOPTIONNAME ='MRMI_BACKDATE' AND"
             strSql += vbCrLf + " BCKSTATUS NOT IN('C','E')   AND BCKMONTH='" & trnMonth & "' AND BCKYEAR='" & trnYr & "'  AND COSTID='" & cnCostId & "' AND BCKUSERID= " & bckUserId
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtBck)
             If ((dtBck.Rows.Count) > 0) Then
                 opType = dtBck.Rows(0).Item("BCKOPTIONTYPE")
@@ -2452,7 +2452,7 @@ GenBillNo:
             dtBck = New DataTable
             strSql = " SELECT BCKOPTIONTYPE,BCKVALUE,BCKVALUEDATE,BCKID,BCKYEAR,BCKMONTH  FROM " & cnAdminDb & "..BACKDATEENTRY WHERE BCKOPTIONNAME ='ACCOUNTS_BACKDATE' AND"
             strSql += vbCrLf + " BCKSTATUS NOT IN('C','E')  AND BCKMONTH='" & trnMonth & "' AND BCKYEAR='" & trnYr & "'   AND COSTID='" & cnCostId & "' AND BCKUSERID= 0"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtBck)
             If ((dtBck.Rows.Count) > 0) Then
                 opType = dtBck.Rows(0).Item("BCKOPTIONTYPE")
@@ -2558,7 +2558,7 @@ GenBillNo:
         strSql += vbCrLf + " And ISNULL(TRANTYPE,'') in ('','JE','PE') "
         strSql += vbCrLf + " And ISNULL(CANCEL,'')='' "
         strSql += vbCrLf + " ORDER BY TRANDATE,TRANNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         dt = New DataTable
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)

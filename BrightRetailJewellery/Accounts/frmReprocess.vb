@@ -94,7 +94,7 @@ Public Class frmReprocess
         'objGPack.FillCombo(strSql, cmbToCounter, False, False)
 
         Dim dtcounter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         listCounter.Clear()
         For Each dr As DataRow In dtcounter.Rows
@@ -108,7 +108,7 @@ Public Class frmReprocess
         'objGPack.FillCombo(strSql, cmbToitem, False, False)
 
         Dim dtitem As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         listItem.Clear()
         For Each dr As DataRow In dtitem.Rows
@@ -158,7 +158,7 @@ Public Class frmReprocess
         If cmbCostCentre_MAN.Text <> "" Then strSql += vbCrLf + " AND ISNULL(COSTID,'') = ISNULL((SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "'),'')"
         strSql += vbCrLf + " AND COMPANYID = '" & strCompanyId & "'"
         strSql += vbCrLf + " AND ISNULL(T.BAGNO,'')= ''"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "PENDTRANSSTUD_IS') > 0 DROP TABLE TEMP" & systemId & "PENDTRANSSTUD_IS"
@@ -186,7 +186,7 @@ Public Class frmReprocess
         strSql += vbCrLf + " AND COMPANYID = '" & strCompanyId & "'"
 
 
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -212,24 +212,24 @@ Public Class frmReprocess
         If cmbCostCentre_MAN.Text <> "" Then strSql += vbCrLf + " AND COSTID = ISNULL((SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "'),'')"
         strSql += vbCrLf + " AND COMPANYID = '" & strCompanyId & "'"
         strSql += vbCrLf + " group by TRANDATE,ISSSNO ,STNITEMID,CATCODE"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " "
   
 
         strSql = " UPDATE A SET A.DIAPCS = B.DIAPCS,A.DIAWT = B.DIAWT,A.STNPCS=B.STNPCS,A.STNWT = B.STNWT FROM TEMP" & systemId & "PENDTRANS A INNER JOIN TEMP" & systemId & "PENDTRANSSTUD_IS B ON A.SNO = B.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
         strSql = " UPDATE A SET A.DIAPCS = B.DIAPCS,A.DIAWT = B.DIAWT,A.STNPCS=B.STNPCS,A.STNWT = B.STNWT FROM TEMP" & systemId & "PENDTRANS A INNER JOIN TEMP" & systemId & "PENDTRANSSTUD_RE B ON A.SNO = B.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         If CTRITEMTRF = "Y" Then
             Dim dtitem As New DataTable
             strSql = "select DISTINCT METALID,TRANTYPE FROM TEMP" & systemId & "PENDTRANS"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtitem)
             For ij As Integer = 0 To dtitem.Rows.Count - 1
                 Dim mctrlid As String = ""
@@ -253,19 +253,19 @@ Public Class frmReprocess
                     strSql += vbCrLf + "  where METALID = '" & dtitem.Rows(ij).Item("METALID").ToString & "' AND TRANTYPE = 'PS' AND ISNULL(NEWITEMID,0) = 0 "
                     strSql += vbCrLf + " UPDATE TEMP" & systemId & "PENDTRANS SET NEWITEMID=" & itemidpu
                     strSql += vbCrLf + "  where METALID = '" & dtitem.Rows(ij).Item("METALID").ToString & "' AND TRANTYPE = 'PU' AND ISNULL(NEWITEMID,0) = 0 "
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Else
                     strSql = " UPDATE TEMP" & systemId & "PENDTRANS SET NEWITEMID=(SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID=(CASE WHEN T.TRANTYPE='PU' THEN 'PURCHASE-' WHEN T.TRANTYPE='SR' THEN 'RETURN-' ELSE 'PARTLY-' END + T.METALID))"
                     strSql += vbCrLf + " FROM TEMP" & systemId & "PENDTRANS AS T where METALID = '" & dtitem.Rows(ij).Item("METALID").ToString & "' AND TRANTYPE = '" & dtitem.Rows(ij).Item("TRANTYPE").ToString & "' AND ISNULL(NEWITEMID,0) = 0 "
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             Next
         Else
             strSql = " UPDATE TEMP" & systemId & "PENDTRANS SET NEWITEMID=(SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID=(CASE WHEN T.TRANTYPE='PU' THEN 'PURCHASE-' WHEN T.TRANTYPE='SR' THEN 'RETURN-' ELSE 'PARTLY-' END + T.METALID))"
             strSql += vbCrLf + " FROM TEMP" & systemId & "PENDTRANS AS T "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
 
@@ -285,7 +285,7 @@ Public Class frmReprocess
 
         Try
             Dim dtGrid As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
             dtCol.DefaultValue = True

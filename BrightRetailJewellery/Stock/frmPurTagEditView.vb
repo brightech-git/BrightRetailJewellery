@@ -3,7 +3,7 @@ Public Class frmPurTagEditView
     Dim strSql As String
     Dim da As OleDbDataAdapter
     Dim dtGridView As New DataTable
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim tran As OleDbTransaction
 
     Public Sub New()
@@ -12,7 +12,7 @@ Public Class frmPurTagEditView
         InitializeComponent()
         Dim dt As New DataTable
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             cmbCostCentre_MAN.Text = ""
@@ -144,7 +144,7 @@ Public Class frmPurTagEditView
             'If condition = Nothing Then condition += " WHERE COMPANYID = '" & GetStockCompId() & "'" Else 
             If Not cnCentStock Then condition += " AND COMPANYID = '" & GetStockCompId() & "'"
             strSql += condition
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             dtGridView.AcceptChanges()
             If Not dtGridView.Rows.Count > 0 Then

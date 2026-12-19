@@ -800,7 +800,7 @@ StartTrans:
                     TranNo = Val(objGPack.GetSqlValue(strSql, , , tran))
                     ''Update OrderTranno
                     strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & TranNo & "' WHERE CTLID = 'REPAIRNO' AND COMPANYID = '" & strCompanyId & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
                 RepairNo = GetCostId(BillCostId) & GetCompanyId(strCompanyId) & "R" & Mid(Format(cnTranToDate, "dd/MM/yyyy"), 9, 2).ToString & TranNo
@@ -1893,7 +1893,7 @@ StartTrans:
         End If
         strSql += " ORDER BY METALID,PURITY"
         Dim dtRate As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtRate)
         Dim gRate As Double = Nothing

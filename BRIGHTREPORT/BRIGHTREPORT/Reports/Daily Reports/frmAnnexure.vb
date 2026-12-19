@@ -61,12 +61,12 @@ Public Class frmAnnexure
             strSql += vbCrLf + " WHERE AMOUNT BETWEEN " & Val(txtFrmAmt_AMT.Text) & " AND " & Val(txtToAmt_AMT.Text)
         End If
         strSql += vbCrLf + " ORDER BY TRANDATE1"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "SELECT * FROM TEMPTABLEDB.." & mtemptable & " ORDER BY SLNO,TRANDATE1,TRANNO"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dsGridView = New DataSet
         da.Fill(dsGridView)
         dtGrid = dsGridView.Tables(0)
@@ -152,7 +152,7 @@ Public Class frmAnnexure
         strSql = " Select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'CostCentre' and ctlText = 'Y'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkCmbCostCentre.Visible = True
@@ -165,7 +165,7 @@ Public Class frmAnnexure
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -174,7 +174,7 @@ Public Class frmAnnexure
         strSql += " SELECT ACNAME,CONVERT(vARCHAR,ACCODE),2 RESULT FROM " & cnAdminDb & "..ACHEAD WHERE ACTIVE='Y' AND ACTYPE='D'"
         strSql += " ORDER BY RESULT,ACNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtacname)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbacname_OWN, dtacname, "ACNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)

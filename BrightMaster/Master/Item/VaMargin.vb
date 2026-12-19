@@ -74,7 +74,7 @@ Public Class VAMARGIN
         StrSql += vbCrLf + "   left join " & cnAdminDb & "..METALMAST m on m.METALID = V.METALID"
         StrSql += vbCrLf + "   left join " & cnAdminDb & "..COSTCENTRE C on C.COSTID= V.COSTID"
         Dim dtGrid As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

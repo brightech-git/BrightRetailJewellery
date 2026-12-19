@@ -14,7 +14,7 @@ Public Class ExeExtender
 
         StrSql = " SELECT * FROM " & GlobalVariables.cnAdminDb & "..ACCENTRYMASTER ORDER BY DISPLAYORDER,CAPTION"
         Dim dtAccMenus As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtAccMenus)
         For Each ro As DataRow In dtAccMenus.Rows
             Dim tStrip As New ToolStripMenuItem
@@ -29,7 +29,7 @@ Public Class ExeExtender
         If Val(GetSqlValue(cn, "SELECT 1 FROM " & GlobalVariables.cnAdminDb & "..SYSOBJECTS WHERE XTYPE ='U' AND NAME='OTHERMASTERENTRY'")) > 0 Then
             StrSql = " SELECT * FROM " & GlobalVariables.cnAdminDb & "..OTHERMASTERENTRY ORDER BY MISCID"
             Dim dtOthMasterMenus As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtOthMasterMenus)
             For Each ro As DataRow In dtOthMasterMenus.Rows
                 Dim tStrip As New ToolStripMenuItem
@@ -45,7 +45,7 @@ Public Class ExeExtender
 
         ' Add any initialization after the InitializeComponent() call.
         StrSql = " SELECT * FROM " & GlobalVariables.cnAdminDb & "..PRJMENUS"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtPrjMenus)
         _HandleFlag = True
         LoadMdiMenusNames()
@@ -58,7 +58,7 @@ Public Class ExeExtender
         Try
             tran = cn.BeginTransaction
             StrSql = " DELETE " & cnAdminDb & "..PRJMENUS"
-            Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
             CheckParent(tView.Nodes)
             For Each n As TreeNode In GetCheck(tView.Nodes)
                 If n.Checked = False Then Continue For
@@ -73,21 +73,21 @@ Public Class ExeExtender
                     StrSql += " ,'" & objNodeInfo.pAcessId & "'"
                     StrSql += " ,'" & objNodeInfo.pModuleId & "'"
                     StrSql += " )"
-                    Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                     StrSql = " UPDATE " & cnAdminDb & "..MENUMASTER SET ACCESSKEY1='" & objNodeInfo.pModuleId & "'"
                     StrSql += "  WHERE MENUID='" & n.Name & "'"
-                    Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 End If
             Next
             StrSql = "SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID='REP_NEWSALESCOMM'"
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             dt = New DataTable
             Da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 If dt.Rows(0).Item("CTLTEXT").ToString = "Y" Then
                     StrSql = "UPDATE " & cnAdminDb & "..PRJMENUS SET ACCESSID='frmSalesCommission~RPT' WHERE MENUID='tStripSalesPersonCommision'"
-                    Cmd = New OleDbCommand(StrSql, cn, tran)
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
             End If

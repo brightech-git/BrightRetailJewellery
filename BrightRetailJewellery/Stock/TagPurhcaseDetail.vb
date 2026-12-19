@@ -27,7 +27,7 @@ Public Class TagPurhcaseDetail
         strSql += " ,ORD INT"
         strSql += " ,COLHEAD VARCHAR(2)"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPTAGCHECKPUR') > 0 DROP TABLE TEMPTAGCHECKPUR"
@@ -60,7 +60,7 @@ Public Class TagPurhcaseDetail
         strSql += " INTO TEMPTAGCHECKMETAL"
         strSql += " FROM " & cnAdminDb & "..ITEMTAGMETAL AS T"
         strSql += " WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGNO = '" & tagNo & "' AND ITEMID = " & itemId & ")"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -112,12 +112,12 @@ Public Class TagPurhcaseDetail
         strSql += " INSERT INTO TEMPTAGCHECK(COL1,COL2,COL3,COL4,RESULT,ORD,COLHEAD)"
         strSql += " SELECT CATNAME,GRSWT,PURRATE,AMOUNT,3 RESULT,3 ORD,' 'COLHEAD FROM TEMPTAGCHECKMETAL"
         strSql += " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTAGCHECK ORDER BY RESULT,ORD"
         Dim dtPurchase As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtPurchase)
         gridView.DataSource = Nothing
         gridView.DataSource = dtPurchase

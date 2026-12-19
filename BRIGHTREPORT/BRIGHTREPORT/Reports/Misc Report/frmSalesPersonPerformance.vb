@@ -17,7 +17,7 @@ Public Class frmSalesPersonPerformance
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtCompany As New DataTable()
         da.Fill(dtCompany)
         cmbCompany.Items.Clear()
@@ -30,7 +30,7 @@ Public Class frmSalesPersonPerformance
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
@@ -39,7 +39,7 @@ Public Class frmSalesPersonPerformance
         strSql += " SELECT CASHNAME,CONVERT(VARCHAR,CASHID),2 RESULT FROM " & cnAdminDb & "..CASHCOUNTER WHERE  ISNULL(ACTIVE,'N')='Y' "
         strSql += " ORDER BY RESULT,CASHNAME"
         dtCashCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCashCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCashCounter, dtCashCounter, "CASHNAME", , "ALL")
 
@@ -89,7 +89,7 @@ Public Class frmSalesPersonPerformance
                 dtSalesPerson.Columns("KEYNO").AutoIncrement = True
                 dtSalesPerson.Columns("KEYNO").AutoIncrementSeed = 0
                 dtSalesPerson.Columns("KEYNO").AutoIncrementStep = 1
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtSalesPerson)
                 If dtSalesPerson.Rows.Count < 1 Then
                     btnView_Search.Enabled = True
@@ -139,7 +139,7 @@ Public Class frmSalesPersonPerformance
         End If
     End Function
     Private Function GetSqlValue(ByVal qry As String, Optional ByVal defValue As String = Nothing, Optional ByVal ttran As OleDbTransaction = Nothing) As String
-        cmd = New OleDbCommand(qry, cn)
+        cmd = New OleDbCommand(qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If Not ttran Is Nothing Then cmd.Transaction = ttran
         da = New OleDbDataAdapter(cmd)
         Dim dt As New DataTable
@@ -199,7 +199,7 @@ Public Class frmSalesPersonPerformance
             ElseIf cmbSalesPerson.Text <> "" Then
                 Dim sql As String = "SELECT EMPNAME FROM " & cnAdminDb & "..EMPMASTER WHERE EMPNAME IN (" & GetQryString(cmbSalesPerson.Text) & ")"
                 Dim dtItem As New DataTable()
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da.Fill(dtItem)
                 If dtItem.Rows.Count > 0 Then
                     'selItemId = "'"
@@ -216,7 +216,7 @@ Public Class frmSalesPersonPerformance
                 'selCompany = "ALL"
                 Dim sql As String = "SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
                 Dim dtCompany As New DataTable()
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da.Fill(dtCompany)
                 If dtCompany.Rows.Count > 0 Then
                     'selItemId = "'"
@@ -231,7 +231,7 @@ Public Class frmSalesPersonPerformance
             ElseIf cmbCompany.Text <> "" Then
                 Dim sql As String = "SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(cmbCompany.Text) & ")"
                 Dim dtCompany As New DataTable()
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da.Fill(dtCompany)
                 If dtCompany.Rows.Count > 0 Then
                     'selItemId = "'"
@@ -337,7 +337,7 @@ Public Class frmSalesPersonPerformance
             dtSalesPerson.Columns("KEYNO").AutoIncrementSeed = 0
             dtSalesPerson.Columns("KEYNO").AutoIncrementStep = 1
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtSalesPerson)
             If dtSalesPerson.Rows.Count < 1 Then
@@ -806,7 +806,7 @@ Public Class frmSalesPersonPerformance
             strSql += " WHERE ACTIVE = 'Y'"
             strSql += " ORDER BY RESULT,EMPNAME"
             Dim dtSales As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSales)
             BrighttechPack.GlobalMethods.FillCombo(cmbSalesPerson, dtSales, "EMPNAME", , "ALL")
         Catch ex As Exception

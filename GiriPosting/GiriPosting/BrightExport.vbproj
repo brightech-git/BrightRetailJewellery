@@ -175,6 +175,9 @@
     <Import Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\DatabaseCommandTimeout.vb">
+      <Link>DatabaseCommandTimeout.vb</Link>
+    </Compile>
     <Compile Include="CLS_EXPORTPROPERTIES.vb" />
     <Compile Include="CLS_MAILCONFIGURATION.vb" />
     <Compile Include="CoolPrintPreviewControl.vb">

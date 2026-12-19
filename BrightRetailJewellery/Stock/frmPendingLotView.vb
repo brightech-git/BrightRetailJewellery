@@ -86,7 +86,7 @@ Public Class frmPendingLotView
 
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "PENDINGLOTVIEW')> 0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "PENDINGLOTVIEW"
         strSql += vbCrLf + " IF (SELECT COUNT(*) FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMLOT') > 0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ITEMLOT"
-        Cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         strSql = " SELECT * INTO TEMPTABLEDB..TEMP" & systemId & "ITEMLOT"
         strSql += " FROM " & cnAdminDb & "..ITEMLOT AS L"
@@ -131,7 +131,7 @@ Public Class frmPendingLotView
             End If
         End If
         strSql += vbCrLf + " AND  ISNULL(CANCEL,'') <> 'Y'"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "ITEMLOT"
         strSql += vbCrLf + " SET PCS = 0,GRSWT = 0,NETWT = 0,DIAPCS = T.PCS"
@@ -139,7 +139,7 @@ Public Class frmPendingLotView
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "ITEMLOT AS L"
         strSql += " INNER JOIN " & cnAdminDb & "..ITEMLOT AS T ON T.SNO = L.SNO"
         strSql += " WHERE L.ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID = 'D')"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000 : Cmd.ExecuteNonQuery()
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : Cmd.ExecuteNonQuery()
 
 
         strSql = " SELECT CONVERT(VARCHAR,LOTDATE,103)LOTDATE,LOTNO"
@@ -164,8 +164,8 @@ Public Class frmPendingLotView
         strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & "PENDINGLOTVIEW"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "ITEMLOT AS L"
 
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "PENDINGLOTVIEW) > 0"
@@ -177,14 +177,14 @@ Public Class frmPendingLotView
         strSql += " SELECT 'GRAND TOTAL',SUM(BPCS),SUM(BGRSWT),SUM(BNETWT),SUM(DIAPCS),SUM(DIAWT),3 RESULT,'G' COLHEAD"
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "PENDINGLOTVIEW"
         strSql += " END"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "PENDINGLOTVIEW SET DIAPCS = NULL WHERE DIAPCS = 0"
         strSql += " UPDATE TEMPTABLEDB..TEMP" & systemId & "PENDINGLOTVIEW SET DIAWT = NULL WHERE DIAWT = 0"
-        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = 1000
-        Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         Prop_Sets()
@@ -200,7 +200,7 @@ Public Class frmPendingLotView
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If ChkMultiUpdate.Checked Then
@@ -299,7 +299,7 @@ Public Class frmPendingLotView
                         Try
                             tran = Nothing
                             tran = cn.BeginTransaction
-                            Cmd = New OleDbCommand(strSql, cn, tran)
+                            Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Cmd.ExecuteNonQuery()
                             .Rows(.CurrentRow.Index).DefaultCellStyle.BackColor = Color.Red
                             tran.Commit()
@@ -322,7 +322,7 @@ Public Class frmPendingLotView
                         Try
                             tran = Nothing
                             tran = cn.BeginTransaction
-                            Cmd = New OleDbCommand(strSql, cn, tran)
+                            Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Cmd.ExecuteNonQuery()
                             tran.Commit()
                             tran = Nothing
@@ -425,7 +425,7 @@ Public Class frmPendingLotView
                     Try
                         tran = Nothing
                         tran = cn.BeginTransaction
-                        Cmd = New OleDbCommand(strSql, cn, tran)
+                        Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                         .Rows(I).DefaultCellStyle.BackColor = Color.Red
                         tran.Commit()
@@ -446,7 +446,7 @@ Public Class frmPendingLotView
                     Try
                         tran = Nothing
                         tran = cn.BeginTransaction
-                        Cmd = New OleDbCommand(strSql, cn, tran)
+                        Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Cmd.ExecuteNonQuery()
                         tran.Commit()
                         tran = Nothing
@@ -478,7 +478,7 @@ Public Class frmPendingLotView
                         Try
                             tran = Nothing
                             tran = cn.BeginTransaction
-                            Cmd = New OleDbCommand(strSql, cn, tran)
+                            Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Cmd.ExecuteNonQuery()
                             .Rows(.CurrentRow.Index).DefaultCellStyle.BackColor = Color.Red
                             tran.Commit()
@@ -501,7 +501,7 @@ Public Class frmPendingLotView
                         Try
                             tran = Nothing
                             tran = cn.BeginTransaction
-                            Cmd = New OleDbCommand(strSql, cn, tran)
+                            Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Cmd.ExecuteNonQuery()
                             tran.Commit()
                             tran = Nothing
@@ -547,7 +547,7 @@ Public Class frmPendingLotView
                     Try
                         tran = Nothing
                         tran = cn.BeginTransaction
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         tran.Commit()
                         tran = Nothing

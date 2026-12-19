@@ -46,16 +46,16 @@ Public Class CashTranUpdate
             tran = cn.BeginTransaction()
             If NRemark <> Remark And batchNo <> "" Then
                 strSql = "UPDATE " & cnStockDb & "..ACCTRAN SET REMARK1='" & NRemark & "' WHERE BATCHNO='" & batchNo & "' AND PAYMODE<>'CA'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = "UPDATE " & cnAdminDb & "..OUTSTANDING SET REMARK1='" & NRemark & "' WHERE BATCHNO='" & batchNo & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             If NTrantype <> Trantype And batchNo <> "" Then
                 Dim CTRANCODE As Integer = Val(objGPack.GetSqlValue("SELECT PROID FROM " & cnAdminDb & "..PROCESSTYPE WHERE PRONAME='" & NTrantype & "'", "", "", tran))
                 strSql = "UPDATE " & cnAdminDb & "..OUTSTANDING SET CTRANCODE='" & CTRANCODE & "' WHERE BATCHNO='" & batchNo & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 

@@ -63,7 +63,7 @@ Public Class frmPurchaseOrder
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -233,7 +233,7 @@ Public Class frmPurchaseOrder
             chkSelectAll.Visible = False : btnMerge.Visible = False
         End If
 
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
 
         dtSource = New DataTable
@@ -357,7 +357,7 @@ Public Class frmPurchaseOrder
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -442,7 +442,7 @@ Public Class frmPurchaseOrder
 
             ConInfo = New BrighttechPack.Coninfo(Application.StartupPath + "\ConInfo.ini")
             Using connection As New SqlConnection("Data Source=" & ConInfo.lServerName & ";Initial Catalog=" & cnAdminDb & ";User ID=" & IIf(ConInfo.lDbUserId <> "", ConInfo.lDbUserId, "SA") & ";Password=" & BrighttechPack.Decrypt(ConInfo.lDbPwd) & "")
-                Using command As New SqlCommand("MergePurchaseOrder", connection)
+                Using command As New SqlCommand("MergePurchaseOrder", connection) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     command.CommandType = CommandType.StoredProcedure
                     command.Parameters.AddWithValue("@USERID", userId)
 
@@ -465,7 +465,7 @@ Public Class frmPurchaseOrder
             For Each itemGroup As Object In grouped
                 strSql = $"select cast(min(pofromdate) as date)frm, cast(max(potodate) as date) [to] from {cnAdminDb}..PURCHASEORDER where ITEMID = {itemGroup.Item} and PONUMBER IN ({itemGroup.PONumbers})"
                 Dim dtMinMax As New DataTable
-                cmd = New OleDb.OleDbCommand(strSql, cn)
+                cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtMinMax)
                 Dim frmDt As DateTime = CType(dtMinMax.Rows(0)(0), DateTime)
@@ -477,7 +477,7 @@ Public Class frmPurchaseOrder
                 strSql = $"update {cnAdminDb}.. PURCHASEORDER set PONUMBER = '{ActPoNum}',PODATE = '{Now.Date}', POFROMDATE = '{dtMinMax.Rows(0)(0)}', POTODATE = '{dtMinMax.Rows(0)(1)}' where itemid = {itemGroup.Item} and PONUMBER IN ({itemGroup.PONumbers})"
                 strSql += vbCrLf + $"update {cnStockDb}..BILLCONTROL set ctltext = '{poNum}' where CTLID = 'MET-O-PUR' and COMPANYID = '{strCompanyId}'"
                 cmd = New OleDb.OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 100000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Next
             MessageBox.Show("Purchase Order merged successfully!")
@@ -515,13 +515,13 @@ Public Class frmPurchaseOrder
                 Dim _type As String = "PO"
                 If IO.File.Exists(Application.StartupPath & "\BillPrint.exe") Then
                     strSql = $"select isnull(MAX(SNO),0)+1 from {cnAdminDb}..POPRINT"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Dim sno As Integer = cmd.ExecuteScalar().ToString()
                     For Each dr As DataRow In distinctDt.Rows
                         strSql = $"INSERT INTO {cnAdminDb}..POPRINT(SNO,PONUMBER,PRINTDATETIME)"
                         strSql += vbCrLf + $"VALUES({sno},'{dr("PONUMBER").ToString}','{Now}')"
                         cmd = New OleDb.OleDbCommand(strSql, cn)
-                        cmd.CommandTimeout = 100000
+                        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     Next
                     Dim write As IO.StreamWriter
@@ -556,7 +556,7 @@ Public Class frmPurchaseOrder
         Try
             strSql = "select FTPID,[PASSWORD],COMPID from " & cnAdminDb & "..SYNCCOSTCENTRE where MAIN = 'Y'"
             Dim dt As New DataTable
-            cmd = New OleDb.OleDbCommand(strSql, cn)
+            cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -589,12 +589,12 @@ Public Class frmPurchaseOrder
             For Each dr As DataRow In distinctDt.Rows
                 strSql = $"select ITEMID,PARTICULAR,PO_PIECES,POFROMDATE,POTODATE,USERID,PONUMBER,PODATE,SUBITEMID,RANGECAPTION,SIZEID from {cnAdminDb}..PURCHASEORDER where PONUMBER = '{dr("PONUMBER")}'"
                 Dim dtData As New DataTable
-                cmd = New OleDb.OleDbCommand(strSql, cn)
+                cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtData)
 
                 Using connection As New SqlConnection("Data Source=" & hoServerId & ";Initial Catalog=" & hoComIpd & "ADMINDB;User ID=SA;Password=" & BrighttechPack.Decrypt(hoPassword) & "")
-                    Using command As New SqlCommand("TransferPurchaseOrder", connection)
+                    Using command As New SqlCommand("TransferPurchaseOrder", connection) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         command.CommandType = CommandType.StoredProcedure
                         command.Parameters.AddWithValue("@TranFlag", 1)
                         command.Parameters.AddWithValue("@Trandate", Now.Date)
@@ -610,7 +610,7 @@ Public Class frmPurchaseOrder
 
                 strSql = $"update {cnAdminDb}.. PURCHASEORDER set TRANFLAG = 1,TRANDATE = '{Now.Date}' where PONUMBER = '{dr("PONUMBER")}'"
                 cmd = New OleDb.OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 100000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Next
 

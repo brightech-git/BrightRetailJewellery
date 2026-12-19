@@ -49,7 +49,7 @@ Public Class CashAbstract
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -68,7 +68,7 @@ Public Class CashAbstract
         chkLstCashCounter.Items.Clear()
         strSql = " SELECT CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER ORDER BY CASHNAME"
         Dim dtcash As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcash)
         For i As Integer = 0 To dtcash.Rows.Count - 1
             chkLstCashCounter.Items.Add(dtcash.Rows(i).Item("CASHNAME").ToString, False)
@@ -168,8 +168,8 @@ XXX:
                 strSql += vbCrLf + " ,@BANKOPENING = '" & IIf(chkBankOpening.Checked = True, "Y", "N") & "'"
                 strSql += vbCrLf + " ,@CASHNAME = '" & SELECTEDCASHCOUNTER & "'"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Catch ex As Exception
             _Tcnt = _Tcnt + 1
@@ -191,13 +191,13 @@ XXX:
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & _SYSTEMID.ToString & "CASHSUMMARY T WHERE T.CATNAME IS NOT NULL AND DISPORDER IS NULL AND RESULT=1"
             strSql += vbCrLf + " AND ISNULL(STUDDED,'')<>'Y' "
             strSql += vbCrLf + " GROUP BY CATNAME)X GROUP BY CATNAME"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & _SYSTEMID.ToString & "CASHSUMMARY(PARTICULAR,ITEM,CATNAME,RESULT,DISPORDER,GRSWT,NETWT,GRSAMOUNT)"
             strSql += vbCrLf + " SELECT DISTINCT 'STONE / DIAMOND' CATNAME, 'ZZZ','ZZZ',1,1,SUM(GRSWT),SUM(NETWT),SUM(GRSAMOUNT)"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & _SYSTEMID.ToString & "CASHSUMMARY T WHERE T.CATNAME IS NOT NULL AND DISPORDER IS NULL AND RESULT=1 AND ISNULL(STUDDED,'')='Y' "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         If cmbGroupBy.Text = "CATEGORY" Then
@@ -216,7 +216,7 @@ XXX:
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then

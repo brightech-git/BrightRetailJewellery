@@ -175,7 +175,7 @@ Public Class Main
         Dim dt_menu As New DataTable
         strSql = "SELECT REF_DLL, (SELECT ACCESSID FROM " & cnAdminDb & "..PRJMENUS WHERE MENUID = M.MENUID) ACCESSNAME,MENUTEXT"
         strSql += " ,M.MENUID FROM " & cnAdminDb & "..MENUMASTER AS M WHERE ISNULL(SHORTCUT,'N') = 'Y' "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt_menu)
 
         If dt_menu.Rows.Count < 40 Then
@@ -397,7 +397,7 @@ Public Class Main
             strSql += " DELETE FROM GIRI_MESSAGE"
             strSql += " WHERE SYSTEMID = '" & systemId & "'"
             strSql += " END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = " DELETE FROM " & cnAdminDb & "..USERS WHERE APPID = " & _AppId & ""
@@ -405,7 +405,7 @@ Public Class Main
             'cmd.ExecuteNonQuery()
 
             strSql = " DELETE FROM " & cnAdminDb & "..LOGINDETAIL WHERE SYSTEMIP = '" & IpAddress & "' AND USERID = " & userId & " AND LOGINSTATUS = 'R' "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If objGPack.GetSqlValue("SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'EXITWITHLOGOFF'", , "N") = "Y" Then
                 Shell("Shutdown -l")
@@ -437,7 +437,7 @@ Public Class Main
         'cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
         'cmd.ExecuteNonQuery()
         strSql = " DELETE FROM " & cnAdminDb & "..LOGINDETAIL WHERE SYSTEMIP = '" & IpAddress & "' AND USERID = " & userId & " AND LOGINSTATUS = 'R' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Application.Exit()
@@ -549,7 +549,7 @@ Public Class Main
             strSql += "  AND ISNULL(COSTID,'')<>''"
         End If
         strSql += "  END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Global_Date_Rate()
@@ -658,7 +658,7 @@ Public Class Main
             Dim dtImg As New DataTable
             Dim ImgMemoryStream As MemoryStream = New MemoryStream()
             strSql = "SELECT BKIMAGE FROM " & cnAdminDb & "..PRJCTRL WHERE CTLID = 2"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtImg.Clear()
             da.Fill(dtImg)
             If dtImg.Rows.Count > 0 Then
@@ -725,7 +725,7 @@ Public Class Main
         strSql += " END"
         strSql += " CLOSE CUR"
         strSql += " DEALLOCATE CUR"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub funcShrink(ByVal Dbname As String)
@@ -749,20 +749,20 @@ Public Class Main
             cnShrink.Open()
             If SqlVersion = "8" Or SqlVersion = "9" Then
                 strSql = " BACKUP LOG " & Dbname & " WITH TRUNCATE_ONLY"
-                cmd = New OleDbCommand(strSql, cnShrink)
+                cmd = New OleDbCommand(strSql, cnShrink) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = " DBCC SHRINKFILE(" & LogFile & ",2)"
-                cmd = New OleDbCommand(strSql, cnShrink)
+                cmd = New OleDbCommand(strSql, cnShrink) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             ElseIf SqlVersion = "10" Then
                 strSql = "ALTER DATABASE " & Dbname & " SET RECOVERY SIMPLE WITH NO_WAIT"
-                cmd = New OleDbCommand(strSql, cnShrink)
+                cmd = New OleDbCommand(strSql, cnShrink) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = "DBCC SHRINKFILE(" & LogFile & ",2)"
-                cmd = New OleDbCommand(strSql, cnShrink)
+                cmd = New OleDbCommand(strSql, cnShrink) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = "ALTER DATABASE " & Dbname & " SET RECOVERY FULL WITH NO_WAIT"
-                cmd = New OleDbCommand(strSql, cnShrink)
+                cmd = New OleDbCommand(strSql, cnShrink) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             cnShrink.Close()
@@ -1387,7 +1387,7 @@ Public Class Main
                 If MessageBox.Show("Would you like to set you DefaultPath to " + objBAckup.txtBackUpPath.Text, "Update Alert?", MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.OK Then
                     Dim str As String
                     str = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & objBAckup.txtBackUpPath.Text & "' WHERE CTLID = 'DB_BACKUP_PATH'"
-                    cmd = New OleDbCommand(str, cn)
+                    cmd = New OleDbCommand(str, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -1684,7 +1684,7 @@ Public Class Main
             str += " WHERE MAIN = 'Y'  AND ISNULL(MANUAL,'') <> 'Y'"
         End If
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         Dim toCostId As New List(Of String)
         For Each ro As DataRow In dt.Rows
@@ -1902,7 +1902,7 @@ Public Class Main
             strSql += vbCrLf + $"join {cnAdminDb}..costcentre on cte.COSTID = COSTCENTRE.COSTID"
             strSql += vbCrLf + $"group by cte.COSTID,costcentre.COSTNAME"
             strSql += vbCrLf + $"order by TAGCOUNT desc"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 strSql = $"Stock exceeding the threshold from the last {stkdwnlddays} days has not been downloaded yet."
@@ -3334,7 +3334,7 @@ Public Class Main
                             NewGlobaldate = NewGlobaldate.AddDays(1)
                             strSql = "UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & Format(NewGlobaldate, "yyyy-MM-dd") & "',UPDATED='" & GetServerDate(tran) & "'"
                             strSql += " WHERE CTLID = 'GLOBALDATEVAL'"
-                            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000
+                            cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                         End If
                         strSql = "  IF NOT (SELECT COUNT(*) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE = '" & Getdatevalue.ToString("yyyy-MM-dd") & "')>0"
@@ -3344,7 +3344,7 @@ Public Class Main
                         strSql += "  FROM " & cnAdminDb & "..RATEMAST WHERE RDATE = (sELECT MAX(RDATE) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE <= '" & Getdatevalue.ToString("yyyy-MM-dd") & "' AND  RDATE BETWEEN '" & cnTranFromDate.ToString("yyyy-MM-dd") & "' AND '" & cnTranToDate.ToString("yyyy-MM-dd") & "')"
                         strSql += "  AND RATEGROUP = (sELECT MAX(RATEGROUP) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE = (sELECT MAX(RDATE) FROM " & cnAdminDb & "..RATEMAST WHERE RDATE <= '" & Getdatevalue.ToString("yyyy-MM-dd") & "' AND RDATE BETWEEN '" & cnTranFromDate.ToString("yyyy-MM-dd") & "' AND '" & cnTranToDate.ToString("yyyy-MM-dd") & "'))"
                         strSql += "  END"
-                        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                         tran.Commit()
                         tran = Nothing
@@ -3357,7 +3357,7 @@ Public Class Main
                         If MAILRPT_DAILY And rptMailDate <> Format(NewMaildate, "yyyy-MM-dd") Then
                             strSql = "UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & Format(NewMaildate, "yyyy-MM-dd") & "'"
                             strSql += " WHERE CTLID = 'RPT_MAIL_DATE'"
-                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
                             obj_SendMail.SendAutoMail_Rpt()
                         End If
@@ -3378,7 +3378,7 @@ Public Class Main
                             obj_SendMail.SendAutoMail_Rpt(TrptDate)
                             strSql = "UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & Format(NewMaildate, "yyyy-MM-dd") & "'"
                             strSql += " WHERE CTLID = 'RPT_MAIL_DATE'"
-                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                             cmd.ExecuteNonQuery()
 
                         End If
@@ -3434,7 +3434,7 @@ Public Class Main
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " select name from master..sysdatabases where name = '" & cnCompanyId & "AUDITLOG'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds, "sysDatabases")
         If ds.Tables("sysDatabases").Rows.Count = 0 Then MsgBox("AUDITLOG DATABASE NOT FOUND" & vbCrLf & "PLEASE RUN DBCREATOR ", MsgBoxStyle.Information) : Exit Sub
@@ -3966,7 +3966,7 @@ Public Class Main
                 Dim ImageTemp As Byte() = ConvertImageFiletoBytes(openDia.FileName.ToString)
                 strSql = "UPDATE " & cnAdminDb & "..PRJCTRL SET BKIMAGE = ? "
                 strSql += " WHERE  CTLID = 2"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.Parameters.AddWithValue("@BKIMAGE", ImageTemp)
                 cmd.ExecuteNonQuery()
                 MsgBox("Application Need to Restart.", MsgBoxStyle.Information)
@@ -4356,7 +4356,7 @@ Public Class Main
         End If
         strSql += " GROUP BY PWDOPTIONID,PWDUSERID,REMARKS,CRUSERID"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             taskNotify = New TaskBarNotifier()

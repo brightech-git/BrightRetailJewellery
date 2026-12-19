@@ -13,7 +13,7 @@ Public Class frmDiscAuth
         strSql = " SELECT SNO,AMOUNTFROM,AMOUNTTO,NAME,MOBILENO"
         strSql += vbCrLf + " ,(SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID=D.COSTID)COSTNAME "
         strSql += vbCrLf + " FROM " & cnAdminDb & "..DISCAUTH D ORDER BY SNO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         With gridView
             .DataSource = dt
@@ -122,7 +122,7 @@ Public Class frmDiscAuth
         strSql += vbCrLf + " ,(SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID=D.COSTID)COSTNAME "
         strSql += vbCrLf + " FROM " & cnAdminDb & "..DISCAUTH D "
         strSql += vbCrLf + " WHERE SNO = " & tempId
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

@@ -23,7 +23,7 @@ Public Class frmTax
         strSql += " DISPLAYORDER AS DISP,STAX,"
         strSql += " SSC,SASC,PTAX,PSC,PASC"
         strSql += " FROM " & cnAdminDb & "..TAXMAST"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("TAXCODE").Width = 70
@@ -40,7 +40,7 @@ Public Class frmTax
         dt.Clear()
         objGPack.TextClear(Me)
         strSql = " Select isnull(Max(DisplayOrder),0)+1 as Disp from " & cnAdminDb & "..TaxMast"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtDisplayOrder_Num.Text = dt.Rows(0).Item("Disp").ToString
@@ -48,7 +48,7 @@ Public Class frmTax
         taxCode = ""
         strSql = " SELECT ISNULL(MAX(CONVERT(INT,TAXCODE)),0)+1 TAXCODE FROM " & cnAdminDb & "..TAXMAST where IsNumeric(taxcode)=1"
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             taxCode = funcSetNumberStyle(dt.Rows(0).Item("TAXCODE").ToString, 2)
@@ -148,7 +148,7 @@ Public Class frmTax
         strSql += " TAXCODE,TAXNAME,DISPLAYORDER,STAX,"
         strSql += " SSC,SASC,PTAX,PSC,PASC"
         strSql += " FROM " & cnAdminDb & "..TAXMAST WHERE TAXCODE = '" & tempTaxCode & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

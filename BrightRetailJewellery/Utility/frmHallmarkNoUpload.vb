@@ -161,7 +161,7 @@ SkipData:           funcBarStep()
         pbar.Visible = False
 
         strSql = " SELECT ''HALLMARK_COLUMN "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGridView = New DataTable
         da.Fill(dtGridView)
         gridView.DataSource = dtGridView
@@ -285,7 +285,7 @@ SkipData:           funcBarStep()
 
                 strConn = "Provider=Microsoft.Ace.OLEDB.12.0;Data Source='" & txtDataPath.Text & "';Extended Properties=""Excel 12.0 Xml;HDR=YES;"""
                 strSql = "SELECT * FROM [" & cmbSheetName.Text & "$]"
-                da = New OleDbDataAdapter(strSql, strConn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, strConn))
                 da.Fill(dsExceelDatas, "ExcelData")
                 For i As Integer = 0 To dsExceelDatas.Tables(0).Rows.Count - 1
                     If dsExceelDatas.Tables(0).Rows(i).Item(0).ToString = "" Then

@@ -62,7 +62,7 @@ Public Class frmLogin
             strSql += " WHERE T.ROLEID = (SELECT TOP 1 ROLEID FROM " & cnAdminDb & "..USERROLE WHERE USERID = (SELECT USERID FROM " & cnAdminDb & "..USERMASTER WHERE USERNAME = '" & cmbUserName.Text & "'))"
         End If
         _DtUserRights.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(_DtUserRights)
 
         If _DtUserRights.Rows.Count > 0 Then
@@ -106,7 +106,7 @@ Public Class frmLogin
             strSql += " ,'" & IIf(mnu.DropDownItems.Count > 0, "", "Y") & "'"
             strSql += " ,'" & mnu.AccessibleDescription & "'"
             strSql += " )"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If mnu.DropDownItems.Count > 0 Then
                 funcGetToolStripMenuItem(mnu)
@@ -182,7 +182,7 @@ Public Class frmLogin
         strSql += " +SUBSTRING(CONVERT(VARCHAR,ENDDATE,102),3,2)+ ' ('+DBNAME+')' AS TRANYEAR"
         strSql += " ,DBNAME,STARTDATE,ENDDATE FROM " & cnAdminDb & "..DBMASTER"
         strSql += " ORDER BY ENDDATE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         _DtTransactionYear = New DataTable
         da.Fill(_DtTransactionYear)
         Dim dd As Date = GetServerDate()
@@ -248,7 +248,7 @@ Public Class frmLogin
 CheckAdmindb:
         strSql = " SELECT NAME FROM SYSDATABASES WHERE NAME = '" & cnAdminDb & "'"
         Dim dtDbCheck As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDbCheck)
         If Not dtDbCheck.Rows.Count > 0 Then
             If MessageBox.Show("Admindb Database not found", "Attach Request", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.Yes Then
@@ -308,7 +308,7 @@ CheckAdmindb:
         ''Check Application Detail
         strSql = " SELECT CTLTEXT FROM " & cnAdminDb & "..PRJCTRL WHERE CTLID = 2"
         Dim dtPrjDetail As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtPrjDetail)
         If Not dtPrjDetail.Rows.Count > 0 Then
             MsgBox("Invalid Version Info", MsgBoxStyle.Critical, "Application Checking Xa39292331")
@@ -378,7 +378,7 @@ CheckAdmindb:
                     strSql += " SELECT USERNAME FROM " & cnAdminDb & "..USERMASTER WHERE USERID = 999 AND ISNULL(ACTIVE,'Y') = 'Y'"
                 End If
                 strSql += " ORDER BY USERNAME"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(ds, "log")
                 If ds.Tables("log").Rows.Count > 0 Then
                     Dim i
@@ -403,7 +403,7 @@ CheckAdmindb:
         If _Demo Then
             strSql = " SELECT CRDATE,DATEDIFF(DAY,CRDATE,'" & Today.Date.ToString("yyyy-MM-dd") & "')AS DIFF FROM MASTER..SYSDATABASES WHERE NAME = '" & cnAdminDb & "'"
             Dim dtDemo As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtDemo)
             If dtDemo.Rows.Count > 0 Then
                 With dtDemo.Rows(0)
@@ -547,7 +547,7 @@ COMPANYSELECT:
         ''COMPANY SELECTION**********
         strSql = " SELECT * FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'Y') = 'Y'"
         Dim dtComp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtComp)
         If dtComp.Rows.Count > 0 Then
             If dtComp.Rows.Count > 1 Then
@@ -567,7 +567,7 @@ COMPANYSELECT:
         Else
             strSql = " SELECT * FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'Y') = 'N'"
             Dim dtDComp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtDComp)
             If dtDComp.Rows.Count > 0 Then
                 MsgBox("Atleast one company is active. Please activate the company..", MsgBoxStyle.Information)
@@ -600,7 +600,7 @@ COMPANYSELECT:
                     If UserCostid <> "" Then strSql += " and COSTID='" & UserCostid & "'"
 
                     Dim dtCost As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtCost)
                     If dtCost.Rows.Count > 0 Then
                         strBCostid = dtCost.Rows(0).Item("COSTID").ToString
@@ -636,12 +636,12 @@ COMPANYSELECT:
         Datacheck()
         Main.Show()
         strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & VERSION & "' WHERE CTLID = 'APPVERSION'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Call GetandSetIpname()
         ''****************************
         strSql = "UPDATE " & cnAdminDb & "..PWDMASTER SET PWDSTATUS = 'E' WHERE PWDDATE < DATEADD(DD,-PWDEXPIRY,'" & GetServerDate() & "') AND PWDSTATUS='N' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
     Public Sub Temprefresh()
@@ -709,7 +709,7 @@ DbCheck:
         'MessageBox.Show("Host Name: " & HostName & "; IP Address: " & IpAddress)
         strSql = "INSERT INTO " & cnAdminDb & "..LOGINDETAIL(SYSTEMIP ,SYSTEMNAME ,USERID ,LOGINTIME ,LOGINSTATUS) "
         strSql += " values ('" & IpAddress & "','" & HostName & "'," & userId & ",'" & Now & "','R')"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -749,7 +749,7 @@ DbCheck:
         Dim S_Dt As New DataTable
         strSql = " SELECT * FROM " & syncdb & "..SENDSYNC WHERE STATUS ='Y'"
         strSql += " AND UPDATED < '" & Todaydate.ToString("dd-MMM-yyyy") & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(S_Dt)
         DsSend.Tables.Add(S_Dt)
         DsSend.WriteXml(XmlFilePath, XmlWriteMode.WriteSchema)
@@ -757,20 +757,20 @@ DbCheck:
         Dim DsRecv As New DataSet
         strSql = " DELETE FROM " & syncdb & "..SENDSYNC WHERE STATUS ='Y'"
         strSql += " AND UPDATED < '" & Todaydate.ToString("dd-MMM-yyyy") & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         XmlFilePath = Bakpath & Syncbackfiler & ".xml"
         ZipFilePath = Bakpath & Syncbackfiler & ".zip"
         strSql = " SELECT  * FROM " & syncdb & "..RECEIVESYNC WHERE STATUS ='Y'"
         strSql += " AND UPDATED < '" & Todaydate.ToString("dd-MMM-yyyy") & "'"
         Dim R_Dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(R_Dt)
         DsRecv.Tables.Add(R_Dt)
         DsRecv.WriteXml(XmlFilePath, XmlWriteMode.WriteSchema)
         strSql = " DELETE FROM " & syncdb & "..RECEIVESYNC WHERE STATUS ='Y'"
         strSql += " AND UPDATED < '" & Todaydate.ToString("dd-MMM-yyyy") & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -895,7 +895,7 @@ DbCheck:
             If (Val(BrighttechPack.GlobalMethods.GetSqlValue(cn, strSql)) + 1) > _UserLimit Then
                 If MessageBox.Show("Exceed User Limit" + vbCrLf + "Do you want to clear previous application", "User Limit", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = Windows.Forms.DialogResult.Yes Then
                     strSql = " DELETE FROM " & cnAdminDb & "..USERS"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 Else
                     Exit Sub
@@ -964,14 +964,14 @@ DbCheck:
         strSql = " INSERT INTO " & cnAdminDb & "..MENUMASTER(MENUID,MENUTEXT)"
         strSql += " SELECT MENUID,MENUTEXT FROM " & cnAdminDb & "..PRJMENUS AS P"
         strSql += " WHERE NOT EXISTS (SELECT 1 FROM " & cnAdminDb & "..MENUMASTER WHERE MENUID = P.MENUID)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " DELETE FROM " & cnAdminDb & "..MENUMASTER WHERE MENUID IN ("
         strSql += " SELECT MENUID FROM " & cnAdminDb & "..MENUMASTER AS M"
         strSql += " WHERE NOT EXISTS (SELECT 1 FROM " & cnAdminDb & "..PRJMENUS WHERE MENUID = M.MENUID)"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         SetGlobalVariables()
@@ -1028,7 +1028,7 @@ nxt:
         strSql = " SELECT 1 FROM " & cnAdminDb & "..USERMASTER WHERE USERID =" & userId & " AND ISNULL(AUTHPWD,'') = ''"
         If (Val(BrighttechPack.GlobalMethods.GetSqlValue(cn, strSql))) = 1 Then
             strSql = " UPDATE " & cnAdminDb & "..USERMASTER SET AUTHPWD = PWD WHERE USERID =" & userId
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         'DbTabledrop("TEMPTABLEDB")
@@ -1145,7 +1145,7 @@ nxt:
         ''Adding Accounts EntryMenus Based on AccEntryMaster
         strSql = " SELECT * FROM " & cnAdminDb & "..ACCENTRYMASTER ORDER BY DISPLAYORDER,CAPTION"
         Dim dtAccMenus As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAccMenus)
 
         For Each ro As DataRow In dtAccMenus.Rows
@@ -1227,7 +1227,7 @@ nxt:
         ''Adding Accounts EntryMenus Based on AccEntryMaster
         strSql = " SELECT * FROM " & cnAdminDb & "..OTHERMASTERENTRY WHERE ISNULL(ACTIVE,'')<>'N' ORDER BY MISCID"
         Dim dtAccMenus As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAccMenus)
 
         For Each ro As DataRow In dtAccMenus.Rows
@@ -1297,7 +1297,7 @@ nxt:
                     strSql += ",PWDUPDATED='" & updated & "' "
                 End If
                 strSql += " WHERE USERNAME = '" & cmbUserName.Text & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 Dim chitMaindb As String = GetAdmindbSoftValue("CHITDBPREFIX", , tran) + "SAVINGS"
@@ -1305,7 +1305,7 @@ nxt:
                     strSql = " UPDATE " & chitMaindb & "..USERMASTER SET"
                     strSql += " PWD = '" & BrighttechPack.Methods.Encrypt(objNewPwd.txtNewPwd.Text) & "'"
                     strSql += " WHERE USERNAME = '" & cmbUserName.Text & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
                 tran.Commit()

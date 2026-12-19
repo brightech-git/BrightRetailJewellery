@@ -41,7 +41,7 @@ Public Class frmBillRemark
             StrSql = " SELECT PRONAME FROM " & cnAdminDb & "..PROCESSTYPE "
             StrSql += " WHERE PROTYPE IN ('O') AND PROMODULE = 'P'"
             Dim dt As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dt)
             For Each Row As DataRow In dt.Rows
                 cmbRemark1_OWN.Items.Add(Row.Item(0).ToString)
@@ -58,7 +58,7 @@ Public Class frmBillRemark
 
             StrSql = vbCrLf + " SELECT ORDSTATE_NAME,ORDSTATE_ID FROM " & cnAdminDb & "..ORDERSTATUS  ORDER BY ORDSTATE_NAME" 'WHERE SMITH ='Y'
             Dim dtMetal As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtMetal)
             cmbReason.DataSource = dtMetal
             cmbReason.DisplayMember = "ORDSTATE_NAME"

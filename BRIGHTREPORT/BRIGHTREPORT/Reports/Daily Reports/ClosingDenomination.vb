@@ -1,7 +1,7 @@
 Imports System.Data.OleDb
 Public Class ClosingDenomination
     Dim strsql As String
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim DT As New DataTable
     Dim fdt As New DataTable
 
@@ -147,7 +147,7 @@ Public Class ClosingDenomination
     Function CmbLoad()
         strsql = "SELECT CASHID,CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER"
         DT = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             cmbCntId_OWN.DataSource = Nothing
@@ -169,7 +169,7 @@ Public Class ClosingDenomination
         strsql += vbCrLf + ",(SELECT SUM(AMOUNT) FROM " & cnStockDb & "..ACCTRAN WHERE TRANDATE='" & Format(gdate, "yyyy-MM-dd") & "' AND CASHID ='" & cntid & "' AND TRANMODE='D' AND PAYMODE='GV')AS GVDR"
         strsql += vbCrLf + ",(SELECT SUM(AMOUNT) FROM " & cnStockDb & "..ACCTRAN WHERE TRANDATE='" & Format(gdate, "yyyy-MM-dd") & "' AND CASHID ='" & cntid & "' AND TRANMODE='D' AND PAYMODE='DU')AS CREDIT "
         gdt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(gdt)
         If gdt.Rows.Count > 0 Then
             Return gdt
@@ -220,7 +220,7 @@ Public Class ClosingDenomination
         strsql = "SELECT * FROM " & cnStockDb & "..DENOMTRAN WHERE 1=1"
         strsql += vbCrLf + " AND CASHID ='" & CASID & "' AND TRANDATE ='" & Format(TRANDATE, "yyyy-MM-dd") & "'"
         DT = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             For i As Integer = 0 To DT.Rows.Count - 1
@@ -282,8 +282,8 @@ Public Class ClosingDenomination
         If Val(txtTotNetAmt_OWN.Text) <> 0 Then
             strsql = "DELETE FROM " & cnStockDb & "..DENOMTRAN WHERE CASHID='" & cmbCntId_OWN.SelectedValue.ToString & "'"
             strsql += vbCrLf + " AND TRANDATE='" & Format(DatePicker1.Value, "yyyy-MM-dd") & "'"
-            Dim cmd As New OleDbCommand
-            cmd = New OleDbCommand(strsql, cn)
+            Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If Val(txtDenthous.Text) <> 0 Then
                 DENID = GetDenid("500")
@@ -418,7 +418,7 @@ Public Class ClosingDenomination
     Function GetDenid(ByVal denval As String) As String
         strsql = "SELECT DEN_ID FROM " & cnAdminDb & "..DENOMMAST WHERE DEN_VALUE='" & denval & "'"
         DT = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             Return DT.Rows(0).Item("DEN_ID").ToString
@@ -430,8 +430,8 @@ Public Class ClosingDenomination
         strsql = "INSERT INTO " & cnStockDb & "..DENOMTRAN (TRANDATE,CASHID,DEN_ID,DEN_QTY,DEN_AMOUNT)"
         strsql += vbCrLf + " VALUES ( '" & Format(gdate, "yyyy-MM-dd") & "' , '" & cashid & "' , " & DEN_ID & ""
         strsql += vbCrLf + "," & denqty & "," & denamt & ")"
-        Dim cmd As New OleDbCommand
-        cmd = New OleDbCommand(strsql, cn)
+        Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 #End Region

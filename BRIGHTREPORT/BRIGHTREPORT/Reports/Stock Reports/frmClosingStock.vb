@@ -32,7 +32,7 @@ Public Class frmClosingStock
         ElseIf cmbMetal.Text <> "" Then
             Dim sql As String = "SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & GetQryString(cmbCatName.Text) & ")"
             Dim dtCat As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtCat)
             If dtCat.Rows.Count > 0 Then
                 For i As Integer = 0 To dtCat.Rows.Count - 1
@@ -79,7 +79,7 @@ Public Class frmClosingStock
         dsGridView = New DataSet
         gridView.DataSource = Nothing
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 2000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsGridView)
         dtGridView = dsGridView.Tables(0)
@@ -431,7 +431,7 @@ Public Class frmClosingStock
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

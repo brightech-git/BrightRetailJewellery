@@ -29,7 +29,7 @@ Public Class frmChequeReturns
         End If
         strSql = " Select DBNAME from " & cnAdminDb & "..DBMASTER "
         Dim dtName As New DataTable()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtName)
         If dtName.Rows.Count > 0 Then
             For i As Integer = 0 To dtName.Rows.Count - 1
@@ -47,7 +47,7 @@ Public Class frmChequeReturns
         strSql += " WHERE actype  = 'B' "
         strSql += GetAcNameQryFilteration()
         strSql += vbCrLf + "  ORDER BY ACNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         cmbBank_MAN.Items.Add("ALL")
         objGPack.FillCombo(strSql, cmbBank_MAN, False, False)
         cmbBank_MAN.SelectedIndex = 0
@@ -94,7 +94,7 @@ Public Class frmChequeReturns
         strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
         btnNew_Click(Me, New EventArgs)
@@ -104,11 +104,11 @@ Public Class frmChequeReturns
     Private Sub btnSearch_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSearch.Click
         Dim dtView As New DataTable
         strSql = "IF OBJECT_ID('TEMPDB..ACRECONS') IS NOT NULL DROP TABLE TEMPDB..ACRECONS"
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         Dim dtDb As New DataTable
         strSql = "SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER ORDER BY ENDDATE DESC"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDb)
 
         strSql = vbCrLf + "  SELECT * INTO TEMPDB..ACRECONS FROM ( "
@@ -163,7 +163,7 @@ Public Class frmChequeReturns
         Next
         strSql += vbCrLf + " )X "
 
-        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn, tran) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         'strSql = " UPDATE TEMPDB..ACRECONS SET PARTICULAR = CASE WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'R' THEN 'RECEIPT' WHEN SUBSTRING(ISNULL(PAYMODE,'  '),2,1) = 'P' THEN 'PAYMENT' ELSE PARTICULAR END"
         'strSql += vbCrLf + " FROM TEMPDB..ACRECONS AS T"
@@ -185,7 +185,7 @@ Public Class frmChequeReturns
         ' da.Fill(dtView)
 
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGrid.Clear()
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
@@ -367,7 +367,7 @@ GenBillNo:
             strSql += " WHERE CTLID = '" & ctrlId & "' AND COMPANYID = '" & strCompanyId & "'"
             strSql += " AND CONVERT(INT,CTLTEXT) = '" & Tranno & "'"
             If strBCostid <> Nothing And Isfirst Then strSql += " AND ISNULL(COSTID,'') = '" & strBCostid & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Not cmd.ExecuteNonQuery() > 0 Then
                 Isfirst = False
                 GoTo GenBillNo
@@ -493,7 +493,7 @@ GenBillNo:
     Private Sub InsertIntoOustanding(ByVal BATCHNO As String, ByVal newTranno As Integer, ByVal newbatchno As String, ByVal chqamt As Double)
         strSql = " SELECT * FROM " & cnAdminDb & "..OUTSTANDING WHERE BATCHNO='" & BATCHNO & "' AND ISNULL(CANCEL,'')=''"
         Dim Dtoutst As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(Dtoutst)
         For k As Integer = 0 To Dtoutst.Rows.Count - 1
@@ -633,7 +633,7 @@ XX:
     Private Sub InsertintoCustomerinfo(ByVal Oldbatchno As String, ByVal Newbatchno As String)
         strSql = " SELECT * FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & Oldbatchno & "'"
         Dim DtCusInfo As New DataTable
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtCusInfo)
         If DtCusInfo.Rows.Count > 0 Then

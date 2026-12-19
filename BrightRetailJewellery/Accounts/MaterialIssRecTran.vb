@@ -265,7 +265,7 @@ Public Class MaterialIssRecTran
             StrSql += " WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%'"
             StrSql += " ORDER BY COSTNAME"
             Dim dtCostcentre As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtCostcentre)
             cmbCostCentre.DataSource = dtCostcentre
             cmbCostCentre.AutoCompleteMode = AutoCompleteMode.SuggestAppend
@@ -295,7 +295,7 @@ Public Class MaterialIssRecTran
         StrSql += GetAcNameQryFilteration()
         StrSql += " ORDER BY ACNAME"
         Dim dtAcName As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtAcName)
         cmbAcName.DataSource = dtAcName
         cmbAcName.ValueMember = "ACCODE"
@@ -715,7 +715,7 @@ MoveRec:
         End If
         StrSql += vbCrLf + "  WHERE BATCHNO = '" & EditBatchno & "' AND LEN(TRANTYPE) > 2"
         Dim DtCommanInfo As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(DtCommanInfo)
         If Not DtCommanInfo.Rows.Count > 0 Then Exit Sub
         Dim Ro As DataRow = DtCommanInfo.Rows(0)
@@ -742,7 +742,7 @@ MoveRec:
         StrSql += vbCrLf + "  ,AMOUNT"
         StrSql += vbCrLf + "  FROM " & cnStockDb & "..ACCTRAN AS T"
         StrSql += vbCrLf + "  WHERE BATCHNO = '" & EditBatchno & "' AND PAYMODE = 'AC' AND ACCODE <> '" & _Accode & "'"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(objAddlCharge.dtGridAddlCharges)
         objAddlCharge.CalcAddlChargeTotal()
         Dim AddlAmt As Decimal = Val(objAddlCharge.gridAddChargeTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -796,7 +796,7 @@ MoveRec:
         StrSql += vbCrLf + "  FROM " & cnStockDb & "..ACCTRAN AS T"
         StrSql += vbCrLf + "  WHERE BATCHNO = '" & EditBatchno & "'"
         StrSql += vbCrLf + "  AND PAYMODE = 'CH' AND ACCODE <> '" & _Accode & "'"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(objCheaque.dtGridCheque)
         objCheaque.dtGridCheque.AcceptChanges()
         objCheaque.CalcGridChequeTotal()
@@ -857,7 +857,7 @@ MoveRec:
         StrSql += vbCrLf + "  LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = I.ITEMID AND SM.SUBITEMID = I.SUBITEMID"
         StrSql += vbCrLf + "  WHERE I.BATCHNO = '" & EditBatchno & "' AND LEN(I.TRANTYPE) > 2"
         Dim dtTranInfo As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtTranInfo)
         If Not dtTranInfo.Rows.Count > 0 Then Exit Sub
         For Each Ro In dtTranInfo.Rows
@@ -926,7 +926,7 @@ MoveRec:
                 StrSql += vbCrLf + "  LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS SM ON SM.ITEMID = ST.STNITEMID AND SM.SUBITEMID = ST.STNSUBITEMID"
                 StrSql += vbCrLf + "  WHERE ST.ISSSNO = '" & Ro.Item("SNO").ToString & "'"
                 Dim dtStone As New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtStone)
                 For Each RoStn As DataRow In dtStone.Rows
                     Dim RoStnIm As DataRow = .objStone.dtGridStone.NewRow
@@ -945,7 +945,7 @@ MoveRec:
                 StrSql += vbCrLf + " FROM " & cnStockDb & "..ALLOYDETAILS AS A"
                 StrSql += vbCrLf + "  WHERE A.ISSSNO = '" & Ro.Item("SNO").ToString & "'"
                 Dim dtAlloy As New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtAlloy)
                 For Each RoAlloy As DataRow In dtAlloy.Rows
                     Dim RoAlloyIm As DataRow = .ObjAlloy.dtGridAlloy.NewRow
@@ -968,7 +968,7 @@ MoveRec:
                 End If
                 StrSql += vbCrLf + "  WHERE I.ISSSNO = '" & Ro.Item("SNO").ToString & "'"
                 Dim dtMisc As New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dtMisc)
                 For Each RoMisc As DataRow In dtMisc.Rows
                     Dim RoMiscIm As DataRow = .objMisc.dtGridMisc.NewRow
@@ -2148,7 +2148,7 @@ GETNSNO:
         ''TAGNO INTO SOFTCONTROL
         strSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & tSno + 1 & "' "
         strSql += " WHERE CTLID = 'PERSONALINFOCODE' AND CONVERT(INT,CTLTEXT) = " & tSno & ""
-        cmd = New OleDbCommand(strSql, cn, tran1)
+        cmd = New OleDbCommand(strSql, cn, tran1) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If cmd.ExecuteNonQuery() = 0 Then
             GoTo GETNSNO
         End If
@@ -2263,7 +2263,7 @@ NEXTFOR:
             tran = cn.BeginTransaction()
             StrSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             StrSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             Dim AccPost As Boolean = True
             If cmbTransactionType.Text = "APPROVAL RECEIPT" Or cmbTransactionType.Text = "APPROVAL ISSUE" Then
@@ -2386,13 +2386,13 @@ GenBillNo:
 
                 StrSql = " SELECT SNO,TRANNO FROM  " & cnStockDb & "..RECEIPT WHERE BATCHNO = '" & EditBatchno & "' ORDER BY SNO "
                 DtEditDet = New DataTable
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(DtEditDet)
 
                 StrSql = " SELECT RESNO FROM  " & cnStockDb & "..ISSUE WHERE BATCHNO = '" & EditBatchno & "' ORDER BY SNO "
                 DtEditIss = New DataTable
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(DtEditIss)
 
@@ -2547,7 +2547,7 @@ GETRUNNO:
                 Dim balAmt As Double = Val(objGPack.GetSqlValue("SELECT SUM(CASE WHEN TRANMODE = 'C' THEN AMOUNT ELSE -1*AMOUNT END) AS BALANCE FROM " & cnStockDb & ".." & IIf(_AccAudit, "TACCTRAN", "ACCTRAN") & " WHERE BATCHNO = '" & BatchNo & "'", , "0", tran))
                 Dim dtBal As New DataTable
                 StrSql = "SELECT * FROM " & cnStockDb & ".." & IIf(_AccAudit, "TACCTRAN", "ACCTRAN") & " WHERE BATCHNO = '" & BatchNo & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Da = New OleDbDataAdapter(Cmd)
                 Da.Fill(dtBal)
 
@@ -4540,7 +4540,7 @@ Optional ByVal Remark2 As String = Nothing
                             StrSql += " ,CUTID,CLARITYID,SHAPEID,SETTYPEID,HEIGHT,WIDTH"
                             StrSql += " ,STNRATE,STNAMT,CALCMODE,STONEUNIT"
                             StrSql += " FROM " & cnAdminDb & "..RFIDITEMTAGSTONE WHERE RFIDNO='" & RFIDTAG & "' AND ISSREC='R'"
-                            Cmd = New OleDbCommand(StrSql, cn, tran)
+                            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Da = New OleDbDataAdapter(Cmd)
                             Da.Fill(dt)
                             If dt.Rows.Count > 0 Then
@@ -4609,7 +4609,7 @@ Optional ByVal Remark2 As String = Nothing
                             StrSql += vbCrLf + " GROUP BY RFIDNO,KEYNO"
                             Dim StnBalPcs As Integer
                             Dim StnBalWt As Integer
-                            Cmd = New OleDbCommand(StrSql, cn, tran)
+                            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             Da = New OleDbDataAdapter(Cmd)
                             dt = New DataTable
                             Da.Fill(dt)
@@ -4618,7 +4618,7 @@ Optional ByVal Remark2 As String = Nothing
                                 StnBalWt = Val(dt.Rows(0).Item("STNWT").ToString)
                                 If StnBalPcs = 0 And StnBalWt = 0 Then
                                     StrSql = " UPDATE " & cnAdminDb & "..RFIDKEYMAST SET STATUS='C' WHERE RFIDNO='" & RFIDTAG & "' AND KEYNO='" & RFIDKEYNO & "'"
-                                    Cmd = New OleDbCommand(StrSql, cn, tran)
+                                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     Cmd.ExecuteNonQuery()
                                 End If
                             End If
@@ -4771,7 +4771,7 @@ Optional ByVal Remark2 As String = Nothing
                     StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & (ObjMaterialDia.JobNo + 1) & "' "
                     StrSql += " WHERE CTLID = 'GEN-JOBNO' AND COMPANYID = '" & strCompanyId & "'"
                     StrSql += " AND CONVERT(INT,CTLTEXT) = " & ObjMaterialDia.JobNo & ""
-                    Cmd = New OleDbCommand(StrSql, cn, tran)
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Cmd.ExecuteNonQuery()
                 End If
             End If
@@ -5336,7 +5336,7 @@ GENLOTNO:
             lotNo = Val(objGPack.GetSqlValue(StrSql, , , tran))
             StrSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & lotNo + 1 & "' "
             StrSql += " WHERE CTLID = 'LOTNO' AND CTLTEXT = " & lotNo & ""
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Cmd.ExecuteNonQuery() = 0 Then
                 GoTo GENLOTNO
             End If
@@ -5498,7 +5498,7 @@ GENLOTNO:
                 lotNo = Val(objGPack.GetSqlValue(StrSql, , , tran))
                 StrSql = " UPDATE " & cnAdminDb & "..SOFTCONTROL SET CTLTEXT = '" & lotNo + 1 & "' "
                 StrSql += " WHERE CTLID = 'LOTNO' AND CTLTEXT = " & lotNo & ""
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Cmd.ExecuteNonQuery() = 0 Then
                     GoTo GENLOTNO
                 End If
@@ -6262,7 +6262,7 @@ ExTL2:
                 StrSql += " AND COSTID='" & CostCenterId.ToString & "'"
             End If
             StrSql += " )X "
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Dim dtAdd As New DataTable
             Da.Fill(dtAdd)
             If Val(dtAdd.Rows(0).Item("CNT").ToString) > 0 Then
@@ -6277,7 +6277,7 @@ ExTL2:
         lblAddress.Text = ""
         lblAddress1.Text = ""
         StrSql = " SELECT ACCODE,ACTYPE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME ='" & cmbAcName.Text & "'"
-        Dim daAcc As New OleDbDataAdapter(StrSql, cn)
+        Dim daAcc As New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtAccode As New DataTable()
         daAcc.Fill(dtAccode)
         If dtAccode.Rows.Count > 0 Then
@@ -6296,7 +6296,7 @@ ExTL2:
         StrSql += " SELECT DISTINCT MOBILE AS ADDRESS FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE='" & acCode & "'"
         StrSql += " UNION ALL"
         StrSql += " SELECT DISTINCT GSTNO AS ADDRESS FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE='" & acCode & "'"
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Dim dtAdd As New DataTable
         Da.Fill(dtAdd)
         If dtAdd.Rows.Count > 0 Then
@@ -6323,8 +6323,8 @@ ExTL2:
             StrSql += vbCrLf + ",@TODATE='" & dtpTrandate.Value.ToString("yyyy-MM-dd") & "'"
             StrSql += vbCrLf + ",@ACCODE='" & acCode & "'"
             StrSql += vbCrLf + ",@WEIGHT='" & chkwt & "'"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(DtGrid)
             dtCatBalance.DataSource = DtGrid.Tables(0)
@@ -6453,7 +6453,7 @@ ExTL2:
             StrSql += vbCrLf + "  WHERE I.ESTBATCHNO = '" & ViewBatchno & "' AND I.TRANTYPE ='SA' "
 
             Dim dtTranInfo As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtTranInfo)
             If Not dtTranInfo.Rows.Count > 0 Then MsgBox("Estimation Not Found", MsgBoxStyle.Information) : btnNew_Click(New Object, New EventArgs) : Exit Sub
 
@@ -6514,7 +6514,7 @@ ExTL2:
                     StrSql += vbCrLf + "  AND ISNULL(T.COSTID,'')='" & cnCostId & "'"
 
                     Dim dtStone As New DataTable
-                    Da = New OleDbDataAdapter(StrSql, cn)
+                    Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                     Da.Fill(dtStone)
 
                     For Each RoStn As DataRow In dtStone.Rows
@@ -6749,7 +6749,7 @@ ExTL2:
             StrSql += vbCrLf + "  WHERE I.TRANINVNO = '" & Transferno & "' AND I.ISSDATE IS NULL AND ISNULL(I.TOFLAG,'') ='' AND I.COSTID = '" & cmbcostid & "' "
 
             Dim dtTranInfo As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtTranInfo)
             If Not dtTranInfo.Rows.Count > 0 Then MsgBox("No Record Found", MsgBoxStyle.Information) : btnNew_Click(New Object, New EventArgs) : Exit Sub
 
@@ -6818,7 +6818,7 @@ ExTL2:
                         StrSql += vbCrLf + "  AND ISNULL(T.COSTID,'')='" & cnCostId & "'"
 
                         Dim dtStone As New DataTable
-                        Da = New OleDbDataAdapter(StrSql, cn)
+                        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                         Da.Fill(dtStone)
 
                         For Each RoStn As DataRow In dtStone.Rows
@@ -7233,7 +7233,7 @@ ExTL2:
             StrSql += vbCrLf + " AND STATUS NOT IN('RECEIVED FROM SMITH','PENDING WITH US')  "
             Dim dtStk As New DataTable
             If StrSql = "" Then txtOrdNo.SelectAll() : Exit Sub
-            Cmd = New OleDbCommand(StrSql, cn)
+            Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtStk)
             Dim StkRow As DataRow

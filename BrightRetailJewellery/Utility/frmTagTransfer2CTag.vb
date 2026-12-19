@@ -36,7 +36,7 @@ Public Class frmTagTransfer2CTag
                 strSql += " FROM " & cnAdminDb & "..ITEMTAG"
                 strSql += " WHERE " & FILTERSTR
                 'ISSDATE <= '" & dtpAsOn.Value.Date.ToString("yyyy-MM-dd") & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If cmd.ExecuteNonQuery = 0 Then
                     tran.Rollback()
                     MsgBox("There is no records", MsgBoxStyle.Information)
@@ -53,7 +53,7 @@ Public Class frmTagTransfer2CTag
                 strSql += " FROM " & cnAdminDb & "..ITEMTAGSTONE"
                 strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE " & FILTERSTR & ")"
                 ' ISSDATE <= '" & dtpAsOn.Value.Date.ToString("yyyy-MM-dd") & "')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO " & cnAdminDb & "..CITEMTAGMETAL"
@@ -64,7 +64,7 @@ Public Class frmTagTransfer2CTag
                 strSql += GetColumnNames(cnAdminDb, "CITEMTAGMETAL", tran)
                 strSql += " FROM " & cnAdminDb & "..ITEMTAGMETAL"
                 strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE " & FILTERSTR & ")"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO " & cnAdminDb & "..CITEMTAGMISCCHAR"
@@ -75,30 +75,30 @@ Public Class frmTagTransfer2CTag
                 strSql += GetColumnNames(cnAdminDb, "CITEMTAGMISCCHAR", tran)
                 strSql += " FROM " & cnAdminDb & "..ITEMTAGMISCCHAR"
                 strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE " & FILTERSTR & ")"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnAdminDb & "..ITEMTAGSTONE"
                 strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE " & FILTERSTR & ")"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnAdminDb & "..ITEMTAGMETAL"
                 strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE " & FILTERSTR & ")"
                 'strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE ISSDATE <= '" & dtpAsOn.Value.Date.ToString("yyyy-MM-dd") & "')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnAdminDb & "..ITEMTAGMISCCHAR"
                 strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE " & FILTERSTR & ")"
                 'strSql += " WHERE ISNULL(TAGSNO,0) IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE ISSDATE <= '" & dtpAsOn.Value.Date.ToString("yyyy-MM-dd") & "')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnAdminDb & "..ITEMTAG"
                 'strSql += " WHERE ISSDATE <= '" & dtpAsOn.Value.Date.ToString("yyyy-MM-dd") & "'"
                 strSql += " WHERE " & FILTERSTR
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 tran.Commit()

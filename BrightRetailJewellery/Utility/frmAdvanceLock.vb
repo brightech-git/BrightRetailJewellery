@@ -86,14 +86,14 @@ Public Class frmAdvanceLock
         If e.KeyCode = Keys.Insert And rbtn_advance.Checked = True Then
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
             strSql += vbCrLf + " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
             strSql += vbCrLf + " AS"
             strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
@@ -168,14 +168,14 @@ Public Class frmAdvanceLock
         If e.KeyCode = Keys.Insert And rbtnorder.Checked = True Then
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
             strSql += vbCrLf + " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
             strSql += vbCrLf + " AS"
             strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -260,7 +260,7 @@ Public Class frmAdvanceLock
         strSql += vbCrLf + ", CASE WHEN RECPAY='P' THEN 'PAYMENT' ELSE 'RECEIPT' END AS RECPAY,AMOUNT,GRSWT,NETWT,CASE WHEN ISNULL(TRANFLAG,'')='L' THEN 'LOCKED' ELSE 'UNLOCKED' END STATUS,TRANFLAG  FROM " & cnAdminDb & "..OUTSTANDING O "
         strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..COSTCENTRE C ON O.COSTID=C.COSTID "
         strSql += vbCrLf + " WHERE ISNULL(CANCEL,'') = ''  AND RUNNO='" & RUNNO1 & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         If Not dtitem.Rows.Count > 0 Then
             lblLock.Visible = False
@@ -347,7 +347,7 @@ Public Class frmAdvanceLock
                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, cnCostId)
                     End If
                 Else
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
                 runno = True
@@ -372,7 +372,7 @@ Public Class frmAdvanceLock
                         ExecQuery(SyncMode.Transaction, strSql, cn, tran, cnCostId)
                     End If
                 Else
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
                 runno = True

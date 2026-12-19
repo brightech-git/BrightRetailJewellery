@@ -47,16 +47,16 @@ Public Class WCustomerOutstanding
             StrSql += vbCrLf + " AND ISNULL(O.ACCODE,'') <> ''"
             StrSql += vbCrLf + " AND ISNULL(O.CANCEL,'') = ''"
             StrSql += vbCrLf + " AND O.COMPANYID = '" & strCompanyId & "'"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
             StrSql = " UPDATE TEMP" & systemId & "OUTSTDT"
             StrSql += " SET ISSUE = CASE WHEN ISSUE <> 0 THEN ISSUE ELSE NULL END"
             StrSql += " ,RECEIPT = CASE WHEN RECEIPT <> 0 THEN RECEIPT ELSE NULL END"
             StrSql += " ,DEBIT = CASE WHEN DEBIT <> 0 THEN DEBIT ELSE NULL END"
             StrSql += " ,CREDIT = CASE WHEN CREDIT <> 0 THEN CREDIT ELSE NULL END"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         Else
             StrSql = " IF (SELECT TOP 1 1 FROM MASTER..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "OUTSTDT')>0 DROP TABLE MASTER..TEMP" & systemId & "OUTSTDT"
@@ -74,20 +74,20 @@ Public Class WCustomerOutstanding
             StrSql += " GROUP BY ACNAME"
             StrSql += " HAVING (SUM(CASE WHEN RECPAY = 'P' THEN PUREWT ELSE -1*PUREWT END) <>0  OR"
             StrSql += " SUM(CASE WHEN RECPAY = 'P' THEN AMOUNT ELSE -1*AMOUNT END) <> 0)"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
             StrSql = " UPDATE TEMP" & systemId & "OUTSTDT"
             StrSql += " SET WEIGHT = CASE WHEN WEIGHT <> 0 THEN WEIGHT ELSE NULL END"
             StrSql += " ,AMOUNT = CASE WHEN AMOUNT <> 0 THEN AMOUNT ELSE NULL END"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
-            Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
         StrSql = " SELECT * FROM TEMP" & systemId & "OUTSTDT ORDER BY ACNAME"
         Dim dtGrid As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

@@ -274,7 +274,7 @@ Public Class frmHallMarkMaterialIssueReceipt
                 StrSql += vbCrLf + "  ORDER BY I.TRANDATE,I.TRANNO"
             End If
         End If
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             lblHelp.Text = ""
@@ -387,7 +387,7 @@ Public Class frmHallMarkMaterialIssueReceipt
             Tran = cn.BeginTransaction()
             StrSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             StrSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            Cmd = New OleDbCommand(StrSql, cn, Tran)
+            Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             tranno = GetBillNoValue("GEN-HM-ISS", Tran)
             BatchNo = GetNewBatchno(cnCostId, GetServerDate(Tran), Tran)
@@ -578,7 +578,7 @@ Public Class frmHallMarkMaterialIssueReceipt
             Tran = cn.BeginTransaction()
             StrSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             StrSql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            Cmd = New OleDbCommand(StrSql, cn, Tran)
+            Cmd = New OleDbCommand(StrSql, cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             tranno = GetBillNoValue("GEN-HM-REC", Tran)
             BatchNo = GetNewBatchno(cnCostId, GetServerDate(Tran), Tran)

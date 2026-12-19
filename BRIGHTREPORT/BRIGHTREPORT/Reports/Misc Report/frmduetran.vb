@@ -22,7 +22,7 @@ Public Class frmduetran
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -30,7 +30,7 @@ Public Class frmduetran
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", True)
         btnView.Focus()
@@ -85,7 +85,7 @@ Public Class frmduetran
         Dim dt, dtAdv As New DataTable
         Accodes = ""
         strSql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMPACC_OUT1','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPACC_OUT1"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If rbtFifo.Checked Then
             strSql = "DECLARE @ACCODE VARCHAR(7)"
@@ -134,7 +134,7 @@ Public Class frmduetran
             strSql += vbCrLf + "CLOSE CUR"
             strSql += vbCrLf + "DEALLOCATE CUR"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT AC.ACCODE,TRANMODE,TRANNO,BATCHNO,TRANDATE"
@@ -173,7 +173,7 @@ Public Class frmduetran
             'strSql += vbCrLf + "GROUP BY AC.ACCODE,TRANMODE,TRANNO,BATCHNO,TRANDATE,AC.COSTID,AC.COMPANYID,FROMFLAG"
             strSql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,AC.COSTID,AC.COMPANYID"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "SELECT SUM(CASE WHEN RECPAY='R' THEN AMOUNT ELSE -1*AMOUNT END)AMOUNT"
@@ -182,7 +182,7 @@ Public Class frmduetran
             strSql += vbCrLf + "GROUP BY RUNNO,ACCODE,COSTID,COMPANYID,TRANDATE"
             strSql += vbCrLf + "ORDER BY ACCODE,TRANDATE,RUNNO"
             dt = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -197,7 +197,7 @@ Public Class frmduetran
                         strSql += vbCrLf + "AND PENDINGAMOUNT>0"
                         strSql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,COSTID,COMPANYID "
                         dtAdv = New DataTable
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtAdv)
                         If dtAdv.Rows.Count > 0 Then
@@ -217,7 +217,7 @@ Public Class frmduetran
                                     strSql += vbCrLf + " ,'" & dtAdv.Rows(J).Item("FROMFLAG").ToString & "'"
                                     strSql += vbCrLf + " ," & AMOUNT & ""
                                     strSql += vbCrLf + ") "
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     strSql = "UPDATE TEMPTABLEDB..TEMPACC_OUT1 SET PENDINGAMOUNT=PENDINGAMOUNT- " & AMOUNT & ""
                                     strSql += vbCrLf + "WHERE BATCHNO='" & dtAdv.Rows(J).Item("BATCHNO").ToString & "'"
@@ -225,7 +225,7 @@ Public Class frmduetran
                                     strSql += vbCrLf + "AND COMPANYID='" & dtAdv.Rows(J).Item("COMPANYID").ToString & "'"
                                     strSql += vbCrLf + "AND COSTID='" & dtAdv.Rows(J).Item("COSTID").ToString & "'"
                                     strSql += vbCrLf + "AND ACCODE='" & ACCODE & "'"
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     AMOUNT = 0
                                 ElseIf AMOUNT >= Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString) Then
@@ -242,7 +242,7 @@ Public Class frmduetran
                                     strSql += vbCrLf + " ,'" & dtAdv.Rows(J).Item("FROMFLAG").ToString & "'"
                                     strSql += vbCrLf + " ," & Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString) & ""
                                     strSql += vbCrLf + ") "
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     strSql = "UPDATE TEMPTABLEDB..TEMPACC_OUT1 SET PENDINGAMOUNT=PENDINGAMOUNT- " & Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString) & ""
                                     strSql += vbCrLf + "WHERE BATCHNO='" & dtAdv.Rows(J).Item("BATCHNO").ToString & "'"
@@ -250,7 +250,7 @@ Public Class frmduetran
                                     strSql += vbCrLf + "AND COMPANYID='" & dtAdv.Rows(J).Item("COMPANYID").ToString & "'"
                                     strSql += vbCrLf + "AND COSTID='" & dtAdv.Rows(J).Item("COSTID").ToString & "'"
                                     strSql += vbCrLf + "AND ACCODE='" & ACCODE & "'"
-                                    cmd = New OleDbCommand(strSql, cn, tran)
+                                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     AMOUNT -= Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString)
                                 End If
@@ -263,7 +263,7 @@ Public Class frmduetran
                 strSql += vbCrLf + "AND PENDINGAMOUNT>0"
                 strSql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,COSTID,COMPANYID "
                 dtAdv = New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtAdv)
                 If dtAdv.Rows.Count > 0 Then
@@ -281,7 +281,7 @@ Public Class frmduetran
                         strSql += vbCrLf + " ,'" & dtAdv.Rows(K).Item("FROMFLAG").ToString & "'"
                         strSql += vbCrLf + " ," & Val(dtAdv.Rows(K).Item("PENDINGAMOUNT").ToString) & ""
                         strSql += vbCrLf + ") "
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Next
                 End If
@@ -289,7 +289,7 @@ Public Class frmduetran
                 strSql = "SELECT * FROM TEMPTABLEDB..TEMPACC_OUT1 "
                 strSql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,COSTID,COMPANYID "
                 dtAdv = New DataTable
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtAdv)
                 If dtAdv.Rows.Count > 0 Then
@@ -307,13 +307,13 @@ Public Class frmduetran
                         strSql += vbCrLf + " ,'" & dtAdv.Rows(K).Item("FROMFLAG").ToString & "'"
                         strSql += vbCrLf + " ," & Val(dtAdv.Rows(K).Item("AMOUNT").ToString) & ""
                         strSql += vbCrLf + ") "
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Next
                 End If
             End If
             strSql = "SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER  ORDER BY ENDDATE DESC"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtAdv)
             If dtAdv.Rows.Count > 0 Then
@@ -332,7 +332,7 @@ Public Class frmduetran
                     strSql += vbCrLf + "GROUP BY AC.ACCODE,TRANDATE,BATCHNO,FROMFLAG,TRANNO,AC.COSTID,AC.COMPANYID"
                     strSql += vbCrLf + "HAVING SUM(CASE WHEN TRANMODE='D' THEN AMOUNT ELSE -1 * AMOUNT END)<>0"
                     strSql += vbCrLf + "ORDER BY AC.ACCODE,TRANDATE,TRANNO,BATCHNO"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
@@ -355,7 +355,7 @@ Public Class frmduetran
                             strSql += vbCrLf + " ,'" & dt.Rows(N).Item("FROMFLAG").ToString & "'"
                             strSql += vbCrLf + " ," & Val(dt.Rows(N).Item("AMOUNT").ToString) & ""
                             strSql += vbCrLf + ") "
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                     End If
@@ -364,7 +364,7 @@ Public Class frmduetran
 
             strSql = "SELECT * FROM TEMPTABLEDB..TEMPACC_OUT "
             dt = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
         Else
@@ -374,7 +374,7 @@ Public Class frmduetran
                 strSql += vbCrLf + "AND ACCODE IN(SELECT TOP 1 ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME='" & cmbAcName_MAN.Text & "')"
             End If
             dt = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
         End If
@@ -413,7 +413,7 @@ Public Class frmduetran
                 strSql += vbCrLf + "  O.DUEDATE "
             End If
             strSql += vbCrLf + "  ,O.RUNNO,ACNAME"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  IF OBJECT_ID('TEMPTABLEDB..TEMPISSUEAMT') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPISSUEAMT"
@@ -448,7 +448,7 @@ Public Class frmduetran
                 strSql += vbCrLf + "  O.DUEDATE"
             End If
             strSql += vbCrLf + "  ,O.RUNNO,ACNAME"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  DECLARE @I_AMT NUMERIC(15,2) "
@@ -496,7 +496,7 @@ Public Class frmduetran
             strSql += vbCrLf + "  CLOSE I_CURAMT "
             strSql += vbCrLf + "  DEALLOCATE I_CURAMT "
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_DUE_AGEANALYSIS_DAYS') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_DUE_AGEANALYSIS_DAYS"
@@ -505,7 +505,7 @@ Public Class frmduetran
             strSql += vbCrLf + " FROMDAYS INT"
             strSql += vbCrLf + " ,TODAYS INT"
             strSql += vbCrLf + " )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If Val(txtFromDay1.Text) <> 0 And Val(txtToDay1.Text) <> 0 Then
                 strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP_DUE_AGEANALYSIS_DAYS(FROMDAYS,TODAYS)VALUES(" & Val(txtFromDay1.Text) & "," & Val(txtToDay1.Text) & ")"
@@ -525,7 +525,7 @@ Public Class frmduetran
             If Val(txtFromDay6.Text) <> 0 And Val(txtToDay6.Text) <> 0 Then
                 strSql += vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP_DUE_AGEANALYSIS_DAYS(FROMDAYS,TODAYS)VALUES(" & Val(txtFromDay6.Text) & "," & Val(txtToDay6.Text) & ")"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP_DUEAGING') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP_DUEAGING"
@@ -534,14 +534,14 @@ Public Class frmduetran
             strSql += vbCrLf + " INTO TEMPTABLEDB..TEMP_DUEAGING"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPRECEIPTAMT"
             strSql += vbCrLf + " WHERE  ISNULL(AMOUNT,0)-ISNULL(ISSAMT,0) <> 0"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "UPDATE  TEMPTABLEDB..TEMP_DUEAGING SET DIFF=0 WHERE DIFF IS NULL"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPAGINGRESULTAMT') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPAGINGRESULTAMT"
             strSql += vbCrLf + " CREATE TABLE TEMPTABLEDB..TEMPAGINGRESULTAMT(PARTICULAR VARCHAR(400),TOTDAYS INT,BALAMT NUMERIC(15,2),RESULT INT,COLHEAD VARCHAR(3))"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMPAGINGRESULTAMT(PARTICULAR,TOTDAYS,BALAMT,RESULT,COLHEAD)"
             strSql += vbCrLf + " SELECT PARTICULAR,SUM(DIFF) AS TOTDAYS,SUM(BALAMT)AS BALAMT,1 RESULT,NULL COLHEAD"
@@ -549,7 +549,7 @@ Public Class frmduetran
             strSql += vbCrLf + " UNION ALL"
             strSql += vbCrLf + " SELECT 'GRAND TOTAL',SUM(DIFF) AS TOTDAYS,SUM(BALAMT)AS BALAMT,3 RESULT,'G' COLHEAD"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP_DUEAGING"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " DECLARE @STR VARCHAR(8000)"
@@ -586,14 +586,14 @@ Public Class frmduetran
             strSql += vbCrLf + " EXEC(@STR)"
             strSql += vbCrLf + " SET @STR = ' UPDATE TEMPTABLEDB..TEMPAGINGRESULTAMT SET [ > '+@MAXDAYS+'] = (SELECT SUM(BALAMT) FROM TEMPTABLEDB..TEMP_DUEAGING WHERE DIFF > '+@MAXDAYS+' ) FROM TEMPTABLEDB..TEMPAGINGRESULTAMT AS T WHERE RESULT = 3'"
             strSql += vbCrLf + " EXEC(@STR)"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " DROP TABLE TEMPTABLEDB..TEMP_DUE_AGEANALYSIS_DAYS"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPAGINGRESULTAMT ORDER BY RESULT,PARTICULAR"
             dt = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             If dt.Rows.Count > 1 Then
@@ -722,11 +722,11 @@ Public Class frmduetran
             strSql += vbCrLf + " , PENDINGAMT"
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMP" & systemId & userId.ToString() & "DUETRAN"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable()
         da.Fill(dt)
         gridView.DataSource = dt

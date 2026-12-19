@@ -46,7 +46,7 @@ Public Class frmPurchaseOrderDetail
             strSql += $" And a.PONUMBER = '{poNo}'"
             strSql += " order by ponumber"
 
-            cmd = New OleDb.OleDbCommand(strSql, cn)
+            cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             Dim dt As New DataTable
             da.Fill(dt)

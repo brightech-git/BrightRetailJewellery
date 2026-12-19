@@ -30,7 +30,7 @@ Public Class frmStnCut
         strSql += " FROM " & cnAdminDb & "..STNCUT"
         strSql += " WHERE CUTID = " & sgroupId & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtGroupId.Text = dt.Rows(0).Item("CUTID").ToString
@@ -53,7 +53,7 @@ Public Class frmStnCut
     Function funcCallGrid() As Integer
         strSql = " SELECT CUTID,CUTNAME,DISPORDER,case ACTIVE WHEN 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE FROM " & cnAdminDb & "..STNCUT ORDER BY DISPORDER"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("cutid").Visible = False

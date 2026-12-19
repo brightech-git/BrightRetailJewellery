@@ -47,7 +47,7 @@ Public Class frmCallUrl
         strsql = Nothing
         strsql += vbCrLf & " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP_RSOFT') = 1"
         strsql += vbCrLf & " 	DROP TABLE TEMPTABLEDB..TEMP_RSOFT"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strsql = vbCrLf
         strsql += vbCrLf & " SELECT BATCHNO,CONVERT(VARCHAR(10),COSTID)+CONVERT(VARCHAR(10),TRANNO) AS BILLNO,ACCODE,TRANDATE AS BILLDATE"
@@ -77,18 +77,18 @@ Public Class frmCallUrl
         End If
         strsql += vbCrLf & "  GROUP BY BATCHNO,TRANNO,ACCODE,TRANDATE ,CASHID,USERID,COSTID "
         strsql += vbCrLf & "  ORDER BY TRANDATE,TRANNO  "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strsql = vbCrLf
         strsql += vbCrLf & "   INSERT INTO TEMPTABLEDB..TEMP_RSOFT (ACCODE,RECEIVE,ADVANCE,DUE,GIFTVOUCHER,SCHEME,CHEQUE,CREDITCARD,HANDCHARG,DISCOUNT,CASH,PURCHASE,[RETURN],TAX,COLHEAD, RESULT)"
         strsql += vbCrLf & "   SELECT 'TOTAL',SUM(RECEIVE),SUM(ADVANCE),SUM(DUE),SUM(GIFTVOUCHER),SUM(SCHEME),SUM(CHEQUE),SUM(CREDITCARD),SUM(HANDCHARG),SUM(DISCOUNT),SUM(CASH),SUM(PURCHASE),SUM([RETURN]),SUM(TAX) "
         strsql += vbCrLf & "   ,'G'COLHEAD,99 RESULT FROM TEMPTABLEDB..TEMP_RSOFT "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strsql = vbCrLf
         strsql += vbCrLf & "   SELECT * FROM TEMPTABLEDB..TEMP_RSOFT ORDER BY RESULT,BILLDATE,BILLNO"
 
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtBatchNo = New DataTable
         da.Fill(dtBatchNo)
 
@@ -118,7 +118,7 @@ Public Class frmCallUrl
                 strsql = "SELECT TAGNO,GRSWT,WASTAGE,STNAMT AS STONEAMT,AMOUNT AS GROSSAMT"
                 strsql += " ,PCS,MCHARGE AS MC,RATE,NETWT,ISNULL(AMOUNT,0)+ISNULL(TAX,0) AS AMOUNT,TAX AS GST,EMPID AS EMPCODE"
                 strsql += " FROM " & cnStockDb & "..ISSUE WHERE BATCHNO='" & grdView.Rows(i).Cells("BATCHNO").Value.ToString & "'"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 dtSales = New DataTable
                 da.Fill(dtSales)
@@ -142,7 +142,7 @@ Public Class frmCallUrl
                     url += "&item=" + GetJson(dtSales).ToString.ToLower
                     strsql = "EXEC " & cnAdminDb & "..PROC_JSON @URL='" & url & "'"
                     cmd = New OleDbCommand(strsql, cn)
-                    cmd.CommandTimeout = 1000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
                 Count += 1
@@ -176,7 +176,7 @@ Public Class frmCallUrl
                 strsql = "SELECT TAGNO,GRSWT,WASTAGE,STNAMT AS STONEAMT,AMOUNT AS GROSSAMT"
                 strsql += " ,PCS,MCHARGE AS MC,RATE,NETWT,ISNULL(AMOUNT,0)+ISNULL(TAX,0) AS AMOUNT,TAX AS GST,EMPID AS EMPCODE"
                 strsql += " FROM " & cnStockDb & "..ISSUE WHERE BATCHNO='" & grdView.CurrentRow.Cells("BATCHNO").Value.ToString & "'"
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 Dim dtSales As DataTable
                 dtSales = New DataTable
                 da.Fill(dtSales)

@@ -20,7 +20,7 @@ Public Class WTagedView
         strSql = " select 1 from " & cnAdminDb & "..softcontrol where ctlText = 'Y' and ctlId = 'COSTCENTRE'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCenter.Enabled = True
@@ -126,7 +126,7 @@ Public Class WTagedView
             strSql += vbCrLf + " AND W." & cmbSearchKey.Text & " LIKE"
             strSql += vbCrLf + " '" & txtSearch_txt.Text & "%'"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "UPDATE A SET A.SALVALUE = ROUND(CONVERT(NUMERIC(15,2),A.NETWT*"
@@ -137,7 +137,7 @@ Public Class WTagedView
         strSql += vbCrLf + "ORDER BY SNO DESC ),0)),0)"
         strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW A "
         strSql += vbCrLf + "INNER JOIN " & cnAdminDb & "..CATEGORY C ON A.CATCODE= C.CATCODE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'FOR DIAMOND
@@ -154,7 +154,7 @@ Public Class WTagedView
         strSql += vbCrLf + " WHERE W.RECDATE<= '" & dtpAsOnDate.Value.Date.ToString("yyyy-MM-dd") & "' AND I.METALID ='D'"
         strSql += vbCrLf + " AND WS.TAGSNO IN(SELECT SNO FROM TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW) "
         strSql += vbCrLf + " AND ISNULL(WS.TAGSNO,'')<>'' AND ISNULL(WS.TAGNO,'')<>'' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'FOR STONE
@@ -170,12 +170,12 @@ Public Class WTagedView
         strSql += vbCrLf + " WHERE W.RECDATE<= '" & dtpAsOnDate.Value.Date.ToString("yyyy-MM-dd") & "' AND I.METALID <>'D'"
         strSql += vbCrLf + " AND WS.TAGSNO IN(SELECT SNO FROM TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW) "
         strSql += vbCrLf + " AND ISNULL(WS.TAGSNO,'')<>'' AND ISNULL(WS.TAGNO,'')<>'' "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD TOTDPCS INTEGER"
         strSql += vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD TOTDWT VARCHAR(100)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "SELECT DISTINCT DISP1,DISP2,DISP3,UNIQUECODE FROM ("
@@ -185,11 +185,11 @@ Public Class WTagedView
         strSql += vbCrLf + ",UNIQUECODE  FROM " & cnAdminDb & "..DIASTYLE D)X ORDER BY DISP1,DISP2,DISP3,UNIQUECODE"
         'strSql = " SELECT DISTINCT UNIQUECODE FROM " & cnAdminDb & "..DIASTYLE WHERE SHAPEID IN(SELECT SHAPEID FROM TEMPTABLEDB..TEMP" & Sysid & "DIAMOND) "
         Dim dtShape As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtShape)
         For v As Integer = 0 To dtShape.Rows.Count - 1
             strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD [D-" & dtShape.Rows(v).Item(3).ToString & "] NUMERIC(15,2)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Next
         strSql = "SELECT COUNT(*)CNT,TAGSNO FROM TEMPTABLEDB..TEMP" & Sysid & "DIAMOND GROUP BY TAGSNO ORDER BY COUNT(*) DESC"
@@ -200,12 +200,12 @@ Public Class WTagedView
 
         strSql = "ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD TOTSTNPCS INTEGER"
         strSql += vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD TOTSTNWT VARCHAR(100)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD STNAMT VARCHAR(100)"
         strSql += vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW DROP COLUMN CATCODE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         'For v As Integer = 0 To dtShape.Rows.Count - 1
         '    strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD [VAT-" & dtShape.Rows(v).Item(0).ToString & "] NUMERIC(15,2)"
@@ -235,27 +235,27 @@ Public Class WTagedView
         strSql += vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD TOTDAMTVVSDEF VARCHAR(100)"
         strSql += vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD TOTDVATVVSDEF VARCHAR(100)"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "SELECT MISCID,MISCNAME FROM " & cnAdminDb & "..OTHERMASTERENTRY WHERE MISCID>2 ORDER BY MISCID"
         Dim dtMisc As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMisc)
         For k As Integer = 0 To dtMisc.Rows.Count - 1
             strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ADD [" & dtMisc.Rows(k)("MISCNAME").ToString & "] VARCHAR(400)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = "UPDATE A SET [" & dtMisc.Rows(k)("MISCNAME").ToString & "]=" & cnAdminDb & ".DBO.FUNCSPECIFIC(A.SNO,'" & dtMisc.Rows(k)("MISCID").ToString & "','S')"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW AS A"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Next
 
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ORDER BY KEYNO"
         Dim dtDet As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDet)
         For v As Integer = 0 To dtDet.Rows.Count - 1
             Dim Dshape As String = ""
@@ -281,7 +281,7 @@ Public Class WTagedView
 
             strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & Sysid & "STONE WHERE TAGSNO='" & dtDet.Rows(v).Item("SNO").ToString & "' AND TAGNO='" & dtDet.Rows(v).Item("TAGNO").ToString & "'"
             Dim dtStone As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtStone)
 
             Dim i As Integer = 1
@@ -300,7 +300,7 @@ Public Class WTagedView
 
             strSql = "SELECT * FROM TEMPTABLEDB..TEMP" & Sysid & "DIAMOND WHERE TAGSNO='" & dtDet.Rows(v).Item("SNO").ToString & "' AND TAGNO='" & dtDet.Rows(v).Item("TAGNO").ToString & "'"
             Dim dtDiamond As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtDiamond)
             i = 1
             For Each roDia As DataRow In dtDiamond.Rows
@@ -734,12 +734,12 @@ Public Class WTagedView
             strSql += vbCrLf + " ,TOTSTNPCS='" & totStnPcs & "'"
             strSql += vbCrLf + " ,TOTSTNWT='" & totStnWt & "'"
             strSql += vbCrLf + " WHERE KEYNO='" & dtDet.Rows(v).Item("KEYNO").ToString & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Next
         strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW ORDER BY KEYNO"
         dtDet = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDet)
         For i As Integer = 0 To dtDet.Rows.Count - 1
             Dim Gamt As Decimal
@@ -752,11 +752,11 @@ Public Class WTagedView
             If vatper = 0 Then vatper = 1
             strSql = "SELECT DISTINCT UNIQUECODE,MAX(COLORID)COLORID,MAX(CLARITYID)CLARITYID FROM " & cnAdminDb & "..DIASTYLE GROUP BY UNIQUECODE "
             Dim DtDiastyle As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DtDiastyle)
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & Sysid & "DIAMOND WHERE TAGSNO='" & dtDet.Rows(i).Item("SNO").ToString & "' AND TAGNO='" & dtDet.Rows(i).Item("TAGNO").ToString & "'"
             Dim dtDia1 As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtDia1)
             Dim dtDia As New DataTable
             dtDia = dtDia1.DefaultView.ToTable(True, "SHAPENAME", "STNPCS", "STNWT", "STNRATE", "ITEMNAME", "SUBITEMNAME")
@@ -814,21 +814,21 @@ Public Class WTagedView
                         strSql = " UPDATE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW"
                         strSql += vbCrLf + " SET [D-" & DtDiastyle.Rows(v).Item("UNIQUECODE").ToString & "]='" & Diaamt & "'"
                         strSql += vbCrLf + " WHERE KEYNO='" & dtDet.Rows(i).Item("KEYNO").ToString & "'"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End If
                     If dtDet.Columns.Contains("VAT-" & DtDiastyle.Rows(v).Item("UNIQUECODE").ToString & "") Then
                         strSql = " UPDATE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW"
                         strSql += vbCrLf + " SET [VAT-" & DtDiastyle.Rows(v).Item("UNIQUECODE").ToString & "]='" & Vat & "'"
                         strSql += vbCrLf + " WHERE KEYNO='" & dtDet.Rows(i).Item("KEYNO").ToString & "'"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End If
                     If dtDet.Columns.Contains("TOT-" & DtDiastyle.Rows(v).Item("UNIQUECODE").ToString & "") Then
                         strSql = " UPDATE TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW"
                         strSql += vbCrLf + " SET [TOT-" & DtDiastyle.Rows(v).Item("UNIQUECODE").ToString & "]='" & Total & "'"
                         strSql += vbCrLf + " WHERE KEYNO='" & dtDet.Rows(i).Item("KEYNO").ToString & "'"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.ExecuteNonQuery()
                     End If
                 Next
@@ -838,7 +838,7 @@ Public Class WTagedView
         strSql = vbCrLf + "  SELECT * FROM TEMPTABLEDB..TEMP" & Sysid & "TAGSTOCKVIEW"
         strSql += vbCrLf + "  ORDER BY KEYNO"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -1092,8 +1092,8 @@ Public Class WTagedView
                 strSql += vbCrLf + " AND T." & cmbSearchKey.Text & " LIKE"
                 strSql += vbCrLf + " '" & txtSearch_txt.Text & "%'"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  /** Inserting Stone Details **/"
@@ -1124,8 +1124,8 @@ Public Class WTagedView
             strSql += vbCrLf + "    FROM MASTER..TEMPTAGSTOCKVIEW"
 
             strSql += vbCrLf + "  	END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " UPDATE MASTER..TEMPTAGSTOCKVIEW SET"
@@ -1141,8 +1141,8 @@ Public Class WTagedView
             strSql += " ,MAXMCGRM= CASE WHEN MAXMCGRM = 0 THEN NULL ELSE MAXMCGRM END"
             strSql += " ,MAXMC = CASE WHEN MAXMC = 0 THEN NULL ELSE MAXMC END"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             count = 0
         Else
@@ -1189,7 +1189,7 @@ Public Class WTagedView
                 strSql += vbCrLf + " AND T." & cmbSearchKey.Text & " LIKE"
                 strSql += vbCrLf + " '" & txtSearch_txt.Text & "%'"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  IF (SELECT TOP 1 1 FROM MASTER..SYSOBJECTS WHERE NAME = 'TEMPTAGSTOCKVIEWDET')>0 "
             strSql += vbCrLf + "    DROP TABLE MASTER..TEMPTAGSTOCKVIEWDET"
@@ -1206,7 +1206,7 @@ Public Class WTagedView
             strSql += vbCrLf + "    INNER JOIN " & cnAdminDb & "..ITEMMAST AS I ON I.ITEMID = T.STNITEMID "
             strSql += vbCrLf + "    LEFT JOIN " & cnAdminDb & "..SUBITEMMAST AS S ON S.ITEMID = T.STNITEMID AND S.SUBITEMID = T.STNSUBITEMID "
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             count = Val(objGPack.GetSqlValue("SELECT TOP 1 COUNT(*) T FROM MASTER..TEMPTAGSTOCKVIEWDET GROUP BY TAGSNO ORDER BY COUNT(*) DESC"))
 
@@ -1216,7 +1216,7 @@ Public Class WTagedView
                 strSql += vbCrLf + "   ALTER TABLE MASTER..TEMPTAGSTOCKVIEW ADD PCS" + i.ToString() + " int"
                 strSql += vbCrLf + "   ALTER TABLE MASTER..TEMPTAGSTOCKVIEW ADD WEIGHT" + i.ToString() + " Numeric(12,4)"
                 strSql += vbCrLf + "   ALTER TABLE MASTER..TEMPTAGSTOCKVIEW ADD SEIVE" + i.ToString() + " VARCHAR(15)"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + "   UPDATE TV SET ITEM" + i.ToString() + "=Y.ITEM ,SUBITEM" + i.ToString() + "=Y.SUBITEM, PCS" + i.ToString() + "=Y.PCS, WEIGHT" + i.ToString() + "=Y.WEIGHT, SEIVE" + i.ToString() + "=Y.SEIVE"
                 strSql += vbCrLf + "   FROM MASTER..TEMPTAGSTOCKVIEW TV ,"
@@ -1248,7 +1248,7 @@ Public Class WTagedView
                 strSql += vbCrLf + "   )X WHERE X.ROWNUMBER =" + i.ToString() + " ) SEIVE"
                 strSql += vbCrLf + "   FROM MASTER..TEMPTAGSTOCKVIEW T)Y"
                 strSql += vbCrLf + "  WHERE TV.SNO =Y.SNO"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             Next i
 
@@ -1261,7 +1261,7 @@ Public Class WTagedView
             strSql += vbCrLf + "  ORDER BY SNO"
         End If
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -1405,7 +1405,7 @@ Public Class WTagedView
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & itemId & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = itemId
@@ -1419,7 +1419,7 @@ Public Class WTagedView
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & txtItemCode_NUM.Text & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemName.Text = dt.Rows(0).Item("itemName")
@@ -1549,7 +1549,7 @@ Public Class WTagedView
             Next
             strSql += " ,''SCROLL"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtHead)
             gridviewHead.DataSource = dtHead
         End If

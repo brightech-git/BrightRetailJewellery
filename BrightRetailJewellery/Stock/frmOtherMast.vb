@@ -9,7 +9,7 @@ Public Class frmOtherMast
     Dim TagDate As Date
     Dim TagNo As String = ""
     Dim TagCostId As String = ""
-    Dim Cmd As New OleDbCommand
+    Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim Updateflag As Boolean
     Public Sub New()
         InitializeComponent()
@@ -36,7 +36,7 @@ Public Class frmOtherMast
         strSql = " SELECT MISCNAME,MISCID,1 RESULT FROM " & cnAdminDb & "..OTHERMASTERENTRY  WHERE ISNULL(ACTIVE,'N')<>'N'"
         strSql += " ORDER BY MISCID"
         Dim dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(CmbOtherName, dtMetal, "MISCNAME")
         If Updateflag Then CmbOtherName.Text = TagMiscName
@@ -58,7 +58,7 @@ Public Class frmOtherMast
                     strSql += " SET OTHID=" & GetSqlValue(cn, "SELECT ID FROM " & cnAdminDb & "..OTHERMASTER WHERE NAME='" & CmbOtherVal.Text & "'")
                     strSql += " ,USERID=" & userId
                     strSql += " WHERE SNO='" & TagSno & "'"
-                    Cmd = New OleDbCommand(strSql, cn, tran) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 Else
                     strSql = " INSERT INTO " & cnAdminDb & "..ADDINFOITEMTAG("
                     strSql += " SNO,TAGSNO,OTHID,ITEMID,TAGNO,RECDATE,COMPANYID"
@@ -76,7 +76,7 @@ Public Class frmOtherMast
                     strSql += " ,'" & VERSION & "'" 'APPVER
                     strSql += " ,'" & userId & "'" 'USERID
                     strSql += " )"
-                    Cmd = New OleDbCommand(strSql, cn, tran) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 End If
             End If
             Me.DialogResult = Windows.Forms.DialogResult.OK
@@ -92,7 +92,7 @@ Public Class frmOtherMast
             End If
             strSql += " ORDER BY ID"
             Dim dtMetal = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtMetal)
             BrighttechPack.GlobalMethods.FillCombo(CmbOtherVal, dtMetal, "NAME")
             If Updateflag Then CmbOtherVal.Text = TagMiscVal

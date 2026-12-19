@@ -104,7 +104,7 @@ Public Class frmTrailBal
         strSql += " GROUP BY ACCODE,ACGRPCODE,ACGRPNAME,TEMPACGRPNAME,ACNAME"
         strSql += " )AS Y"
         strSql += " ORDER BY ACGRPCODE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function funcFiltration() As String
@@ -208,7 +208,7 @@ Public Class frmTrailBal
         strSql += " GROUP BY ACCODE,ACGRPCODE,ACGRPNAME,ACNAME,TEMPACGRPNAME"
         strSql += " )AS Y"
         strSql += " ORDER BY ACCODE,RESULT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function funcGrandTotal() As Integer
@@ -245,7 +245,7 @@ Public Class frmTrailBal
             strSql += " TEMP" & systemId & "SUBTRAILBAL"
         End If
         strSql += " ORDER BY ACGRPCODE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -266,7 +266,7 @@ Public Class frmTrailBal
         strSql += " INTO TEMP" & systemId & "DIFFTRAILBAL "
         strSql += " FROM TEMP" & systemId & "GRANDTRAILBAL "
         strSql += " End"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
     Function funcGridStyleNew() As Integer
@@ -527,7 +527,7 @@ Public Class frmTrailBal
 
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TRAILBAL_A') IS NOT NULL DROP TABLE TEMPTABLEDB..TRAILBAL_A "
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TRAILBAL_B') IS NOT NULL DROP TABLE TEMPTABLEDB..TRAILBAL_B "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If chkwithtotal.Checked = False And chkmonthwise.Checked = False Then
             GeneralView()
@@ -544,7 +544,7 @@ Public Class frmTrailBal
         End If
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TRAILBAL_A') IS NOT NULL DROP TABLE TEMPTABLEDB..TRAILBAL_A"
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TRAILBAL_B') IS NOT NULL DROP TABLE TEMPTABLEDB..TRAILBAL_B"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         If Specificformat = True Then
             strSql = vbCrLf + " EXEC " & cnStockDb & "..SP_RPT_TRIALBALANCE_NEW"
         Else
@@ -582,8 +582,8 @@ Public Class frmTrailBal
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 2000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
@@ -611,7 +611,7 @@ Public Class frmTrailBal
         strSql += vbCrLf + "  ,NULL CDEBIT,NULL CCREDIT"
         Dim dtTot As New DataTable
         dtTot.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTot)
         If dtTot.Rows.Count > 0 Then
             gridTot.DataSource = dtTot
@@ -730,7 +730,7 @@ Public Class frmTrailBal
     Private Sub funcNewFormat()
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TRAILBAL_A') IS NOT NULL DROP TABLE TEMPTABLEDB..TRAILBAL_A"
         strSql += " IF OBJECT_ID('TEMPTABLEDB..TRAILBAL_B') IS NOT NULL DROP TABLE TEMPTABLEDB..TRAILBAL_B"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         If Specificformat = True Then
             strSql = vbCrLf + " EXEC " & cnStockDb & "..SP_RPT_TRIALBALANCE_NEW"
         Else
@@ -757,8 +757,8 @@ Public Class frmTrailBal
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 2000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
@@ -791,7 +791,7 @@ Public Class frmTrailBal
         strSql += vbCrLf + " WHERE ACMAINSUB = '1' "
         'strSql += " AND ACGRPNAME='LIABILITIES' "
         strSql += " ORDER BY DISPORDER "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtGrid1 As New DataTable
         dtGrid1.Clear()
         da.Fill(dtGrid1)
@@ -976,7 +976,7 @@ Public Class frmTrailBal
         strSql += vbCrLf + "  ," & IIf(Val(gridView.Item("CDEBIT", gridView.RowCount - 1).Value.ToString) = 0, NUL, Val(gridView.Item("CDEBIT", gridView.RowCount - 1).Value.ToString)) & " CDEBIT, " & IIf(Val(gridView.Item("CCREDIT", gridView.RowCount - 1).Value.ToString) = 0, NUL, Val(gridView.Item("CCREDIT", gridView.RowCount - 1).Value.ToString)) & " CCREDIT"
         Dim dtTot As New DataTable
         dtTot.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTot)
         If dtTot.Rows.Count > 0 Then
             gridTot.DataSource = dtTot
@@ -1117,7 +1117,7 @@ Public Class frmTrailBal
         strSql += " ,CONVERT(NUMERIC(20,2),NULL) AS CDEBIT"
         strSql += " ,CONVERT(NUMERIC(20,2),NULL) AS CCREDIT"
         strSql += " ,'G1' AS COLHEAD"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt2 = New DataTable
         da.Fill(dt2)
         For i As Integer = 0 To dt2.Rows.Count - 1
@@ -1149,7 +1149,7 @@ Public Class frmTrailBal
             strSql += vbCrLf + " ,'T1' AS COLHEAD"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ACGROUP AC WHERE ACMAINCODE = '" & dt.Rows(i).Item("ACGRPCODE").ToString & "' AND ACMAINSUB = " & AcMainSub
             strSql += vbCrLf + " ORDER BY DISPORDER,ACGRPNAME"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dt2 As New DataTable
             da.Fill(dt2)
             If dt2.Rows.Count > 0 Then
@@ -1176,7 +1176,7 @@ Public Class frmTrailBal
                 strSql += vbCrLf + " JOIN " & cnAdminDb & "..ACHEAD AH ON AH.ACGRPCODE=AC.ACGRPCODE"
                 strSql += vbCrLf + " WHERE AC.ACGRPCODE = '" & dt.Rows(i).Item("ACGRPCODE").ToString & "' "
                 strSql += vbCrLf + " ORDER BY AH.DISPORDER,AH.ACNAME"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt3 As New DataTable
                 da.Fill(dt3)
                 For J As Integer = 0 To dt3.Rows.Count - 1
@@ -1207,7 +1207,7 @@ Public Class frmTrailBal
                 strSql += vbCrLf + " JOIN " & cnAdminDb & "..ACHEAD AH ON AH.ACGRPCODE=AC.ACGRPCODE"
                 strSql += vbCrLf + " WHERE AC.ACGRPCODE = '" & dt.Rows(i).Item("ACGRPCODE").ToString & "' "
                 strSql += vbCrLf + " ORDER BY AH.DISPORDER,AH.ACNAME"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt3 As New DataTable
                 da.Fill(dt3)
                 For J As Integer = 0 To dt3.Rows.Count - 1
@@ -1260,8 +1260,8 @@ Public Class frmTrailBal
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 2000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
@@ -1501,8 +1501,8 @@ Public Class frmTrailBal
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 2000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
@@ -1668,7 +1668,7 @@ Public Class frmTrailBal
             strSql += vbCrLf + "  CCREDIT NUMERIC(38,2),"
             strSql += vbCrLf + "  COLHEAD VARCHAR(1),"
             strSql += vbCrLf + "  SNO INT IDENTITY(1,1))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If cmbRequired.Text = "DETAILED" Then
@@ -1706,7 +1706,7 @@ Public Class frmTrailBal
                 Else
                     strSql += vbCrLf + "  ORDER BY RESULT,ACNAME"
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 strSql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "FINALREP') "
@@ -1725,7 +1725,7 @@ Public Class frmTrailBal
                 strSql += vbCrLf + "  SELECT * FROM TEMP" & systemId & "DIFFTRAILBAL"
                 strSql += vbCrLf + " )X"
                 strSql += vbCrLf + "  ORDER BY TEMPACGRPNAME,RESULT"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1736,7 +1736,7 @@ Public Class frmTrailBal
                 strSql += vbCrLf + "  SELECT DISTINCT ACGRPNAME ACNAME, ACGRPNAME TEMPACGRPNAME, 'T', 0 FROM "
                 strSql += vbCrLf + "  TEMP" & systemId & "FINALREP WHERE ACGRPNAME NOT IN ('  DIFFERENCE','  TOTAL') "
                 strSql += vbCrLf + "  END"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -1750,7 +1750,7 @@ Public Class frmTrailBal
             strSql += vbCrLf + "  CCREDIT, COLHEAD FROM TEMP" & systemId & "FINALREP "
             strSql += vbCrLf + "  ORDER BY TEMPACGRPNAME,RESULT,ACNAME"
             strSql += vbCrLf + "  END"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If cmbRequired.Text = "SUMMARY" Then
@@ -1758,7 +1758,7 @@ Public Class frmTrailBal
                 strSql += vbCrLf + "  BEGIN"
                 strSql += vbCrLf + "  UPDATE TEMP" & systemId & "TRAILBALANCE SET COLHEAD = ' ' WHERE COLHEAD = 'S'"
                 strSql += vbCrLf + "  END"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT ACCODE, ACGRPCODE, ACGRPNAME, TEMPACGRPNAME, "
@@ -1803,7 +1803,7 @@ Public Class frmTrailBal
 
             Dim dtGrid As New DataTable
             dtGrid.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 pnlGridHeading.Visible = False
@@ -1844,7 +1844,7 @@ Public Class frmTrailBal
             strSql += vbCrLf + "  ,NULL CDEBIT,NULL CCREDIT"
             Dim dtTot As New DataTable
             dtTot.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTot)
             If dtTot.Rows.Count > 0 Then
                 gridTot.DataSource = dtTot
@@ -2022,7 +2022,7 @@ Public Class frmTrailBal
         strSql = " Select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'CostCentre' and ctlText = 'Y'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             pnlCostCentre.Visible = True
@@ -2034,7 +2034,7 @@ Public Class frmTrailBal
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

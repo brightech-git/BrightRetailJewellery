@@ -13,25 +13,25 @@ Public Class frmStockUpload
         strsql += vbCrLf + " @DBNAME='" & cnAdminDb & "'"
         strsql += vbCrLf + ",@FROMDATE='" & dtpdatefrom.Value.ToString("yyyy-MM-dd") & "' "
         strsql += vbCrLf + ",@TODATE='" & DateTo.Value.ToString("yyyy-MM-dd") & "' "
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         For i As Integer = 1 To 10
             strsql = " update " & cnAdminDb & "..TEMPSTOCK set diasievesize" & i & "=NULL where diasievesize" & i & "=0  "
             strsql += vbCrLf + " update " & cnAdminDb & "..TEMPSTOCK set diapcs" & i & "=NULL where diapcs" & i & "=0  "
             strsql += vbCrLf + " update " & cnAdminDb & "..TEMPSTOCK set diacts" & i & "=NULL where diacts" & i & "=0  "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Next
         For i As Integer = 1 To 5
             strsql = " update " & cnAdminDb & "..TEMPSTOCK set cstsievesize" & i & "=NULL where cstsievesize" & i & "=0  "
             strsql += vbCrLf + " update " & cnAdminDb & "..TEMPSTOCK set cstpcs" & i & "=NULL where cstpcs" & i & "=0  "
             strsql += vbCrLf + " update " & cnAdminDb & "..TEMPSTOCK set cstcts" & i & "=NULL where cstcts" & i & "=0  "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         Next
         strsql = "select * from " & cnAdminDb & "..TEMPSTOCK"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             DataGridView.DataSource = Nothing

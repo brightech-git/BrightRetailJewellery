@@ -18,7 +18,7 @@ Public Class frmPrevilegetran
         strSql = " Select ctlText from " & cnStockDb & "..SoftControlTran"
         strSql += vbCrLf + " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -310,8 +310,8 @@ Public Class frmPrevilegetran
         'End If
         strSql += funcSepStnAc()
         strSql += vbCrLf + " ORDER BY TRANNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 600
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ABS')>0"
         strSql += vbCrLf + " DROP TABLE TEMP" & systemId & "ABS"
@@ -352,7 +352,7 @@ Public Class frmPrevilegetran
         '    strSql += vbCrLf + " GROUP BY SALETYPE,CATCODE,CATNAME,TRANNO,CUSTOMER,ADDRESS,PHONENO,TRANTYPE,UUPDATED,TRANDATE"
         '    strSql += vbCrLf + " ORDER BY CONVERT(INT,TRANNO)"
         'End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -401,7 +401,7 @@ Public Class frmPrevilegetran
         'ElseIf rbtBillNo.Checked = True Then
         'strSql += vbCrLf + " GROUP BY CATCODE"
         'End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -427,7 +427,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + " ("
         strSql += vbCrLf + " SELECT * FROM TEMP" & systemId & "ABSSUB"
         strSql += vbCrLf + " )AS Z"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -599,7 +599,7 @@ Public Class frmPrevilegetran
         Dim Sysid As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
         If PREV_RECORD Then
             strSql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMPLOYALTY','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPLOYALTY"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = ""
@@ -619,7 +619,7 @@ Public Class frmPrevilegetran
             strSql += vbCrLf + ",CONVERT (VARCHAR(1),NULL) [COLHEAD]"
             strSql += vbCrLf + ",CONVERT (VARCHAR(1),NULL) [TRANTYPE]	  "
             strSql += vbCrLf + "INTO TEMPTABLEDB..TEMPLOYALTY WHERE 1<>1"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = ""
@@ -628,13 +628,13 @@ Public Class frmPrevilegetran
             strSql += vbCrLf + " OR ENDDATE  BETWEEN '" + dtpFrom.Value.ToString("yyyy-MM-dd") + "' AND '" + dtpTo.Value.ToString("yyyy-MM-dd") + "'"
             strSql += vbCrLf + " OR '" + dtpFrom.Value.ToString("yyyy-MM-dd") + "' BETWEEN STARTDATE AND ENDDATE"
             strSql += vbCrLf + " OR '" + dtpTo.Value.ToString("yyyy-MM-dd") + "' BETWEEN STARTDATE AND ENDDATE"
-            Dim _DA As OleDbDataAdapter = New OleDbDataAdapter(strSql, cn)
+            Dim _DA As OleDbDataAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim _Dt As DataTable = New DataTable
             _DA.Fill(_Dt)
             For i As Integer = 0 To _Dt.Rows.Count - 1
 
                 strSql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMPISSUERECIPT','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPISSUERECIPT"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = vbCrLf + "  SELECT TRANNO, TRANDATE,TRANTYPE,PCS,GRSWT ,NETWT,LESSWT , PUREWT ,AMOUNT,TAX, TAGNO, ITEMID "
                 strSql += vbCrLf + "  ,SUBITEMID,BATCHNO ,COSTID , COMPANYID , USERID, EMPID "
@@ -650,7 +650,7 @@ Public Class frmPrevilegetran
                 strSql += vbCrLf + "  SELECT DISTINCT BATCHNO FROM " + _Dt.Rows(i).Item("DBNAME").ToString + "..ISSUE "
                 strSql += vbCrLf + "  WHERE  TRANDATE BETWEEN '" + dtpFrom.Value.ToString("yyyy-MM-dd") + "' AND '" + dtpTo.Value.ToString("yyyy-MM-dd") + "'"
                 strSql += vbCrLf + " And ISNULL(CANCEL,'') = '' AND TRANTYPE IN ('SA','OD','RD'))"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
 
@@ -702,12 +702,12 @@ Public Class frmPrevilegetran
                 strSql += vbCrLf + "AND T.ENTRYTYPE <> 'C'"
                 strSql += vbCrLf + "GROUP BY POINTS,T.PVALUE,T.TRANNO,PREVILEGEID,T.TRANDATE,T.ENTRYTYPE"
                 strSql += vbCrLf + ") X ORDER BY TRANTYPE,TRANDATE,PARTICULAR,RESULT"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
 
             strSql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMPISSUERECIPT','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPISSUERECIPT"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + "  SELECT TRANNO, TRANDATE,TRANTYPE,PCS,GRSWT ,NETWT,LESSWT , PUREWT ,AMOUNT,TAX, TAGNO, ITEMID "
             strSql += vbCrLf + "  ,SUBITEMID,BATCHNO ,COSTID , COMPANYID , USERID, EMPID "
@@ -723,7 +723,7 @@ Public Class frmPrevilegetran
             strSql += vbCrLf + "  SELECT DISTINCT BATCHNO FROM " + cnStockDb + "..ISSUE "
             strSql += vbCrLf + "  WHERE  TRANDATE BETWEEN '" + dtpFrom.Value.ToString("yyyy-MM-dd") + "' AND '" + dtpTo.Value.ToString("yyyy-MM-dd") + "'"
             strSql += vbCrLf + " And ISNULL(CANCEL,'') = '' AND TRANTYPE IN ('SA','OD','RD'))"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + ""
@@ -773,38 +773,38 @@ Public Class frmPrevilegetran
             strSql += vbCrLf + "AND ISNULL(T.CANCEL,'')=''"
             strSql += vbCrLf + "AND T.ENTRYTYPE = 'C'"
             strSql += vbCrLf + ") X ORDER BY TRANTYPE,TRANDATE,PARTICULAR,RESULT"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If chkchitOnly.Checked Then
                 strSql = "DELETE TEMPTABLEDB..TEMPLOYALTY WHERE TRANTYPE<>'C'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             If chkchit.Checked = False Then
                 strSql = "DELETE TEMPTABLEDB..TEMPLOYALTY WHERE TRANTYPE='C'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPLOYALTY(PARTICULAR,RESULT,COLHEAD,TRANTYPE)"
             strSql += vbCrLf + "SELECT TOP 1 'ACCUMULATED',-1,'T','A' FROM TEMPTABLEDB..TEMPLOYALTY WHERE TRANTYPE='A' "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPLOYALTY(PARTICULAR,RESULT,COLHEAD,TRANTYPE)"
             strSql += vbCrLf + "SELECT TOP 1 'SAVINGS',-1,'T','C' FROM TEMPTABLEDB..TEMPLOYALTY WHERE TRANTYPE='C' "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPLOYALTY(PARTICULAR,RESULT,COLHEAD,TRANTYPE)"
             strSql += vbCrLf + "SELECT TOP 1 'REDEEM',-1,'T','B' FROM TEMPTABLEDB..TEMPLOYALTY WHERE TRANTYPE='B' "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPLOYALTY(PARTICULAR,RESULT,COLHEAD,PCS,GRSWT,NETWT,AMOUNT,TAX,TOTAL,POINTS,PVALUE,TRANTYPE)"
             strSql += vbCrLf + "SELECT 'GRAND TOTAL',2,'S',SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(AMOUNT),SUM(TAX),SUM(TOTAL)"
             strSql += vbCrLf + ",SUM(POINTS),SUM(PVALUE),TRANTYPE FROM TEMPTABLEDB..TEMPLOYALTY GROUP BY TRANTYPE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "INSERT INTO TEMPTABLEDB..TEMPLOYALTY(PARTICULAR,RESULT,COLHEAD,POINTS,PVALUE,TRANTYPE)"
@@ -813,7 +813,7 @@ Public Class frmPrevilegetran
             strSql += vbCrLf + ",SUM(CASE WHEN TRANTYPE='B' THEN -1*PVALUE ELSE PVALUE END)"
             strSql += vbCrLf + ",'Z'"
             strSql += vbCrLf + "FROM TEMPTABLEDB..TEMPLOYALTY WHERE RESULT IN(0,1)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "SELECT * FROM TEMPTABLEDB..TEMPLOYALTY ORDER BY TRANTYPE,RESULT,TRANDATE"
@@ -822,7 +822,7 @@ Public Class frmPrevilegetran
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             Prop_Sets()
             If Not dtGrid.Rows.Count > 1 Then
@@ -856,8 +856,8 @@ Public Class frmPrevilegetran
             If PRETYPE Then
                 strSql += vbCrLf + " ,@ONLYPREVILEGE = '" & IIf(chkOnlyPrevilege.Checked = True, "Y", "N") & "'"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN SET PCS = NULL WHERE PCS = 0"
@@ -870,7 +870,7 @@ Public Class frmPrevilegetran
             strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN SET DIAWT = NULL WHERE DIAWT = 0"
             strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN SET points = NULL WHERE points = 0"
             strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN SET BPOINTVALUES = NULL WHERE BPOINTVALUES = 0"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN ORDER BY SNO"
@@ -879,7 +879,7 @@ Public Class frmPrevilegetran
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             Prop_Sets()
             If Not dtGrid.Rows.Count > 1 Then
@@ -993,7 +993,7 @@ Public Class frmPrevilegetran
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -1071,7 +1071,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + " ,P.CITY,P.AREA,X.TRANDATE  ORDER BY SUBSTRING(PREVILEGEID,2,LEN(PREVILEGEID)-1) * 1 "
         strSql += vbCrLf + " "
         DtSummery = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtSummery)
 
         If Not DtSummery.Rows.Count > 0 Then
@@ -1094,7 +1094,7 @@ Public Class frmPrevilegetran
     Function funcPreviledgeSummary()
         Dim DtSummery As New DataTable
         strSql = vbCrLf + "IF (SELECT COUNT(*) FROM MASTER..SYSOBJECTS WHERE NAME= 'TEMPPRIVILEGESUMMERY' AND XTYPE = 'U') > 0 DROP TABLE TEMPPRIVILEGESUMMERY"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = "SELECT TRANDATE,TRANNO, SUM(ISNULL(OPEN_POINTS,0)) OPEN_POINTS, SUM(ISNULL(OPEN_PVALUE,0))OPEN_PVALUE"
         strSql += vbCrLf + ",SUM(ISNULL(SAVINGS_RECPOINTS,0))SAVINGS_RECPOINTS,SUM(ISNULL(SAVINGS_RECPVALUE,0))SAVINGS_RECPVALUE"
@@ -1127,7 +1127,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + "AND ISNULL(PREVILEGEID,'') <> ''"
         strSql += vbCrLf + "GROUP BY TRANTYPE,ENTRYTYPE,TRANDATE,TRANNO )X GROUP BY TRANDATE,TRANNO"
         strSql += vbCrLf + " )X GROUP BY TRANDATE,TRANNO ORDER BY TRANDATE,TRANNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  UPDATE TEMPPRIVILEGESUMMERY SET OPEN_POINTS = (SELECT SUM(CASE WHEN TRANTYPE = 'R' THEN POINTS ELSE POINTS*-1 END)"
@@ -1139,12 +1139,12 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + "  AND ISNULL(CANCEL,'') = ''"
         strSql += vbCrLf + " AND ISNULL(PREVILEGEID,'') <> '')"
         strSql += vbCrLf + "  WHERE SNO=1"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  UPDATE TEMPPRIVILEGESUMMERY Set CLOSE_POINTS = ((ISNULL(OPEN_POINTS,0)+ISNULL(SAVINGS_RECPOINTS,0)+ISNULL(SALES_RECPOINTS,0)) - ISNULL(ISS_POINTS,0)) WHERE SNO=1"
         strSql += vbCrLf + "  UPDATE TEMPPRIVILEGESUMMERY Set CLOSE_PVALUE = ((ISNULL(OPEN_PVALUE,0)+ISNULL(SAVINGS_RECPVALUE,0)+ISNULL(SALES_RECPVALUE,0)) - ISNULL(ISS_PVALUE,0)) WHERE SNO=1"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -1155,7 +1155,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + "  ,SUM(SAVINGS_RECPVALUE)SAVINGS_RECPVALUE,SUM(SALES_RECPOINTS)SALES_RECPOINTS,SUM(SALES_RECPVALUE)SALES_RECPVALUE,SUM(ISS_POINTS)ISS_POINTS"
         strSql += vbCrLf + "  ,SUM(ISS_PVALUE)ISS_PVALUE,SUM(CLOSE_POINTS)CLOSE_POINTS,SUM(CLOSE_PVALUE)CLOSE_PVALUE,3 AS RESULT FROM TEMPPRIVILEGESUMMERY"
         strSql += vbCrLf + "  GROUP BY TRANDATE"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "  INSERT INTO TEMPPRIVILEGESUMMERY"
@@ -1171,7 +1171,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + ",NULL ISS_POINTS"
         strSql += vbCrLf + ",NULL ISS_PVALUE,1 AS RESULT"
         strSql += vbCrLf + "FROM TEMPPRIVILEGESUMMERY "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -1196,7 +1196,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + "  	End"
         strSql += vbCrLf + "  CLOSE CUR"
         strSql += vbCrLf + "  DEALLOCATE CUR"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "  UPDATE T SET"
@@ -1205,7 +1205,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + "  ,CLOSE_POINTS=(SELECT TOP 1 CLOSE_POINTS FROM TEMPPRIVILEGESUMMERY WHERE RESULT=2 AND TRANDATE=T.TRANDATE ORDER BY SNO DESC)"
         strSql += vbCrLf + "  ,CLOSE_PVALUE=(SELECT TOP 1 CLOSE_PVALUE FROM TEMPPRIVILEGESUMMERY WHERE RESULT=2 AND TRANDATE=T.TRANDATE ORDER BY SNO DESC)"
         strSql += vbCrLf + "  FROM TEMPPRIVILEGESUMMERY AS T WHERE RESULT=3"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -1246,12 +1246,12 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + " UPDATE TEMPPRIVILEGESUMMERY SET ISS_PVALUE=NULL WHERE ISS_PVALUE=0"
         strSql += vbCrLf + " UPDATE TEMPPRIVILEGESUMMERY SET CLOSE_POINTS=NULL WHERE CLOSE_POINTS=0"
         strSql += vbCrLf + " UPDATE TEMPPRIVILEGESUMMERY SET CLOSE_PVALUE=NULL WHERE CLOSE_PVALUE=0"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "SELECT * FROM TEMPPRIVILEGESUMMERY ORDER BY TRANDATE,RESULT,TRANNO"
         DtSummery = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtSummery)
 
 
@@ -1395,7 +1395,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + "Select TOP 1 DBNAME FROM " & cnAdminDb & "..DBMASTER "
         strSql += vbCrLf + "WHERE '" & TranDate_ & "' BETWEEN STARTDATE AND ENDDATE "
         Dim Dt_ As DataTable = New DataTable
-        Dim Da_ As OleDbDataAdapter = New OleDbDataAdapter(strSql, cn)
+        Dim Da_ As OleDbDataAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Da_.Fill(Dt_)
 
         strSql = ""
@@ -1410,7 +1410,7 @@ Public Class frmPrevilegetran
         strSql += vbCrLf + "SELECT BATCHNO FROM " & cnAdminDb & "..PRIVILEGETRAN "
         strSql += vbCrLf + "WHERE TRANDATE = '" & TranDate_ & "' AND PREVILEGEID = '" & P_Id_ & "' AND TRANNO = '" & TranNo_ & "')"
         Dim Dt_Det As DataTable = New DataTable
-        Dim Da_Det As OleDbDataAdapter = New OleDbDataAdapter(strSql, cn)
+        Dim Da_Det As OleDbDataAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Da_Det.Fill(Dt_Det)
 
         If Not Dt_Det.Rows.Count > 0 Then Exit Sub

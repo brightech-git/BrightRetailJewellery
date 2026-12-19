@@ -944,7 +944,7 @@ Public Class frmAlloyReport
         strSql += vbCrLf + " @AMETAL ='" & chkCmbALLOY.Text & "', "
         strSql += vbCrLf + " @COSTCENTRE ='" & chkCmbCostCentre.Text & "',"
         strSql += vbCrLf + " @TRANTYPE ='" & IIf(rbtReceipt.Checked = True, "R", "I") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         '        tabView.Show()
         Dim dtSource As New DataTable
         dtSource.Columns.Add("KEYNO", GetType(Integer))
@@ -952,7 +952,7 @@ Public Class frmAlloyReport
         dtSource.Columns("KEYNO").AutoIncrementSeed = 0
         dtSource.Columns("KEYNO").AutoIncrementStep = 1
         strSql = "SELECT * FROM " + cnStockDb + "..TEMPALLOYDETAILS ORDER BY RESULT,TRANDATE,TRANNO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtSource)
         If dtSource.Rows.Count < 1 Then
             MessageBox.Show("Record Not Found")
@@ -1091,7 +1091,7 @@ Public Class frmAlloyReport
         strSql += " WHERE TTYPE='M'"
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL' METALNAME,'ALL' METALID,1 RESULT"
@@ -1100,7 +1100,7 @@ Public Class frmAlloyReport
         strSql += " WHERE TTYPE='A'"
         strSql += " ORDER BY RESULT,METALNAME"
         dtALLOY = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtALLOY)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbALLOY, dtALLOY, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -1108,7 +1108,7 @@ Public Class frmAlloyReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & CNADMINDB & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

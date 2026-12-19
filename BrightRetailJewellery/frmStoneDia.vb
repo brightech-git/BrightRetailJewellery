@@ -1115,7 +1115,7 @@ Second:
             strSql += vbCrLf + "  AND I.TRANNO =" & Val(txtTranno.Text)
             dtGrid = New DataTable
             dtGrid.Columns.Add("CHECK", GetType(Boolean))
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 strSql = " SELECT STARTDATE-1 FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME = '" & cnStockDb & "'"
@@ -1146,7 +1146,7 @@ Second:
                 strSql += vbCrLf + "  AND I.TRANNO =" & Val(txtTranno.Text)
                 dtGrid = New DataTable
                 dtGrid.Columns.Add("CHECK", GetType(Boolean))
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGrid)
                 If Not dtGrid.Rows.Count > 0 Then
                     txtTranno.Select()

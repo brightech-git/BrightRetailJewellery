@@ -52,7 +52,7 @@ Public Class frmSyncReceivedStatus
         strSql += vbCrLf + "EXEC(@QRY)"
         strSql += vbCrLf + "CLOSE CUR"
         strSql += vbCrLf + "DEALLOCATE CUR"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -61,7 +61,7 @@ Public Class frmSyncReceivedStatus
         strSql += vbCrLf + "WHERE ISNULL(S.ACTIVE,'N')<>'N' "
         strSql += vbCrLf + "AND MAIN<>'Y'"
         Dim dtCost As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCost)
         Dim StartDate As Date = dtpTo.Value
         Dim EndDate As Date = dtpFrom.Value
@@ -71,14 +71,14 @@ Public Class frmSyncReceivedStatus
             strSql += vbCrLf + "'" & Format(StartDate, "dd-MM-yyyy") & "'"
             strSql += vbCrLf + ",'" & Format(StartDate, "dddd") & "'"
             strSql += vbCrLf + ")"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             StartDate = StartDate.AddDays(-1)
         Next
         strSql = vbCrLf + "SELECT DISTINCT COSTID,CONVERT(VARCHAR(20),TRANDATE,110)TRANDATE FROM " & cnStockDb & "..DAILYREPORT  "
         strSql += vbCrLf + "WHERE TRANDATE BETWEEN '" & Format(dtpFrom.Value, "yyyy-MM-dd") & "' AND '" & Format(dtpTo.Value, "yyyy-MM-dd") & "' "
         strSql += vbCrLf + "ORDER BY TRANDATE DESC ,COSTID "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -94,7 +94,7 @@ Public Class frmSyncReceivedStatus
                     If Ro.Length > 0 Then
                         strSql = "UPDATE TEMPTABLEDB..TEMPDSR" & SysId & " SET " & dtCost.Rows(j).Item("COSTID").ToString & "='Received'"
                         strSql += vbCrLf + " WHERE TRANDATE='" & Format(StartDate, "dd-MM-yyyy") & "'"
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                 Next
@@ -102,7 +102,7 @@ Public Class frmSyncReceivedStatus
             Next
         End If
         strSql = vbCrLf + "SELECT * FROM TEMPTABLEDB..TEMPDSR" & SysId & " ORDER BY SNO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

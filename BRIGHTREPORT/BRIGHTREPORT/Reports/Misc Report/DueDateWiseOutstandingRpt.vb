@@ -25,7 +25,7 @@ Public Class DueDateWiseOutstandingRpt
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 chkLstCostCentre.Items.Add("ALL", IIf(cnDefaultCostId, True, False))
@@ -164,8 +164,8 @@ Public Class DueDateWiseOutstandingRpt
         Else
             strSql += vbCrLf + "UPDATE MASTER..TEMP_OUTST_LIST SET OUTSTANDINGSUMMARY = 'Dear ' + NAME + ' Total Outstanding Amount is Rs.' + CAST([BALAMT] AS VARCHAR(100)) + ' is ' + CAST( DUEDATE AS VARCHAR(100)) + ' ' + COMPANYNAME + ' AND ' + PHONE + ' If u paid pls ignore this sms'"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If chkWithReceiptDetail.Checked = False Then
@@ -198,8 +198,8 @@ Public Class DueDateWiseOutstandingRpt
 
             strSql += vbCrLf + "  UPDATE A SET A.[RECAMT] = B.[RECAMT] FROM  TEMP_OUTST_LIST_REC B INNER JOIN TEMP_OUTST_LIST A ON B.RUNNO = A.RUNNO"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
@@ -213,8 +213,8 @@ Public Class DueDateWiseOutstandingRpt
         strSql += vbCrLf + " INSERT INTO MASTER..TEMP_OUTST_LIST(PARTICULAR,GROUP1,RESULT,COLHEAD,[DUEAMT],[RECAMT],[BALAMT])"
         strSql += vbCrLf + " SELECT 'GRAND TOTAL','ZZZZZ'GROUP1,4,'G'COLHEAD,SUM([DUEAMT]),SUM([RECAMT]),SUM([BALAMT]) FROM MASTER..TEMP_OUTST_LIST WHERE RESULT = 1"
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkWithReceiptDetail.Checked = True Then
             strSql = vbCrLf + " INSERT INTO MASTER..TEMP_OUTST_LIST (PARTICULAR,AREA,MOBILE,RUNNO,TRANNO,TRANDATE,DUEDATE,DUEDATEORDER,[DUEAMT]"
@@ -222,12 +222,12 @@ Public Class DueDateWiseOutstandingRpt
             strSql += vbCrLf + "  SELECT PARTICULAR,AREA,MOBILE,RUNNO,NULL TRANNO,NULL TRANDATE,MAX(DUEDATE),NULL DUEDATEORDER, SUM(ISNULL([DUEAMT],0))"
             strSql += vbCrLf + " , SUM(ISNULL([RECAMT],0)), SUM(ISNULL([BALAMT],0)),GROUP1,COLHEAD,2 RESULT,COMPANYID,COSTID,OUTSTANDINGSUMMARY FROM MASTER..TEMP_OUTST_LIST"
             strSql += vbCrLf + " WHERE RESULT = 1 GROUP BY  PARTICULAR,AREA,MOBILE,RUNNO,GROUP1,COLHEAD,COMPANYID,COSTID,OUTSTANDINGSUMMARY"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " DELETE FROM MASTER..TEMP_OUTST_LIST WHERE RESULT = 1 "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT * FROM MASTER..TEMP_OUTST_LIST"
@@ -257,7 +257,7 @@ Public Class DueDateWiseOutstandingRpt
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
 
@@ -697,7 +697,7 @@ Public Class DueDateWiseOutstandingRpt
                 strSql += " '" & Mobile.Trim & "','" & Msg & "','N'"
                 strSql += " ,'" & Today.Date.ToString("yyyy-MM-dd") & "','" & Today.Date.ToString("yyyy-MM-dd") & "'"
                 strSql += " ) "
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Return True
             Else

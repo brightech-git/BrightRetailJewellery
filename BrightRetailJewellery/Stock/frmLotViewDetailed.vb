@@ -28,7 +28,7 @@ Public Class frmLotViewDetailed
         chkLstCompany.Items.Clear()
         strsql = " SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' ORDER BY DISPLAYORDER,COMPANYNAME"
         Dim dtCompany As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCompany)
         For Each ro As DataRow In dtCompany.Rows
             chkLstCompany.Items.Add(ro("COMPANYNAME").ToString)
@@ -144,7 +144,7 @@ Public Class frmLotViewDetailed
 
         strsql = " IF (SELECT COUNT(*) FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "LOTVIEW') > 0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "LOTVIEW"
         strsql += vbCrLf + " IF (SELECT COUNT(*) FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ITEMLOT') > 0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ITEMLOT"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strsql = " SELECT * INTO TEMPTABLEDB..TEMP" & systemId & "ITEMLOT"
         strsql += vbCrLf + " FROM " & cnAdminDb & "..ITEMLOT AS L"
@@ -176,7 +176,7 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " AND LOTNO ='" & txtLotNo_NUM.Text & "'"
         End If
         If cmbUserName.Text <> "" And cmbUserName.Text <> "ALL" Then strsql += vbCrLf + " AND USERID IN (SELECT USERID FROM " & cnAdminDb & "..USERMASTER WHERE USERNAME IN ('" & cmbUserName.Text & "'))"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strsql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "ITEMLOT"
         strsql += vbCrLf + " SET PCS = 0,GRSWT = 0,NETWT = 0,DIAPCS = T.PCS"
@@ -184,7 +184,7 @@ Public Class frmLotViewDetailed
         strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "ITEMLOT AS L"
         strsql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMLOT AS T ON T.SNO = L.SNO"
         strsql += vbCrLf + " WHERE L.ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID IN ('D') AND ISNULL(STUDDED,'')<>'L')"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strsql = " UPDATE TEMPTABLEDB..TEMP" & systemId & "ITEMLOT"
         strsql += vbCrLf + " SET PCS = 0,GRSWT = 0,NETWT = 0,STNPCS = T.PCS"
@@ -192,7 +192,7 @@ Public Class frmLotViewDetailed
         strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "ITEMLOT AS L"
         strsql += vbCrLf + " INNER JOIN " & cnAdminDb & "..ITEMLOT AS T ON T.SNO = L.SNO"
         strsql += vbCrLf + " WHERE L.ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID IN ('T') AND ISNULL(STUDDED,'')<>'L')"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         If rbtDetailed.Checked Then
             strsql = " SELECT LOTDATE,LOTNO,LOTNO AS LOTNO1,ITEM,COUNTER,PCS,GRSWT,NETWT,DIAPCS,DIAWT,STNPCS,STNWT,CPCS,CGRSWT,CNETWT,CONVERT(INT,CDIAPCS)CDIAPCS,CONVERT(NUMERIC(15,4),CDIAWT)CDIAWT,CONVERT(INT,CSTNPCS)CSTNPCS,CONVERT(NUMERIC(15,4),CSTNWT)CSTNWT"
@@ -308,13 +308,13 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " INTO TEMPTABLEDB..TEMP" & systemId & "LOTVIEW"
             strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "ITEMLOT L"
         End If
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtDetailed.Checked And rbtGroupDesigner.Checked Then
             ''INSERTING TITLE
             strsql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "LOTVIEW(ITEM,DESIGNER,RESULT,COLHEAD)"
             strsql += vbCrLf + " SELECT DISTINCT DESIGNER,DESIGNER,0 RESULT,'T' COLHEAD FROM TEMPTABLEDB..TEMP" & systemId & "LOTVIEW"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             ''INSERTING SUB TOTAL
@@ -326,7 +326,7 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " ,SUM(CPCS)CPCS,SUM(CGRSWT)CGRSWT,SUM(CNETWT)CNETWT,SUM(CDIAPCS),SUM(CDIAWT),SUM(CSTNPCS),SUM(CSTNWT),SUM(RSALVALUE),SUM(WSALVALUE)"
             strsql += vbCrLf + " ,SUM(BPCS)BPCS,SUM(BGRSWT)BGRSWT,SUM(BNETWT)BNETWT,SUM(BDIAPCS),SUM(BDIAWT),SUM(BSTNPCS),SUM(BSTNWT)"
             strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "LOTVIEW GROUP BY DESIGNER"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If rbtDetailed.Checked And rbtGroupLot.Checked Then
@@ -339,7 +339,7 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " ,SUM(CPCS)CPCS,SUM(CGRSWT)CGRSWT,SUM(CNETWT)CNETWT,SUM(CDIAPCS),SUM(CDIAWT),SUM(CSTNPCS),SUM(CSTNWT),SUM(RSALVALUE),SUM(WSALVALUE)"
             strsql += vbCrLf + " ,SUM(BPCS)BPCS,SUM(BGRSWT)BGRSWT,SUM(BNETWT)BNETWT,SUM(BDIAPCS),SUM(BDIAWT),SUM(BSTNPCS),SUM(BSTNWT)"
             strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "LOTVIEW GROUP BY LOTNO1"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         ''INSERTING GRAND TOTAL
@@ -362,10 +362,10 @@ Public Class frmLotViewDetailed
             End If
         End If
         strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "LOTVIEW WHERE RESULT = 1"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strsql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "LOTVIEW(ITEM,COLHEAD,RESULT,DESIGNER,LOTNO1)SELECT 'SUMMARY','G',4,'ZZZZZZ','999999'"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If rbtDetailed.Checked Then
             ''INSERTING METAL WISE TOTAL
@@ -377,7 +377,7 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " ,SUM(CPCS)CPCS,SUM(CGRSWT)CGRSWT,SUM(CNETWT)CNETWT,SUM(CDIAPCS),SUM(CDIAWT),SUM(CSTNPCS),SUM(CSTNWT),SUM(RSALVALUE),SUM(WSALVALUE)"
             strsql += vbCrLf + " ,SUM(BPCS)BPCS,SUM(BGRSWT)BGRSWT,SUM(BNETWT)BNETWT,SUM(BDIAPCS),SUM(BDIAWT),SUM(BSTNPCS),SUM(BSTNWT)"
             strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "LOTVIEW WHERE RESULT = 1 GROUP BY METAL"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             ''INSERTING METAL WISE TOTAL
@@ -387,7 +387,7 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " SELECT DISTINCT METAL ,METAL,'ZZZZZZ',5 RESULT,'G' COLHEAD"
             strsql += vbCrLf + " ,SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(DIAPCS),SUM(DIAWT),SUM(STNPCS),SUM(STNWT)"
             strsql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "LOTVIEW WHERE RESULT = 1 GROUP BY METAL"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If rbtDetailed.Checked Then
@@ -416,7 +416,7 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " ,RSALVALUE = CASE WHEN RSALVALUE <> 0 THEN RSALVALUE ELSE NULL END"
             strsql += vbCrLf + " ,WSALVALUE = CASE WHEN WSALVALUE <> 0 THEN WSALVALUE ELSE NULL END"
             'strsql += vbCrLf + " ,DESIGNER = CASE WHEN DESIGNER = 'ZZZZZZ' THEN '' /*ELSE ''*/ END"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strsql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP" & systemId & "LOTVIEW SET"
@@ -428,7 +428,7 @@ Public Class frmLotViewDetailed
             strsql += vbCrLf + " ,STNPCS = CASE WHEN STNPCS <> 0 THEN STNPCS ELSE NULL END"
             strsql += vbCrLf + " ,STNWT = CASE WHEN STNWT <> 0 THEN STNWT ELSE NULL END"
             strsql += vbCrLf + " ,DESIGNER = CASE WHEN DESIGNER = 'ZZZZZZ' THEN '' ELSE '' END"
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         Prop_Sets()
@@ -444,7 +444,7 @@ Public Class frmLotViewDetailed
         ElseIf rbtSummary.Checked Then
             strsql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "LOTVIEW ORDER BY RESULT" & IIf(chkOrderByLotno.Checked = True, ",LDATE,LOTNO", ",ITEM,LDATE")
         End If
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtGrid.Columns.Add("KEYNO", GetType(Integer))
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
@@ -520,7 +520,7 @@ Public Class frmLotViewDetailed
     Private Sub GridViewHeaderCreator(ByVal gridviewHead As DataGridView)
         Dim dtHead As New DataTable
         strsql = "SELECT ''[LOTDATE~LOTNO~ITEM~COUNTER],''[PCS~GRSWT~NETWT~DIAPCS~DIAWT~STNPCS~STNWT],''[CPCS~CGRSWT~CNETWT~CDIAPCS~CDIAWT~CSTNPCS~CSTNWT~RSALVALUE~WSALVALUE],''[BPCS~BGRSWT~BNETWT~BDIAPCS~BDIAWT~BSTNPCS~BSTNWT],''[DESIGNER~TABLECODE~NARRATION~OPENDATE~OPENTIME~CLOSEDATE~CLOSETIME~USERNAME~FROM_TAGNO~TO_TAGNO],''SCROLL"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("LOTDATE~LOTNO~ITEM~COUNTER").HeaderText = ""

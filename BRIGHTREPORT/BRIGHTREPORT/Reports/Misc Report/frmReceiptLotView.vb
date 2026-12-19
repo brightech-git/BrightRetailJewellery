@@ -55,7 +55,7 @@ Public Class frmReceiptLotView
         strsql += vbCrLf + " ,@GROUPBY='" & BILS & "' "
         strsql += vbCrLf + " ,@FILTER='" & IIf(rbttranno.Checked, "Y", "N") & "' "
         strsql += vbCrLf + " ,@VIEWTYPE='" & viewtype & "'"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
 
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
@@ -119,7 +119,7 @@ Public Class frmReceiptLotView
     Private Sub GridViewHeaderCreator(ByVal gridviewHead As DataGridView)
         Dim dtHead As New DataTable
         strsql = "SELECT ''[PARTICULAR],''[RDATE~RTRANNO~RPCS~RGRSWT~RNETWT~RDIAPCS~RDIAWT],''[LOTNO~LPCS~LGRSWT~LNETWT~LDIAPCS~LDIAWT],''[NOOFTAG~SPCS~SGRSWT~SNETWT~SDIAPCS~SDIAWT],''[DIFFPCS~DIFFGWT~DIFFNWT~DIFFDIAPCS~DIFFDIAWT],''SCROLL"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("PARTICULAR").HeaderText = ""

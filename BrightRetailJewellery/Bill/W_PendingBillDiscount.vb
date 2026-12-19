@@ -41,7 +41,7 @@ Public Class W_PendingBillDiscount
             strDiscTable = strTabName
             StrSql = " Select * from " & cnStockDb & ".." & strTabName & " where TranNo=" & BillNo & " and TranDate='" & Format(BillDate, "yyyy-MM-dd") & "'"
             DtGrid = New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(DtGrid)
             gridView.DataSource = DtGrid
             With gridView
@@ -131,7 +131,7 @@ Public Class W_PendingBillDiscount
                 StrSql += vbCrLf + " where Tranno=" & row.Cells("Tranno").Value
                 StrSql += vbCrLf + " and TagNo='" & row.Cells("TagNo").Value.ToString & "'"
                 StrSql += vbCrLf + " and TranDate='" & Format(row.Cells("TranDate").Value, "yyyy-MM-dd") & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
             Next
             Me.DialogResult = Windows.Forms.DialogResult.OK

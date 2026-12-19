@@ -102,14 +102,14 @@ Public Class EstAdvReceipt
         If e.KeyCode = Keys.Insert Then
             strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
             strSql += vbCrLf + " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
             strSql += vbCrLf + " AS"
             strSql += vbCrLf + " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             Dim row As DataRow = Nothing
@@ -212,7 +212,7 @@ Public Class EstAdvReceipt
                     strsql += vbCrLf + " )X"
                     strsql += vbCrLf + " WHERE NOT(PCS = 0 AND GRSWT = 0 AND NETWT = 0 AND VALUE = 0)"
                     'objToBeRecDetail.dtToBeReceipt.Rows.Clear()
-                    da = New OleDbDataAdapter(strsql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                     'da.Fill(objToBeRecDetail.dtToBeReceipt)
                     ' If objToBeRecDetail.dtToBeReceipt.Rows.Count > 0 Then
                     '  ShowToBeReceiptDetail()
@@ -243,14 +243,14 @@ Public Class EstAdvReceipt
             Next
             strsql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "_CUSTOMERINFO') > 0"
             strsql += " DROP VIEW TEMP" & systemId & "_CUSTOMERINFO"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strsql = " CREATE VIEW TEMP" & systemId & "_CUSTOMERINFO"
             strsql += " AS"
             strsql += " SELECT C.PSNO as SNO,C.BATCHNO,TRANDATE,PREVILEGEID,ACCODE,TITLE,INITIAL,PNAME,DOORNO,ADDRESS1,ADDRESS2,ADDRESS3,AREA,CITY,STATE,COUNTRY,PINCODE,PHONERES,MOBILE,EMAIL,FAX"
             strsql += " FROM " & cnAdminDb & "..PERSONALINFO P INNER JOIN " & cnAdminDb & "..CUSTOMERINFO C ON P.SNO = C.PSNO"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If cmbReceiptReceiptType.Text = ReceiptType.CREDIT_SALES.ToString Then
                 strsql = " SELECT SUBSTRING(RUNNO,6,20) REFNO"
@@ -290,7 +290,7 @@ Public Class EstAdvReceipt
                 strsql += vbCrLf + "   AND ISNULL(O.ODBATCHNO,'') = '' AND ISNULL(O.ODSNO,'') = ''"
             End If
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 MsgBox(E0004 + Me.GetNextControl(txtReceiptRefNo, False).Text, MsgBoxStyle.Information)

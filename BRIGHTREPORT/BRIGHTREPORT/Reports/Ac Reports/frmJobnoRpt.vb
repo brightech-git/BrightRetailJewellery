@@ -42,7 +42,7 @@ Public Class frmJobnoRpt
         strSql += vbCrLf + " ,@DBNAME='" & cnStockDb & "'"
         strSql += vbCrLf + " ,@PURCATCODE='" & Catcode & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMPTABLEDB..TEMPRECIPT1 ORDER BY RESULT,TRANDATE"
@@ -51,7 +51,7 @@ Public Class frmJobnoRpt
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -107,7 +107,7 @@ Public Class frmJobnoRpt
             strSql = "SELECT DISTINCT TRANTYPE,CATNAME FROM TEMPTABLEDB..TEMPRECIPT WHERE TRANTYPE IN('AA','BB','CC') "
             strSql += "ORDER BY TRANTYPE,CATNAME"
             Dim dthead As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dthead)
 
             Dim dtMergeHeader As New DataTable("~MERGEHEADER")
@@ -192,7 +192,7 @@ Public Class frmJobnoRpt
         strSql += "  AND ACTYPE IN ('D','G','I','O')"
         strSql += " ORDER BY RESULT,ACNAME"
         Dim DtAcname As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtAcname)
         CmbAcname.Items.Clear()
         BrighttechPack.FillCombo(CmbAcname, DtAcname, "ACNAME", True)
@@ -205,7 +205,7 @@ Public Class frmJobnoRpt
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%'"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -214,7 +214,7 @@ Public Class frmJobnoRpt
         strSql += "  WHERE PURITYID IN (SELECT PURITYID FROM " & cnAdminDb & "..PURITYMAST WHERE METALTYPE='M')"
         strSql += " ORDER BY CATNAME"
         Dim dtCat As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCat)
         CmbPCategory.Items.Clear()
         BrighttechPack.FillCombo(CmbPCategory, dtCat, "CATNAME", True)

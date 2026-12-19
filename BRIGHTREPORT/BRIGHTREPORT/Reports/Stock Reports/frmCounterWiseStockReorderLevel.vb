@@ -25,7 +25,7 @@ Public Class frmCounterWiseStockReorderLevel
         StrSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         StrSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
 
@@ -35,7 +35,7 @@ Public Class frmCounterWiseStockReorderLevel
         StrSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         StrSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -44,7 +44,7 @@ Public Class frmCounterWiseStockReorderLevel
         StrSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         StrSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         btnNew_Click(Me, New EventArgs)
@@ -73,7 +73,7 @@ Public Class frmCounterWiseStockReorderLevel
         If chkCmbCostCentre.GetItemChecked(0) = False Then
             StrSql = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text, ",") & ")"
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             For cnt As Integer = 0 To dt.Rows.Count - 1
                 strCostId += dt.Rows(cnt).Item("COSTID").ToString
@@ -89,7 +89,7 @@ Public Class frmCounterWiseStockReorderLevel
         If chkCmbCompany.GetItemChecked(0) = False Then
             StrSql = "SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & GetQryString(chkCmbCompany.Text, ",") & ")"
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             For cnt As Integer = 0 To dt.Rows.Count - 1
                 strCompId += dt.Rows(cnt).Item("COMPANYID").ToString
@@ -101,7 +101,7 @@ Public Class frmCounterWiseStockReorderLevel
             'strCompId = "ALL"
             StrSql = "SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             For cnt As Integer = 0 To dt.Rows.Count - 1
                 strCompId += dt.Rows(cnt).Item("COMPANYID").ToString
@@ -115,7 +115,7 @@ Public Class frmCounterWiseStockReorderLevel
         If chkCmbCounter.GetItemChecked(0) = False Then
             StrSql = "SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME IN (" & GetQryString(chkCmbCounter.Text, ",") & ")"
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             For cnt As Integer = 0 To dt.Rows.Count - 1
                 strCounterId += dt.Rows(cnt).Item("ITEMCTRID").ToString
@@ -139,8 +139,8 @@ Public Class frmCounterWiseStockReorderLevel
         DtGrid.Columns("KEYNO").AutoIncrement = True
         DtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         DtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtGrid)
         If Not DtGrid.Rows.Count > 0 Then

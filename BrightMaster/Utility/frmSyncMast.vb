@@ -15,7 +15,7 @@ Public Class frmSyncMast
         gridView.SelectionMode = DataGridViewSelectionMode.RowHeaderSelect
         strSql = " SELECT TABLENAME,SYNC FROM " & cnAdminDb & "..SYNCMAST"
         Dim dtGrid As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         gridView.Columns("TABLENAME").Width = 388

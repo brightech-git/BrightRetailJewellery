@@ -18,17 +18,17 @@ Public Class frmCustomerFeedback
             Dim PSno As String = ""
             strSql = " SELECT  ISNULL(MAX(CAST(SUBSTRING(SNO,6,20) AS INT))+1,1)SNO FROM  " & cnAdminDb & " ..CUSTOMERQUERY"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then Sno = dt.Rows(0).Item("SNO")
             strSql = " SELECT EMPID FROM " & cnAdminDb & "..EMPMASTER WHERE EMPNAME='" & CmbEmployee.Text & "'"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then EmpId = dt.Rows(0).Item("EMPID")
             strSql = " SELECT SNO FROM " & cnAdminDb & "..PERSONALINFO WHERE " & cmbExportTo.Text & " ='" & txtInkFontDetail.Text & "'"
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then PSno = dt.Rows(0).Item("SNO")
 
@@ -49,7 +49,7 @@ Public Class frmCustomerFeedback
                 strSql += " ,'" & GetServerTime() & "'"
                 strSql += " ,'" & VERSION & "'" 'VERSION
                 strSql += " )"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Else
                 strSql = " INSERT INTO " & cnAdminDb & "..CUSTOMERQUERY"
@@ -66,7 +66,7 @@ Public Class frmCustomerFeedback
                 strSql += " ,'" & GetServerTime() & "'"
                 strSql += " ,'" & VERSION & "'" 'VERSION
                 strSql += " )"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             MsgBox("Saved..")
@@ -100,11 +100,11 @@ Public Class frmCustomerFeedback
         cmbExportTo.Focus()
         Dim dt As New DataTable
         strSql = "SELECT EMPNAME  FROM " & cnAdminDb & "..EMPMASTER WHERE ACTIVE='Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(CmbEmployee, dt, "EMPNAME")
         strSql = "SELECT NAME FROM  " & cnAdminDb & "..SYSCOLUMNS  WHERE ID= OBJECT_ID('" & cnAdminDb & "..PERSONALINFO') "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         chkOrder.Checked = False
@@ -124,11 +124,11 @@ Public Class frmCustomerFeedback
         Try
             strSql = "SELECT PNAME FROM " & cnAdminDb & "..PERSONALINFO WHERE " & cmbExportTo.Text & "='" & txtInkFontDetail.Text & "' "
             Dim ds As New DataSet
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds)
             If ds.Tables(0).Rows.Count > 0 Then
                 strSql = "SELECT PNAME,ADDRESS1,ADDRESS2,ADDRESS3,MOBILE,PREVILEGEID,PINCODE,SNO,STATE,COUNTRY,TYPE,ACCODE,TRANDATE,TITLE,INITIAL,DOORNO,AREA,CITY,PHONERES,EMAIL,FAX,SYSTEMID,CANCEL,VATEXM,APPVER,PREVILEGEID,COMPANYID,COSTID,LASTMAILDATE,LASTSMSDATE,PAN,IDTYPE,IDNO,IDIMAGEFILE,USERID FROM " & cnAdminDb & "..PERSONALINFO WHERE " & cmbExportTo.Text & "='" & txtInkFontDetail.Text & "' "
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 dr = cmd.ExecuteReader()
                 While dr.Read()
@@ -158,11 +158,11 @@ Public Class frmCustomerFeedback
 
             strSql = "SELECT PNAME FROM " & cnAdminDb & "..PERSONALINFO WHERE SNO = '" & PSno & "' "
             Dim ds As New DataSet
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds)
             If ds.Tables(0).Rows.Count > 0 Then
                 strSql = "SELECT PNAME,ADDRESS1,ADDRESS2,ADDRESS3,MOBILE,PREVILEGEID,PINCODE,SNO,STATE,COUNTRY,TYPE,ACCODE,TRANDATE,TITLE,INITIAL,DOORNO,AREA,CITY,PHONERES,EMAIL,FAX,SYSTEMID,CANCEL,VATEXM,APPVER,PREVILEGEID,COMPANYID,COSTID,LASTMAILDATE,LASTSMSDATE,PAN,IDTYPE,IDNO,IDIMAGEFILE,USERID FROM " & cnAdminDb & "..PERSONALINFO WHERE SNO ='" & PSno & "' "
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 dr = cmd.ExecuteReader()
                 While dr.Read()
@@ -243,7 +243,7 @@ Public Class frmCustomerFeedback
             strSql += vbCrLf + "  ON C.PSNO = P.SNO WHERE ISNULL(O.CANCEL,'') != 'Y'"
             strSql += vbCrLf + "  AND ISNULL(O.COSTID,'') = '" & cnCostId & "'"
             strSql += vbCrLf + "AND  ORTYPE='O'"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = "SELECT * FROM  TEMPTABLEDB.DBO." & TEMPHELPORD & " ORDER BY CONVERT(INT,SUBSTRING(ORNO,2,14))"
             Dim dr As DataRow

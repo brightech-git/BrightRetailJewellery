@@ -25,7 +25,7 @@ Public Class frmTargetCounterReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , cnCostName)
         If strUserCentrailsed <> "Y" Then chkCmbCostCentre.Enabled = False
@@ -42,7 +42,7 @@ Public Class frmTargetCounterReport
     Public Function FormControlRestrict(ByVal frm As String, ByVal uId As String, ByVal dtCtrl As BrighttechPack.DatePicker, ByVal dtCtrl1 As BrighttechPack.DatePicker, ByVal chkCtrl As CheckedListBox)
         chkCtrl.Items.Clear()
         Dim sql As String = "Select CTRLNAME,CTRLVALUE from " & cnAdminDb & "..USERFRMCTRL where FormName='" & frm & "' and UserId=" & uId
-        da = New OleDbDataAdapter(sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
         Dim dtValue As New DataTable()
         da.Fill(dtValue)
         If dtValue.Rows.Count > 0 Then
@@ -244,7 +244,7 @@ Public Class frmTargetCounterReport
         strSql += vbCrLf + " GROUP BY ITEMID,SUBITEMID,ITEMCTRID"
 
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPCOUNTERDETAIL')>0 DROP TABLE TEMPCOUNTERDETAIL"
@@ -270,7 +270,7 @@ Public Class frmTargetCounterReport
             strSql += vbCrLf + " GROUP BY COUNTER,ITEM,COUNTERNAME,ITEMNAME,SUBITEMNAME "
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "   IF (SELECT COUNT(*) FROM TEMPCOUNTERDETAIL)>0"
@@ -296,7 +296,7 @@ Public Class frmTargetCounterReport
         strSql += vbCrLf + " WHERE RESULT=1 "
         strSql += vbCrLf + " END"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtMergeHeader As New DataTable("~MERGEHEADER")
@@ -316,7 +316,7 @@ Public Class frmTargetCounterReport
         End With
 
         strSql = "SELECT * FROM TEMPCOUNTERDETAIL ORDER BY COUNTER,RESULT,ITEM,SUBITEMNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         objGridShower = New frmGridDispDia
         objGridShower.Name = Me.Name
@@ -477,7 +477,7 @@ Public Class frmTargetCounterReport
     Private Sub FillChkedListBox(ByVal qry As String, ByVal chkLst As CheckedListBox, Optional ByVal clear As Boolean = True, Optional ByVal Check As Boolean = True)
         chkLst.Items.Clear()
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLst.Items.Add(ro(0).ToString)

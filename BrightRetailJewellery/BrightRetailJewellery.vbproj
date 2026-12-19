@@ -189,6 +189,9 @@
     <Import Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\DatabaseCommandTimeout.vb">
+      <Link>DatabaseCommandTimeout.vb</Link>
+    </Compile>
     <Compile Include="Accounts\AccApproval.Designer.vb">
       <DependentUpon>AccApproval.vb</DependentUpon>
     </Compile>

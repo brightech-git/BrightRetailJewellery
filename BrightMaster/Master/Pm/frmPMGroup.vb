@@ -29,7 +29,7 @@ Public Class frmPMGroup
         strSql += " FROM " & cnAdminDb & "..PMGROUP"
         strSql += " WHERE PMGROUPID = " & sgroupId & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtGroupId.Text = dt.Rows(0).Item("PMGROUPID").ToString
@@ -52,7 +52,7 @@ Public Class frmPMGroup
     Function funcCallGrid() As Integer
         strSql = " SELECT PMGROUPID,PMGROUPNAME,case ACTIVE WHEN 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE FROM " & cnAdminDb & "..PMGROUP ORDER BY PMGROUPNAME"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("PMgroupid").Visible = False

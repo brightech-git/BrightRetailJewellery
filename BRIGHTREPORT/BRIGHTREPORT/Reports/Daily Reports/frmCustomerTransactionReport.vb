@@ -186,7 +186,7 @@ Public Class frmCustomerTransactionReport
         strSql = $"select 'ALL' METALID,'ALL' METALNAME, 0 DISPLAYORDER"
         strSql += vbCrLf + $"UNION"
         strSql += vbCrLf + $"select METALID,METALNAME,DISPLAYORDER from {cnAdminDb}..METALMAST where ACTIVE = 'Y' order by DISPLAYORDER"
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim dtMetal As New DataTable
         da.Fill(dtMetal)
@@ -199,7 +199,7 @@ Public Class frmCustomerTransactionReport
         strSql = $"select 'ALL' COSTID,'ALL' COSTNAME"
         strSql += vbCrLf + $"UNION"
         strSql += vbCrLf + $"select COSTID,COSTNAME from {cnAdminDb}..COSTCENTRE where active = 'Y'"
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim dtMetal As New DataTable
         da.Fill(dtMetal)
@@ -251,7 +251,7 @@ Public Class frmCustomerTransactionReport
         strSql += vbCrLf + $",@ADVANCE       = {SearchAmount("ADVANCE")}"
 
         cmd = New OleDb.OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 180
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         dtSource = New DataTable
         da.Fill(dtSource)
@@ -563,7 +563,7 @@ Public Class frmCustomerTransactionReport
             strSql += vbCrLf + " WHERE O.RUNNO = '" & fullRunNo.Replace("'", "''") & "' AND ISNULL(O.CANCEL,'') = ''"
             strSql += vbCrLf + " ORDER BY O.TRANDATE"
 
-            cmd = New OleDb.OleDbCommand(strSql, cn)
+            cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtOutstanding)
         Catch ex As Exception

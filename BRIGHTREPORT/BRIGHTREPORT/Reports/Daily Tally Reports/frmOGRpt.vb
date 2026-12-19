@@ -82,13 +82,13 @@ Public Class frmOGRpt
         strsql += vbCrLf + " @CATID ='" & strCatCode & "',"
         strsql += vbCrLf + " @SYSID ='" & SysId & "',"
         strsql += vbCrLf + " @COSTID ='" & strCostID & "'"
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
         strsql = vbCrLf + "   SELECT PARTICULAR,GRSWT,NETWT,SEP,RESULT FROM TEMPTABLEDB..TEMP" & SysId & "MELTING "
         strsql += vbCrLf + "  ORDER BY RESULT "
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Dim DS As New DataSet
         da.Fill(DS)
         If DS.Tables(0).Rows.Count > 0 Then
@@ -228,11 +228,11 @@ Public Class frmOGRpt
         If strCostID <> "" Then strsql += vbCrLf + "   AND R.COSTID='" & strCostID & "' "
         strsql += vbCrLf + "   GROUP BY TRANNO,TRANDATE"
         strsql += vbCrLf + "   )X GROUP BY SEP,RESULT "
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
         strsql = vbCrLf + "   ALTER TABLE TEMPTABLEDB..TEMPMELTING ADD RUNGRSWT NUMERIC(15,3),RUNNETWT NUMERIC(15,3)"
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
 
@@ -265,7 +265,7 @@ Public Class frmOGRpt
         strsql += vbCrLf + "  END"
         strsql += vbCrLf + "  CLOSE CUR"
         strsql += vbCrLf + "  DEALLOCATE CUR"
-        _cmd = New OleDbCommand(strsql, cn)
+        _cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         _cmd.ExecuteNonQuery()
 
 
@@ -285,7 +285,7 @@ Public Class frmOGRpt
 
 
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Dim DS As New DataSet
         da.Fill(DS)
         If DS.Tables(0).Rows.Count > 0 Then

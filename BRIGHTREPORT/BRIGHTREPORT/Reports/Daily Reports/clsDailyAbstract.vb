@@ -173,7 +173,7 @@ Public Class clsDailyAbstract
         StrSql += vbCrLf + " WHERE RDATE BETWEEN '" + dtpFrom.Date.ToString("yyyy-MM-dd") + "' AND '" + dtpTo.Date.ToString("yyyy-MM-dd") + "' AND PURITY BETWEEN 91.6 AND 92"
         StrSql += vbCrLf + " AND METALID IN ('G')"
         dtGetVal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGetVal)
         If dtGetVal.Rows.Count > 0 Then
             AvgGoldRate = IIf(dtGetVal.Rows(0).Item("RATE").ToString = "", "0", dtGetVal.Rows(0).Item("RATE").ToString)
@@ -183,7 +183,7 @@ Public Class clsDailyAbstract
         StrSql += vbCrLf + " WHERE RDATE BETWEEN '" + dtpFrom.Date.ToString("yyyy-MM-dd") + "' AND '" + dtpTo.Date.ToString("yyyy-MM-dd") + "' AND PURITY BETWEEN 91.6 AND 92"
         StrSql += vbCrLf + " AND METALID IN ('S')"
         dtGetVal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGetVal)
         If dtGetVal.Rows.Count > 0 Then
             AvgSiRate = IIf(dtGetVal.Rows(0).Item("RATE").ToString = "", "0", dtGetVal.Rows(0).Item("RATE").ToString)
@@ -194,7 +194,7 @@ Public Class clsDailyAbstract
         StrSql += vbCrLf + " AND METALID IN ('G')"
         StrSql += vbCrLf + " ORDER BY RATEGROUP"
         dtGetVal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGetVal)
         If dtGetVal.Rows.Count > 0 Then
             Purity = IIf(dtGetVal.Rows(0).Item("PURITY").ToString = "", "0", dtGetVal.Rows(0).Item("PURITY").ToString)
@@ -206,7 +206,7 @@ Public Class clsDailyAbstract
         StrSql += vbCrLf + " AND METALID IN ('G')"
         StrSql += vbCrLf + " ORDER BY RATEGROUP DESC"
         dtGetVal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGetVal)
         If dtGetVal.Rows.Count > 0 Then
             EveGoldRate = IIf(dtGetVal.Rows(0).Item("SRATE").ToString = "", "0", dtGetVal.Rows(0).Item("SRATE").ToString)
@@ -217,7 +217,7 @@ Public Class clsDailyAbstract
         StrSql += vbCrLf + " AND METALID IN ('S')"
         StrSql += vbCrLf + " ORDER BY RATEGROUP"
         dtGetVal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGetVal)
         If dtGetVal.Rows.Count > 0 Then
             MorSiRate = IIf(dtGetVal.Rows(0).Item("SRATE").ToString = "", "0", dtGetVal.Rows(0).Item("SRATE").ToString)
@@ -228,7 +228,7 @@ Public Class clsDailyAbstract
         StrSql += vbCrLf + " AND METALID IN ('S')"
         StrSql += vbCrLf + " ORDER BY RATEGROUP DESC"
         dtGetVal = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtGetVal)
         If dtGetVal.Rows.Count > 0 Then
             EveSiRate = IIf(dtGetVal.Rows(0).Item("SRATE").ToString = "", "0", dtGetVal.Rows(0).Item("SRATE").ToString)
@@ -362,7 +362,7 @@ Exit1:
         StrSql = " IF OBJECT_ID('TEMPCRREADVTYPES') IS NOT NULL"
         StrSql += "     DROP TABLE TEMPCRREADVTYPES"
         StrSql += "  CREATE TABLE TEMPCRREADVTYPES(TRANTYPE VARCHAR(1),PAYMODE VARCHAR(25),RECPAY VARCHAR(1),REFMODE VARCHAR(10),DESCRIPTION VARCHAR(30))"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " INSERT INTO TEMPCRREADVTYPES(TRANTYPE,PAYMODE,RECPAY,DESCRIPTION)"
@@ -413,12 +413,12 @@ Exit1:
         StrSql += " SELECT 'T' TRANTYPE,'MR' PAYMODE,'R' RECPAY,'MISC RECEIPT' DESCRIPTION"
         StrSql += " UNION ALL"
         StrSql += " SELECT 'T' TRANTYPE,'MP' PAYMODE,'P' RECPAY,'MISC PAYMENT' DESCRIPTION"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " IF OBJECT_ID('TEMPCRREADVTYPE') IS NOT NULL"
         StrSql += "     DROP TABLE TEMPCRREADVTYPE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT"
@@ -434,11 +434,11 @@ Exit1:
         StrSql += vbCrLf + " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += vbCrLf + " AND COMPANYID IN (" & SelectedCompanyId & ")"
         StrSql += strFilter
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " UPDATE MASTER..TEMPCRREADVTYPE SET PAYMODE = SUBSTRING(RUNNO,6,1) + PAYMODE WHERE SUBSTRING(RUNNO,6,1) IN ('O','R')"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " IF OBJECT_ID('TEMPCRREADVFINAL') IS NOT NULL"
@@ -450,7 +450,7 @@ Exit1:
         StrSql += vbCrLf + " 	,(SELECT DESCRIPTION FROM MASTER..TEMPCRREADVTYPES WHERE ISNULL(TRANTYPE,'') = T.TRANTYPE AND PAYMODE = T.PAYMODE AND RECPAY = T.RECPAY) DESCTITLE"
         StrSql += vbCrLf + " INTO TEMPCRREADVFINAL"
         StrSql += vbCrLf + " FROM MASTER..TEMPCRREADVTYPE AS T"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         'StrSql = vbCrLf + " INSERT INTO TEMP" & systemId & "SASRPU"
@@ -472,7 +472,7 @@ Exit1:
         StrSql += vbCrLf + " )X"
         StrSql += vbCrLf + " ORDER BY DESCTITLE,SEP,DESCRIPTION"
         Dim dtAmtCr As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             For cnt As Integer = 0 To dtAmtCr.Rows.Count - 1
@@ -525,7 +525,7 @@ Exit1:
         StrSql += vbCrLf + " AND ISNULL(PAYMODE,'') IN ('HC','DI','RO') AND ISNULL(CANCEL,'') = ''"
         StrSql += vbCrLf + " GROUP BY PAYMODE"
         dtAmtCr = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             For cnt As Integer = 0 To dtAmtCr.Rows.Count - 1
@@ -691,7 +691,7 @@ Exit1:
         StrSql += vbCrLf + " GROUP BY CASHID"
         StrSql += vbCrLf + " ORDER BY CASHID"
         Dim dtCounter As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCounter)
         RunVal = 0
         If dtCounter.Rows.Count > 0 Then
@@ -755,7 +755,7 @@ Exit1:
         StrSql += vbCrLf & " AND ISNULL(FROMFLAG,'') = 'P'"
         StrSql += vbCrLf + " GROUP BY CASHID"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCounter)
         TotRunVal += RunVal
         RunVal = 0
@@ -831,7 +831,7 @@ Exit1:
         StrSql += vbCrLf + " GROUP BY CASHID,ACCODE"
         StrSql += vbCrLf + " )X GROUP BY CASHID"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCounter)
         TotRunVal += RunVal
         RunVal = 0
@@ -926,7 +926,7 @@ Exit1:
         StrSql += vbCrLf & " AND ISNULL(FROMFLAG,'') = 'P'"
         StrSql += vbCrLf + " GROUP BY ACCODE,PAYMODE ORDER BY ACNAME,RESULT"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCounter)
         TotRunVal += RunVal
         RunVal = 0
@@ -1096,7 +1096,7 @@ Exit1:
         StrSql = " IF OBJECT_ID('TEMPCRREADVTYPES') IS NOT NULL"
         StrSql += "     DROP TABLE TEMPCRREADVTYPES"
         StrSql += "  CREATE TABLE TEMPCRREADVTYPES(TRANTYPE VARCHAR(1),PAYMODE VARCHAR(25),RECPAY VARCHAR(1),REFMODE VARCHAR(10),DESCRIPTION VARCHAR(30))"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " INSERT INTO TEMPCRREADVTYPES(TRANTYPE,PAYMODE,RECPAY,DESCRIPTION)"
@@ -1147,12 +1147,12 @@ Exit1:
         StrSql += " SELECT 'T' TRANTYPE,'MR' PAYMODE,'R' RECPAY,'MISC DETAILS' DESCRIPTION"
         StrSql += " UNION ALL"
         StrSql += " SELECT 'T' TRANTYPE,'MP' PAYMODE,'P' RECPAY,'MISC DETAILS' DESCRIPTION"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " IF OBJECT_ID('TEMPCRREADVTYPE') IS NOT NULL"
         StrSql += "     DROP TABLE TEMPCRREADVTYPE"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT"
@@ -1165,21 +1165,21 @@ Exit1:
         StrSql += vbCrLf + " AND O.FROMFLAG NOT IN ('','S','O','A')"
         StrSql += vbCrLf + " AND COMPANYID IN (" & SelectedCompanyId & ")"
         StrSql += strFilter
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " ALTER TABLE MASTER..TEMPCRREADVTYPE ADD PRVBILL VARCHAR(1)"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " UPDATE MASTER..TEMPCRREADVTYPE SET PRVBILL = 'Y'"
         StrSql += vbCrLf + " FROM MASTER..TEMPCRREADVTYPE AS T "
         StrSql += vbCrLf + " WHERE RUNNO IN (SELECT SUBSTRING(RUNNO,6,20) FROM MASTER..TEMPCRREADVTYPE WHERE TRANDATE < '" + cnTranFromDate.Date.ToString("yyyy-MM-dd") + "')"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " UPDATE MASTER..TEMPCRREADVTYPE SET PAYMODE = SUBSTRING(RUNNO,6,1) + PAYMODE WHERE SUBSTRING(RUNNO,6,1) IN ('O','R')"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " IF OBJECT_ID('TEMPCRREADVFINAL') IS NOT NULL"
@@ -1192,12 +1192,12 @@ Exit1:
         StrSql += vbCrLf + " 	,(SELECT DESCRIPTION + CASE WHEN ISNULL(PRVBILL,'') = 'Y' THEN '( OLD)' ELSE '(NEW)' END FROM MASTER..TEMPCRREADVTYPES WHERE ISNULL(TRANTYPE,'') = T.TRANTYPE AND PAYMODE = T.PAYMODE AND RECPAY = T.RECPAY) DESCTITLE"
         StrSql += vbCrLf + " INTO TEMPCRREADVFINAL"
         StrSql += vbCrLf + " FROM MASTER..TEMPCRREADVTYPE AS T GROUP BY TRANTYPE,PAYMODE,RECPAY,PRVBILL"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT DESCTITLE DESCRIPTION,CASE WHEN SUM(OPENING) > 0 THEN SUM(OPENING) ELSE NULL END OPENING,CASE WHEN SUM(RECEIPT) > 0 THEN SUM(RECEIPT) ELSE NULL END RECEIPT,CASE WHEN SUM(PAYMENT) > 0 THEN SUM(PAYMENT) ELSE NULL END PAYMENT,CASE WHEN SUM(CLOSING) > 0 THEN SUM(CLOSING) ELSE NULL END CLOSING FROM TEMPCRREADVFINAL GROUP BY DESCTITLE ORDER BY DESCTITLE"
         Dim dtAmtCr As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             If DotMatrix = True Then
@@ -1433,7 +1433,7 @@ Exit1:
         StrSql += vbCrLf + " WHERE ((TAGPCS)<>ISSPCS OR (TAGGRSWT)<> ISSGRSWT OR (TAGNETWT)<>ISSNETWT "
         StrSql += vbCrLf + " ) GROUP BY CATNAME"
         StrSql += vbCrLf + " HAVING SUM(TAGPCS)-SUM(ISSPCS) <> 0 OR SUM(TAGGRSWT)-SUM(ISSGRSWT) <> 0"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " SELECT '  ' + CATNAME DESCRIPTION, "
@@ -1442,7 +1442,7 @@ Exit1:
         StrSql += vbCrLf + " CASE WHEN ISSNETWT  <> 0 THEN ISSNETWT  ELSE NULL END INETWT,NULL RPCS,NULL RGRSWT,NULL RNETWT,NULL RECEIPT,NULL PAYMENT,NULL AVERAGE "
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSPARTLYSALE WHERE ISSGRSWT <> 0 OR ISSNETWT <> 0 ORDER BY RESULT1 "
         Dim dtAmtCr As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             If DotMatrix = True Then
@@ -1522,7 +1522,7 @@ Exit1:
         Else
             StrSql += " GROUP BY METALID "
         End If
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -1543,7 +1543,7 @@ Exit1:
             StrSql += " ORDER BY CATNAME,RESULT1"
         End If
         Dim dtAmtCr As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             If DotMatrix = True Then
@@ -1613,7 +1613,7 @@ Exit1:
         'StrSql += strFilter
         StrSql += vbCrLf + " )X GROUP BY METALNAME ORDER BY METALNAME"
         Dim dtAmtCr As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             If DotMatrix = True Then
@@ -1737,7 +1737,7 @@ Exit1:
         StrSql += " GROUP BY TRANNO, TRANDATE, TAGNO"
 
         Dim dtAmtCr As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             If DotMatrix = True Then
@@ -1809,7 +1809,7 @@ Exit1:
         StrSql += strFilter
         StrSql += vbCrLf + " ORDER BY DESCRIPTION,BILLNO"
         Dim dtAmtCr As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtAmtCr)
         If dtAmtCr.Rows.Count > 0 Then
             If DotMatrix = True Then
@@ -2088,7 +2088,7 @@ Exit1:
         End If
         StrSql += vbCrLf + " ) Y GROUP BY CATCODE, CATNAME, AVERAGE, RATE, COLHEAD, RESULT"
         StrSql += vbCrLf + " ) X "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = " IF (SELECT COUNT(*) FROM TEMP" & systemId & "ABSSALES)>0 "
@@ -2100,7 +2100,7 @@ Exit1:
         StrSql += vbCrLf + " 0 RECPCS, 0 RECGRSWT, 0 RECNETWT, 0 RECEIPT, 0 PAYMENT, -1 RESULT, -1 RESULT1, 'T' COLHEAD "
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES WHERE RESULT IN (1,2,3)"
         StrSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If CategoryWise = True Then
@@ -2119,7 +2119,7 @@ Exit1:
             StrSql += vbCrLf + " 	,SUM(PAYMENT) PAYMENT,NULL AVERAGE,NULL RATE,'S' COLHEAD,4 RESULT,1 RESULT1,METALID,METALNAME"
             StrSql += vbCrLf + " FROM MASTER..TEMP" & systemId & "ABSSALES"
             StrSql += vbCrLf + " GROUP BY METALID,METALNAME"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -2137,7 +2137,7 @@ Exit1:
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES WHERE ISNULL(COLHEAD,'') = ''"
         End If
         StrSql += vbCrLf + " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT "
@@ -2153,7 +2153,7 @@ Exit1:
         If OrMast = True Then StrSql += vbCrLf + " AND I.BATCHNO IN (SELECT BATCHNO FROM " & cnadmindb & "..ORMAST WHERE ISNULL(ORDCANCEL,'') = '')"
         StrSql += vbCrLf + " GROUP BY I.METALID,S.CATCODE"
         Dim dtIssStMetal As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtIssStMetal)
 
         StrSql = vbCrLf + " SELECT CATNAME, "
@@ -2212,7 +2212,7 @@ Exit1:
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSSALES ORDER BY CATCODE,RESULT"
         End If
         Dim dtAbsSales As DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtAbsSales = New DataTable
         da.Fill(dtAbsSales)
 
@@ -2398,7 +2398,7 @@ Exit1:
                 StrSql += vbCrLf + " GROUP BY I.METALID HAVING SUM(ADSC) <> 0 "
             End If
             Dim dtAbsSales As DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dtAbsSales = New DataTable
             da.Fill(dtAbsSales)
             If dtAbsSales.Rows.Count > 0 Then
@@ -2488,7 +2488,7 @@ Exit1:
             StrSql += vbCrLf + " GROUP BY I.METALID "
         End If
         StrSql += vbCrLf + " ) X "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         If CategoryWise = True Then
@@ -2507,7 +2507,7 @@ Exit1:
             StrSql += vbCrLf + " 	,SUM(PAYMENT) PAYMENT,NULL AVERAGE,NULL RATE,'S' COLHEAD,2 RESULT,2 RESULT1,METALID,METALNAME"
             StrSql += vbCrLf + " FROM MASTER..TEMP" & systemId & "ABSREPAIR"
             StrSql += vbCrLf + " GROUP BY METALID,METALNAME"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
         End If
 
@@ -2515,7 +2515,7 @@ Exit1:
         StrSql = vbCrLf + " SELECT 'REPAIR DET ['+ CONVERT(VARCHAR,SUM(RECEIPT))+']' DESCRIPTION"
         StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSREPAIR WHERE RESULT1 = 1 AND COLHEAD <> 'D'"
         Dim dtRepairDel As New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtRepairDel = New DataTable
         da.Fill(dtRepairDel)
 
@@ -2556,7 +2556,7 @@ Exit1:
         StrSql += vbCrLf + " " & Replace(strFilter, "SYSTEMID", "I.SYSTEMID") & " AND ISNULL(I.TRANTYPE,'') IN ('RD') AND ISNULL(CANCEL,'') = ''  AND I.COMPANYID IN (" & SelectedCompanyId & ")"
             StrSql += vbCrLf + " GROUP BY I.METALID,S.CATCODE"
             Dim dtIssStMetal As New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dtIssStMetal)
 
             StrSql = vbCrLf + " SELECT '  ' + CATNAME CATNAME, "
@@ -2571,7 +2571,7 @@ Exit1:
             StrSql += vbCrLf + " CASE WHEN AVERAGE <> '' THEN (AVERAGE + ' -- ' + RATE) ELSE '' END AVERAGE, COLHEAD, RESULT1,METALNAME "
             StrSql += vbCrLf + " FROM TEMP" & systemId & "ABSREPAIR ORDER BY METALNAME,RESULT1"
             dtRepairDel = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dtRepairDel = New DataTable
             da.Fill(dtRepairDel)
 
@@ -2675,7 +2675,7 @@ Exit1:
             StrSql += vbCrLf + " WHERE ISNULL(COLHEAD,'') =''"
         End If
         dtRepairDel = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtRepairDel = New DataTable
         da.Fill(dtRepairDel)
 

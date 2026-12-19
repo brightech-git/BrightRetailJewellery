@@ -121,7 +121,7 @@ Public Class frmPicManualUpdate
             gridView.Columns.Clear()
             Me.Refresh()
             Dim dtGridView As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If Not dtGridView.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -391,7 +391,7 @@ Public Class frmPicManualUpdate
                                         strSql += " )"
                                         strSql += " VALUES"
                                         strSql += " ('" & cnCostId & "','" & gridView.Rows(e.RowIndex).Cells("COSTID").Value.ToString & "',?,?,'PICPATH')"
-                                        cmd = New OleDbCommand(strSql, cn, tran)
+                                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                         Dim fileStr As New IO.FileStream(fileDestPath, IO.FileMode.Open, IO.FileAccess.Read)
                                         Dim reader As New IO.BinaryReader(fileStr)
                                         Dim result As Byte() = reader.ReadBytes(CType(fileStr.Length, Integer))
@@ -635,7 +635,7 @@ Public Class frmPicManualUpdate
                         strSql += " )"
                         strSql += " VALUES"
                         strSql += " ('" & cnCostId & "','" & gridView.Rows(GridRowIndex).Cells("COSTID").Value.ToString & "',?,?,'PICPATH')"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         Dim fileStr As New IO.FileStream(fileDestPath, IO.FileMode.Open, IO.FileAccess.Read)
                         Dim reader As New IO.BinaryReader(fileStr)
                         Dim result As Byte() = reader.ReadBytes(CType(fileStr.Length, Integer))
@@ -688,7 +688,7 @@ CheckItem:
             ElseIf IsNumeric(SCANSTR) = False And SCANSTR.Contains(PRODTAGSEP) = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(SCANSTR) & "'"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -700,7 +700,7 @@ CheckItem:
             ElseIf PRODTAGSEP <> "" Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(SCANSTR).Replace(PRODTAGSEP, "") & "'"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -710,7 +710,7 @@ CheckItem:
             ElseIf txtItemId.Text <> "" And objGPack.DupCheck("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE CONVERT(VARCHAR,ITEMID) = '" & Trim(txtItemId.Text) & "'" & GetItemQryFilteration()) = False Then
                 strSql = " SELECT ITEMID,TAGNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGKEY = '" & Trim(txtItemId.Text) & "'"
                 dtItemDet = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtItemDet)
                 If dtItemDet.Rows.Count > 0 Then
                     txtItemId.Text = dtItemDet.Rows(0).Item("ITEMID").ToString
@@ -753,7 +753,7 @@ LoadItemInfo:
         gridView1.Columns.Clear()
         Me.Refresh()
         Dim dtGridView As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         If dtGridView.Rows.Count > 0 Then
             With gridView1
@@ -882,7 +882,7 @@ LoadItemInfo:
                     strSql += " )"
                     strSql += " VALUES"
                     strSql += " ('" & cnCostId & "','" & costid & "',?,?,'PICPATH')"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     Dim fileStr As New IO.FileStream(fileDestPath, IO.FileMode.Open, IO.FileAccess.Read)
                     Dim reader As New IO.BinaryReader(fileStr)
                     Dim result As Byte() = reader.ReadBytes(CType(fileStr.Length, Integer))

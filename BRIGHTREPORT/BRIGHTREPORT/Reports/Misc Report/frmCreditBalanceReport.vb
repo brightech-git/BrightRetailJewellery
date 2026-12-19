@@ -24,7 +24,7 @@ Public Class frmCreditBalanceReport
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -32,7 +32,7 @@ Public Class frmCreditBalanceReport
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY where ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", True)
 
@@ -41,7 +41,7 @@ Public Class frmCreditBalanceReport
         strSql += " SELECT ACGRPNAME,CONVERT(vARCHAR,ACGRPCODE),2 RESULT FROM " & cnAdminDb & "..ACGROUP"
         strSql += " ORDER BY RESULT,ACGRPNAME"
         Dim dtAcGrp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAcGrp)
         BrighttechPack.GlobalMethods.FillCombo(cmbAcGrp, dtAcGrp, "ACGRPNAME", , "ALL")
         btnView.Focus()
@@ -108,7 +108,7 @@ Public Class frmCreditBalanceReport
         If cmbAcName_Own.Text <> "" And cmbAcName_Own.Text <> "ALL" Then
             Dim str As String = "SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACNAME IN (" & GetQryString(cmbAcName_Own.Text) & ")"
             Dim dtAc As New DataTable()
-            da = New OleDbDataAdapter(str, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
             da.Fill(dtAc)
             If dtAc.Rows.Count > 0 Then
                 selAccName = dtAc.Rows(0).Item("ACCODE").ToString
@@ -140,7 +140,7 @@ Public Class frmCreditBalanceReport
         ElseIf chkCmbCostCentre.Text <> "" Then
             Dim sql As String = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & ")"
             Dim dtCost As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtCost)
             If dtCost.Rows.Count > 0 Then
                 For i As Integer = 0 To dtCost.Rows.Count - 1
@@ -186,8 +186,8 @@ Public Class frmCreditBalanceReport
         DtGrid.Columns("KEYNO").AutoIncrement = True
         DtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         DtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If chkSummery.Checked Then
@@ -196,7 +196,7 @@ Public Class frmCreditBalanceReport
             If crDays = "B" Then strSql += vbCrLf + " ,CONVERT(VARCHAR(20),DATEADD(DAY,CREDITDAYS,BILLDATE),103)DUEDATE,DATEDIFF(DAY,BILLDATE+CREDITDAYS,GETDATE())OVERDUEBY  "
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPCREDITSUMMARY  T  "
             strSql += vbCrLf + " ORDER BY PARTY "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             DtGrid.Clear()
             da.Fill(DtGrid)
             Dim Checker As String = Nothing
@@ -214,8 +214,8 @@ Public Class frmCreditBalanceReport
             strSql += vbCrLf + " ,OVERDAYS SMALLDATETIME,CREDITDAYS INT,RUNTOT NUMERIC (20,2),CUR VARCHAR (1)"
             strSql += vbCrLf + " ,RUNTOTAL NUMERIC (20,2),RESULT INT,BILLDATE SMALLDATETIME,RUNNINGTOT NUMERIC (20,2),COLHEAD VARCHAR(2))"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             For Each Ro As DataRow In DtGrid.Rows
@@ -240,7 +240,7 @@ Public Class frmCreditBalanceReport
                 strSql += vbCrLf + " ,'" & Ro.Item("ACCODE").ToString & "','" & Ro.Item("OVERDAYS").ToString & "'," & Val(Ro.Item("CREDITDAYS").ToString) & "," & Val(Ro.Item("RUNTOT").ToString) & ",'" & Ro.Item("CUR").ToString & "'"
                 strSql += vbCrLf + " ," & Val(Ro.Item("RUNTOTAL").ToString) & "," & Val(Ro.Item("RESULT").ToString) & ",'" & Ro.Item("BILLDATE").ToString & "'," & Val(Ro.Item("RUNNINGTOT").ToString) & ")"
 
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Next
 
@@ -265,7 +265,7 @@ Public Class frmCreditBalanceReport
             strSql += vbCrLf + "  	GROUP BY ACCODE"
             strSql += vbCrLf + "  )X"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -278,7 +278,7 @@ Public Class frmCreditBalanceReport
                 strSql += vbCrLf + " ,(SELECT CASE WHEN CUR='C' THEN SUM(ISNULL(CREDIT,0)) ELSE -1*SUM(ISNULL(CREDIT,0)) END AS CREDIT from TEMPTABLEDB..TEMP" & systemId & "TEMPCREDIT  TE WHERE TRANDATE>ISNULL(OVERDAYS,'') AND TE.ACCODE=T.ACCODE AND ISNULL(CREDIT,0)<>0 GROUP BY CUR)CREDIT"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TEMPCREDIT  T WHERE CREDITDAYS<>0 GROUP BY PARTY,ACCODE,CREDITDAYS"
                 strSql += vbCrLf + " )X"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCREDITTOTAL1')>0 DROP TABLE TEMPTABLEDB..TEMPCREDITTOTAL1"
@@ -294,11 +294,11 @@ Public Class frmCreditBalanceReport
                 strSql += vbCrLf + " AND TRANDATE<ISNULL(OVERDAYS,'')"
                 strSql += vbCrLf + " GROUP BY PARTY,ACCODE,CREDITDAYS,CREDIT,TRANDATE,TRANNO"
                 strSql += vbCrLf + " )X"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 '01111
                 strSql = "SELECT * FROM TEMPTABLEDB..TEMPCREDITTOTAL1 ORDER BY TRANDATE DESC"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt As New DataTable()
                 da.Fill(dt)
                 dtoverfinal = New DataTable
@@ -356,7 +356,7 @@ Public Class frmCreditBalanceReport
                 strSql += vbCrLf + " ,(SELECT CASE WHEN CUR='C' THEN SUM(ISNULL(CREDIT,0)) ELSE -1*SUM(ISNULL(CREDIT,0)) END AS CREDIT from TEMPTABLEDB..TEMP" & systemId & "TEMPCREDIT  TE WHERE BILLDATE>ISNULL(OVERDAYS,'') AND TE.ACCODE=T.ACCODE GROUP BY CUR)CREDIT"
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & systemId & "TEMPCREDIT  T WHERE CREDITDAYS<>0 GROUP BY PARTY,ACCODE,CREDITDAYS"
                 strSql += vbCrLf + " )X"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCREDITTOTAL1')>0 DROP TABLE TEMPTABLEDB..TEMPCREDITTOTAL1"
@@ -372,11 +372,11 @@ Public Class frmCreditBalanceReport
                 strSql += vbCrLf + " AND TRANDATE<ISNULL(OVERDAYS,'')"
                 strSql += vbCrLf + " GROUP BY PARTY,ACCODE,CREDITDAYS,CREDIT,BILLDATE,TRANNO"
                 strSql += vbCrLf + " )X"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "SELECT * FROM TEMPTABLEDB..TEMPCREDITTOTAL1 ORDER BY BILLDATE DESC"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt As New DataTable()
                 da.Fill(dt)
                 dtoverfinal = New DataTable
@@ -435,7 +435,7 @@ Public Class frmCreditBalanceReport
             strSql += vbCrLf + " FROM("
             strSql += vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPCREDITTOTAL"
             strSql += vbCrLf + " )X"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'here after we have to update overdays
@@ -447,7 +447,7 @@ Public Class frmCreditBalanceReport
             If crDays = "B" Then strSql += vbCrLf + " ,DATEDIFF(DAY,BILLDATE+CREDITDAYS,GETDATE()) as OVERDUEDAYS "
             strSql += vbCrLf + " ,RUNTOTAL"
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPCREDITBALANCE"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtSummary = New DataTable()
             da.Fill(dtSummary)
             If dtSummary.Rows.Count > 0 Then
@@ -496,11 +496,11 @@ Public Class frmCreditBalanceReport
             If crDays = "T" Then strSql += vbCrLf + " TRANDATE>ISNULL(OVERDAYS,'')"
             If crDays = "B" Then strSql += vbCrLf + " BILLDATE>ISNULL(OVERDAYS,'')"
             strSql += vbCrLf + " )X"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT BILLNO," & IIf(crDays = "T", "TRANDATE", "BILLDATE") & "," & IIf(crDays = "T", "CONVERT(VARCHAR(20),TRANDATE,103) AS TRANDATE1", "CONVERT(VARCHAR(20),BILLDATE,103) AS BILLDATE1") & ",PARTY,CREDITDAYS,DUEAMOUNT,TOTALBALANCE,BILLAMOUNT,DUEDATE,OVERDUEBY FROM TEMPTABLEDB..TEMPCREDITOVERDUE"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtOverDue As New DataTable
             da.Fill(dtOverDue)
 
@@ -526,11 +526,11 @@ Public Class frmCreditBalanceReport
             If crDays = "T" Then strSql += vbCrLf + " TRANDATE<ISNULL(OVERDAYS,'')"
             If crDays = "B" Then strSql += vbCrLf + " BILLDATE<ISNULL(OVERDAYS,'')"
             strSql += vbCrLf + "  )X"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT BILLNO," & IIf(crDays = "T", "TRANDATE", "BILLDATE") & "," & IIf(crDays = "T", "CONVERT(VARCHAR(20),TRANDATE,103) AS TRANDATE1", "CONVERT(VARCHAR(20),BILLDATE,103) AS BILLDATE1") & ",PARTY,CREDITDAYS,DUEAMOUNT,TOTALBALANCE,BILLAMOUNT,DUEDATE,OVERDUEBY FROM TEMPTABLEDB..TEMPCREDITDETAILS " & IIf(crDays = "B", "ORDER BY MONTH(BILLDATE)DESC,BILLDATE DESC", "ORDER BY MONTH(TRANDATE)DESC,TRANDATE DESC") & ""
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             DtGrid.Clear()
             DtGrid = New DataTable()
             da.Fill(DtGrid)
@@ -615,16 +615,16 @@ Public Class frmCreditBalanceReport
             gridView.Columns("RUNTOTAL").Visible = False
             gridView.Focus()
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "TEMPCREDIT')>0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "TEMPCREDIT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ACTOTAL')>0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ACTOTAL"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCREDITTOTAL')>0 DROP TABLE TEMPTABLEDB..TEMPCREDITTOTAL"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCREDITBALANCE')>0 DROP TABLE TEMPTABLEDB..TEMPCREDITBALANCE"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
     End Sub

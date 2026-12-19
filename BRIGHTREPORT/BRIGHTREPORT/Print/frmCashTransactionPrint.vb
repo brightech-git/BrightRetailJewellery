@@ -124,7 +124,7 @@ Public Class frmCashTransactionPrint
         strsql += vbCrLf + " AND BATCHNO = '" & _batchno & "'"
         strsql += vbCrLf + " AND ISNULL(CANCEL,'') <> 'Y' "
         dtPrint = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtPrint)
 
         Dim pchqName As String = ""
@@ -149,7 +149,7 @@ Public Class frmCashTransactionPrint
                     End If
                     If objGPack.GetSqlValue(strsql) = "C" Or objGPack.GetSqlValue(strsql) = "D" Or objGPack.GetSqlValue(strsql) = "B" Or objGPack.GetSqlValue(strsql) = "G" Or objGPack.GetSqlValue(strsql) = "E" Then
                         strsql = " SELECT * FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = '" & dtPrint.Rows(i).Item("ACCODE").ToString & "' "
-                        da = New OleDbDataAdapter(strsql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                         dtAddresssupplier = New DataTable
                         da.Fill(dtAddresssupplier)
                     End If
@@ -398,7 +398,7 @@ Public Class frmCashTransactionPrint
         'da.Fill(dtcomp)
         strsql = " SELECT TOP 1  * FROM " & cnAdminDb & "..COSTCENTRE "
         strsql += vbCrLf + "WHERE COSTID='" & cnCostId & "'"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtcomp = New DataTable
         da.Fill(dtcomp)
 
@@ -822,7 +822,7 @@ Public Class frmCashTransactionPrint
         'da.Fill(dtcomp)
         strsql = " SELECT TOP 1  * FROM " & cnAdminDb & "..COSTCENTRE "
         strsql += vbCrLf + "WHERE COSTID='" & cnCostId & "'"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtcomp = New DataTable
         da.Fill(dtcomp)
 
@@ -950,7 +950,7 @@ Public Class frmCashTransactionPrint
         Dim dtcomp As New DataTable
         strsql = " SELECT TOP 1  * FROM " & cnAdminDb & "..COSTCENTRE "
         strsql += vbCrLf + "WHERE COSTID='" & cnCostId & "'"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtcomp = New DataTable
         da.Fill(dtcomp)
 
@@ -1108,7 +1108,7 @@ Public Class frmCashTransactionPrint
         'strsql += vbCrLf + "WHERE COMPANYID='" & strCompanyId & "'"
         strsql = " SELECT TOP 1  * FROM " & cnAdminDb & "..COSTCENTRE "
         strsql += vbCrLf + "WHERE COSTID='" & cnCostId & "'"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dtcomp = New DataTable
         da.Fill(dtcomp)
 

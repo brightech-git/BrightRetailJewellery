@@ -197,7 +197,7 @@ AFTERINSERT:
             strSql = "  SELECT ITEMID,TAGNO,COSTID"
             strSql += "  FROM " & cnAdminDb & "..ITEMTAG "
             strSql += " WHERE SNO = '" & Me.tagNo & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then Exit Sub
             ITemid = Val(dt.Rows(0).Item(0).ToString())

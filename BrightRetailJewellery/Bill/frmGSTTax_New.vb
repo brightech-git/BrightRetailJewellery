@@ -12,7 +12,7 @@ Public Class frmGSTTax_New
         objGPack.Validator_Object(Me)
         objGPack.TextClear(Me)
         strsql = "SELECT TDSCATNAME  AS TDSCAPTION,* FROM " & cnAdminDb & "..TDSCATEGORY ORDER BY DISPLAYORDER,TDSCATNAME"
-        Da = New OleDb.OleDbDataAdapter(strsql, cn)
+        Da = New OleDb.OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Da.Fill(DtTdsCategory)
         cmbTdsCategory_OWN.DataSource = DtTdsCategory
         cmbTdsCategory_OWN.DisplayMember = "TDSCAPTION"

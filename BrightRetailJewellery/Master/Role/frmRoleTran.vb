@@ -157,7 +157,7 @@ Public Class frmRoleTran
             Dim dtTemp As New DataTable
             strSql = " IF OBJECT_ID('" & cnAdminDb & "..INS_ROLETRAN', 'U') IS NOT NULL DROP TABLE " & cnAdminDb & "..INS_ROLETRAN"
             strSql += vbCrLf + " SELECT * INTO " & cnAdminDb & "..INS_ROLETRAN  FROM " & cnAdminDb & "..ROLETRAN WHERE 1=2"
-            _Cmd = New OleDbCommand(strSql, cn)
+            _Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             _Cmd.ExecuteNonQuery()
             CheckParent(tView.Nodes)
             For Each n As TreeNode In GetCheck(tView.Nodes)
@@ -203,7 +203,7 @@ Public Class frmRoleTran
                         strSql += " ," & ViewDays
                         strSql += " )"
                 End Select
-                _Cmd = New OleDbCommand(strSql, cn)
+                _Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 _Cmd.ExecuteNonQuery()
                 'ExecQuery(SyncMode.Master, strSql, cn, tran)
             Next
@@ -212,7 +212,7 @@ Public Class frmRoleTran
 
             strSql = " EXEC " & cnAdminDb & "..INSERTQRYGENERATOR_TABLE "
             strSql += vbCrLf + " @DBNAME = '" & cnAdminDb & "',@TABLENAME = 'INS_ROLETRAN',@MASK_TABLENAME = 'ROLETRAN'"
-            _Cmd = New OleDbCommand(strSql, cn)
+            _Cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(_Cmd)
             dtTemp = New DataTable
             da.Fill(dtTemp)
@@ -226,7 +226,7 @@ Public Class frmRoleTran
                 ExecQuery(SyncMode.Master, strSql, cn, tran)
             Next
             strSql = " DROP TABLE " & cnAdminDb & "..INS_ROLETRAN"
-            _Cmd = New OleDbCommand(strSql, cn, tran)
+            _Cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             _Cmd.ExecuteNonQuery()
 
 
@@ -325,7 +325,7 @@ Public Class frmRoleTran
             _HandleFlag = True
             strSql = " SELECT * FROM " & cnAdminDb & "..ROLETRAN WHERE ROLEID = "
             strSql += " (SELECT ROLEID FROM " & cnAdminDb & "..ROLEMASTER WHERE ROLENAME = '" & cmbRoleName_MAN.Text & "')"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(_DtUserRightsFrms)
             If _DtUserRightsFrms.Rows.Count > 0 Then
                 SetToUserRightsItem(tView.Nodes)

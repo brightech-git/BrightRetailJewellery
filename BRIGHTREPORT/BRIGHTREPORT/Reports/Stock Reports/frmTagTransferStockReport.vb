@@ -124,7 +124,7 @@ Public Class frmTagTransferStockReport
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         strSql += vbCrLf + " ORDER BY RESULT,METALNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         cmbMetal.Items.Clear()
         BrighttechPack.GlobalMethods.FillCombo(cmbMetal, dtMetal, "METALNAME", , "ALL")
@@ -132,7 +132,7 @@ Public Class frmTagTransferStockReport
         strSql = vbCrLf + " SELECT 'ALL' COUNTERNAME,'ALL' COUNTERID,1 RESULT"
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT ITEMCTRNAME as COUNTERNAME,CONVERT(VARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY RESULT,COUNTERNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         cmbCounter_OWN.Items.Clear()
         BrighttechPack.GlobalMethods.FillCombo(cmbCounter_OWN, dtCounter, "COUNTERNAME", , "ALL")
@@ -305,7 +305,7 @@ Public Class frmTagTransferStockReport
             strSql = " SELECT METALID FROM " & cnAdminDb & "..METALMAST"
             strSql += " ORDER BY METALNAME"
             Dim dt As New DataTable()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 For i As Integer = 0 To dt.Rows.Count - 1
@@ -318,7 +318,7 @@ Public Class frmTagTransferStockReport
         ElseIf cmbMetal.Text <> "" Then
             Dim sql As String = "SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & GetQryString(cmbMetal.Text) & ")"
             Dim dtMetal As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtMetal)
             If dtMetal.Rows.Count > 0 Then
                 For j As Integer = 0 To dtMetal.Rows.Count - 1
@@ -343,7 +343,7 @@ Public Class frmTagTransferStockReport
             strSql = " SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER"
             strSql += " ORDER BY ITEMCTRNAME"
             Dim dt1 As New DataTable()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt1)
             If dt1.Rows.Count > 0 Then
                 For k As Integer = 0 To dt1.Rows.Count - 1
@@ -356,7 +356,7 @@ Public Class frmTagTransferStockReport
         ElseIf cmbCounter_OWN.Text <> "" Then
             Dim sql As String = "SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME IN (" & GetQryString(cmbCounter_OWN.Text) & ")"
             Dim dtCounter As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtCounter)
             If dtCounter.Rows.Count > 0 Then
                 For m As Integer = 0 To dtCounter.Rows.Count - 1
@@ -468,7 +468,7 @@ Public Class frmTagTransferStockReport
                 strSql += vbCrLf + " AND COSTID = '" & cnCostId & "'"
                 strSql += vbCrLf + " AND IT.METALID IN(" & STONEDIAMETAL & ")"                
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPTAGTRANSFER1') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTAGTRANSFER1 "
@@ -522,14 +522,14 @@ Public Class frmTagTransferStockReport
 
                 strSql += vbCrLf + " AND COSTID = '" & cnCostId & "'"                
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
             strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPTAGTRANSFER') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTAGTRANSFER"
             strSql += vbCrLf + " SELECT * INTO TEMPTABLEDB..TEMPTAGTRANSFER FROM TEMPTABLEDB..TEMPTAGTRANSFER1 ORDER BY TCOUNTER,TMETAL,TITEM,RESULT,COLHEAD"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPTAGTRANSFER1 ORDER BY TCOUNTER,TMETAL,TITEM,RESULT,COLHEAD"
@@ -564,12 +564,12 @@ Public Class frmTagTransferStockReport
             strSql += vbCrLf + " End"
 
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " DELETE FROM TEMPTABLEDB..TEMPTAGTRANSFER WHERE TITEM IS NULL AND COLHEAD='S'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -583,7 +583,7 @@ Public Class frmTagTransferStockReport
             Dim dtTemp As New DataTable
             'dtTemp.Clear()
             'gridView.DataSource = Nothing
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             'dtTemp = dtTempx.Copy
             If Not dtTemp.Rows.Count > 0 Then
@@ -606,7 +606,7 @@ Public Class frmTagTransferStockReport
                 strSql += vbCrLf + " AND COLHEAD='S'"
                 strSql += vbCrLf + " GROUP BY M.METALNAME ,TMETAL"
 
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(DTMETALDET)
                 If DTMETALDET.Rows.Count > 0 Then
                     dtTemp.Merge(DTMETALDET)
@@ -619,7 +619,7 @@ Public Class frmTagTransferStockReport
                 strSql += vbCrLf + " AND COLHEAD='S'"
                 strSql += vbCrLf + " GROUP BY TMETAL,m.METALNAME"
 
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(DTMETALDET)
                 If DTMETALDET.Rows.Count > 0 Then
                     dtTemp.Merge(DTMETALDET)
@@ -773,7 +773,7 @@ Public Class frmTagTransferStockReport
                 End If
             End If
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             If Not dtTemp.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)

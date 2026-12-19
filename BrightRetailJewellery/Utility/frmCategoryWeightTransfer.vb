@@ -126,7 +126,7 @@ Public Class frmCategoryWeightTransfer
     Private Sub InsertIssueReceipt(ByVal Trantype As String, ByVal dtr() As DataRow)
         strSql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
         strSql += vbCrLf + " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Dim billcontrolid As String = "GEN-SM-INTISS"
         If Trantype = "IIN" Then billcontrolid = "GEN-SM-INTISS"
@@ -154,7 +154,7 @@ GenerateNewBillNo:
         strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
         strSql += vbCrLf + " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
         If strBCostid <> Nothing Then strSql += vbCrLf + " AND ISNULL(COSTID,'') ='" & strBCostid & "'"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If cmd.ExecuteNonQuery() = 0 Then
             If strBCostid <> Nothing Then MsgBox("No bill control for this cost id " & strBCostid) : Exit Sub
             GoTo GenerateNewBillNo
@@ -241,7 +241,7 @@ GenerateNewBillNo:
             strSql += vbCrLf + " )"
             'ExecQuery(SyncMode.Transaction, strSql, cn, tran, cnCostId)
             If CENTR_DB_BR Then
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Else
                 ExecQuery(SyncMode.Transaction, strSql, cn, tran, IIf(row.Item("COSTID").ToString = "", cnCostId, row.Item("COSTID").ToString))
@@ -262,7 +262,7 @@ GenerateNewBillNo:
     Private Sub frmCategoryTransfer_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
         strSql = " SELECT '' METALID,'' TRANTYPE,''CATCODE,''PCS,''GRSWT,'' DUSTWT,''NETWT,'' TOUCH,''PUREWT,'' CNETWT"
         strSql += vbCrLf + " ,'' RATE,''AMOUNT,''REMARK1,''BATCHNO,''COSTID WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtCatstk = New DataTable
         dtCatstk.Columns.Add("SNO", GetType(Integer))
         dtCatstk.Columns("SNO").AutoIncrement = True

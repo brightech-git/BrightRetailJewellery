@@ -83,7 +83,7 @@ Public Class frmBkfonColor
                     strsql += vbCrLf + " DELETE " & cnAdminDb & "..STYLE"
                     strsql += vbCrLf + " WHERE IMGNAME = '" & dtSave.Rows(i).Item("IMAGENAME").ToString & "'"
                     strsql += vbCrLf + " AND  ISNULL(LOGO,'')= 'N'"
-                    cmd = New OleDbCommand(strsql, cn, _Tran)
+                    cmd = New OleDbCommand(strsql, cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strsql = ""
@@ -96,7 +96,7 @@ Public Class frmBkfonColor
                     strsql += vbCrLf + " ," & userId & " "
                     strsql += vbCrLf + " ,'N'"
                     strsql += vbCrLf + " )"
-                    cmd = New OleDbCommand(strsql, cn, _Tran)
+                    cmd = New OleDbCommand(strsql, cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
                 _Tran.Commit()
@@ -120,7 +120,7 @@ Public Class frmBkfonColor
         GetTable()
         gridview.DataSource = Nothing
         strsql = "SELECT IMGNAME,BGCOLOR,FONTCOLOR FROM " & cnAdminDb & "..STYLE WHERE ISNULL(LOGO,'')= 'N'"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

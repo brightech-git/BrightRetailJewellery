@@ -26,7 +26,7 @@ Public Class frmTradingAccount
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -34,7 +34,7 @@ Public Class frmTradingAccount
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", True)
         btnView.Focus()
@@ -64,11 +64,11 @@ Public Class frmTradingAccount
         strSql += vbCrLf + " ,@GS12 = '" & IIf(rbtGs12Grswt.Checked, "G", "N") & "'"
         strSql += vbCrLf + " ,@GGS11RATE = '" & IIf(ChkRate.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " ,@SGS11RATE = '" & IIf(ChkSRate.Checked, "Y", "N") & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPTRADING','U')IS NOT NULL DROP TABLE  TEMPTABLEDB..TEMPTRADING"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "SELECT SEP,LPARTICULAR,LAMT,RPARTICULAR,RAMT,RESULT "
@@ -145,18 +145,18 @@ Public Class frmTradingAccount
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT 'P'SEP,'    TO GROSS PROFIT'LPARTICULAR,'0.00'MAKING,''RPARTICULAR,'0.0',1 RESULT"
         strSql += vbCrLf + " )X"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "ALTER TABLE TEMPTABLEDB..TEMPTRADING ADD SEP1 VARCHAR(10)"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET SEP1='A' WHERE SEP='G'"
         strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPTRADING SET SEP1='B' WHERE SEP='S'"
         strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPTRADING SET SEP1='C' WHERE SEP='D'"
         strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPTRADING SET SEP1='D' WHERE SEP='P'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim t1 As String = GetSqlValue(cn, "SELECT SUM(LAMT-RAMT) FROM TEMPTABLEDB..TEMPTRADING WHERE RESULT='1' AND SEP='G'")
@@ -170,7 +170,7 @@ Public Class frmTradingAccount
             t1 = t1 * -1
             strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET LAMT='" & t1 & "' WHERE RESULT='1' AND SEP='G' AND LPARTICULAR LIKE'%TO GROSS PROFIT%'"
         End If
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If t2 > 0 Then
             strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET RAMT='" & t2 & "' WHERE RESULT='1' AND SEP='S' AND LPARTICULAR LIKE'%TO GROSS PROFIT%'"
@@ -178,7 +178,7 @@ Public Class frmTradingAccount
             t2 = t2 * -1
             strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET LAMT='" & t2 & "' WHERE RESULT='1' AND SEP='S' AND LPARTICULAR LIKE'%TO GROSS PROFIT%'"
         End If
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If t3 > 0 Then
             strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET RAMT='" & t3 & "' WHERE RESULT='1' AND SEP='P' AND LPARTICULAR LIKE'%TO GROSS PROFIT%'"
@@ -186,7 +186,7 @@ Public Class frmTradingAccount
             t3 = t3 * -1
             strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET LAMT='" & t3 & "' WHERE RESULT='1' AND SEP='P' AND LPARTICULAR LIKE'%TO GROSS PROFIT%'"
         End If
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If t4 > 0 Then
             strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET RAMT='" & t4 & "' WHERE RESULT='1' AND SEP='D' AND LPARTICULAR LIKE'%TO GROSS PROFIT%'"
@@ -194,7 +194,7 @@ Public Class frmTradingAccount
             t4 = t4 * -1
             strSql = "UPDATE TEMPTABLEDB..TEMPTRADING SET LAMT='" & t4 & "' WHERE RESULT='1' AND SEP='D' AND LPARTICULAR LIKE'%TO GROSS PROFIT%'"
         End If
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         ''TOTAL
         strSql = "INSERT INTO  TEMPTABLEDB..TEMPTRADING(SEP,SEP1,LPARTICULAR,LAMT,RPARTICULAR,RAMT,RESULT)"
@@ -209,12 +209,12 @@ Public Class frmTradingAccount
         strSql += vbCrLf + "INSERT INTO  TEMPTABLEDB..TEMPTRADING(SEP,SEP1,LPARTICULAR,LAMT,RPARTICULAR,RAMT,RESULT)"
         strSql += vbCrLf + "SELECT 'P'SEP,'D','',SUM(LAMT),'',SUM(RAMT),2 AS RESULT FROM  TEMPTABLEDB..TEMPTRADING "
         strSql += vbCrLf + "WHERE RESULT='1' AND SEP='P'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMPTABLEDB..TEMPTRADING SET LAMT=(CASE WHEN LAMT='0' THEN NULL ELSE LAMT END) "
         strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMPTRADING SET RAMT=(CASE WHEN RAMT='0' THEN NULL ELSE RAMT END)"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         If cmbMetal.Text = "ALL" Then
@@ -228,7 +228,7 @@ Public Class frmTradingAccount
         ElseIf cmbMetal.Text = "PLATINUM" Then
             strSql = " SELECT * FROM TEMPTABLEDB..TEMPTRADING WHERE SEP='P' ORDER BY SEP1,RESULT"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

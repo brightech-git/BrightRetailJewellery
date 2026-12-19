@@ -16,7 +16,7 @@ Public Class frmCategoryWisePurchase
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl"
         strSql += " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -47,7 +47,7 @@ Public Class frmCategoryWisePurchase
         Else
             Dim sql As String = "SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & GetQryString(chkcmbCategory.Text) & ")"
             Dim dtCat1 As New DataTable
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtCat1)
             If dtCat1.Rows.Count > 0 Then
                 For i As Integer = 0 To dtCat1.Rows.Count - 1
@@ -88,7 +88,7 @@ Public Class frmCategoryWisePurchase
         strSql += vbCrLf + " ,@PUREXCH ='" & pureexch & "'"
         strSql += vbCrLf + " ,@MAKE ='" & MAKE & "'"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -102,7 +102,7 @@ Public Class frmCategoryWisePurchase
             Exit Sub
         End If
         strSql = "SELECT DISTINCT CATNAME FROM TEMPTABLEDB..TEMP" & systemId & "CATPURCHASE1"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim dtcat As New DataTable
         da.Fill(dtcat)
@@ -236,7 +236,7 @@ Public Class frmCategoryWisePurchase
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -247,7 +247,7 @@ Public Class frmCategoryWisePurchase
         strSql += " WHERE CATMODE IN ('B','P')"
         strSql += " ORDER BY DISPLAYORDER,CATNAME"
         dtCategory = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCategory)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCategory, dtCategory, "CATNAME", , "ALL")
 
@@ -256,7 +256,7 @@ Public Class frmCategoryWisePurchase
         strSql += " SELECT EMPNAME,CONVERT(vARCHAR,EMPID),2 RESULT FROM " & cnAdminDb & "..EMPMASTER"
         strSql += " ORDER BY RESULT,EMPNAME"
         dtEMP = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtEMP)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbemployee, dtEMP, "EMPNAME", , "ALL")
 
@@ -303,7 +303,7 @@ Public Class frmCategoryWisePurchase
         strSql += " WHERE CATMODE IN ('B','P') AND CATCODE IN (SELECT DISTINCT CATCODE FROM " & cnStockDb & "..RECEIPT WHERE TRANTYPE='PU' AND TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "' )"
         strSql += " ORDER BY DISPLAYORDER,CATNAME"
         dtCategory = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCategory)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCategory, dtCategory, "CATNAME", , "ALL")
     End Sub

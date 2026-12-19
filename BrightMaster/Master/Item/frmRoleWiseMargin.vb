@@ -42,7 +42,7 @@ Public Class frmRoleWiseMargin
         Dim chkRoleName As String = GetChecked_CheckedList(chkListRole)
         If chkListRole.CheckedItems.Count > 0 Then
             strSql = " SELECT MARGINIDs FROM " & cnAdminDb & "..ROLEMASTER WHERE ROLENAME IN (" & chkRoleName & ")"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtRow)
             If dtRow.Rows.Count > 0 Then
                 dMarginId += dtRow.Rows(0).Item("MARGINIDS").ToString
@@ -55,7 +55,7 @@ Public Class frmRoleWiseMargin
                     dMarginId = Mid(dMarginId, 1, dMarginId.Length - 1)
                 End If
                 strSql = " SELECT DISTINCT MARGINNAME FROM " & cnAdminDb & "..VAMARGIN WHERE MARGINID IN (" & dMarginId & ") ORDER BY MARGINNAME"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dt As New DataTable()
                 dMarginId = ""
                 dt.Clear()
@@ -130,12 +130,12 @@ Public Class frmRoleWiseMargin
         Dim chkRoleName As String = GetChecked_CheckedList(chkListRole)
 
         strSql = " Select RoleId from " & cnAdminDb & "..RoleMaster where RoleName in (" & chkRoleName & ")"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtRole)
         If dtRole.Rows.Count > 0 Then
             For i As Integer = 0 To dtRole.Rows.Count - 1
                 Dim sql As String = "SELECT DISTINCT MARGINID as  MARGINID FROM " & cnAdminDb & "..VAMARGIN WHERE MARGINNAME IN (" & chkMarginName & ") AND METALID IN ( SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & chkMetalName & " ))"
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 MarginId = ""
                 dtMargin.Clear()
                 da.Fill(dtMargin)

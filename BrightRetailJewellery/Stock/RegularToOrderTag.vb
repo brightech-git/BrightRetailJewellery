@@ -80,7 +80,7 @@ Public Class RegularToOrderTag
             Dim dtGrid As New DataTable
             dtGrid.Columns.Add("CHECK", GetType(Boolean))
             dtGrid.Columns("CHECK").DefaultValue = False
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -193,7 +193,7 @@ Public Class RegularToOrderTag
             Dim Ord_TranNo As String
             StrSql = " SELECT 1 CNT FROM " & cnAdminDb & "..ORIRDETAIL WHERE ISNULL(ORNO,'') = '" & .Item("ORNO").ToString & "' AND ISNULL(ORSNO,'') = '" & .Item("SNO").ToString & "' AND ISNULL(ORSTATUS,'') = 'I' AND ISNULL(CANCEL,'') = ''"
             Dim dtChk As New DataTable
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Da = New OleDbDataAdapter(Cmd)
             Da.Fill(dtChk)
             If dtChk.Rows.Count = 0 Then
@@ -232,10 +232,10 @@ Public Class RegularToOrderTag
                 If XToCostid <> "" And XBranchtag Then
                     ExecQuery(SyncMode.Stock, StrSql, cn, tran, XToCostid, , , , , True)
                 Else
-                    Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                    Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
                 End If
                 StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & Ord_TranNo & "' WHERE CTLID = 'ORDIRBILLNO' AND COMPANYID = '" & strCompanyId & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
             End If
             Ord_TranNo = objGPack.GetSqlValue(" SELECT ISNULL(MAX(CTLTEXT),0)+1 AS TRANNO FROM " & cnStockDb & "..BILLCONTROL WHERE CTLID  = 'ORDIRBILLNO' AND COMPANYID = '" & strCompanyId & "'", , , tran)
@@ -273,11 +273,11 @@ Public Class RegularToOrderTag
             If XToCostid <> "" And XBranchtag Then
                 ExecQuery(SyncMode.Stock, StrSql, cn, tran, XToCostid, , , , , True)
             Else
-                Cmd = New OleDbCommand(StrSql, cn, tran) : Cmd.ExecuteNonQuery()
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : Cmd.ExecuteNonQuery()
             End If
             'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID, , , , , False)
             StrSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & Ord_TranNo & "' WHERE CTLID = 'ORDIRBILLNO' AND COMPANYID = '" & strCompanyId & "'"
-            Cmd = New OleDbCommand(StrSql, cn, tran)
+            Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         End With
     End Sub

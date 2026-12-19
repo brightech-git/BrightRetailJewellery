@@ -13,7 +13,7 @@ Public Class frmTaggingReport
         strsql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentre.Enabled = False
@@ -38,7 +38,7 @@ Public Class frmTaggingReport
         strsql += " WHERE TTYPE='M'"
         strsql += " ORDER BY RESULT,METALNAME"
         dtmetalname = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtmetalname)
         BrighttechPack.GlobalMethods.FillCombo(ChkComboBoxMetal, dtmetalname, "METALNAME", , "ALL")
 
@@ -116,7 +116,7 @@ Public Class frmTaggingReport
 
         strsql = "select COSTID from " & cnAdminDb & "..COSTCENTRE where ACTIVE = 'Y' order by UPDATED"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
 
         strsql = "SELECT IL.LOTDATE,ISNULL(IL.LOTNO,0) AS LOTNO ,ISNULL(IL.PCS,0) AS LOTPCS"
@@ -140,7 +140,7 @@ Public Class frmTaggingReport
         If chkCmbCostCentre.Text <> "ALL" And chkCmbCostCentre.Text <> "" Then strsql += " AND IL.COSTID ='" & CHKCOSTID & "'"
         If ChkComboBoxMetal.Text <> "ALL" And ChkComboBoxMetal.Text <> "" Then strsql += " AND I.METALID = '" & CHKMETALID & "'"
         Dim ds As New DataSet
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(ds)
         ' ---Total
 
@@ -157,7 +157,7 @@ Public Class frmTaggingReport
         If chkCmbCostCentre.Text <> "ALL" And chkCmbCostCentre.Text <> "" Then strsql += " AND IL.COSTID ='" & CHKCOSTID & "'"
         If ChkComboBoxMetal.Text <> "ALL" And ChkComboBoxMetal.Text <> "" Then strsql += " AND I.METALID = '" & CHKMETALID & "'"
         ' Dim ds As New DataSet
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(ds)
 
         For Each dr As DataRow In dt.Rows

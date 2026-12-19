@@ -22,7 +22,7 @@ Public Class frmGSTReConcile
             strSql += vbCrLf + " ,@METALNAME = '" & cmbMetal.Text & "'"
             strSql += vbCrLf + " ,@COSTNAME = '" & GetQryString(chkCmbCostCentre.Text).Replace("'", "") & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -40,7 +40,7 @@ Public Class frmGSTReConcile
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -166,7 +166,7 @@ Public Class frmGSTReConcile
                 Dim Billtype As String = ros(cnt).Item("BILLTYPE").ToString
                 strSql = " SELECT TRANNO,TRANDATE,TRANTYPE,BATCHNO,AMOUNT,TAXPER,ISSSNO,STUDDED,SUM(TAXAMOUNT)TAXAMOUNT FROM " & cnStockDb & "..TAXTRAN WHERE BATCHNO='" & Batchno & "' "
                 strSql += " GROUP BY TRANNO,TRANDATE,TRANTYPE,BATCHNO,AMOUNT,TAXPER,ISSSNO,STUDDED"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dttax As New DataTable
                 da.Fill(dttax)
                 Try
@@ -292,7 +292,7 @@ Public Class frmGSTReConcile
                         strSql = "SELECT * FROM " & cnStockDb & "..ACCTRAN A WHERE BATCHNO='" & Batchno & "' AND PAYMODE='SV' AND ACCODE IN('0005028','0005038') "
                     End If
                     Dim dtacc As New DataTable
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtacc)
                     If dtacc.Rows.Count > 0 Then
@@ -587,7 +587,7 @@ Public Class frmGSTReConcile
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' "
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

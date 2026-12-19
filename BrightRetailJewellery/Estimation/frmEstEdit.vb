@@ -69,7 +69,7 @@ reget:
             strSql = " SELECT * FROM " & cnAdminDb & "..VAMARGIN "
             strSql += " where MARGINNAME = '" & objEstMargin.cmbVaMargin_OWN.Text & "'"
             Dim dtEstMarg As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtEstMarg)
             If dtEstMarg.Rows.Count > 0 Then
                 'GlbEstmargin = objEstMargin.cmbVaMargin_OWN.Text
@@ -96,7 +96,7 @@ reget:
                 End If
                 If objSoftKey.HasEstPost Then strsql += " AND TRANDATE = '" & BillDate.Date & "'"
                 Dim dtEstbatch As New DataTable
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 da.Fill(dtEstbatch)
                 If dtEstbatch.Rows.Count > 0 Then EstBatchno = dtEstbatch.Rows(0).Item("ESTBATCHNO") : estSaNo = Val(txtEstimate_Num.Text)
                 strsql = "SELECT top 1 ESTBATCHNO FROM " & cnStockDb & "..ESTRECEIPT AS E"
@@ -108,7 +108,7 @@ reget:
                 If EstBatchno <> "" Then strsql += " AND ESTBATCHNO='" & EstBatchno & "'"
                 If objSoftKey.HasEstPost Then strsql += " AND TRANDATE = '" & BillDate.Date & "'"
                 Dim dtPEstbatch As New DataTable
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 da.Fill(dtPEstbatch)
                 If dtPEstbatch.Rows.Count > 0 Then EstBatchno = dtPEstbatch.Rows(0).Item("ESTBATCHNO") : estPuNo = Val(txtEstimate_Num.Text)
                 strsql = "SELECT top 1 BATCHNO FROM " & cnStockDb & "..ESTOUTSTANDING AS E"
@@ -116,7 +116,7 @@ reget:
                 strsql += " AND TRANTYPE = 'A' AND ISNULL(SETTLEBATCHNO,'') = ''"
                 If objSoftKey.HasEstPost Then strsql += " AND TRANDATE = '" & BillDate.Date & "'"
                 Dim dtGEstbatch As New DataTable
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 da.Fill(dtGEstbatch)
                 If dtGEstbatch.Rows.Count > 0 Then EstBatchno = dtGEstbatch.Rows(0).Item("BATCHNO") : estGenNo = Val(txtEstimate_Num.Text)
                 If EstBatchno <> "" Then Exit Sub

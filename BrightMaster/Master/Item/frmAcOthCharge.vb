@@ -66,7 +66,7 @@ Public Class frmAcOthCharge
         Dim AcctId As String = Nothing
         Dim Miscid As Integer = Nothing
         strSql = " select Miscid from " & cnAdminDb & "..MISCCHARGES where MISCNAME = '" & cmbMiscName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "Miscid")
         If ds.Tables("Miscid").Rows.Count > 0 Then
             Miscid = ds.Tables("Miscid").Rows(0).Item("Miscid")
@@ -76,7 +76,7 @@ Public Class frmAcOthCharge
         End If
         If cmbAcctName_Own.Text <> "" Then
             strSql = " select AcCode from " & cnAdminDb & "..AcHead where AcName = '" & cmbAcctName_Own.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "AcCode")
             If ds.Tables("AcCode").Rows.Count > 0 Then
                 AcctId = ds.Tables("AcCode").Rows(0).Item("AcCode")
@@ -161,7 +161,7 @@ Public Class frmAcOthCharge
         strSql += " where " & tempstr
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

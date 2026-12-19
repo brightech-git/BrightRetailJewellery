@@ -9,7 +9,7 @@ Public Class frmCustomerOutstandingMonth
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLTEXT = 'Y' AND CTLID = 'COSTCENTRE'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCenter.Enabled = True
@@ -24,7 +24,7 @@ Public Class frmCustomerOutstandingMonth
         strSql = " SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY COMPANYNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dt, "COMPANYNAME", , strCompanyName)
         dtpFrom.Value = GetServerDate()
@@ -46,7 +46,7 @@ Public Class frmCustomerOutstandingMonth
 
             strSql = vbCrLf + " IF  EXISTS (SELECT * FROM TEMPTABLEDB..sysobjects WHERE xtype = 'U' AND NAME = 'TEMP" & sysid & "ADVCR' )DROP TABLE TEMPTABLEDB..TEMP" & sysid & "ADVCR"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " CREATE TABLE TEMPTABLEDB..TEMP" & sysid & "ADVCR ([COMPANYID] [VARCHAR](5),[COSTID] [VARCHAR](5),TRANMODE VARCHAR(2),"
@@ -55,7 +55,7 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + " [BALANCE] DECIMAL(12,2) DEFAULT 0,[RESULT] VARCHAR(2),[PAYMODE] VARCHAR(20),[REMARK] VARCHAR(150),"
             strSql += vbCrLf + " LASTTRANDATE VARCHAR(13)) ON [PRIMARY]"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & sysid & "ADVCR(COMPANYID,COSTID,TRANDATE,TRANNO,TRANMODE,BATCHNO,RUNNO,ACCODE,"
@@ -67,17 +67,17 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + " AND TRANTYPE IN('A') AND ISNULL(CANCEL,'') <> 'Y' AND ACCODE LIKE 'ADV%' "
             If _compId <> "" Then strSql += vbCrLf + " AND COMPANYID IN ('" & _compId & "') "
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " UPDATE A SET A.DEBIT =DEBIT-CREDIT,CREDIT=0  FROM TEMPTABLEDB..TEMP" & sysid & "ADVCR A WHERE TRANMODE = '0' AND DEBIT-CREDIT > 0 "
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " UPDATE A SET A.DEBIT =0,CREDIT=CREDIT-DEBIT  FROM TEMPTABLEDB..TEMP" & sysid & "ADVCR A WHERE TRANMODE = '01' AND DEBIT-CREDIT <= 0 "
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF  EXISTS (SELECT * FROM sysobjects WHERE xtype = 'U' AND NAME = 'TEMP" & sysid & "OP' )DROP TABLE TEMP" & sysid & "OP "
@@ -86,7 +86,7 @@ Public Class frmCustomerOutstandingMonth
             If _compId <> "" Then strSql += vbCrLf + " AND COMPANYID IN ('" & _compId & "') "
             strSql += vbCrLf + " AND ACCODE LIKE 'ADV%' GROUP BY ACCODE ) "
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & sysid & "ADVCRCRADV')>0  DROP TABLE TEMPTABLEDB..TEMP" & sysid & "ADVCRCRADV"
@@ -94,14 +94,14 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + "  ([ACCODE] VARCHAR(20)NULL,[RUNNO] VARCHAR(2000)NULL,PARTICULARS VARCHAR(500)NULL,[OPENING] DECIMAL(15,2)DEFAULT 0,[DEBIT] DECIMAL(15,2)DEFAULT 0,"
             strSql += vbCrLf + "  [CREDIT] DECIMAL(15,2)DEFAULT 0,[BALANCE] DECIMAL(15,2)DEFAULT 0,RESULT INT NULL,LASTTRANDATE SMALLDATETIME)"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB ..TEMP" & sysid & "ADVCRCRADV (ACCODE,RUNNO,PARTICULARS,RESULT )   "
             strSql += vbCrLf + " SELECT DISTINCT ACCODE,(SELECT TOP 1 ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE=A.ACCODE),"
             strSql += vbCrLf + " (SELECT TOP 1 ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE=A.ACCODE),0 FROM TEMPTABLEDB..TEMP" & sysid & "ADVCR A  "
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & sysid & "ADVCRCRADV(ACCODE,RUNNO,PARTICULARS,BALANCE,RESULT )   "
@@ -122,7 +122,7 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + " AND B.ACCODE IN (SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD  WHERE ACCODE LIKE 'ADV%')"
             strSql += vbCrLf + " GROUP BY A.ACCODE,RUNNO,B.ACNAME,A.OPENING HAVING (SUM(ISNULL(DEBIT,0))-SUM(ISNULL(CREDIT,0))) <> 0"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & sysid & "ADVCRCRADV(ACCODE,PARTICULARS,RUNNO,BALANCE,RESULT )   "
@@ -130,7 +130,7 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + " FROM TEMPTABLEDB ..TEMP" & sysid & "ADVCRCRADV WHERE RESULT IN (1,2)"
             strSql += vbCrLf + " GROUP BY ACCODE,PARTICULARS"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & sysid & "ADVCRCRADV(ACCODE,RUNNO,PARTICULARS,BALANCE,RESULT )   "
@@ -140,25 +140,25 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + " FROM TEMPTABLEDB ..TEMP" & sysid & "ADVCRCRADV AS A WHERE RESULT=2 AND BALANCE < 0"
             strSql += vbCrLf + " GROUP BY ACCODE"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "DELETE FROM TEMPTABLEDB ..TEMP" & sysid & "ADVCRCRADV WHERE RESULT=2 AND BALANCE < 0 "
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " INSERT INTO TEMPTABLEDB..TEMP" & sysid & "ADVCRCRADV(ACCODE,PARTICULARS,RUNNO,BALANCE,RESULT )   "
             strSql += vbCrLf + " SELECT 'ZZZZZZZ' ACCODE,'TOTAL' AS RUNNO,'GRAND TOTAL',SUM(BALANCE)BALANCE,4 AS RESULT"
             strSql += vbCrLf + " FROM TEMPTABLEDB ..TEMP" & sysid & "ADVCRCRADV WHERE RESULT IN (1,2)"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB ..TEMP" & sysid & "ADVCRCRADV  "
             strSql += vbCrLf + " ADD NAME VARCHAR(300),ADDRESS VARCHAR(3000)"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " UPDATE "
@@ -170,13 +170,13 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..CUSTOMERINFO AS C ON O.BATCHNO = C.BATCHNO  "
             strSql += vbCrLf + " INNER JOIN " & cnAdminDb & "..PERSONALINFO AS P ON P.SNO = C.PSNO "
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " SELECT ACCODE,RUNNO,NAME,ADDRESS,BALANCE,CONVERT(VARCHAR(12),LASTTRANDATE,103) AS TRANDATE,RESULT"
             strSql += vbCrLf + " FROM TEMPTABLEDB ..TEMP" & sysid & "ADVCRCRADV "
             strSql += vbCrLf + " ORDER BY ACCODE,PARTICULARS,RESULT,LASTTRANDATE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             Dim dt As DataTable
             dt = New DataTable
@@ -214,7 +214,7 @@ Public Class frmCustomerOutstandingMonth
     Private Sub tallyDroptemptabledb()
         strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPOUTSTANDING','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPOUTSTANDING"
         strSql += vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPOUTSTANDINGFINAL','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPOUTSTANDINGFINAL"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -222,7 +222,7 @@ Public Class frmCustomerOutstandingMonth
 
         strSql = " IF  OBJECT_ID('TEMPTABLEDB..TEMPMONTHWISE','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPMONTHWISE "
         strSql += vbCrLf + " IF  OBJECT_ID('TEMPTABLEDB..TEMPMONTHWISEFINAL','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPMONTHWISEFINAL "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -237,7 +237,7 @@ Public Class frmCustomerOutstandingMonth
         strSql += vbCrLf + " , CREDIT NUMERIC(15,2)"
         strSql += vbCrLf + " , RUNNINGTOTAL NUMERIC(15,2)"
         strSql += vbCrLf + " , RESULT INT, COLHEAD VARCHAR(1))"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " SELECT * INTO TEMPTABLEDB..TEMPMONTHWISE"
@@ -283,7 +283,7 @@ Public Class frmCustomerOutstandingMonth
         strSql += vbCrLf + " )X"
         strSql += vbCrLf + " GROUP BY [MONTH],[YEAR]"
         strSql += vbCrLf + " )X ORDER BY [YEAR],[MONTH]"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " DECLARE db_cursor CURSOR FOR SELECT * FROM TEMPTABLEDB..TEMPMONTHWISE ORDER BY [YEAR],[MONTH]"
@@ -305,7 +305,7 @@ Public Class frmCustomerOutstandingMonth
         strSql += vbCrLf + " END;"
         strSql += vbCrLf + " CLOSE db_cursor;"
         strSql += vbCrLf + " DEALLOCATE db_cursor;"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         'strSql = " SELECT * FROM TEMPTABLEDB..TEMPMONTHWISEFINAL "
@@ -315,7 +315,7 @@ Public Class frmCustomerOutstandingMonth
         strSql += vbCrLf + " SELECT NULL [MONTH], NULL [YEAR],SUM(DEBIT) DEBIT,SUM(CREDIT) CREDIT,NULL CLOSING FROM TEMPTABLEDB..TEMPMONTHWISEFINAL " 'SUM(RUNNINGTOTAL)
 
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridView
@@ -345,7 +345,7 @@ Public Class frmCustomerOutstandingMonth
         strSql += vbCrLf + "(PARTICULAR VARCHAR(150), TRANDATE SMALLDATETIME, DEBIT NUMERIC(15,2)"
         strSql += vbCrLf + " , CREDIT NUMERIC(15,2)"
         strSql += vbCrLf + " , RUNNINGTOTAL NUMERIC(15,2), RESULT INT, COLHEAD VARCHAR(1))"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim _compId As String
@@ -394,7 +394,7 @@ Public Class frmCustomerOutstandingMonth
         strSql += vbCrLf + " GROUP BY TRANDATE"
         strSql += vbCrLf + " ) X GROUP BY PARTICULAR,TRANDATE1"
         strSql += vbCrLf + " ) X "
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + " DECLARE db_cursor CURSOR FOR SELECT PARTICULAR,TRANDATE1,CREDIT,DEBIT FROM TEMPTABLEDB..TEMPOUTSTANDING ORDER BY TRANDATE1"
@@ -416,7 +416,7 @@ Public Class frmCustomerOutstandingMonth
         strSql += vbCrLf + " END;"
         strSql += vbCrLf + " CLOSE db_cursor;"
         strSql += vbCrLf + " DEALLOCATE db_cursor;"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         gridView.DataSource = Nothing
@@ -424,7 +424,7 @@ Public Class frmCustomerOutstandingMonth
             Dim dt As DataTable
 
             strSql = "UPDATE TEMPTABLEDB..TEMPOUTSTANDINGFINAL SET CREDIT = NULL,DEBIT = NULL WHERE PARTICULAR = 'OPENING' "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT PARTICULAR,DEBIT,CREDIT"
@@ -435,7 +435,7 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + " ,NULL CLOSING " 'CONVERT(VARCHAR,CAST(SUM(RUNNINGTOTAL) AS MONEY),1)
             strSql += vbCrLf + " FROM TEMPTABLEDB..TEMPOUTSTANDINGFINAL "
             'strSql += vbCrLf + " ORDER BY TRANDATE"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -493,7 +493,7 @@ Public Class frmCustomerOutstandingMonth
             strSql += vbCrLf + "  ,@ACFILTER = 'A'"
             strSql += vbCrLf + "  ,@SYSID = '" & sysid & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             'strSql = " SELECT CONVERT(VARCHAR,SNO)SNO,RUNNO,NAME,CONVERT(VARCHAR(12),TRANDATE,103)TRANDATE,AMOUNT,RESULT FROM TEMPTABLEDB..TEMP_MNOUTSTANDING "
             'strSql += vbCrLf + " ORDER BY TRANYEAR,TRANMONTH,CONVERT(INT,SNO),RUNNO  "
@@ -505,7 +505,7 @@ Public Class frmCustomerOutstandingMonth
                 strSql += vbCrLf + " FROM TEMPTABLEDB..TEMP_OUTSTANDING" & sysid & " AS S WHERE ISNULL(PARTICULAR,'')<>'' ORDER BY ACCODE,TRANYEAR,TRANMONTH,RESULT"
             End If
 
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             Dim dt As DataTable
             dt = New DataTable

@@ -4,7 +4,7 @@ Public Class frmDailyTransactionCollection
     Dim SelectedCompanyId As String = ""
     Dim StrUseridFtr As String = ""
     Dim DT As New DataTable()
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public Sub New()
         ' This call is required by the Windows Form Designer.
         InitializeComponent()
@@ -208,7 +208,7 @@ Public Class frmDailyTransactionCollection
             strSql += vbCrLf + " GROUP BY PAYMODE)Z GROUP BY DESCRIP"
             strSql += vbCrLf + " )AA ORDER BY RESULT,DORD"
             DT = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DT)
             If DT.Rows.Count <= 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -305,7 +305,7 @@ Public Class frmDailyTransactionCollection
             strSql += vbCrLf + " )X"
             strSql += vbCrLf + " GROUP BY TRANDATE,METALID,TTYPE,RESULT"
             strSql += vbCrLf + " ORDER BY TRANDATE,RESULT,(SELECT DISPLAYORDER FROM " & cnAdminDb & "..METALMAST WHERE METALID=X.METALID)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -347,7 +347,7 @@ Public Class frmDailyTransactionCollection
             strSql += vbCrLf + "  AND PAYMODE IN ('CA','CC','CH')"
             strSql += vbCrLf + "  AND ISNULL(CANCEL,'') <> 'Y'"
             strSql += vbCrLf + "  GROUP BY PAYMODE,TRANDATE)Z GROUP BY DESCRIP,TRANDATE)Y ORDER BY TRANDATE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
@@ -356,14 +356,14 @@ Public Class frmDailyTransactionCollection
             strSql += vbCrLf + " SELECT DISTINCT CONVERT(VARCHAR(12),TRANDATE,105) PARTICULAR,TRANDATE TTRANDATE FROM "
             strSql += vbCrLf + " TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM "
             strSql += vbCrLf + " )X ORDER BY TTRANDATE"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF OBJECT_ID ('TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES') IS NOT NULL"
             strSql += vbCrLf + " BEGIN"
             strSql += vbCrLf + "    INSERT INTO TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES (PARTICULAR,TTRANDATE) VALUES ('TOTAL',NULL) "
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " IF OBJECT_ID ('TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES') IS NOT NULL"
@@ -493,13 +493,13 @@ Public Class frmDailyTransactionCollection
             strSql += vbCrLf + " 	EXEC (@QRY)"
             ''END TOTAL
             strSql += vbCrLf + " END"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
 
             strSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "DAILYCOLLECTIONSUMM_RES ORDER BY TSNO,TTRANDATE"
             DT = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(DT)
             If DT.Rows.Count <= 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)

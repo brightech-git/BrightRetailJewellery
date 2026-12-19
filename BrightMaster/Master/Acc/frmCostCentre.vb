@@ -23,7 +23,7 @@ Public Class frmCostCentre
         strSql = " Select COSTID,COSTNAME,DISPORDER,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = C.ACCODE)aS ACNAME"
         strSql += " ,CASE WHEN ISNULL(ACTIVE,'')<>'N' THEN 'YES' ELSE 'NO' END ACTIVE "
         strSql += "  from " & cnAdminDb & "..CostCentre AS C order by dispOrder,COSTNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.AutoResizeColumns()
@@ -85,7 +85,7 @@ Public Class frmCostCentre
         strSql = " SELECT 'ALL' COMPANYNAME,1 RESULT UNION ALL SELECT COMPANYNAME,2 RESULT FROM " & cnAdminDb & "..COMPANY"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCompanyId, dtCompany, "COMPANYNAME", , "ALL")
     End Function
@@ -391,7 +391,7 @@ Public Class frmCostCentre
         dt1.Clear()
         Try
             strSql = " select * from " & cnAdminDb & "..COSTCENTRE where COSTID = '" & tempCostID & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 Return 0
@@ -401,7 +401,7 @@ Public Class frmCostCentre
                 txtCostName1_Man.Text = .Item("COSTNAME").ToString
                 txtShortName.Text = .Item("COSTSHORTNAME").ToString
                 Dim sql As String = "SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE  ACCODE= '" & .Item("ACCODE").ToString & "'"
-                da1 = New OleDbDataAdapter(sql, cn)
+                da1 = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da1.Fill(dt1)
                 If dt1.Rows.Count > 0 Then
                     cmbAccName.Text = dt1.Rows(0).Item("ACNAME").ToString
@@ -506,7 +506,7 @@ Public Class frmCostCentre
             If .Cells("COMPANYID").Value.ToString <> "" Then
                 Dim dtusercompanyid As New DataTable
                 strSql = " SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE COMPANYID IN ('" & Replace(.Cells("COMPANYID").Value.ToString, ",", "','") & "')"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtusercompanyid)
                 If dtusercompanyid.Rows.Count > 0 Then
                     For iij As Integer = 0 To dtusercompanyid.Rows.Count - 1
@@ -534,7 +534,7 @@ Public Class frmCostCentre
             strSql += " FROM " & cnAdminDb & "..COSTCENTRE ORDER BY DISPORDER"
 
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
 
             If dt.Rows.Count <= 0 Then

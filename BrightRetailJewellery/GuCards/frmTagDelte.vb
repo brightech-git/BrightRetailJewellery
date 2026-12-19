@@ -45,25 +45,25 @@ Public Class frmTagDelte
             strsql = " DELETE FROM " & cnAdminDb & "..ITEMTAGSTONE"
             strsql += " WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGNO = '" & txtTagNo.Text & "'"
             strsql += " AND ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem.Text & "'))"
-            cmd = New OleDbCommand(strsql, cn, tran)
+            cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strsql = " DELETE FROM " & cnAdminDb & "..ITEMTAGMISCCHAR"
             strsql += " WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGNO = '" & txtTagNo.Text & "'"
             strsql += " AND ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem.Text & "'))"
-            cmd = New OleDbCommand(strsql, cn, tran)
+            cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strsql = " DELETE FROM " & cnAdminDb & "..ITEMTAGMETAL"
             strsql += " WHERE TAGSNO IN (SELECT SNO FROM " & cnAdminDb & "..ITEMTAG WHERE TAGNO = '" & txtTagNo.Text & "'"
             strsql += " AND ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem.Text & "'))"
-            cmd = New OleDbCommand(strsql, cn, tran)
+            cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strsql = " DELETE FROM " & cnAdminDb & "..ITEMTAG"
             strsql += " WHERE TAGNO = '" & txtTagNo.Text & "'"
             strsql += " AND ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItem.Text & "')"
-            cmd = New OleDbCommand(strsql, cn, tran)
+            cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             tran.Commit()

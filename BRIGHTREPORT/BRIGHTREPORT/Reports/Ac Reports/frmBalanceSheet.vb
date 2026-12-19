@@ -28,7 +28,7 @@ Public Class frmBalanceSheet
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -36,7 +36,7 @@ Public Class frmBalanceSheet
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", True)
         btnView.Focus()
@@ -59,7 +59,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  (COMPANYID VARCHAR(3),DISPORDER INT,ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)"
         strSql += vbCrLf + "  ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))"
         strSql += vbCrLf + "  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET1"
@@ -87,7 +87,7 @@ Public Class frmBalanceSheet
         If TRPLFROM_CATETRPL Then strSql += " and isnull(grpledger,'') NOT IN ('P','T')"
 
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "    IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET2')"
@@ -102,7 +102,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET1 AS T INNER JOIN  " & cnAdminDb & "..ACHEAD AS A"
         strSql += vbCrLf + "  ON T.ACID = A.ACCODE LEFT OUTER JOIN  " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE"
         strSql += vbCrLf + "  WHERE ISNULL(GRPLEDGER,'') NOT IN ('P','T')"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim netprofit As Double
         Dim netexpenses As Double
@@ -117,7 +117,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET1 AS T INNER JOIN  " & cnAdminDb & "..ACHEAD AS A"
             strSql += vbCrLf + "  ON T.ACID = A.ACCODE INNER JOIN " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE"
             strSql += vbCrLf + "  AND ISNULL(GRPLEDGER,'') IN ('P','T')"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             Dim chkCostName As String = GetSelectedCostId(chkCmbCostCentre, False)
@@ -132,7 +132,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + ",@SYSTEMID='" & systemId & "'"
             strSql += vbCrLf + ",@PL='Y'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Dim da As New OleDbDataAdapter(cmd)
             Dim dss As New DataSet
             da.Fill(dss)
@@ -160,7 +160,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  ,SUM(VALUE) AS AMOUNT"
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10"
             strSql += vbCrLf + "  FROM " & cnStockDb & "..CLOSINGVAL WHERE COMPANYID = '" & strCompId & "'" & strCostId & " "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             Dim Qry As String = ""
@@ -184,7 +184,7 @@ Public Class frmBalanceSheet
             Qry += vbCrLf + " ,@RPTTYPE = 'S'"
             Dim SYSID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
             Qry += vbCrLf + " ,@SYSTEMID = '" & SYSID & "'"
-            cmd = New OleDbCommand(Qry, cn) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(Qry, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET10')"
             strSql += vbCrLf + "   DROP TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10"
@@ -194,14 +194,14 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10"
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMPCSTKVALUE4" & SYSID & " A "
             strSql += " WHERE A.RESULT=3 AND COLHEAD='G'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         If TRPLFROM_CATETRPL Then
             strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10(DISPORDER,PARTICULARS,AMOUNT)"
             strSql += "  SELECT 0 AS DISPORDER,"
             strSql += vbCrLf + "  'PROFIT & LOSS ACCOUNT' "
             strSql += vbCrLf + "  ," & netprofit & " AMOUNT"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET0')"
@@ -211,7 +211,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  ," & netexpenses & " AMOUNT"
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET0"
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET3')"
@@ -236,7 +236,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  ,ASSDISPORDER INT,ASSACGROUPNAME VARCHAR(250),ASSACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2)"
         strSql += vbCrLf + "  )"
         strSql += vbCrLf + "  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET3"
@@ -335,7 +335,7 @@ Public Class frmBalanceSheet
         End If
         strSql += vbCrLf + "  ORDER BY LIAACMAINGRPNAME,SEP,LIADISPORDER,LIAACGROUPNAME,RESULT"
         'strSql += vbCrLf + "  , (SELECT DISPORDER FROM ACGRPCODE WHERE ACMAINCODE = T.ACMAINCODE)";
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "   INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET4"
@@ -436,7 +436,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  WHERE ISNULL(AMOUNT,0)>0"
         End If
         'strSql += vbCrLf + "  ORDER BY ASSACMAINGRPNAME,SEP,ASSDISPORDER,ASSACGROUPNAME,RESULT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  IF EXISTS(SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET5')"
@@ -447,7 +447,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET5"
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET3 AS T3 FULL JOIN TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET4 AS T4 "
         strSql += vbCrLf + "  ON T3.SNO = T4.SNO "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  SELECT "
@@ -464,7 +464,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  'TOTAL =>' LIAACGROUPNAME1 ,NULL LIABILITY1,CONVERT(VARCHAR," & cnStockDb & ".[DBO].FUNC_RUPEES_WITHCOMMA(SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT3 IN ('3','5') THEN CONVERT(NUMERIC(15,2),CASE WHEN ISNULL(LIABILITY,'') = '' THEN '0' ELSE LIABILITY END) ELSE '0' END)),'D','Y')) LIABILITY"
         strSql += vbCrLf + "  ,'TOTAL =>' ASSACGROUPNAME1 ,NULL ASSET1,CONVERT(VARCHAR," & cnStockDb & ".[DBO].FUNC_RUPEES_WITHCOMMA(SUM(CONVERT(NUMERIC(15,2),CASE WHEN RESULT4 IN ('3','5')  THEN CONVERT(NUMERIC(15,2),CASE WHEN ISNULL(ASSET,'') = '' THEN '0' ELSE ASSET END) ELSE '0' END)),'D','Y')) ASSET,'G' COLHEAD3,'G' COLHEAD4"
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET5"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable()
         da.Fill(dt)
         gridView.DataSource = dt
@@ -575,17 +575,17 @@ Public Class frmBalanceSheet
             strCostId += "(SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & "))"
 
             strSql = "SELECT DISTINCT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & ") ORDER BY COSTID"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dtcostid = New DataTable
             da.Fill(Dtcostid)
         Else
             strSql = "SELECT DISTINCT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTID"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dtcostid = New DataTable
             da.Fill(Dtcostid)
             If Dtcostid.Rows.Count = 0 Then
                 strSql = "SELECT '' COSTID,'' COSTNAME "
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dtcostid = New DataTable
                 da.Fill(Dtcostid)
             End If
@@ -596,7 +596,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  (COMPANYID VARCHAR(3),COSTID VARCHAR(2),DISPORDER INT,ACID VARCHAR(25),TRANMODE VARCHAR(1),AMOUNT NUMERIC(15,2),DEBIT NUMERIC(15,2),CREDIT NUMERIC(15,2)"
         strSql += vbCrLf + "  ,TRANDATE SMALLDATETIME,PAYMODE VARCHAR(20),TRANNO VARCHAR(25),SEP VARCHAR(1))"
         strSql += vbCrLf + "  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET1"
@@ -616,7 +616,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  ON T.ACCODE = A.ACCODE INNER JOIN " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE"
         strSql += vbCrLf + "  WHERE ISNULL(T.COMPANYID,'') = '" & strCompId & "' AND TRANDATE BETWEEN '" & cnTranFromDate & "' AND '" & dtpDate.Value.Date.ToString("yyyy-MM-dd") & "' AND ISNULL(CANCEL,'') = ''"
         strSql += strCostId
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "    IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET2')"
@@ -630,7 +630,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET1 AS T INNER JOIN  " & cnAdminDb & "..ACHEAD AS A"
         strSql += vbCrLf + "  ON T.ACID = A.ACCODE LEFT OUTER JOIN  " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE"
         strSql += vbCrLf + "  WHERE ISNULL(GRPLEDGER,'') NOT IN ('P','T')"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET0')"
@@ -643,7 +643,7 @@ Public Class frmBalanceSheet
         strSql += vbCrLf + "  ON T.ACID = A.ACCODE INNER JOIN " & cnAdminDb & "..ACGROUP AS G ON G.ACGRPCODE = A.ACGRPCODE"
         strSql += vbCrLf + "  AND ISNULL(GRPLEDGER,'') IN ('P','T')"
         strSql += vbCrLf + "  GROUP BY COSTID"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         'For Colsing Stock By vasanth
         If Closin_stk = "N" Then
@@ -654,7 +654,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10"
             strSql += vbCrLf + "  FROM " & cnStockDb & "..CLOSINGVAL WHERE COMPANYID = '" & strCompId & "'" & strCostId & " "
             strSql += vbCrLf + "  GROUP BY COSTID"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & userId.ToString() & "BALSHEET10')"
@@ -662,7 +662,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  CREATE TABLE TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10"
             strSql += vbCrLf + "  (DISPORDER INT,PARTICULARS VARCHAR(50)"
             strSql += vbCrLf + "  ,COSTID VARCHAR(2),AMOUNT DECIMAL(15,2))"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             For K As Integer = 0 To Dtcostid.Rows.Count - 1
                 Dim Qry As String = ""
@@ -682,14 +682,14 @@ Public Class frmBalanceSheet
                 Qry += vbCrLf + " ,@COMPANYID = '" & strCompId & "',@RPTTYPE = 'S'"
                 Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
                 Qry += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
-                cmd = New OleDbCommand(Qry, cn) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(Qry, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10 (DISPORDER,PARTICULARS,COSTID,AMOUNT)"
                 strSql += vbCrLf + "  SELECT 1 AS DISPORDER,'CLOSING STOCK' PARTICULARS"
                 strSql += vbCrLf + "  ,'" & Dtcostid.Rows(K).Item(0).ToString.Trim & "' COSTID,SUM(CAMOUNT) AS AMOUNT"
                 strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMPCSTKVALUE4" & SYSTEMID & " "
                 strSql += vbCrLf + "  WHERE RESULT=3 AND COLHEAD='G'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             Next
         End If
 
@@ -714,7 +714,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  ,LIAACGROUPNAME VARCHAR(250),LIAACMAINGRPNAME VARCHAR(250)"
             strSql += vbCrLf + "  ,ASSDISPORDER INT,ASSACGROUPNAME VARCHAR(250),ASSACMAINGRPNAME VARCHAR(250),SNO INT IDENTITY(1,1),COLHEAD VARCHAR(2),COSTID VARCHAR(2)"
             strSql += vbCrLf + "  )"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET3" & Dtcostid.Rows(K).Item(0).ToString.Trim & ""
@@ -778,7 +778,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  HAVING (SUM(ISNULL(DEBIT,0))-SUM(ISNULL(CREDIT,0)))<0"
             strSql += vbCrLf + "  ORDER BY LIAACMAINGRPNAME,SEP,LIADISPORDER,LIAACGROUPNAME,RESULT,COSTID"
             'strSql += vbCrLf + "  , (SELECT DISPORDER FROM ACGRPCODE WHERE ACMAINCODE = T.ACMAINCODE)";
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "   INSERT INTO TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET4" & Dtcostid.Rows(K).Item(0).ToString.Trim & ""
@@ -824,7 +824,7 @@ Public Class frmBalanceSheet
             strSql += vbCrLf + "  ,'' LIAACGROUPNAME,'' LIAACMAINGRPNAME,'' ASSACGROUPNAME,PARTICULARS ASSACMAINGRPNAME,DISPORDER ASSDISPORDER,'G1' COLHEAD,COSTID"
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET10  WHERE COSTID='" & Dtcostid.Rows(K).Item(0).ToString.Trim & "'"
             strSql += vbCrLf + "  ORDER BY ASSACMAINGRPNAME,SEP,ASSDISPORDER,ASSACGROUPNAME,RESULT,COSTID"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Next
 
@@ -861,7 +861,7 @@ Public Class frmBalanceSheet
                 If ChkCount > MaxCount Then MaxCount = ChkCount : joinTbl = "T4" & j.ToString
             End If
         Next
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "  SELECT "
@@ -891,7 +891,7 @@ Public Class frmBalanceSheet
             End If
         Next
         strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMP" & systemId & userId.ToString() & "BALSHEET5"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable()
         da.Fill(dt)
         gridView.DataSource = dt

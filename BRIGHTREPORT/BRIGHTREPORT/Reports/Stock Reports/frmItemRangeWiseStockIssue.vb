@@ -77,7 +77,7 @@ Public Class frmItemRangeWiseStockIssue
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -264,7 +264,7 @@ Public Class frmItemRangeWiseStockIssue
             strSql += vbCrLf + " ,@TRANONLY='" & IIf(ChkTransPrint.Checked, "Y", "N") & "'"
             strSql += vbCrLf + " ,@ISSUEONLY='" & IIf(ChkIssueOnly.Checked, "Y", "N") & "'"
             cmd = New OleDb.OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 100000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + " EXEC " & cnAdminDb & "..RPT_ITEMWISESTOCK_RANGE_ISSUE_DETAIL"
@@ -305,14 +305,14 @@ Public Class frmItemRangeWiseStockIssue
             strSql += vbCrLf + " ,@TRANONLY='" & IIf(ChkTransPrint.Checked, "Y", "N") & "'"
             strSql += vbCrLf + " ,@ISSUEONLY='" & IIf(ChkIssueOnly.Checked, "Y", "N") & "'"
             cmd = New OleDb.OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 100000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If chkZero.Checked Then
                 strSql = "DELETE from TEMPTABLEDB..TEMP" & SYSTEMID & "ITEMSTKFIN where ISNULL(cpcs,0) <> 0"
                 strSql += vbCrLf + " DELETE from TEMPTABLEDB..TEMP" & SYSTEMID & "DeITEMSTKFIN where ISNULL(cpcs,0) <> 0"
                 cmd = New OleDb.OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 100000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -330,7 +330,7 @@ Public Class frmItemRangeWiseStockIssue
                     strSql += vbCrLf + " INNER JOIN CTE AS B ON A.ITEM = B.ITEM AND A.SUBITEM = B.SUBITEM AND A.COSTCENTRE = B.COSTCENTRE AND A.METAL = B.METAL AND A.COUNTER = B.COUNTER"
                     strSql += vbCrLf + " WHERE A.RESULT = 6"
                     cmd = New OleDb.OleDbCommand(strSql, cn)
-                    cmd.CommandTimeout = 100000
+                    cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                 End If
 
@@ -350,7 +350,7 @@ Public Class frmItemRangeWiseStockIssue
                 strSql += vbCrLf + " INNER JOIN CTE AS B ON A.ITEM = B.ITEM AND A.COSTCENTRE = B.COSTCENTRE AND A.METAL = B.METAL AND A.COUNTER = B.COUNTER"
                 strSql += vbCrLf + " WHERE A.RESULT = 7"
                 cmd = New OleDb.OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 100000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = ";WITH CTE AS"
@@ -365,7 +365,7 @@ Public Class frmItemRangeWiseStockIssue
                 strSql += vbCrLf + " INNER JOIN CTE AS B ON A.COSTCENTRE = B.COSTCENTRE AND A.METAL = B.METAL AND A.COUNTER = B.COUNTER"
                 strSql += vbCrLf + " WHERE A.RESULT = 8"
                 cmd = New OleDb.OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 100000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -413,12 +413,12 @@ Public Class frmItemRangeWiseStockIssue
                 strSql += vbCrLf + " ,ITEM,RESULT"
             End If
             strSql += vbCrLf + " ,RANGEWT"
-            cmd = New OleDb.OleDbCommand(strSql, cn)
+            cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtSource)
             If dtSource.Rows.Count > 0 Then
                 strSql = " SELECT DISTINCT * FROM TEMPTABLEDB..TEMP" & SYSTEMID & "DeITEMSTKFIN AS T "
-                cmd = New OleDb.OleDbCommand(strSql, cn)
+                cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 dtDetail = New DataTable
                 da.Fill(dtDetail)
@@ -500,12 +500,12 @@ Public Class frmItemRangeWiseStockIssue
             strSql += vbCrLf + " AND ITEMID IN(" & itemid & ")"
         End If
         strSql += vbCrLf + " ORDER BY RESULT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
         strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE"
         strSql += " SELECT CAPTION INTO TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE FROM " & cnAdminDb & "..RANGEMAST WHERE 1<>1 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         Dim res As String
         If Trim(chkcmbrange.Text.ToString) = "ALL" Or Trim(chkcmbrange.Text.ToString) = "" Then
             For i As Integer = 1 To dtrange.Rows.Count - 1
@@ -523,7 +523,7 @@ Public Class frmItemRangeWiseStockIssue
     Private Sub InsertRange(ByVal Cap As String, Optional ByVal sysId As String = "")
         strSql = "INSERT INTO TEMPTABLEDB..TEMP" & sysId & "SELECTRANGE"
         strSql += " SELECT '" & Cap & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
     End Sub
     Private Sub GridViewHeaderStyleDetail()
         Dim dtMergeHeader As New DataTable("~MERGEHEADER")
@@ -1140,7 +1140,7 @@ Public Class frmItemRangeWiseStockIssue
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL' COMPANYNAME,'ALL' COMPANYID,1 RESULT"
@@ -1148,7 +1148,7 @@ Public Class frmItemRangeWiseStockIssue
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strSql = " SELECT 'ALL' ITEMCTRNAME,'ALL' ITEMCTRID,1 RESULT"
@@ -1156,7 +1156,7 @@ Public Class frmItemRangeWiseStockIssue
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "ITEMCTRNAME", , "ALL")
         strSql = " SELECT 'ALL' NAME,'ALL' ITEMTYPEID,1 RESULT"
@@ -1164,7 +1164,7 @@ Public Class frmItemRangeWiseStockIssue
         strSql += " SELECT NAME,CONVERT(vARCHAR,ITEMTYPEID),2 RESULT FROM " & cnAdminDb & "..ITEMTYPE"
         strSql += " ORDER BY RESULT,NAME"
         dtItemType = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemType)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemType, dtItemType, "NAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -1172,7 +1172,7 @@ Public Class frmItemRangeWiseStockIssue
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -1181,7 +1181,7 @@ Public Class frmItemRangeWiseStockIssue
         strSql += " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
 
@@ -1609,7 +1609,7 @@ Public Class frmItemRangeWiseStockIssue
     Public Sub UpdatePurchaseOrderData(userId As Integer, purchaseOrderData As DataTable)
         ConInfo = New BrighttechPack.Coninfo(Application.StartupPath + "\ConInfo.ini")
         Using connection As New SqlConnection("Data Source=" & ConInfo.lServerName & ";Initial Catalog=" & cnAdminDb & ";User ID=" & IIf(ConInfo.lDbUserId <> "", ConInfo.lDbUserId, "SA") & ";Password=" & BrighttechPack.Decrypt(ConInfo.lDbPwd) & "")
-            Using command As New SqlCommand("UpdatePurchaseOrder", connection)
+            Using command As New SqlCommand("UpdatePurchaseOrder", connection) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 command.CommandType = CommandType.StoredProcedure
                 command.Parameters.AddWithValue("@USERID", userId)
                 command.Parameters.AddWithValue("@POFromDate", dtpFrom.Value)
@@ -1638,7 +1638,7 @@ Public Class frmItemRangeWiseStockIssue
                 strSql = $"update {cnAdminDb}.. PURCHASEORDER set PONUMBER = '{ActPoNum}',PODATE = '{Now.Date}' where itemid = {row("ITEMID").ToString()} and ISNULL(po_pieces,0)<>0 and POFROMDATE = '{dtpFrom.Value}' and POTODATE = '{dtpTo.Value}' and isnull(PONUMBER,'') = ''"
                 strSql += vbCrLf + $"update {cnStockDb}..BILLCONTROL set ctltext = '{poNum}' where CTLID = 'MET-O-PUR' and COMPANYID = '{strCompanyId}'"
                 cmd = New OleDb.OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 100000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Next
             MessageBox.Show("Purchase Order generated successfully!")

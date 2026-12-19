@@ -19,7 +19,7 @@ Public Class frmDiaSalesRpt
         strSql = " select 1 from " & cnAdminDb & "..softcontrol where ctlText = 'Y' and ctlId = 'COSTCENTRE'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCenter.Enabled = True
@@ -34,7 +34,7 @@ Public Class frmDiaSalesRpt
         strSql = " SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY ITEMNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(cmbItemName, dt, "ITEMNAME", True)
         cmbItemName.Items.Add("ALL")
@@ -42,7 +42,7 @@ Public Class frmDiaSalesRpt
         strSql = " SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY COMPANYNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dt, "COMPANYNAME", , strCompanyName)
         dtpFrom.Value = GetServerDate()
@@ -66,10 +66,10 @@ Public Class frmDiaSalesRpt
             strSql += vbCrLf + " ,@SUBITEMNAME =" & IIf(chkcmbSubItemName.Text = "" Or chkcmbSubItemName.Text = "ALL", "'ALL'", GetQryString(chkcmbSubItemName.Text)) & ""
             strSql += vbCrLf + " ,@SYSID ='" & systemId & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 0
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = "SELECT * FROM TEMPTABLEDB..TEMPDIASALES" & systemId & " ORDER BY RESULT,TRANDATE,TRANNO"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             Dim dt As DataTable
             dt = New DataTable
@@ -152,7 +152,7 @@ Public Class frmDiaSalesRpt
                 End If
                 Dim DT As DataTable
                 DT = New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(DT)
                 BrighttechPack.GlobalMethods.FillCombo(chkcmbSubItemName, DT, "SUBITEMNAME", , "ALL")
             End If

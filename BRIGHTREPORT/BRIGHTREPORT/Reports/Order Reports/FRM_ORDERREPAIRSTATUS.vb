@@ -42,7 +42,7 @@ Public Class FRM_ORDERREPAIRSTATUS
     Private Sub ReqDetail()
         StrSql = vbCrLf + " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMPORMAST') > 0 DROP TABLE TEMPTABLEDB..TEMPORMAST"
         ''StrSql += vbCrLf + " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE XTYPE = 'V' AND NAME = 'TEMPORMAST') > 0 DROP VIEW TEMPTABLEDB..TEMPORMAST"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " SELECT "
         StrSql += vbCrLf + " CONVERT(VARCHAR(50),(SELECT NAME FROM " & cnAdminDb & "..ITEMTYPE WHERE ITEMTYPEID = O.ITEMTYPEID))AS PARTICULAR"
@@ -97,7 +97,7 @@ Public Class FRM_ORDERREPAIRSTATUS
         StrSql += vbCrLf + " SELECT SIZEDESC,DIASIZE,DIAPCS,DIAWT,RESULT,COLHEAD FROM TEMPTABLEDB..TEMPORSTONE "
         StrSql += vbCrLf + " END"
         StrSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPORMAST"
         StrSql += vbCrLf + " ORDER BY RESULT"
@@ -106,7 +106,7 @@ Public Class FRM_ORDERREPAIRSTATUS
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -154,7 +154,7 @@ Public Class FRM_ORDERREPAIRSTATUS
     Private Sub ReqDetail_09_AUG_2021()
         StrSql = vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMPORMAST') > 0 DROP TABLE TEMPORMAST"
         StrSql += vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE XTYPE = 'V' AND NAME = 'TEMPORMAST') > 0 DROP VIEW TEMPORMAST"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " SELECT "
         StrSql += vbCrLf + " CONVERT(VARCHAR(50),(SELECT NAME FROM " & cnAdminDb & "..ITEMTYPE WHERE ITEMTYPEID = O.ITEMTYPEID))AS PARTICULAR"
@@ -209,7 +209,7 @@ Public Class FRM_ORDERREPAIRSTATUS
         StrSql += vbCrLf + " SELECT SIZEDESC,DIASIZE,DIAPCS,DIAWT,RESULT,COLHEAD FROM TEMPORSTONE "
         StrSql += vbCrLf + " END"
         StrSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " SELECT * FROM TEMPORMAST"
         StrSql += vbCrLf + " ORDER BY RESULT"
@@ -218,7 +218,7 @@ Public Class FRM_ORDERREPAIRSTATUS
         dtGrid.Columns("KEYNO").AutoIncrement = True
         dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -705,7 +705,7 @@ Public Class FRM_ORDERREPAIRSTATUS
         StrSql += vbCrLf + "     END"
         StrSql += vbCrLf + "     END"
         StrSql += vbCrLf + "     /** COLLECTION DETAIL **/"
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " SELECT * FROM TEMPTABLEDB..TEMPORSTATUS"
@@ -713,7 +713,7 @@ Public Class FRM_ORDERREPAIRSTATUS
         'If rbtRepair.Checked Then StrSql += vbCrLf + " where ORTYPE='R' "
         StrSql += vbCrLf + " ORDER BY KEYNO"
         Dim dtGrid As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         If Not dtGrid.Rows.Count > 0 Then
@@ -845,25 +845,25 @@ Public Class FRM_ORDERREPAIRSTATUS
         End If
 
         StrSql = vbCrLf + "IF exists(SELECT * FROM  TEMPTABLEDB..SYSOBJECTS WHERE xtype = 'U' AND NAME ='TEMPORSTATUS') DROP TABLE  TEMPTABLEDB..TEMPORSTATUS                         "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "IF exists(SELECT * FROM  TEMPTABLEDB..SYSOBJECTS WHERE xtype = 'U' AND NAME ='TEMPORBOOK') DROP TABLE  TEMPTABLEDB..TEMPORBOOK                         "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "IF exists(SELECT * FROM  TEMPTABLEDB..SYSOBJECTS WHERE xtype = 'U' AND NAME ='TEMPORISSUE') DROP TABLE  TEMPTABLEDB..TEMPORISSUE                         "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "IF exists(SELECT * FROM  TEMPTABLEDB..SYSOBJECTS WHERE xtype = 'U' AND NAME ='TEMPORSAMPLE') DROP TABLE  TEMPTABLEDB..TEMPORSAMPLE                         "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "IF exists(SELECT * FROM  TEMPTABLEDB..SYSOBJECTS WHERE xtype = 'U' AND NAME ='TEMPORRECEIPT') DROP TABLE  TEMPTABLEDB..TEMPORRECEIPT                         "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "IF exists(SELECT * FROM  TEMPTABLEDB..SYSOBJECTS WHERE xtype = 'U' AND NAME ='TEMPORDELIVER') DROP TABLE  TEMPTABLEDB..TEMPORDELIVER                         "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + "IF exists(SELECT * FROM  TEMPTABLEDB..SYSOBJECTS WHERE xtype = 'U' AND NAME ='TEMPORCOLLECTION') DROP TABLE  TEMPTABLEDB..TEMPORCOLLECTION                         "
-        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
         NewSearch()
@@ -904,7 +904,7 @@ Public Class FRM_ORDERREPAIRSTATUS
             If rbtRepair.Checked Then StrSql += vbCrLf + "AND  ORTYPE='R'"
             If rbtnbooked.Checked Then StrSql += vbCrLf + "AND  ORTYPE='B'"
             Dim dt As New DataTable
-            Da = New OleDbDataAdapter(StrSql, cn)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             Da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 MsgBox("Invalid OrdRep No", MsgBoxStyle.Information)
@@ -934,7 +934,7 @@ Public Class FRM_ORDERREPAIRSTATUS
             If rbtorder.Checked Then StrSql += vbCrLf + "AND  ORTYPE='O'"
             If rbtRepair.Checked Then StrSql += vbCrLf + "AND  ORTYPE='R'"
             If rbtnbooked.Checked Then StrSql += vbCrLf + "AND  ORTYPE='B'"
-            Cmd = New OleDbCommand(StrSql, cn)
+            Cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             StrSql = "SELECT * FROM  TEMPTABLEDB.DBO." & TEMPHELPORD & " ORDER BY CONVERT(INT,SUBSTRING(ORNO,2,14))"
             Dim dr As DataRow

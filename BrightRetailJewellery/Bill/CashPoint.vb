@@ -78,7 +78,7 @@ Public Class CashPoint
         strSql += " AND PAYMODE IN ("
         strSql += " 'SS','CG','CB','CZ','CD'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
         Dim amt As Double = Nothing
@@ -93,7 +93,7 @@ Public Class CashPoint
         strSql += " ,'DU'"
         strSql += " ,'GV'"
         strSql += " )"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtTemp As New DataTable
         da.Fill(dtTemp)
 
@@ -122,7 +122,7 @@ Public Class CashPoint
         strSql += " ,AMOUNT"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN T"
         strSql += " WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'DI' AND ACCODE <> 'DISC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objMultiDiscount.dtGridDisc)
         objMultiDiscount.CalcGridDiscTotal()
         Dim discAmt As Double = Val(objMultiDiscount.gridDiscTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -138,7 +138,7 @@ Public Class CashPoint
         strsql += vbcrlf + "  ,AMOUNT"
         strSql += vbCrLf + "  FROM MASTER..TEMP" & RndId & "OUTSTANDING AS O"
         strSql += vbCrLf + "  WHERE BATCHNO = '" & batchNo & "' AND TRANTYPE = 'A' AND PAYMODE = 'AA'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objAdvance.dtGridAdvance)
         objAdvance.CalcGridAdvanceTotal()
         Dim advAmt As Double = Val(objAdvance.gridAdvanceTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -153,7 +153,7 @@ Public Class CashPoint
         strSql += " ,CONVERT(VARCHAR,'')APPNO"
         strSql += " ,(SELECT COMMISSION FROM " & CNADMINDB & "..CREDITCARD WHERE CARDCODE = T.CARDID)COMMISION"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CC'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCreditCard.dtGridCreditCard)
         objCreditCard.CalcGridCreditCardTotal()
         Dim cardAmt As Double = Val(objCreditCard.gridCreditCardTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -163,7 +163,7 @@ Public Class CashPoint
         strSql = " SELECT CHQCARDREF BANKNAME,CHQDATE DATE,CHQCARDNO CHEQUENO,AMOUNT"
         strSql += " ,(SELECT ACNAME FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = T.ACCODE)aS DEFAULTBANK"
         strSql += " FROM MASTER..TEMP" & RndId & "ACCTRAN AS T WHERE BATCHNO = '" & batchNo & "' AND PAYMODE = 'CH'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(objCheaque.dtGridCheque)
         objCheaque.CalcGridChequeTotal()
         Dim chqAmt As Double = Val(objCheaque.gridChequeTotal.Rows(0).Cells("AMOUNT").Value.ToString)
@@ -177,7 +177,7 @@ Public Class CashPoint
         strsql += vbcrlf + "  FROM " & cnAdminDb & "..PERSONALINFO"
         strsql += vbcrlf + "  WHERE SNO = (SELECT top 1 PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = '" & batchNo & "')"
         Dim dtAddress As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAddress)
         If Not dtAddress.Rows.Count > 0 Then Exit Sub
         Dim ro As DataRow = dtAddress.Rows(0)
@@ -214,7 +214,7 @@ Public Class CashPoint
             strSql += vbCrLf + "  @TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "'"
             strSql += vbCrLf + "  ,@TRANNO = " & Val(txtBillNo_NUM.Text) & ""
             Dim dtBillInfo As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtBillInfo)
             If Not dtBillInfo.Rows.Count > 0 Then
                 MsgBox("Invalid BillNo", MsgBoxStyle.Information)
@@ -254,7 +254,7 @@ Public Class CashPoint
             strSql = " EXEC " & cnStockDb & "..SP_CASHPOINT_RECPAY"
             strSql += vbCrLf + "  @BATCHNO = '" & batchNo & "'"
             Dim dtRecPay As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtRecPay)
             If dtRecPay.Rows.Count = 0 Then
                 MsgBox("Invalid BillInfo", MsgBoxStyle.Information)
@@ -275,14 +275,14 @@ Public Class CashPoint
             strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "RECEIPT') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "RECEIPT"
             strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "ACCTRAN') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "ACCTRAN"
             strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "OUTSTANDING') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "OUTSTANDING"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * INTO MASTER..TEMP" & RndId & "ISSUE FROM " & cnStockDb & "..ISSUE WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
             strSql += " SELECT * INTO MASTER..TEMP" & RndId & "RECEIPT FROM " & cnStockDb & "..RECEIPT WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
             strSql += " SELECT * INTO MASTER..TEMP" & RndId & "ACCTRAN FROM " & cnStockDb & "..ACCTRAN WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
             strSql += " SELECT * INTO MASTER..TEMP" & RndId & "OUTSTANDING FROM " & cnAdminDb & "..OUTSTANDING WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             CalcReceive()
             CalcRoundOff()
@@ -297,7 +297,7 @@ Public Class CashPoint
             strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "RECEIPT') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "RECEIPT"
             strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "ACCTRAN') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "ACCTRAN"
             strSql += " IF OBJECT_ID('MASTER..TEMP" & RndId & "OUTSTANDING') IS NOT NULL DROP TABLE MASTER..TEMP" & RndId & "OUTSTANDING"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             SetAddressDetails()
 
@@ -607,7 +607,7 @@ Public Class CashPoint
             If GetAdmindbSoftValue("DENOMINATION_CASHPOINT", "N", tran) = "Y" Then
                 strSql = " DELETE FROM " & cnStockDb & "..DENOMTRAN"
                 strSql += " WHERE TRANDATE = '" & BillDate.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 objDenom.InsertDenomTran(batchNo, BillDate, BillCostId, tran)
             End If
@@ -618,7 +618,7 @@ Public Class CashPoint
             'strSql += " WHERE TRANDATE = '" & BillDate.Date.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
             strSql = " UPDATE " & cnStockDb & "..ACCTRAN SET  CASHPOINTID = '" & BillCashCounterId & "',USERID='" & userId & "'"
             strSql += " WHERE TRANDATE = '" & BillDate.Date.ToString("yyyy-MM-dd") & "' AND BATCHNO = '" & batchNo & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             ''Check Transaction 
@@ -847,7 +847,7 @@ ReGenBillNo:
             strsql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & (NewBillNo + 1).ToString & "'"
             strsql += " WHERE CTLID ='GEN-CRSALESBILLNO' AND COMPANYID = '" & strCompanyId & "'"
             strsql += " AND CONVERT(INT,CTLTEXT) = '" & NewBillNo & "'"
-            cmd = New OleDbCommand(strsql, cn, tran)
+            cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GetNewBillNo
             End If

@@ -68,7 +68,7 @@ Public Class EstimatePostingFrm
                 strSql += " UPDATE " & cnStockDb & "..BILLCONTROL"
                 strSql += " SET CTLTEXT = '' WHERE CTLID = 'ESTGENNO'"
                 If strBCostid <> Nothing And Multicostid <> "Y" Then strSql += " and ISNULL(COSTID,'') = '" & strBCostid & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 'strSql = "SELECT CTLMODE FROM " & cnStockDb & "..BILLCONTROL"
                 'strSql += " WHERE CTLID = 'ESTSPNO'"
@@ -113,7 +113,7 @@ Public Class EstimatePostingFrm
             If strBCostid <> Nothing And Multicostid <> "Y" Then strSql += " and ISNULL(COSTID,'') = '" & strBCostid & "'"
             strSql += " DELETE FROM " & cnStockDb & "..ESTORMAST WHERE ORDATE <= '" & dtpAsOnDate.Value.ToString("yyyy-MM-dd") & "'"
             If strBCostid <> Nothing And Multicostid <> "Y" Then strSql += " and ISNULL(COSTID,'') = '" & strBCostid & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " SELECT max(tranno) FROM " & cnStockDb & "..ESTISSUE WHERE TRANDATE > '" & dtpAsOnDate.Value.ToString("yyyy-MM-dd") & "'"
             If strBCostid <> Nothing And Multicostid <> "Y" Then strSql += " and ISNULL(COSTID,'') = '" & strBCostid & "'"
@@ -122,7 +122,7 @@ Public Class EstimatePostingFrm
             If mestno > 0 Then
                 strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = " & mestno + 1 & " WHERE CTLID = 'ESTSALESNO'"
                 If strBCostid <> Nothing And Multicostid <> "Y" Then strSql += " and ISNULL(COSTID,'') = '" & strBCostid & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -133,7 +133,7 @@ Public Class EstimatePostingFrm
             If mpestno > 0 Then
                 strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = " & mpestno + 1 & " WHERE CTLID = 'ESTPURNO'"
                 If strBCostid <> Nothing And Multicostid <> "Y" Then strSql += " and ISNULL(COSTID,'') = '" & strBCostid & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -144,7 +144,7 @@ Public Class EstimatePostingFrm
             If mgestno > 0 Then
                 strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = " & mgestno + 1 & " WHERE CTLID = 'ESTGENNO'"
                 If strBCostid <> Nothing And Multicostid <> "Y" Then strSql += " and ISNULL(COSTID,'') = '" & strBCostid & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 

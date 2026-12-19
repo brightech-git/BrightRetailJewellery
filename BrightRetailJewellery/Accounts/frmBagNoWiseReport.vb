@@ -21,7 +21,7 @@ Public Class frmBagNoWiseReport
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -164,7 +164,7 @@ Public Class frmBagNoWiseReport
             strSql += vbCrLf + " GROUP BY TRANDATE,BAGNO,CATCODE,COSTID"
         End If
         Dim dtGrid As New DataTable("SUMMARY")
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Dim dr As DataRow
         dr = dtGrid.NewRow
@@ -430,7 +430,7 @@ NEXTT:
             strSql += vbCrLf + " ORDER BY TRANDATE,CATEGORY,BAGNO"
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 2000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         dtgrid = New DataTable
         da.Fill(dtgrid)
@@ -583,7 +583,7 @@ NEXTT:
         End If
         strSql += " GROUP BY TRANNO,TRANDATE,BATCHNO,BAGNO,CATCODE"
         Dim dtGrid As New DataTable("DETAILED")
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Return dtGrid
     End Function

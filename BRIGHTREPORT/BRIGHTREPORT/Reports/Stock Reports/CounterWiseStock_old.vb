@@ -40,7 +40,7 @@ Public Class CounterWiseStock_old
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = " Select CostName from " & cnAdminDb & "..CostCentre order by CostName"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString Then
@@ -59,7 +59,7 @@ Public Class CounterWiseStock_old
     Function funcLoadItemType() As Integer
         strSql = " Select Name from " & cnAdminDb & "..itemType order by Name"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         chkLstItemType.Items.Clear()
         For i As Integer = 0 To dt.Rows.Count - 1
@@ -70,7 +70,7 @@ Public Class CounterWiseStock_old
     Function funcLoadCounter() As Integer
         strSql = " select itemCtrName from " & cnAdminDb & "..itemCounter WHERE ISNULL(ACTIVE,'')<>'N' order by ItemCtrName"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         chkLstCounter.Items.Clear()
         For i As Integer = 0 To dt.Rows.Count - 1
@@ -441,8 +441,8 @@ Public Class CounterWiseStock_old
             strSql += vbCrLf + " ,@TRANSFER_DETAIL = '" & IIf(chkSeperateTransferCol.Checked, "Y", "N") & "'"
             strSql += vbCrLf + " ,@TRANSACTIONONLY = '" & IIf(chkTransactionOnly.Checked, TranCol, "") & "'"
             strSql += vbCrLf + " ,@ORDERBYID = '" & IIf(chkOrderbyId.Checked, "Y", "N") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMPSTOCKREPORT ORDER BY ITEMCTRNAME,RESULT,ITEMNAME"
@@ -482,8 +482,8 @@ Public Class CounterWiseStock_old
             ' LSet(Mid(str3, 1, InStr(str3, vbCr) - 1), 45)
             Dim SYSTEMID As String = Trim(LSet(Mid(Guid.NewGuid.ToString, 1, InStr(Guid.NewGuid.ToString, "-") - 1), 10))
             strSql += vbCrLf + " ,@SYSTEMID = '" & SYSTEMID & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & SYSTEMID & "STOCKREPORT ORDER BY ITEMCTRNAME,RESULT,ITEMNAME"
@@ -495,7 +495,7 @@ Public Class CounterWiseStock_old
         dt.Columns("KEYNO").AutoIncrement = True
         dt.Columns("KEYNO").AutoIncrementSeed = 0
         dt.Columns("KEYNO").AutoIncrementStep = 1
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Prop_Sets()
         If Not dt.Rows.Count > 0 Then
@@ -524,7 +524,7 @@ Public Class CounterWiseStock_old
         strSql += vbCrLf + " ,@ITEMIDS = '" & GetSelecteditemids(cmbItemName, False) & "'"
         strSql += vbCrLf + " ,@COMPANYID = '" & IIf(chkCompanySelectAll.Checked = True, "ALL", SelectedCompany) & "'"
         strSql += vbCrLf + " ,@COSTIDS = '" & IIf(chkAllCostCentre.Checked = True, "ALL", GetSelectedCostId(chkLstCostCentre, False)) & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(psds)
         psdt = psds.Tables(0)

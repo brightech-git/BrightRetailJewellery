@@ -159,7 +159,7 @@ Public Class frmAccountsEntImport
             End If
             If MyConnection.State = ConnectionState.Closed Then MyConnection.Open()
             StrSql = "SELECT * FROM [" & cmbSheetName.Text & "$]"
-            Da = New OleDbDataAdapter(StrSql, MyConnection)
+            Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, MyConnection))
             Dim Dt As New DataTable
             Da.Fill(Dt)
             If myWorkBook.Worksheets.Count > 0 Then myWorkBook.Close()
@@ -441,7 +441,7 @@ GenBillNo:
                 StrSql += vbCrLf + "WHERE CTLID = '" & ctrlId & "' AND COMPANYID = '" & strCompanyId & "'"
                 StrSql += vbCrLf + "AND COSTID ='" & cnCostId & "'"
                 StrSql += vbCrLf + "AND CONVERT(INT,CTLTEXT) = '" & tranno & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Not Cmd.ExecuteNonQuery() > 0 Then
                     If strBCostid <> Nothing Then MsgBox("Tran No. empty. Please check Bill control") : tran.Rollback() : tran.Dispose() : tran = Nothing : Exit Sub
                     GoTo GenBillNo

@@ -29,7 +29,7 @@ Public Class BillOrderSearch
             'Cmd.ExecuteNonQuery()
 
             StrSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMP" & systemId & "ORMAST','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMP" & systemId & "ORMAST"
-            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+            Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             'StrSql = vbCrLf + " CREATE VIEW TEMPTABLEDB..TEMP" & systemId & "ORMAST"
@@ -47,7 +47,7 @@ Public Class BillOrderSearch
             StrSql += vbCrLf + " AND ISNULL(COSTID,'') = '" & BillCostId & "'"
             StrSql += vbCrLf + " AND ISNULL(COMPANYID,'') = '" & strCompanyId & "'"
             StrSql += vbCrLf + " AND ISNULL(ORDCANCEL,'') = ''"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             Cmd.ExecuteNonQuery()
 
             StrSql = vbCrLf + " SELECT (SELECT PNAME FROM " & cnAdminDb & "..PERSONALINFO WHERE SNO = (SELECT TOP 1 PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO = O.BATCHNO))AS NAME"
@@ -203,7 +203,7 @@ Public Class BillOrderSearch
                 End If
                 StrSql = vbCrLf + " IF OBJECT_ID('TEMP" & systemId & "ORMAST','V') IS NOT NULL DROP VIEW TEMP" & systemId & "ORMAST"
                 StrSql += vbCrLf + " IF OBJECT_ID('TEMP" & systemId & "ORMAST','U') IS NOT NULL DROP TABLE TEMP" & systemId & "ORMAST"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
                 StrSql = vbCrLf + " CREATE VIEW TEMP" & systemId & "ORMAST"
                 StrSql += vbCrLf + " AS"
@@ -221,7 +221,7 @@ Public Class BillOrderSearch
                 StrSql += vbCrLf + " AND ISNULL(COMPANYID,'') = '" & strCompanyId & "'"
                 StrSql += vbCrLf + " AND ORNO = '" & GetCostId(BillCostId) & GetCompanyId(strCompanyId) & txtOrderRepNo.Text & "'"
                 StrSql += vbCrLf + " AND ISNULL(ORDCANCEL,'') = ''"
-                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = 1000
+                Cmd = New OleDbCommand(StrSql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 Cmd.ExecuteNonQuery()
 
                 ''Order Info Not Found
@@ -253,7 +253,7 @@ Public Class BillOrderSearch
                     StrSql += vbCrLf + " HAVING SUM(CASE WHEN RECPAY = 'R' THEN O.AMOUNT ELSE -1*O.AMOUNT END) > 0"
                     StrSql += vbCrLf + " OR SUM(CASE WHEN RECPAY = 'R' THEN O.WEIGHT ELSE -1*O.WEIGHT END) > 0"
                     Dim dtOrd As New DataTable
-                    da = New OleDbDataAdapter(StrSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                     da.Fill(dtOrd)
                     If dtOrd.Rows.Count > 0 Then
                         OrderRow = dtOrd.Rows(0)

@@ -395,7 +395,7 @@ Public Class frmSchOffer
             strSql += " AND ISNULL(CANCEL,'') = '' AND CHEQUERETDATE IS NULL"
             strSql += " ORDER BY INSTALLMENT"
             Dim dtAnnInt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAnnInt)
             For Each ro As DataRow In dtAnnInt.Rows
                 If ro.Item("RDATE") <= Today.Date Then
@@ -468,7 +468,7 @@ Public Class frmSchOffer
             strSql += " AND ISNULL(CANCEL,'') = '' AND CHEQUERETDATE IS NULL"
             strSql += " ORDER BY INSTALLMENT"
             Dim dtAnnInt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtAnnInt)
             For Each ro As DataRow In dtAnnInt.Rows
                 If ro.Item("RDATE") <= Today.Date Then
@@ -607,7 +607,7 @@ Public Class frmSchOffer
 
         lblAddress.Text = ""
         Dim dtAddress As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAddress)
         If Not dtAddress.Rows.Count > 0 Then Exit Sub
         Dim str As String = Nothing
@@ -1104,7 +1104,7 @@ Public Class frmSchOffer
         strSql += " AND SLIPDATE='" & GetEntryDate(GetServerDate).ToString("yyyy-MM-dd") & "'"
         strSql += " AND SLIPNO = " & Val(txtCHITSlipNo.Text) & ""
         Dim DTEST As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DTEST)
         If DTEST.Rows.Count > 0 Then
             Bonusamt = Val(DTEST.Rows(0).Item("BONUS"))
@@ -1198,7 +1198,7 @@ Public Class frmSchOffer
         'If PARTSETTLED Then strSql += " AND RDATE >= '" & BONUSSTARTDATE & "'"
         strSql += " ORDER BY INSTALLMENT"
         Dim dtAnnInt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAnnInt)
         Dim Rrdate As DateTime = STARTDATE
         Dim Prdate As DateTime
@@ -1589,7 +1589,7 @@ Public Class frmSchOffer
         strSql += " AND  REGNO  = " & Val(txtCHITCardRegNo_NUM.Text) & ""
         strSql += " AND DOCLOSE IS NOT NULL AND DOCLOSE <> '1900-01-01 00:00:00'"
         Dim dtCloseCheck As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCloseCheck)
         If dtCloseCheck.Rows.Count > 0 Then
             If IsOrAdv Then
@@ -1599,7 +1599,7 @@ Public Class frmSchOffer
                 strSql += " AND  CHQCARDNO = " & Val(txtCHITCardRegNo_NUM.Text) & ""
                 strSql += " AND PAYMODE = 'SS' AND ISNULL(CANCEL,'') <> 'Y')"
                 Dim dtAdvCheck As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtAdvCheck)
                 If dtAdvCheck.Rows.Count > 0 Then mAdvSchAdjAmt = Val(dtAdvCheck.Rows(0).Item(0).ToString)
                 MsgBox("Chit card adjusted in Order Booking as Advance !!!")

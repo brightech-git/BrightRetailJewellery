@@ -35,7 +35,7 @@ Public Class frmBagNoWiseSummary
         strSql += " AND CATCODE IN (SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE METALID = (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME = '" & cmbMetal.Text & "'))"
         strSql += " GROUP BY BAGNO,CATCODE"
         Dim dtGrid As New DataTable("SUMMARY")
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -199,7 +199,7 @@ Public Class frmBagNoWiseSummary
         strSql += " AND COMPANYID = '" & strCompanyId & "'"
         strSql += " GROUP BY TRANNO,TRANDATE,BATCHNO,BAGNO"
         Dim dtGrid As New DataTable("DETAILED")
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Return dtGrid
     End Function

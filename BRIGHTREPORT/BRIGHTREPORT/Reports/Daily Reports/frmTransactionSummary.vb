@@ -18,7 +18,7 @@ Public Class frmTransactionSummary
         strSql = " Select ctlText from " & cnStockDb & "..SoftControlTran"
         strSql += " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -205,7 +205,7 @@ Public Class frmTransactionSummary
         strSql += " GROUP BY CATCODE,CATNAME,METALID,METALNAME,BATCHNO,TRANNO,MMONTHID,"
         strSql += " MMONTH,UUPDATED,TRANDATE,TRANTYPE,CUSTOMER"
         strSql += funcSepStnAc(TranTable, StoneTable, TrType, TaxType)
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = '" & TempTable & "')>0"
         strSql += " DROP TABLE " & TempTable & ""
@@ -224,7 +224,7 @@ Public Class frmTransactionSummary
         strSql += " FROM "
         strSql += " TEMP" & systemId & "ABSTEMP"
         strSql += " GROUP BY SALETYPE,CATCODE,CATNAME,METALNAME,METALID"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -289,7 +289,7 @@ Public Class frmTransactionSummary
         strSql += " INTO TEMP" & systemId & "SATRAN"
         strSql += " FROM TEMP" & systemId & "SALESABS"
         strSql += " GROUP BY CATCODE,CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ''--------------------------------------------------------------------
         ''--SA SUBTOTAL
@@ -314,7 +314,7 @@ Public Class frmTransactionSummary
         strSql += " CONVERT(NUMERIC(15,2),VAT)VAT,GROUPNAME,GGROUP,RESULT FROM TEMP" & systemId & "SATRAN"
         strSql += " )X"
         'strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SATRAN)>0 "
@@ -324,7 +324,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'T'CATCODE,'SALES DETAILS'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES'GROUPNAME,'1'GGROUP,'1'RESULT,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SATRAN)>0 "
@@ -335,7 +335,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "SATRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SATRAN)>0 "
@@ -348,7 +348,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "SASUBTRAN "
         strSql += " END "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -367,7 +367,7 @@ Public Class frmTransactionSummary
         strSql += " INTO TEMP" & systemId & "SRTRAN"
         strSql += " FROM TEMP" & systemId & "SALESRETURNABS"
         strSql += " GROUP BY CATCODE,CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ''----------------------------------------------------------------------------
         ''-SR SUBTOTAL
@@ -390,7 +390,7 @@ Public Class frmTransactionSummary
         strSql += " CONVERT(NUMERIC(15,2),VAT)VAT,GROUPNAME,GGROUP,RESULT FROM TEMP" & systemId & "SRTRAN"
         strSql += " )X"
         'strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SRTRAN)>0 "
@@ -400,7 +400,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'S'CATCODE,'SALES RETURN DETAILS'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,"
         strSql += " 0 VAT,'SALES'GROUPNAME,'2'GGROUP,'2'RESULT,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SRTRAN)>0 "
@@ -410,7 +410,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT ' 'CATCODE,' 'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,'SALES RETURN'GROUPNAME,"
         strSql += " '2'GGROUP,'1'RESULT,' '"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SRTRAN)>0 "
@@ -421,7 +421,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "SRTRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "SRTRAN)>0 "
@@ -434,7 +434,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "SRSUBTRAN "
         strSql += " END "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -458,7 +458,7 @@ Public Class frmTransactionSummary
                 strSql += " '" & dtpTo.Value.ToString("yyyy-MM-dd") & "' AND "
                 strSql += " ISNULL(CANCEL,'') <> 'Y'"
                 strSql += " GROUP BY MODEPAY"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 ''--SCHEME SUB TOTAL
@@ -478,7 +478,7 @@ Public Class frmTransactionSummary
                 strSql += " ,CONVERT(NUMERIC(15,3),NULL)NETWT,CONVERT(NUMERIC(15,2),AMOUNT)AMOUNT,"
                 strSql += " CONVERT(NUMERIC(15,2),NULL)VAT FROM TEMP" & systemId & "CHITCOLLECTION"
                 strSql += " )X"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
 
@@ -495,7 +495,7 @@ Public Class frmTransactionSummary
                 strSql += " 'SCHEME'GROUPNAME,'19'GGROUP,'0'RESULT,'T'"
                 strSql += " ORDER BY RESULT "
                 strSql += " END "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
         End If
@@ -515,7 +515,7 @@ Public Class frmTransactionSummary
         strSql += vbCrLf + " FROM " & cnAdminDb & "..OUTSTANDING AS O "
         strSql += strFilter
         STRSQL += VBCRLF + "  AND RECPAY = 'R' GROUP BY PAYMODE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "RECTRAN')>0"
@@ -543,7 +543,7 @@ Public Class frmTransactionSummary
         strSql += vbCrLf + "  WHERE PAYMODE NOT IN ('DR','MR','OR')"
         strSql += vbCrLf + "  )X"
         strSql += vbCrLf + "  GROUP BY CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "RECTRAN)>0 "
         STRSQL += VBCRLF + "  BEGIN "
@@ -558,7 +558,7 @@ Public Class frmTransactionSummary
         STRSQL += VBCRLF + "  FROM TEMP" & systemId & "RECTRAN "
         strSql += vbCrLf + "  ORDER BY RESULT "
         strSql += vbCrLf + "  END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -619,7 +619,7 @@ Public Class frmTransactionSummary
         strSql += " AND PAYMODE = 'OR' "
         strSql += " )X"
         strSql += " GROUP BY CATCODE,CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ''----------------------------------------------------------------------------------
         ''--RECEIPT SUB TOTAL
@@ -639,7 +639,7 @@ Public Class frmTransactionSummary
         strSql += " ,CONVERT(NUMERIC(15,3),NETWT)NETWT,CONVERT(NUMERIC(15,2),AMOUNT)AMOUNT,"
         strSql += " CONVERT(NUMERIC(15,2),VAT)VAT,GROUPNAME,GGROUP,RESULT FROM TEMP" & systemId & "RECTRAN"
         strSql += " )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "RECTRAN)>0 "
@@ -649,7 +649,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'H'CATCODE,'RECEIPT DETAILS'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES'GROUPNAME,'3'GGROUP,'2'RESULT,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -660,7 +660,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT ' 'CATCODE,' 'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,'RECEIPT'GROUPNAME,"
         strSql += " '3'GGROUP,'1'RESULT,' '"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "RECTRAN)>0 "
@@ -671,7 +671,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "RECTRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "RECTRAN)>0 "
@@ -684,7 +684,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "RECSUBTRAN "
         strSql += " END "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -784,7 +784,7 @@ Public Class frmTransactionSummary
         ''strSql += " GROUP BY ACCODE,PAYMODE"
         strSql += " )X"
         strSql += " GROUP BY CATCODE,CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ''----------------------------------------------------------------------------------
         ''--PAYMENT SUB TOTAL
@@ -807,7 +807,7 @@ Public Class frmTransactionSummary
         strSql += " CONVERT(NUMERIC(15,2),VAT)VAT,GROUPNAME,GGROUP,RESULT FROM TEMP" & systemId & "PAYTRAN"
         strSql += " )X"
         'strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "PAYTRAN)>0 "
@@ -817,7 +817,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'H'CATCODE,'PAYMENT DETAILS'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES'GROUPNAME,'4'GGROUP,'2'RESULT,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "PAYTRAN)>0 "
@@ -827,7 +827,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT ' 'CATCODE,' 'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,'PAYMENT'GROUPNAME,"
         strSql += " '4'GGROUP,'1'RESULT,' '"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "PAYTRAN)>0 "
@@ -838,7 +838,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "PAYTRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "PAYTRAN)>0 "
@@ -851,7 +851,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "PAYSUBTRAN "
         strSql += " END "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -871,7 +871,7 @@ Public Class frmTransactionSummary
         strSql += " INTO TEMP" & systemId & "PUTRAN"
         strSql += " FROM TEMP" & systemId & "PUTCHASEABS"
         strSql += " GROUP BY CATCODE,CATNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         ''----------------------------------------------------------------------------
         ''--PURCHASE SUBTOTAL
@@ -894,7 +894,7 @@ Public Class frmTransactionSummary
         strSql += " CONVERT(NUMERIC(15,2),VAT)VAT,GROUPNAME,GGROUP,RESULT FROM TEMP" & systemId & "PUTRAN"
         strSql += " )X"
         'strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "PUTRAN)>0 "
@@ -904,7 +904,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'H'CATCODE,'PURCHASE DETAILS'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES'GROUPNAME,'5'GGROUP,'2'RESULT,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -915,7 +915,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT ' 'CATCODE,' 'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,'PURCHASE'GROUPNAME,"
         strSql += " '5'GGROUP,'1'RESULT,' '"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "PUTRAN)>0 "
@@ -926,7 +926,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "PUTRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "PUTRAN)>0 "
@@ -939,7 +939,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "PUSUBTRAN "
         strSql += " END "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -991,7 +991,7 @@ Public Class frmTransactionSummary
         strSql += " AND PAYMODE = 'HC' "
         strSql += " )AS X"
         strSql += " ORDER BY GGROUP,RESULT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "OTHERTRAN)>0 "
@@ -1001,7 +1001,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT ' 'CATCODE,' 'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,'OTHERS'GROUPNAME,"
         strSql += " '6'GGROUP,'1'RESULT,0,' '"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "OTHERTRAN)>0 "
@@ -1011,7 +1011,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'H'CATCODE,'OTHERS'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,'OTHERS'GROUPNAME,"
         strSql += " '6'GGROUP,'2'RESULT,0,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "OTHERTRAN)>0 "
@@ -1022,7 +1022,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "OTHERTRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -1078,7 +1078,7 @@ Public Class frmTransactionSummary
         strSql += " )X"
         strSql += " )TOT"
         strSql += " ORDER BY GGROUP"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "TOTTRAN)>0 "
@@ -1088,7 +1088,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT ' 'CATCODE,' 'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES RETURN'GROUPNAME,'7'GGROUP,'1'RESULT,0,' '"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "TOTTRAN)>0 "
@@ -1098,7 +1098,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'H'CATCODE,'TOTAL'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES RETURN'GROUPNAME,'7'GGROUP,'2'RESULT,0,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "TOTTRAN)>0 "
@@ -1109,7 +1109,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "TOTTRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -1170,7 +1170,7 @@ Public Class frmTransactionSummary
         strSql += strFilter
         strSql += " AND PAYMODE = 'SS' "
         strSql += " )X"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "COLTRAN)>0 "
@@ -1183,7 +1183,7 @@ Public Class frmTransactionSummary
         strSql += " ,'COL'GROUPNAME,'8'GGROUP,'7'RESULT,'G'"
         strSql += " FROM TEMP" & systemId & "COLTRAN"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "COLTRAN)>0 "
@@ -1193,7 +1193,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT ' 'CATCODE,' 'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES RETURN'GROUPNAME,'8'GGROUP,'1'RESULT,0,' '"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "COLTRAN)>0 "
@@ -1203,7 +1203,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT 'H'CATCODE,'PAY COLLECTION'CATNAME,0 PCS,0 GRSWT,0 NETWT,0 AMOUNT,0 VAT,"
         strSql += " 'SALES RETURN'GROUPNAME,'8'GGROUP,'2'RESULT,0,'T'"
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "COLTRAN)>0 "
@@ -1214,7 +1214,7 @@ Public Class frmTransactionSummary
         strSql += " FROM TEMP" & systemId & "COLTRAN "
         strSql += " ORDER BY RESULT "
         strSql += " END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -1295,7 +1295,7 @@ Public Class frmTransactionSummary
             strSql += " RESULT INT,"
             strSql += " COLHEAD VARCHAR(1),"
             strSql += " SNO INT IDENTITY)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -1324,7 +1324,7 @@ Public Class frmTransactionSummary
             strSql += " SELECT * FROM TEMP" & systemId & "PAYTRAN "
             strSql += " UNION ALL "
             strSql += " SELECT * FROM TEMP" & systemId & "PUTRAN "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -1341,14 +1341,14 @@ Public Class frmTransactionSummary
             strSql += " UPDATE TEMP" & systemId & "TRANSUMM SET VAT = NULL WHERE ISNULL(VAT,0) = 0"
             strSql += " UPDATE TEMP" & systemId & "TRANSUMM SET TOTAL = NULL WHERE ISNULL(TOTAL,0) = 0"
             strSql += " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "TRANSUMM)>0 "
             strSql += " BEGIN "
             strSql += " ALTER TABLE TEMP" & systemId & "TRANSUMM ALTER COLUMN AMOUNT VARCHAR(20)"
             strSql += " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "TRANSUMM)>0 "
@@ -1371,11 +1371,11 @@ Public Class frmTransactionSummary
             strSql += " UPDATE TEMP" & systemId & "TRANSUMM SET AMOUNT = '--NIL--' WHERE ISNULL(CATNAME,'') = 'ORDER RE-PAYMENT' AND ISNULL(AMOUNT,'') = ''"
             strSql += " UPDATE TEMP" & systemId & "TRANSUMM SET AMOUNT = '--NIL--' WHERE ISNULL(CATNAME,'') = 'TOBE ADJUSTED' AND ISNULL(AMOUNT,'') = ''"
             strSql += " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT * FROM TEMP" & systemId & "TRANSUMM ORDER BY SNO "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
@@ -1520,7 +1520,7 @@ Public Class frmTransactionSummary
         strSql = " SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE'"
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = " SELECT COSTID,COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             If dtCostCentre.Rows.Count > 0 Then
                 cmbCostCentre.Items.Clear()
@@ -1537,7 +1537,7 @@ Public Class frmTransactionSummary
 
     Private Sub ProcAddCashCounter()
         strSql = "SELECT CASHID, CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER ORDER BY CASHID"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtCashCounter = New DataTable
         da.Fill(dtCashCounter)
         If dtCashCounter.Rows.Count > 0 Then
@@ -1557,7 +1557,7 @@ Public Class frmTransactionSummary
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT  UNION ALL "
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..ACCTRAN )X "
         strSql += " ORDER BY SYSTEMID "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

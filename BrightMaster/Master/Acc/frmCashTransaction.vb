@@ -20,7 +20,7 @@ Public Class frmCashTransaction
         dtCashTran.Rows.Clear()
         strSql = " SELECT TRANCODE,TRANNAME,CASE TRANTYPE WHEN 'R' THEN 'RECEIPT' WHEN 'P' THEN 'PAYMENT' WHEN 'B' THEN 'BOTH' ELSE '' END TRANTYPE"
         strSql += " FROM " & cnADMINDB & "..CASHTRAN"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCashTran)
     End Function
 
@@ -38,7 +38,7 @@ Public Class frmCashTransaction
     Function funcAdd() As Integer
         Dim dt As New DataTable
         strSql = " SELECT ISNULL(MAX(TRANCODE),0)+1 TRANCODE FROM " & cnCompanyId & "ADMINDB..CASHTRAN"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
         strSql = " INSERT INTO " & cnADMINDB & "..CASHTRAN"
@@ -72,7 +72,7 @@ Public Class frmCashTransaction
         strSql = " SELECT TRANCODE,TRANNAME,CASE TRANTYPE WHEN 'R' THEN 'RECEIPT' WHEN 'P' THEN 'PAYMENT' WHEN 'B' THEN 'BOTH' ELSE '' END TRANTYPE"
         strSql += " FROM " & cnAdminDb & "..CASHTRAN"
         strSql += " WHERE TRANCODE = " & tranCode & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With dt.Rows(0)
@@ -111,7 +111,7 @@ Public Class frmCashTransaction
         strSql = " SELECT  TRANCODE,TRANNAME,TRANTYPE"
         strSql += " FROM " & cnAdminDb & "..CASHTRAN"
         strSql += " WHERE 1<>1"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCashTran)
         gridCashTran.DataSource = dtCashTran
         With gridCashTran

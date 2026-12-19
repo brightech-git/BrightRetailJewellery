@@ -18,7 +18,7 @@ Public Class AGR_Initializer
     Private Sub AGR_SP_VATFORM_ANNEXURE_1(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORM_ANNEXURE_1')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_VATFORM_ANNEXURE_1]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_VATFORM_ANNEXURE_1]  "
         StrSql += vbCrLf + " (  "
@@ -38,14 +38,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " PRINT @query  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query  "
         StrSql += vbCrLf + " END  "
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_VATFORM_ANNEXURE_2(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORM_ANNEXURE_2')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_VATFORM_ANNEXURE_2]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_VATFORM_ANNEXURE_2]  "
         StrSql += vbCrLf + " (  "
@@ -73,14 +73,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " PRINT @query  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query  "
         StrSql += vbCrLf + " END  "
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_VATFORM_ANNEXURE_3(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORM_ANNEXURE_3')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_VATFORM_ANNEXURE_3]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_VATFORM_ANNEXURE_3]  "
         StrSql += vbCrLf + " (  "
@@ -235,14 +235,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " print @query  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query  "
         StrSql += vbCrLf + " END  "
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_VATFORM_ANNEXURE_4_0(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORM_ANNEXURE_4_0')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_VATFORM_ANNEXURE_4_0]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_VATFORM_ANNEXURE_4_0]  "
         StrSql += vbCrLf + " (  "
@@ -281,14 +281,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " print @query  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query  "
         StrSql += vbCrLf + " END  "
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_VATFORM_ANNEXURE_4_E(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORM_ANNEXURE_4_E')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_VATFORM_ANNEXURE_4_E]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_VATFORM_ANNEXURE_4_E]  "
         StrSql += vbCrLf + " (  "
@@ -327,14 +327,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " print @query  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query  "
         StrSql += vbCrLf + " END  "
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_VATFORM_PAYMENTS(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORM_PAYMENTS')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_VATFORM_PAYMENTS]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_VATFORM_PAYMENTS]  "
         StrSql += vbCrLf + " (  "
@@ -392,14 +392,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " print @query  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query  "
         StrSql += vbCrLf + " END  "
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_VATFORMI(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_VATFORMI')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_VATFORMI]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_VATFORMI]"
         StrSql += vbCrLf + " ("
@@ -864,14 +864,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " print @query"
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query"
         StrSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_TDSDETAILS(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_TDSDETAILS')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_TDSDETAILS]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_TDSDETAILS]  "
         StrSql += vbCrLf + " (  "
@@ -894,14 +894,14 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " PRINT @QUERY  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @QUERY  "
         StrSql += vbCrLf + " END"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 
     Private Sub AGR_SP_TDSCOLLECTION(ByVal Cn As OleDbConnection, ByVal Tran As OleDbTransaction)
         StrSql = " IF(SELECT 1 FROM SYSOBJECTS WHERE NAME='AGR_SP_TDSCOLLECTION')>0"
         StrSql += vbCrLf + "  	DROP PROCEDURE [AGR_SP_TDSCOLLECTION]"
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
         StrSql = vbCrLf + " CREATE PROCEDURE [AGR_SP_TDSCOLLECTION]  "
         StrSql += vbCrLf + " (  "
@@ -922,7 +922,7 @@ Public Class AGR_Initializer
         StrSql += vbCrLf + " PRINT @query  "
         StrSql += vbCrLf + " EXECUTE SP_EXECUTESQL @query  "
         StrSql += vbCrLf + " END  "
-        Cmd = New OleDbCommand(StrSql, cn, tran)
+        Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Cmd.ExecuteNonQuery()
     End Sub
 

@@ -25,7 +25,7 @@ Public Class frmReorderRangeWiseStock
         ''Check CostCentre
         strSql = " select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'COSTCENTRE' and ctlText = 'Y'"
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCentre.Enabled = True
@@ -245,7 +245,7 @@ Public Class frmReorderRangeWiseStock
         strSql += " WEIGHT NUMERIC(15,3),"
         strSql += " COLHEAD VARCHAR(1),"
         strSql += " SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -272,7 +272,7 @@ Public Class frmReorderRangeWiseStock
             strSql += funcVerticalStyle(Val(txtRange16From_WET.Text), Val(txtRange16To_WET.Text), 16) + " Union All"
             strSql += funcVerticalStyle(0, 0, 17, Nothing, 1)
             strSql += " )as xy order by result"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
 
@@ -290,7 +290,7 @@ Public Class frmReorderRangeWiseStock
             'If cmbSubItem.Text <> "ALL" And cmbSubItem.Text <> "" Then
             '    strSql += vbCrLf + " AND SUBITEMID = (SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME = '" & cmbSubItem.Text & "' AND ITEMID = (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItemName.Text & "'))"
             'End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             frdt = New DataTable()
             da.Fill(frdt)
             If frdt.Rows.Count > 0 Then
@@ -310,7 +310,7 @@ Public Class frmReorderRangeWiseStock
                     End If
                 Next
                 strSql += " )as xy"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             Else
                 MsgBox("Record Not Found", MsgBoxStyle.Exclamation)
@@ -324,7 +324,7 @@ Public Class frmReorderRangeWiseStock
         strSql += " CONVERT(VARCHAR,'') PARTICULAR,(SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "RANGE) RESULT,'TOTAL' RANGE,SUM(PCS) PCS,SUM(WEIGHT) WEIGHT,'T' COLHEAD"
         strSql += " FROM TEMPTABLEDB..TEMP" & systemId & "RANGE "
         strSql += " END  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "RANGE)>0 "
@@ -338,7 +338,7 @@ Public Class frmReorderRangeWiseStock
             strSql += " order by convert(int,Result)"
         End If
         strSql += " END  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If rbtRangeWise.Checked Then
@@ -355,7 +355,7 @@ Public Class frmReorderRangeWiseStock
         'SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "RANGEREORD ORDER BY SNO"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Exclamation)
@@ -475,7 +475,7 @@ Public Class frmReorderRangeWiseStock
         strSql += " GRSWT16 NUMERIC(15,3),"
         strSql += " COLHEAD VARCHAR(1),"
         strSql += " SNO INT IDENTITY)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND "
@@ -607,7 +607,7 @@ Public Class frmReorderRangeWiseStock
         strSql += " and r14Pcs = 0 and r14GrsWt = 0 "
         strSql += " and r15Pcs = 0 and r15GrsWt = 0 "
         strSql += " and r16Pcs = 0 and r16GrsWt = 0 )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "RANGE)>0 "
@@ -622,14 +622,14 @@ Public Class frmReorderRangeWiseStock
         strSql += " r12Pcs,r12GrsWt,r13Pcs,r13GrsWt,r14Pcs,r14GrsWt,r15Pcs,r15GrsWt,r16Pcs,r16GrsWt,"
         strSql += " COLHEAD FROM TEMP" & systemId & "RANGE ORDER BY RESULT"
         strSql += " END  "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM TEMP" & systemId & "RANGEREORD ORDER BY SNO"
 
         dt = New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Exclamation)
@@ -656,7 +656,7 @@ Public Class frmReorderRangeWiseStock
             Next
 
             Dim dt1 As New DataTable
-            da = New OleDbDataAdapter(header1, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(header1, cn))
             da.Fill(dt1)
             gridViewHead.DataSource = dt1
             funcGridViewHeadWidth()

@@ -94,7 +94,7 @@ Public Class frmAmountWiseBillDetails
         title = dtpFrmDate.Value.ToString("MM/dd/yyyy")
         Dim frmamount As Integer = Val(txtFrmAmt_AMT.Text.Trim())
         Dim toamount As Integer = Val(txtToAmt_AMT.Text.Trim())
-        Dim Cmd As New OleDbCommand
+        Dim Cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         strsql = " EXEC " & cnAdminDb & "..RPT_AMOUNTWISESALE"
         strsql += vbCrLf + " @DATEFROM = '" & dtpFrmDate.Value.ToString("yyyy-MM-dd") & "'"
         strsql += vbCrLf + " ,@DATETO = '" & dtpToDate.Value.ToString("yyyy-MM-dd") & "'"
@@ -110,7 +110,7 @@ Public Class frmAmountWiseBillDetails
         strsql += vbCrLf + " ,@PANBILLONLY='" & IIf(chkOnlyPanBill.Checked, "Y", "N") & "'"
         Dim ds As New DataSet
         Cmd = New OleDbCommand(strsql, cn)
-        Cmd.CommandTimeout = 1000
+        Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(Cmd)
         da.Fill(ds)
         If ds.Tables(0).Rows.Count > 0 Then
@@ -220,7 +220,7 @@ Public Class frmAmountWiseBillDetails
         strsql += vbCrLf + " UNION ALL"
         strsql += vbCrLf + " SELECT COMPANYNAME,CONVERT(VARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strsql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Dim dtCompany As New DataTable()
         da.Fill(dtCompany)
         cmbCompany.Items.Clear()
@@ -231,7 +231,7 @@ Public Class frmAmountWiseBillDetails
         strsql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

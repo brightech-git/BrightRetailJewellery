@@ -135,10 +135,10 @@ Public Class Methods
 
     Public Function DupChecker(ByVal sender As Control, ByVal Qry As String, Optional ByVal tran As OleDbTransaction = Nothing) As Boolean
         If Not tran Is Nothing Then
-            G_Cmd = New OleDbCommand(Qry, G_Cn, tran)
+            G_Cmd = New OleDbCommand(Qry, G_Cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(G_Cmd)
         Else
-            G_DAdapter = New OleDbDataAdapter(Qry, G_Cn)
+            G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, G_Cn))
         End If
         G_DTable = New DataTable
         G_DAdapter.Fill(G_DTable)
@@ -159,9 +159,9 @@ Public Class Methods
 
     Public Function DupCheck(ByVal qry As String, Optional ByVal TRAN As OleDbTransaction = Nothing) As Boolean
         If TRAN Is Nothing Then
-            G_DAdapter = New OleDbDataAdapter(qry, G_Cn)
+            G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, G_Cn))
         Else
-            G_Cmd = New OleDbCommand(qry, G_Cn, TRAN)
+            G_Cmd = New OleDbCommand(qry, G_Cn, TRAN) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(G_Cmd)
         End If
         G_DTable = New DataTable
@@ -173,9 +173,9 @@ Public Class Methods
         Dim strSql As String
         strSql = " SELECT ISNULL(MAX(" & field & "),0)+1 AS MAXVALUE FROM " & dbName & ".." & tableName & ""
         If Tran Is Nothing Then
-            G_DAdapter = New OleDbDataAdapter(strSql, G_Cn)
+            G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, G_Cn))
         Else
-            G_Cmd = New OleDbCommand(strSql, G_Cn, Tran)
+            G_Cmd = New OleDbCommand(strSql, G_Cn, Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(G_Cmd)
         End If
 
@@ -190,7 +190,7 @@ Public Class Methods
         Dim cmb As ComboBox = CType(Sender, ComboBox)
         cmb.Text = ""
         If clear = True Then cmb.Items.Clear()
-        G_DAdapter = New OleDbDataAdapter(str, G_Cn)
+        G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, G_Cn))
         G_DTable = New DataTable
         G_DAdapter.Fill(G_DTable)
         For cnt As Integer = 0 To G_DTable.Rows.Count - 1
@@ -217,10 +217,10 @@ Public Class Methods
     Public Function GetSqlValue(ByVal qry As String, Optional ByVal field As String = Nothing, Optional ByVal defValue As String = "", Optional ByRef tran As OleDbTransaction = Nothing) As String
         G_DTable = New DataTable
         If tran Is Nothing Then
-            G_DAdapter = New OleDbDataAdapter(qry, G_Cn)
+            G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, G_Cn))
             G_DAdapter.Fill(G_DTable)
         Else
-            G_Cmd = New OleDbCommand(qry, G_Cn, tran)
+            G_Cmd = New OleDbCommand(qry, G_Cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(G_Cmd)
             G_DAdapter.Fill(G_DTable)
         End If

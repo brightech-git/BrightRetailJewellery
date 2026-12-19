@@ -33,7 +33,7 @@ Public Class frmEmployeeWiseValueAdded
             strsql += "FROM " & cnStockDb & "..ISSUE I WHERE TRANTYPE IN ('SA','OD') AND ISNULL(CANCEL,'') = '' AND  "
             strsql += "TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
             strsql += "AND COMPANYID = '" & chkCompanyId & "' ORDER BY EMPNAME,TRANNO  "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dt = New DataTable()
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
@@ -51,7 +51,7 @@ Public Class frmEmployeeWiseValueAdded
             strsql += "FROM " & cnStockDb & "..ISSUE I WHERE TRANTYPE IN ('SA','OD') AND ISNULL(CANCEL,'') = '' AND  "
             strsql += "TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
             strsql += "AND COSTID ='" & chkCostId & "' AND COMPANYID = '" & chkCompanyId & "' ORDER BY EMPNAME,TRANNO  "
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             dt = New DataTable()
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
@@ -67,7 +67,7 @@ Public Class frmEmployeeWiseValueAdded
         strsql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strsql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strsql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -75,7 +75,7 @@ Public Class frmEmployeeWiseValueAdded
         strsql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False

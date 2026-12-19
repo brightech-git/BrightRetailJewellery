@@ -73,7 +73,7 @@ Public Class frmTagedItemsStockViewOnlProduct
         strSql = " select 1 from " & cnAdminDb & "..softcontrol where ctlText = 'Y' and ctlId = 'COSTCENTRE'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         'If dt.Rows.Count > 0 Then
         '    cmbCostCenter.Enabled = True
@@ -91,7 +91,7 @@ Public Class frmTagedItemsStockViewOnlProduct
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
 
@@ -101,7 +101,7 @@ Public Class frmTagedItemsStockViewOnlProduct
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
 
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
@@ -177,30 +177,30 @@ Public Class frmTagedItemsStockViewOnlProduct
             Else
                 strSql += vbCrLf + "AND  I.APPROVAL IN ('') ORDER BY I.TAGNO "
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "ALTER TABLE TEMP" & systemId & "ONLPRODUCT ALTER COLUMN SUBITEMID VARCHAR(20)"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             'strSql = "INSERT INTO TEMP" & systemId & "ONLPRODUCT (TAGNO,SALVALUE,NETWT,GRSWT,VAT_PERCENT,MC,COLHEAD,SUBITEMID,OFFER,VATOFFER) "
             'strSql += vbCrLf + "SELECT 'TOTAL',SUM(SALVALUE)SALVALUE,SUM(NETWT)NETWT,SUM(GRSWT)GRSWT,SUM(VAT_PERCENT) AS VAT_PERCENT,SUM(MC)MC,'G','','','' FROM TEMP" & systemId & "ONLPRODUCT "
             strSql = "INSERT INTO TEMP" & systemId & "ONLPRODUCT (TAGNO,NETWT,GRSWT,MC,COLHEAD,SUBITEMID,VATOFFER) "
             strSql += vbCrLf + "SELECT 'TOTAL',SUM(NETWT)NETWT,SUM(GRSWT)GRSWT,SUM(MC)MC,'G','','' FROM TEMP" & systemId & "ONLPRODUCT "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE  TEMP" & systemId & "ONLPRODUCT SET SUBITEMID='' WHERE SUBITEMID=0 "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = "SELECT * FROM TEMP" & systemId & "ONLPRODUCT ORDER BY COLHEAD"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 1 Then
                 btnView_Search.Enabled = True
@@ -291,7 +291,7 @@ Public Class frmTagedItemsStockViewOnlProduct
 
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = itemId
@@ -308,7 +308,7 @@ Public Class frmTagedItemsStockViewOnlProduct
             End If
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemName.Text = dt.Rows(0).Item("itemName")
@@ -331,7 +331,7 @@ Public Class frmTagedItemsStockViewOnlProduct
             cmbSubItemName.Items.Add("ALL")
             strSql = " SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID = '" & txtItemCode_NUM.Text & "' order by SubItemName"
             dtSItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSItem)
             BrighttechPack.GlobalMethods.FillCombo(cmbSubItemName, dtSItem, "SUBITEMNAME", False)
             'objGPack.FillCombo(strSql, cmbSubItemName, False)
@@ -385,7 +385,7 @@ Public Class frmTagedItemsStockViewOnlProduct
         strSql = " SELECT ITEMCTRNAME FROM " & cnAdminDb & "..itemCounter order by itemCtrName"
         Dim dtCtr As DataTable
         dtCtr = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCtr)
         BrighttechPack.GlobalMethods.FillCombo(cmbCounterName, dtCtr, "ITEMCTRNAME", False)
 
@@ -416,7 +416,7 @@ Public Class frmTagedItemsStockViewOnlProduct
             strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
             If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -428,7 +428,7 @@ Public Class frmTagedItemsStockViewOnlProduct
         strSql = vbCrLf + " SELECT DISTINCT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(METALID,'') IN ('T','D')"
         strSql += vbCrLf + " ORDER BY ITEMNAME"
         Dim dtItem As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         'If dtItem.Rows.Count > 0 Then
         '    chkCmbStoneName.Items.Add("ALL", True)
@@ -476,7 +476,7 @@ Public Class frmTagedItemsStockViewOnlProduct
             strSql += " SELECT CATNAME,CATCODE,2 RESULT FROM " & cnAdminDb & "..CATEGORY WHERE METALID in (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN  (" & GetQryString(chkCmbMetal.Text) & "))"
             strSql += " ORDER BY RESULT,CATNAME"
             dtCategory = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCategory)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCategory, dtCategory, "CATNAME", , "ALL")
         End If

@@ -27,7 +27,7 @@ Public Class frmTagedItemStockExportM1
             _costid = ""
         Else
             strsql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & costname & ") "
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -83,7 +83,7 @@ Public Class frmTagedItemStockExportM1
                 strsql += vbCrLf + " ,@TYPE='" & _Type & "'"
             End If
             cmd = New OleDbCommand(strsql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             Dim ds As New DataSet
             da.Fill(ds)

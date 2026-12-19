@@ -25,7 +25,7 @@ Public Class frmSetItemRpt
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGTITLE')> 0"
         strSql += vbCrLf + "     DROP TABLE TEMPITEMTAGTITLE"
         strSql += vbCrLf + " SELECT 'TAG STOCK VIEW AS ON " & dtpAsOnDate.Text & "' AS TITLE INTO TEMPITEMTAGTITLE "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTOCK')> 0"
@@ -57,7 +57,7 @@ Public Class frmSetItemRpt
         '    strSql += vbCrLf + " ORDER BY TAGVAL,RECDATE,PARTICULAR,GRSWT"
         'End If
         strSql += filter
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkWithCumulative.Checked = True Then
             strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTOCK1')> 0"
@@ -89,16 +89,16 @@ Public Class frmSetItemRpt
             '    strSql += vbCrLf + " ORDER BY TAGVAL,RECDATE,PARTICULAR,GRSWT"
             'End If
             strSql += filter
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " INSERT INTO TEMPITEMTAGSTOCK"
             strSql += vbCrLf + " SELECT * FROM TEMPITEMTAGSTOCK1"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
 
         strSql = " ALTER TABLE TEMPITEMTAGSTOCK ADD TAGIMAGE IMAGE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTONESTOCK')> 0"
@@ -112,12 +112,12 @@ Public Class frmSetItemRpt
         strSql += vbCrLf + " INTO TEMPITEMTAGSTONESTOCK"
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAGSTONE AS T"
         strSql += vbCrLf + " WHERE TAGSNO IN (SELECT SNO FROM TEMPITEMTAGSTOCK)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtImage As New DataTable
         strSql = " SELECT SNO,PCTFILE FROM TEMPITEMTAGSTOCK"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtImage)
         If Not dtImage.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -163,7 +163,7 @@ Public Class frmSetItemRpt
                     fileStr.Read(result, 0, result.Length)
                     fileStr.Close()
                     strSql = " UPDATE TEMPITEMTAGSTOCK SET TAGIMAGE = ? WHERE SNO = '" & ro!SNO.ToString & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.Parameters.AddWithValue("@image", result)
                     cmd.ExecuteNonQuery()
                 End If
@@ -229,7 +229,7 @@ Public Class frmSetItemRpt
         strSql += vbCrLf + " )X" + vbCrLf
         Dim dtStone As New DataTable("StoneDetails")
         dtStone.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtStone)
         If Not dtStone.Rows.Count > 0 Then
             gridFullStoneDetails.DataSource = dtStoneDetails
@@ -289,7 +289,7 @@ Public Class frmSetItemRpt
     Function funcFillGrandDetails() As Integer
         dtGrandTotalDetails.Clear()
         strSql = " IF OBJECT_ID('TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW','U') IS NOT NULL DROP TABLE TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " SELECT"
         strSql += vbCrLf + " CASE WHEN SUM(PCS) <> 0 THEN SUM(PCS) ELSE NULL END PCS,"
@@ -300,11 +300,11 @@ Public Class frmSetItemRpt
         strSql += vbCrLf + " CASE WHEN SUM(SALVALUE) <> 0 THEN SUM(SALVALUE) ELSE NULL END SALVALUE"
         strSql += vbCrLf + " INTO TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW FROM " & cnAdminDb & "..ITEMTAG T"
         strSql += funcFiltrationString()
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         If chkWithCumulative.Checked = True Then
             strSql = " IF OBJECT_ID('TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW1','U') IS NOT NULL DROP TABLE TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW1"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " SELECT"
             strSql += vbCrLf + " CASE WHEN SUM(PCS) <> 0 THEN SUM(PCS) ELSE NULL END PCS,"
@@ -315,17 +315,17 @@ Public Class frmSetItemRpt
             strSql += vbCrLf + " CASE WHEN SUM(SALVALUE) <> 0 THEN SUM(SALVALUE) ELSE NULL END SALVALUE"
             strSql += vbCrLf + " INTO TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW1 FROM " & cnAdminDb & "..CITEMTAG T"
             strSql += funcFiltrationString()
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = " INSERT INTO  TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW"
             strSql += vbCrLf + " SELECT * FROM TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW1"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         strSql = " SELECT SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(LESSWT)LESSWT,SUM(NETWT)NETWT,SUM(EXTRAWT)EXTRAWT,SUM(SALVALUE)SALVALUE  FROM TEMP" & systemId & "GRANDTOTTAGSTOCKVIEW"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             gridGrandTotal.DataSource = dtGrandTotalDetails
@@ -680,17 +680,17 @@ Public Class frmSetItemRpt
     Private Sub frmTagedItemsStockView_FormClosed(ByVal sender As Object, ByVal e As System.Windows.Forms.FormClosedEventArgs) Handles Me.FormClosed
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGTITLE')> 0"
         strSql += vbCrLf + "     DROP TABLE TEMPITEMTAGTITLE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTOCK')> 0"
         strSql += vbCrLf + "     DROP TABLE TEMPITEMTAGSTOCK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPITEMTAGSTONESTOCK')> 0"
         strSql += vbCrLf + "    DROP TABLE TEMPITEMTAGSTONESTOCK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -741,7 +741,7 @@ Public Class frmSetItemRpt
         strSql = " select 1 from " & cnAdminDb & "..softcontrol where ctlText = 'Y' and ctlId = 'COSTCENTRE'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbCostCenter.Enabled = True
@@ -755,7 +755,7 @@ Public Class frmSetItemRpt
         strSql += " SELECT METALNAME,METALID,2 RESULT FROM " & cnAdminDb & "..METALMAST "
         strSql += " ORDER BY RESULT,METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbMetal, dtMetal, "METALNAME", , "ALL")
 
@@ -765,7 +765,7 @@ Public Class frmSetItemRpt
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         chkage.Checked = False
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
@@ -873,7 +873,7 @@ Public Class frmSetItemRpt
             strSql += vbCrLf + " INTO TEMP" & systemId & "TAGSTOCKVIEW "
             strSql += " FROM " & cnAdminDb & "..ITEMTAG AS T"
             strSql += funcFiltrationString()
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             If chkWithCumulative.Checked = True Then
@@ -946,11 +946,11 @@ Public Class frmSetItemRpt
                 strSql += vbCrLf + " INTO TEMP" & systemId & "TAGSTOCKVIEW1 "
                 strSql += " FROM " & cnAdminDb & "..CITEMTAG AS T"
                 strSql += funcFiltrationString()
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = " INSERT INTO TEMP" & systemId & "TAGSTOCKVIEW"
                 strSql += vbCrLf + "SELECT * FROM TEMP" & systemId & "TAGSTOCKVIEW1"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -966,7 +966,7 @@ Public Class frmSetItemRpt
             End If
             If CmbGroupBy.Text = "" Then
                 strSql = " IF OBJECT_ID('TEMP" & systemId & "TAGSTOCKVIEWFINAL','U') IS NOT NULL DROP TABLE TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 'Row_number()
@@ -980,7 +980,7 @@ Public Class frmSetItemRpt
                 If filter <> "" Then
                     strSql += "," & filter
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,PCS, GRSWT, NETWT, SALVALUE, "
@@ -990,23 +990,23 @@ Public Class frmSetItemRpt
                 strSql += "SUM(DIAPCS), SUM(DIAWT), SUM(PREPCS), SUM(PREWT), SUM(WAST), SUM(MC),"
                 strSql += "'999', 'G' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "WHERE RESULT = '1'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,TAGNO, RESULT,COLHEAD)"
                 strSql += "SELECT 'TAG NO', COUNT(TAGNO), '9999','G'"
                 strSql += "FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 strSql = "SELECT * FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL ORDER BY RESULT, KEYNO"
 
             ElseIf CmbGroupBy.Text = "DESIGNER" Then
                 strSql = "UPDATE TEMP" & systemId & "TAGSTOCKVIEW SET DESIGNER='NO DESIGNER' WHERE DESIGNER IS NULL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF OBJECT_ID('TEMP" & systemId & "TAGSTOCKVIEWFINAL','U') IS NOT NULL DROP TABLE TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT  ROW_NUMBER() OVER(ORDER BY  DESIGNER, RESULT"
@@ -1016,12 +1016,12 @@ Public Class frmSetItemRpt
                 strSql += ")KEYNO"
                 strSql += ", * INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "FROM TEMP" & systemId & "TAGSTOCKVIEW"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR, DESIGNER, RESULT, COLHEAD) "
                 strSql += "SELECT DISTINCT DESIGNER, DESIGNER, '0', 'T' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,PCS, GRSWT, NETWT, SALVALUE,"
@@ -1033,7 +1033,7 @@ Public Class frmSetItemRpt
                 strSql += "DESIGNER,"
                 strSql += "'2', 'S' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL  WHERE RESULT = '1'"
                 strSql += "GROUP BY DESIGNER"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,PCS, GRSWT, NETWT, SALVALUE, "
@@ -1045,13 +1045,13 @@ Public Class frmSetItemRpt
                 strSql += "'ZZZZ','ZZ',"
                 strSql += "'999', 'G' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "WHERE RESULT = '2'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,TAGNO, SUBITEM, RESULT,COLHEAD,DESIGNER)"
                 strSql += "SELECT 'TAG NO', COUNT(TAGNO), 'ZZZZ','9999','G','ZZ'"
                 strSql += "FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "SELECT * FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL ORDER BY DESIGNER, RESULT"
@@ -1061,11 +1061,11 @@ Public Class frmSetItemRpt
 
             ElseIf CmbGroupBy.Text = "COUNTER" Then
                 strSql = "UPDATE TEMP" & systemId & "TAGSTOCKVIEW SET COUNTER='NO COUNTER' WHERE COUNTER IS NULL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF OBJECT_ID('TEMP" & systemId & "TAGSTOCKVIEWFINAL','U') IS NOT NULL DROP TABLE TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT  ROW_NUMBER() OVER(ORDER BY COUNTER,RESULT"
@@ -1076,12 +1076,12 @@ Public Class frmSetItemRpt
                 strSql += ", * INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "FROM TEMP" & systemId & "TAGSTOCKVIEW "
                 'strSql += " ORDER BY COUNTER,ITEM,RESULT "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,COUNTER,RESULT, COLHEAD)"
                 strSql += "SELECT DISTINCT COUNTER, COUNTER,'0', 'T' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,PCS, GRSWT, NETWT, SALVALUE,"
@@ -1091,7 +1091,7 @@ Public Class frmSetItemRpt
                 strSql += "SUM(DIAPCS),SUM(DIAWT),SUM(PREPCS),SUM(PREWT),SUM(WAST),SUM(MC),"
                 strSql += "COUNTER, '2', 'S' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL  WHERE RESULT = '1'"
                 strSql += "GROUP BY COUNTER"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
 
@@ -1103,12 +1103,12 @@ Public Class frmSetItemRpt
                 strSql += "SUM(DIAPCS), SUM(DIAWT), SUM(PREPCS), SUM(PREWT), SUM(WAST), SUM(MC),"
                 strSql += "'ZZZZ','999', 'G'"
                 strSql += "FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL WHERE RESULT = '2'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,TAGNO,RESULT,COLHEAD,COUNTER)"
                 strSql += "SELECT 'TAG NO', COUNT(TAGNO), '9999', 'G','ZZZZ' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "SELECT * FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL ORDER BY COUNTER,RESULT"
@@ -1118,7 +1118,7 @@ Public Class frmSetItemRpt
 
             ElseIf CmbGroupBy.Text = "ITEM" Then
                 strSql = " IF OBJECT_ID('TEMP" & systemId & "TAGSTOCKVIEWFINAL','U') IS NOT NULL DROP TABLE TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT  ROW_NUMBER() OVER(ORDER BY ITEM,RESULT"
@@ -1129,12 +1129,12 @@ Public Class frmSetItemRpt
                 strSql += ", * INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "FROM TEMP" & systemId & "TAGSTOCKVIEW "
                 'strSql += "ORDER BY RESULT "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR, ITEM,RESULT, COLHEAD)"
                 strSql += "SELECT DISTINCT ITEM,ITEM,'0','T' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,PCS, GRSWT, NETWT, SALVALUE,"
@@ -1144,7 +1144,7 @@ Public Class frmSetItemRpt
                 strSql += "SUM(DIAPCS), SUM(DIAWT), SUM(PREPCS), SUM(PREWT), SUM(WAST), SUM(MC),"
                 strSql += "ITEM, '2', 'S' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "GROUP BY ITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,PCS, GRSWT, NETWT, SALVALUE,"
@@ -1154,12 +1154,12 @@ Public Class frmSetItemRpt
                 strSql += "SUM(DIAPCS), SUM(DIAWT), SUM(PREPCS), SUM(PREWT), SUM(WAST), SUM(MC),"
                 strSql += "'ZZZZ', '2', 'G' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "WHERE RESULT = '2'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,TAGNO,RESULT,COLHEAD,ITEM)"
                 strSql += "SELECT 'TAG NO', COUNT(TAGNO), '9999', 'G','ZZZZ' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "SELECT * FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL ORDER BY ITEM,RESULT, KEYNO"
@@ -1170,11 +1170,11 @@ Public Class frmSetItemRpt
             ElseIf CmbGroupBy.Text = "SUBITEM" Then
 
                 strSql = "UPDATE TEMP" & systemId & "TAGSTOCKVIEW SET SUBITEM = 'NO SUBITEM' WHERE SUBITEM IS NULL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " IF OBJECT_ID('TEMP" & systemId & "TAGSTOCKVIEWFINAL','U') IS NOT NULL DROP TABLE TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT  ROW_NUMBER() OVER(ORDER BY SUBITEM, RESULT"
@@ -1184,12 +1184,12 @@ Public Class frmSetItemRpt
                 strSql += ")KEYNO"
                 strSql += ", * INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "FROM TEMP" & systemId & "TAGSTOCKVIEW ORDER BY SUBITEM, RESULT "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR, SUBITEM, RESULT, COLHEAD)"
                 strSql += "SELECT DISTINCT SUBITEM, SUBITEM,'0','T' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,PCS, GRSWT, NETWT, SALVALUE, "
@@ -1199,7 +1199,7 @@ Public Class frmSetItemRpt
                 strSql += "SUM(DIAPCS), SUM(DIAWT), SUM(PREPCS), SUM(PREWT), SUM(WAST), SUM(MC),"
                 strSql += "SUBITEM, '2', 'S' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL WHERE RESULT = '1'"
                 strSql += "GROUP BY SUBITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
 
@@ -1210,12 +1210,12 @@ Public Class frmSetItemRpt
                 strSql += "SUM(DIAPCS), SUM(DIAWT), SUM(PREPCS), SUM(PREWT), SUM(WAST), SUM(MC),"
                 strSql += "'ZZZZ', '2', 'G' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL "
                 strSql += "WHERE RESULT = '2'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO TEMP" & systemId & "TAGSTOCKVIEWFINAL(PARTICULAR,TAGNO,RESULT,COLHEAD,SUBITEM)"
                 strSql += "SELECT 'TAG NO', COUNT(TAGNO), '9999', 'G','ZZZZ' FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT * FROM TEMP" & systemId & "TAGSTOCKVIEWFINAL ORDER BY SUBITEM, RESULT "
@@ -1223,7 +1223,7 @@ Public Class frmSetItemRpt
                     strSql += "," & filter
                 End If
             End If
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSource)
             gridTotalView.DataSource = dtSource
 
@@ -1658,7 +1658,7 @@ Public Class frmSetItemRpt
         strSql += vbCrLf + " AND  SNO = '" & gridTotalView.Item("SNO", e.RowIndex).Value & "'" + vbCrLf
         Dim dt As New DataTable("OtherDetails")
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         tempDt.Clear()
         If Not dt.Rows.Count > 0 Then
@@ -1768,7 +1768,7 @@ Public Class frmSetItemRpt
             strSql = " Select itemName from " & cnAdminDb & "..itemMast where itemId = '" & itemId & "'"
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemCode_NUM.Text = itemId
@@ -1785,7 +1785,7 @@ Public Class frmSetItemRpt
             End If
             Dim dt As New DataTable
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtItemName.Text = dt.Rows(0).Item("itemName")
@@ -1811,7 +1811,7 @@ Public Class frmSetItemRpt
             cmbSubItemName.Items.Add("ALL")
             strSql = " SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE ISNULL(SETITEM,'')='Y' AND ITEMID = '" & txtItemCode_NUM.Text & "' order by SubItemName"
             dtSItem = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSItem)
             BrighttechPack.GlobalMethods.FillCombo(cmbSubItemName, dtSItem, "SUBITEMNAME", False)
             'objGPack.FillCombo(strSql, cmbSubItemName, False)
@@ -1996,7 +1996,7 @@ Public Class frmSetItemRpt
         strSql = " SELECT ITEMCTRNAME FROM " & cnAdminDb & "..itemCounter order by itemCtrName"
         Dim dtCtr As DataTable
         dtCtr = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCtr)
         BrighttechPack.GlobalMethods.FillCombo(cmbCounterName, dtCtr, "ITEMCTRNAME", False)
 
@@ -2025,7 +2025,7 @@ Public Class frmSetItemRpt
         strSql = vbCrLf + " SELECT DISTINCT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(METALID,'') IN ('T','D')"
         strSql += vbCrLf + " ORDER BY ITEMNAME"
         Dim dtItem As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         If dtItem.Rows.Count > 0 Then
             chkCmbStoneName.Items.Add("ALL", True)
@@ -2082,7 +2082,7 @@ Public Class frmSetItemRpt
             strSql += vbCrLf + " )"
             strSql += vbCrLf + " ORDER BY SUBITEMNAME"
             Dim dtSubItem As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSubItem)
             If dtSubItem.Rows.Count > 0 Then
                 chkCmbStSubItemName.Items.Add("ALL", True)

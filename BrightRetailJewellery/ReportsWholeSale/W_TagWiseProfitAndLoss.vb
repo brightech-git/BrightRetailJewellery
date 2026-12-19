@@ -64,7 +64,7 @@ Public Class W_TagWiseProfitAndLoss
 
 
 
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dtGrid)
         dtGrid.Columns("SLNO").SetOrdinal(0)
         dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
@@ -205,7 +205,7 @@ Public Class W_TagWiseProfitAndLoss
         Strsql = "SELECT ''[KEYNO~PARTICULAR~ITEMNAME~SUBITEMNAME~TAGNO~SUPPLIERNAME~PCS~GRSWT~NETWT],"
         Strsql += " ''[PURCHASETOUCH~PURCHASEPUREWT],''[SALESTOUCH-SALESPUREWT],''[DIFFTOUCH~DIFFPUREWT],"
         Strsql += " ''[SALESMAN] "
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("KEYNO~PARTICULAR~ITEMNAME~SUBITEMNAME~TAGNO~SUPPLIERNAME~PCS~GRSWT~NETWT").HeaderText = ""
@@ -220,7 +220,7 @@ Public Class W_TagWiseProfitAndLoss
     Private Sub Load_Supplier()
         Strsql = " SELECT DESIGNERNAME FROM " & cnAdminDb & "..DESIGNER  Order by DESIGNERNAME "
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dt)
         cmbSupplier.Items.Clear()
         For Each ro As DataRow In dt.Rows
@@ -230,7 +230,7 @@ Public Class W_TagWiseProfitAndLoss
     Private Sub Load_Item()
         Strsql = " SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST  Order by ITEMNAME "
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dt)
         cmbItemName.Items.Clear()
         For Each ro As DataRow In dt.Rows
@@ -244,7 +244,7 @@ Public Class W_TagWiseProfitAndLoss
         Strsql = " SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID IN "
         Strsql += " (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST where ItemName='" & cmbItemName.Text & "') Order by SUBITEMNAME "
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dt)
         cmbSubItemName.Items.Clear()
         For Each ro As DataRow In dt.Rows

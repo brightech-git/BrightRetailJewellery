@@ -122,7 +122,7 @@ Public Class frmStateCategory
             strSql += " WHERE STATEID = (SELECT STATEID FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME = '" & cmbOpenState.Text & "')"
         End If
         dtGrid = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         gridView.DataSource = dtGrid
         gridView.Columns("STATEID").Visible = False
@@ -148,7 +148,7 @@ Public Class frmStateCategory
             strSql += " WHERE STATEID = (SELECT STATEID FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME = '" & cmbState_MAN.Text & "')"
             strSql += " AND CATCODE = (sELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME = '" & cmbCategory_MAN.Text & "')"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For Each ro As DataRow In dt.Rows
                 txtSaTax_PER.Text = IIf(Val(ro!SALESTAX.ToString) <> 0, Format(Val(ro!SALESTAX.ToString), "0.00"), Nothing)

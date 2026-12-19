@@ -57,7 +57,7 @@ Public Class frmCounterwiseSales
         Dim STRCC As String = UCase(objGPack.GetSqlValue(StrSql, , "N"))
         If STRCC = "Y" Then
             StrSql = "SELECT COSTID, COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTID "
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             dtCostCentre = New DataTable
             da.Fill(dtCostCentre)
             If dtCostCentre.Rows.Count > 0 Then
@@ -85,7 +85,7 @@ Public Class frmCounterwiseSales
 
     Private Sub ProcAddCashCounter()
         StrSql = "SELECT CASHID, CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER ORDER BY CASHID"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtCashCounter = New DataTable
         da.Fill(dtCashCounter)
         If dtCashCounter.Rows.Count > 0 Then
@@ -105,7 +105,7 @@ Public Class frmCounterwiseSales
         StrSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT  UNION ALL "
         StrSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..ACCTRAN )X "
         StrSql += " ORDER BY SYSTEMID "
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
@@ -121,7 +121,7 @@ Public Class frmCounterwiseSales
 
     Private Sub ProcAddItemCounter()
         StrSql = "SELECT ITEMCTRID, ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY ITEMCTRID"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtItemCounter = New DataTable
         da.Fill(dtItemCounter)
         If dtItemCounter.Rows.Count > 0 Then
@@ -306,7 +306,7 @@ Public Class frmCounterwiseSales
             StrSql += " AMOUNT NUMERIC(15,2),"
             StrSql += " COLHEAD VARCHAR(1),"
             StrSql += " SNO INT IDENTITY(1,1))"
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'Me.Cursor = Cursors.WaitCursor
@@ -329,7 +329,7 @@ Public Class frmCounterwiseSales
             StrSql += " RESULT INT,"
             StrSql += " COLHEAD VARCHAR(1),"
             StrSql += " SNO INT IDENTITY(1,1))"
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             ProcSummaryQry()
@@ -338,7 +338,7 @@ Public Class frmCounterwiseSales
             StrSql += " DIAWT, TOTSALES, AMOUNT, COLHEAD "
             StrSql += " FROM TEMPTABLEDB..TEMP" & systemId & "COUNTERWISESALES ORDER BY SNO "
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If dt.Rows.Count < 1 Then
                 MsgBox("NO RECORDS FOUND", MsgBoxStyle.Information)
@@ -401,7 +401,7 @@ Public Class frmCounterwiseSales
             StrSql += " AND  NOT EXISTS (SELECT 1 FROM " & cnAdminDb & "..ORMAST WHERE ODBATCHNO = I.BATCHNO and ORTYPE ='R')"
         End If
         StrSql += " GROUP BY I.ITEMCTRID,I.ITEMID,METALID,I.SNO,FLAG,TRANTYPE"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "SUMMQRY)>0 "
@@ -430,14 +430,14 @@ Public Class frmCounterwiseSales
         StrSql += " WHERE RESULT = 1 "
         StrSql += " GROUP BY METALNAME,COUNTERNAME"
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "CSALES)>0 "
         StrSql += " BEGIN"
         StrSql += " UPDATE TEMPTABLEDB..TEMP" & systemId & "CSALES SET TOTSALES = ISNULL(SALWT,0)+ISNULL(HOMESALES,0) "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'TITLE
@@ -447,7 +447,7 @@ Public Class frmCounterwiseSales
         StrSql += " SELECT DISTINCT METALNAME, METALNAME,  0, 'T' FROM "
         StrSql += " TEMPTABLEDB..TEMP" & systemId & "CSALES WHERE RESULT = 1 "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'GRANDTOTAL
@@ -463,7 +463,7 @@ Public Class frmCounterwiseSales
         StrSql += "  3, 'G' FROM "
         StrSql += " TEMPTABLEDB..TEMP" & systemId & "CSALES WHERE RESULT = 1 "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "CSALES)>0 "
@@ -471,7 +471,7 @@ Public Class frmCounterwiseSales
         StrSql += " UPDATE TEMPTABLEDB..TEMP" & systemId & "CSALES SET PARTICULAR = ' "
         StrSql += " ' + COUNTERNAME WHERE RESULT = 1"
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "CSALES)>0 "
@@ -492,7 +492,7 @@ Public Class frmCounterwiseSales
         StrSql += " COLHEAD "
         StrSql += " FROM TEMPTABLEDB..TEMP" & systemId & "CSALES ORDER BY METALNAME,COUNTERNAME,RESULT "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
     End Sub
@@ -633,7 +633,7 @@ Public Class frmCounterwiseSales
             StrSql += " REMARKS VARCHAR(50),"
             StrSql += " COLHEAD VARCHAR(1),"
             StrSql += " SNO INT IDENTITY(1,1))"
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             ProcDetailQry()
@@ -642,7 +642,7 @@ Public Class frmCounterwiseSales
             StrSql += " SALNETWT, DIAWT, PARTLYPCS, PARTLYWT,MC,DISCOUNT,DISCAUTPERSON,9 SALESMAN, USERNAME, SYSTEMID, REMARKS, COLHEAD"
             StrSql += " FROM TEMPTABLEDB..TEMP" & systemId & "COUNTERWISESALES ORDER BY SNO "
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If dt.Rows.Count < 1 Then
                 MsgBox("NO RECORDS FOUND", MsgBoxStyle.Information)
@@ -730,7 +730,7 @@ Public Class frmCounterwiseSales
         StrSql += " GROUP BY I.ITEMCTRID,I.TAGNO,TRANNO,TRANDATE,I.ITEMID,METALID"
         StrSql += " ,I.SUBITEMID"
         StrSql += " ,EMPID,SYSTEMID,I.SNO,USERID ,I.DISC_EMPID"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         'If cmbHallmarkFilter.Text <> "BOTH" Then
         '    If cmbHallmarkFilter.Text = "WITH HALLMARK" Then
@@ -750,7 +750,7 @@ Public Class frmCounterwiseSales
         StrSql += " SELECT DISTINCT METALNAME, COUNTERNAME, COUNTERNAME,'', 0, 'T' FROM "
         StrSql += " TEMPTABLEDB..TEMP" & systemId & "DETQRY WHERE RESULT = 1 "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'SUBTOTAL
@@ -765,7 +765,7 @@ Public Class frmCounterwiseSales
         StrSql += " TEMPTABLEDB..TEMP" & systemId & "DETQRY WHERE RESULT = 1 "
         StrSql += " GROUP BY METALNAME,COUNTERNAME "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'GRANDTOTAL
@@ -779,7 +779,7 @@ Public Class frmCounterwiseSales
         StrSql += " SUM(PARTLYPCS) PARTLYPCS, SUM(PARTLYWT) PARTLYWT ,SUM(MC)MC,SUM(DISCOUNT)DISCOUNT, 3, 'G' FROM "
         StrSql += " TEMPTABLEDB..TEMP" & systemId & "DETQRY WHERE RESULT = 1 "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = "IF (SELECT COUNT(*) FROM TEMPTABLEDB..TEMP" & systemId & "DETQRY)>0 "
@@ -787,7 +787,7 @@ Public Class frmCounterwiseSales
         StrSql += " UPDATE TEMPTABLEDB..TEMP" & systemId & "DETQRY SET PARTICULAR = ' "
         StrSql += " ' + CONVERT(VARCHAR(10),BILLNO) WHERE RESULT = 1"
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -812,7 +812,7 @@ Public Class frmCounterwiseSales
         StrSql += " FROM TEMPTABLEDB..TEMP" & systemId & "DETQRY "
         StrSql += " ORDER BY METALNAME, COUNTERNAME, RESULT "
         StrSql += " END"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 

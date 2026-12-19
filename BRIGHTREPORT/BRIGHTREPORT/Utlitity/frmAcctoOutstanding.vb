@@ -3,7 +3,7 @@ Public Class frmAcctoOutstanding
     Dim Strsql As String
     Dim da As New OleDbDataAdapter
     Dim dt, dtAdv As New DataTable
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim Accodes As String
     Dim GenAccode As String
     Dim fromFlag As String = ""
@@ -13,7 +13,7 @@ Public Class frmAcctoOutstanding
             tran = Nothing
             'tran = cn.BeginTransaction
             Strsql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TEMPACC_OUT1','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPACC_OUT1"
-            cmd = New OleDbCommand(Strsql, cn, tran)
+            cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             Strsql = "DECLARE @ACCODE VARCHAR(7)"
@@ -60,7 +60,7 @@ Public Class frmAcctoOutstanding
             Strsql += vbCrLf + "CLOSE CUR"
             Strsql += vbCrLf + "DEALLOCATE CUR"
             cmd = New OleDbCommand(Strsql, cn, tran)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             Strsql = "SELECT AC.ACCODE,TRANMODE,TRANNO,BATCHNO,TRANDATE"
@@ -95,7 +95,7 @@ Public Class frmAcctoOutstanding
             'Strsql += vbCrLf + "GROUP BY AC.ACCODE,TRANMODE,TRANNO,BATCHNO,TRANDATE,AC.COSTID,AC.COMPANYID,FROMFLAG"
             Strsql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,AC.COSTID,AC.COMPANYID"
             cmd = New OleDbCommand(Strsql, cn, tran)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             Strsql = vbCrLf + "SELECT SUM(CASE WHEN RECPAY='R' THEN AMOUNT ELSE -1*AMOUNT END)AMOUNT"
@@ -104,7 +104,7 @@ Public Class frmAcctoOutstanding
             Strsql += vbCrLf + "GROUP BY RUNNO,ACCODE,COSTID,COMPANYID,TRANDATE"
             Strsql += vbCrLf + "ORDER BY ACCODE,TRANDATE,RUNNO"
             dt = New DataTable
-            cmd = New OleDbCommand(Strsql, cn, tran)
+            cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -119,7 +119,7 @@ Public Class frmAcctoOutstanding
                         Strsql += vbCrLf + "AND PENDINGAMOUNT>0"
                         Strsql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,COSTID,COMPANYID "
                         dtAdv = New DataTable
-                        cmd = New OleDbCommand(Strsql, cn, tran)
+                        cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dtAdv)
                         If dtAdv.Rows.Count > 0 Then
@@ -139,7 +139,7 @@ Public Class frmAcctoOutstanding
                                     Strsql += vbCrLf + " ,'" & dtAdv.Rows(J).Item("FROMFLAG").ToString & "'"
                                     Strsql += vbCrLf + " ," & AMOUNT & ""
                                     Strsql += vbCrLf + ") "
-                                    cmd = New OleDbCommand(Strsql, cn, tran)
+                                    cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     Strsql = "UPDATE TEMPTABLEDB..TEMPACC_OUT1 SET PENDINGAMOUNT=PENDINGAMOUNT- " & AMOUNT & ""
                                     Strsql += vbCrLf + "WHERE BATCHNO='" & dtAdv.Rows(J).Item("BATCHNO").ToString & "'"
@@ -147,7 +147,7 @@ Public Class frmAcctoOutstanding
                                     Strsql += vbCrLf + "AND COMPANYID='" & dtAdv.Rows(J).Item("COMPANYID").ToString & "'"
                                     Strsql += vbCrLf + "AND COSTID='" & dtAdv.Rows(J).Item("COSTID").ToString & "'"
                                     Strsql += vbCrLf + "AND ACCODE='" & ACCODE & "'"
-                                    cmd = New OleDbCommand(Strsql, cn, tran)
+                                    cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     AMOUNT = 0
                                 ElseIf AMOUNT >= Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString) Then
@@ -164,7 +164,7 @@ Public Class frmAcctoOutstanding
                                     Strsql += vbCrLf + " ,'" & dtAdv.Rows(J).Item("FROMFLAG").ToString & "'"
                                     Strsql += vbCrLf + " ," & Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString) & ""
                                     Strsql += vbCrLf + ") "
-                                    cmd = New OleDbCommand(Strsql, cn, tran)
+                                    cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     Strsql = "UPDATE TEMPTABLEDB..TEMPACC_OUT1 SET PENDINGAMOUNT=PENDINGAMOUNT- " & Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString) & ""
                                     Strsql += vbCrLf + "WHERE BATCHNO='" & dtAdv.Rows(J).Item("BATCHNO").ToString & "'"
@@ -172,7 +172,7 @@ Public Class frmAcctoOutstanding
                                     Strsql += vbCrLf + "AND COMPANYID='" & dtAdv.Rows(J).Item("COMPANYID").ToString & "'"
                                     Strsql += vbCrLf + "AND COSTID='" & dtAdv.Rows(J).Item("COSTID").ToString & "'"
                                     Strsql += vbCrLf + "AND ACCODE='" & ACCODE & "'"
-                                    cmd = New OleDbCommand(Strsql, cn, tran)
+                                    cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                     cmd.ExecuteNonQuery()
                                     AMOUNT -= Val(dtAdv.Rows(J).Item("PENDINGAMOUNT").ToString)
                                 End If
@@ -185,7 +185,7 @@ Public Class frmAcctoOutstanding
                 Strsql += vbCrLf + "AND PENDINGAMOUNT>0"
                 Strsql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,COSTID,COMPANYID "
                 dtAdv = New DataTable
-                cmd = New OleDbCommand(Strsql, cn, tran)
+                cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtAdv)
                 If dtAdv.Rows.Count > 0 Then
@@ -203,7 +203,7 @@ Public Class frmAcctoOutstanding
                         Strsql += vbCrLf + " ,'" & dtAdv.Rows(K).Item("FROMFLAG").ToString & "'"
                         Strsql += vbCrLf + " ," & Val(dtAdv.Rows(K).Item("PENDINGAMOUNT").ToString) & ""
                         Strsql += vbCrLf + ") "
-                        cmd = New OleDbCommand(Strsql, cn, tran)
+                        cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Next
                 End If
@@ -211,7 +211,7 @@ Public Class frmAcctoOutstanding
                 Strsql = "SELECT * FROM TEMPTABLEDB..TEMPACC_OUT1 "
                 Strsql += vbCrLf + "ORDER BY ACCODE,TRANDATE,TRANMODE,BATCHNO,TRANNO ,COSTID,COMPANYID "
                 dtAdv = New DataTable
-                cmd = New OleDbCommand(Strsql, cn, tran)
+                cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtAdv)
                 If dtAdv.Rows.Count > 0 Then
@@ -233,26 +233,26 @@ Public Class frmAcctoOutstanding
                         Strsql += vbCrLf + " ,'" & dtAdv.Rows(K).Item("FROMFLAG").ToString & "'"
                         Strsql += vbCrLf + " ," & Val(dtAdv.Rows(K).Item("AMOUNT").ToString) & ""
                         Strsql += vbCrLf + ") "
-                        cmd = New OleDbCommand(Strsql, cn, tran)
+                        cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     Next
                 End If
             End If
             Strsql = "DELETE FROM " & cnAdminDb & "..OUTSTANDING WHERE APPVER='AUTOGEN' AND FROMFLAG IN('" & Replace(fromFlag, ",", "','") & "')"
             If GenAccode <> "" Then Strsql += vbCrLf + " AND ACCODE='" & GenAccode & "'"
-            cmd = New OleDbCommand(Strsql, cn, tran)
+            cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             Strsql = "DELETE FROM " & cnAdminDb & "..OUTSTANDING WHERE APPVER='AUTOGEN' AND FROMFLAG='P' AND PAYMODE='DU'"
             If GenAccode <> "" Then Strsql += vbCrLf + " AND ACCODE='" & GenAccode & "'"
-            cmd = New OleDbCommand(Strsql, cn, tran)
+            cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If GenAccode <> "" Then
                 Strsql = "DELETE FROM " & cnAdminDb & "..OUTSTANDING WHERE ACCODE='" & GenAccode & "'"
-                cmd = New OleDbCommand(Strsql, cn, tran)
+                cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
             Strsql = "SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER  ORDER BY ENDDATE DESC"
-            cmd = New OleDbCommand(Strsql, cn, tran)
+            cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtAdv)
             If dtAdv.Rows.Count > 0 Then
@@ -273,7 +273,7 @@ Public Class frmAcctoOutstanding
                     Strsql += vbCrLf + "GROUP BY AC.ACCODE,TRANDATE,BATCHNO,FROMFLAG,TRANNO,AC.COSTID,AC.COMPANYID"
                     Strsql += vbCrLf + "HAVING SUM(CASE WHEN TRANMODE='D' THEN AMOUNT ELSE -1 * AMOUNT END)<>0"
                     Strsql += vbCrLf + "ORDER BY AC.ACCODE,TRANDATE,TRANNO,BATCHNO"
-                    cmd = New OleDbCommand(Strsql, cn, tran)
+                    cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
@@ -298,7 +298,7 @@ Public Class frmAcctoOutstanding
                             Strsql += vbCrLf + " ," & Val(dt.Rows(N).Item("AMOUNT").ToString) & ""
                             Strsql += vbCrLf + " ,'AUTOGEN'"
                             Strsql += vbCrLf + ") "
-                            cmd = New OleDbCommand(Strsql, cn, tran)
+                            cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                     End If
@@ -307,7 +307,7 @@ Public Class frmAcctoOutstanding
 
             Strsql = "SELECT * FROM TEMPTABLEDB..TEMPACC_OUT ORDER BY TRANDATE,TRANNO"
             dt = New DataTable
-            cmd = New OleDbCommand(Strsql, cn, tran)
+            cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -336,7 +336,7 @@ Public Class frmAcctoOutstanding
                     Strsql += vbCrLf + " ," & Val(dt.Rows(L).Item("AMOUNT").ToString) & ""
                     Strsql += vbCrLf + " ,'AUTOGEN'"
                     Strsql += vbCrLf + ") "
-                    cmd = New OleDbCommand(Strsql, cn, tran)
+                    cmd = New OleDbCommand(Strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
                 MsgBox("Record Generated.", MsgBoxStyle.Information)
@@ -370,7 +370,7 @@ Public Class frmAcctoOutstanding
         Strsql = " SELECT ACGRPNAME FROM " & cnAdminDb & "..ACGROUP "
         Strsql += " ORDER BY ACGRPNAME"
         Dim DtAcname As New DataTable
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(DtAcname)
         CmbAcGroup.Items.Clear()
         BrighttechPack.FillCombo(CmbAcGroup, DtAcname, "ACGRPNAME", True)
@@ -382,7 +382,7 @@ Public Class frmAcctoOutstanding
         If CmbAcGroup.Text <> "" Then Strsql += " AND ACGRPCODE=(SELECT TOP 1 ACGRPCODE FROM " & cnAdminDb & "..ACGROUP WHERE ACGRPNAME='" & CmbAcGroup.Text & "')"
         Strsql += " ORDER BY ACNAME"
         Dim DtAcname As New DataTable
-        da = New OleDbDataAdapter(Strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         da.Fill(DtAcname)
         CmbAcname.Items.Clear()
         BrighttechPack.FillCombo(CmbAcname, DtAcname, "ACNAME", True)

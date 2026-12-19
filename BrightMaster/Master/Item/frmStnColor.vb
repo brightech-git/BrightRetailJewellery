@@ -30,7 +30,7 @@ Public Class frmStnColor
         strSql += " FROM " & cnAdminDb & "..STNCOLOR"
         strSql += " WHERE COLORID = " & sgroupId & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtGroupId.Text = dt.Rows(0).Item("COLORID").ToString
@@ -53,7 +53,7 @@ Public Class frmStnColor
     Function funcCallGrid() As Integer
         strSql = " SELECT COLORID,COLORNAME,DISPORDER,case ACTIVE WHEN 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE FROM " & cnAdminDb & "..STNCOLOR ORDER BY DISPORDER"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("COLORID").Visible = False

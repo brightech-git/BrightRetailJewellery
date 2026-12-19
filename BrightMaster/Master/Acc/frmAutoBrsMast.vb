@@ -106,7 +106,7 @@ Public Class frmAutoBrsMast
         strSql += " WHERE AB.ACCODE = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -168,7 +168,7 @@ Public Class frmAutoBrsMast
         str += " SET @ACCODE = '" & Accode & "'"
         str += " SELECT 1 FROM " & cnAdminDb & "..AUTOBRSMAST"
         str += " WHERE ACCODE='" & Accode & "'"
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True ''Already Exist

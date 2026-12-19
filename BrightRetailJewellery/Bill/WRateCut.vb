@@ -261,7 +261,7 @@ Public Class WRateCut
         strSql = " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),1 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         Dim dtCostCentre As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbCostcentre, dtCostCentre, "COSTNAME", , cnCostName)
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkcmbCostcentre.Enabled = False
@@ -477,7 +477,7 @@ Public Class WRateCut
                     strSql += " WHERE CTLID = '" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
                     strSql += " AND COSTID = '" & _Costid & "'"
                     strSql += " AND CONVERT(INT,CTLTEXT) = " & tranNo & ""
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     tranNo = tranNo + 1
                 End If
@@ -597,7 +597,7 @@ Public Class WRateCut
         strSql += vbCrLf + "  AND COMPANYID = '" & strCompanyId & "'"
         strSql += vbCrLf + "  )X"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         txtAmtBal.Clear()
         txtWtBal.Clear()

@@ -19,7 +19,7 @@ Public Class frmLanguageSetDialg
         ''txtGridColumn.Font = New Font("LT-TM-Kurinji", 12, FontStyle.Regular)
         Try
             strSql = " SELECT LANGID,LANGNAME,FONT FROM " & G_CnAdmindb & "..LANGMASTER ORDER BY LANGNAME"
-            da = New OleDbDataAdapter(strSql, G_Cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, G_Cn))
             da.Fill(dtLanguage)
             dtLanguage.AcceptChanges()
 
@@ -147,7 +147,7 @@ Public Class frmLanguageSetDialg
         Try
             G_Tran = G_Cn.BeginTransaction
             G_DTable = New DataTable
-            G_Cmd = New OleDbCommand("SELECT TOP 1 LANGID FROM " & G_CnAdmindb & "..LANGMASTER WHERE LANGNAME = '" & cmbLanguage.Text & "'", G_Cn, G_Tran)
+            G_Cmd = New OleDbCommand("SELECT TOP 1 LANGID FROM " & G_CnAdmindb & "..LANGMASTER WHERE LANGNAME = '" & cmbLanguage.Text & "'", G_Cn, G_Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             G_DAdapter = New OleDbDataAdapter(G_Cmd)
             G_DAdapter.Fill(G_DTable)
             Dim lagId As String = Nothing
@@ -183,7 +183,7 @@ Public Class frmLanguageSetDialg
     Private Sub cmbLanguage_SelectedValueChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles cmbLanguage.SelectedValueChanged
         Dim ffontName As String
         G_DTable = New DataTable
-        G_DAdapter = New OleDbDataAdapter("SELECT TOP 1 FONT FROM " & G_CnAdmindb & "..LANGMASTER WHERE LANGNAME = '" & cmbLanguage.Text & "'", G_Cn)
+        G_DAdapter = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand("SELECT TOP 1 FONT FROM " & G_CnAdmindb & "..LANGMASTER WHERE LANGNAME = '" & cmbLanguage.Text & "'", G_Cn))
         G_DAdapter.Fill(G_DTable)
         If G_DTable.Rows.Count > 0 Then
             ffontName = G_DTable.Rows(0).Item(0).ToString
@@ -206,7 +206,7 @@ Public Class frmLanguageSetDialg
         strSql += " LANGID = '" & languageId & "'"
         strSql += " AND FRMID = '" & frmId & "'"
         strSql += " AND CTRLID = '" & ctrlId & "'"
-        G_Cmd = New OleDbCommand(strSql, G_Cn, G_Tran)
+        G_Cmd = New OleDbCommand(strSql, G_Cn, G_Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         G_Cmd.ExecuteNonQuery()
 
         strSql = " INSERT INTO " & G_CnAdmindb & "..CAPTIONMASTER"
@@ -218,7 +218,7 @@ Public Class frmLanguageSetDialg
         strSql += " ,'" & ctrlId & "'"
         strSql += " ,'" & ctrlCaption & "'"
         strSql += " )"
-        G_Cmd = New OleDbCommand(strSql, G_Cn, G_Tran)
+        G_Cmd = New OleDbCommand(strSql, G_Cn, G_Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         G_Cmd.ExecuteNonQuery()
     End Sub
 

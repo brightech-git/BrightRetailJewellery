@@ -119,7 +119,7 @@ Public Class FRM_RedeemPriviledge
                         PreDateFrom = PreDateFrom.AddDays(-1 * PREPOINT_VALIDITY)
                         StrSql += vbCrLf + " AND TRANDATE>='" + PreDateFrom.ToString("yyyy-MM-dd") + "'  "
                     End If
-                    cmd = New OleDbCommand(StrSql, cn)
+                    cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     Dim dt As New DataTable
                     da.Fill(dt)
@@ -159,7 +159,7 @@ Public Class FRM_RedeemPriviledge
                     If PRETYPE Then
                         StrSql += vbCrLf + " ,@ONLYPREVILEGE = 'N'"
                     End If
-                    cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     Dim dt As New DataTable
                     If PREVDISC_PER <> "" And PREVDISC_PER.Contains("/") Then
@@ -174,7 +174,7 @@ Public Class FRM_RedeemPriviledge
                             StrSql = "SELECT SUM(ISNULL(AMOUNT,0))AMOUNT  "
                             StrSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN  "
                             StrSql += vbCrLf + " WHERE RESULT=1 "
-                            cmd = New OleDbCommand(StrSql, cn)
+                            cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             da = New OleDbDataAdapter(cmd)
                             da.Fill(dt)
                             If dt.Rows.Count > 0 Then
@@ -216,7 +216,7 @@ Public Class FRM_RedeemPriviledge
                         StrSql = "SELECT SUM(ISNULL(POINTS,0)) , SUM(ISNULL(BPOINTVALUES,0)),VALUEINWTRAMT  "
                         StrSql += vbCrLf + " FROM TEMPTABLEDB..TEMP" & Sysid & "PREVILEGETRAN  "
                         StrSql += vbCrLf + " WHERE RESULT=1 AND ISNULL(VALUEINWTRAMT,'')<>'' GROUP BY VALUEINWTRAMT"
-                        cmd = New OleDbCommand(StrSql, cn)
+                        cmd = New OleDbCommand(StrSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         da = New OleDbDataAdapter(cmd)
                         da.Fill(dt)
                         If dt.Rows.Count > 0 Then

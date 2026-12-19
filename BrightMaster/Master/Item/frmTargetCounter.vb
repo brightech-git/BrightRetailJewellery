@@ -31,7 +31,7 @@ Public Class frmTargetCounter
         cmbSubItemName_Own.Text = "[NONE]"
 
         strSql = " Select distinct ItemCtrName from " & cnAdminDb & "..ItemCounter"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         If dt1.Rows.Count > 0 Then
             objGPack.FillCombo(strSql, cmbCounter, False, False)
@@ -48,7 +48,7 @@ Public Class frmTargetCounter
         strSql += " left outer join " & cnAdminDb & "..ItemMast IM on IM.itemID=T.ItemId"
         strSql += " left outer join " & cnAdminDb & "..SubItemMast SM on SM.Subitemid=T.SubItemId"
         strSql += " left outer join " & cnAdminDb & "..ItemCounter IC on IC.ItemCtrId=T.ItemCtrID"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("SNO").Visible = False
@@ -99,19 +99,19 @@ Public Class frmTargetCounter
         dt.Clear()
         dt2.Clear()
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             itemId = dt.Rows(0).Item("ItemId")
         End If
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItemName_Own.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         If dt1.Rows.Count > 0 Then
             subItemId = dt1.Rows(0).Item("SubItemId")
         End If
         strSql = "Select ItemCtrId from " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME ='" & cmbCounter.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt2)
         If dt2.Rows.Count > 0 Then
             itemCtrId = dt2.Rows(0).Item("ItemCtrId")
@@ -120,7 +120,7 @@ Public Class frmTargetCounter
             itemFlag = False
         End If
         strSql = "Select ItemCtrId from " & cnAdminDb & "..TargetCounter where ItemId=" & itemId & " and SubItemId=" & subItemId & " and ItemCtrID =" & itemCtrId
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt3 As New DataTable
         da.Fill(dt3)
         If dt3.Rows.Count > 0 Then
@@ -128,7 +128,7 @@ Public Class frmTargetCounter
         End If
 
         strSql = "Select isnull(max(SNO),0)+1 as SNO from " & cnAdminDb & "..TargetCounter "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt4 As New DataTable
         da.Fill(dt4)
         If dt4.Rows.Count > 0 Then
@@ -188,19 +188,19 @@ Public Class frmTargetCounter
         dt.Clear()
         dt2.Clear()
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             itemId = dt.Rows(0).Item("ItemId")
         End If
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItemName_Own.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         If dt1.Rows.Count > 0 Then
             subItemId = dt1.Rows(0).Item("SubItemId")
         End If
         strSql = "Select ItemCtrId from " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME ='" & cmbCounter.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt2)
         If dt2.Rows.Count > 0 Then
             itemCtrId = dt2.Rows(0).Item("ItemCtrId")
@@ -249,7 +249,7 @@ Public Class frmTargetCounter
         strSql += " PCS,GRSWT,ItemCtrId,(Select ItemCtrName from " & cnAdminDb & "..ItemCounter IC where IC.ItemCtrId=T.ItemCtrId)as CounterName"
         strSql += " from " & cnAdminDb & "..TargetCounter T"
         strSql += " Where SNO = " & sNo & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -297,7 +297,7 @@ Public Class frmTargetCounter
                 Dim result = MessageBox.Show("Do you want to Delete...", "Message", MessageBoxButtons.YesNo)
                 If result = Windows.Forms.DialogResult.Yes Then
                     strSql = " Delete from " & cnAdminDb & "..TARGETCOUNTER where Sno=" & gridView("SNo", gridView.CurrentRow.Index).Value & ""
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If Not tran Is Nothing Then cmd.Transaction = tran
                     cmd.ExecuteNonQuery()
                     funcCalGrid()
@@ -359,7 +359,7 @@ Public Class frmTargetCounter
         dt.Clear()
 
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             itemId = dt.Rows(0).Item("ItemId")
@@ -408,7 +408,7 @@ Public Class frmTargetCounter
             Dim result = MessageBox.Show("Do you want to Delete...", "Message", MessageBoxButtons.YesNo)
             If result = Windows.Forms.DialogResult.Yes Then
                 strSql = " Delete from " & cnAdminDb & "..TARGETCOUNTER where Sno=" & gridView("SNo", gridView.CurrentRow.Index).Value & ""
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Not tran Is Nothing Then cmd.Transaction = tran
                 cmd.ExecuteNonQuery()
                 funcCalGrid()

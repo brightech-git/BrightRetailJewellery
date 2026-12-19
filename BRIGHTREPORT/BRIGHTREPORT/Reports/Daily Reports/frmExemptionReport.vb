@@ -16,7 +16,7 @@ Public Class frmExemptionReport
             strsql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strsql += " ORDER BY RESULT,COSTNAME"
             dtCostCentre = New DataTable
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
             If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentre.Enabled = False
@@ -32,7 +32,7 @@ Public Class frmExemptionReport
         strsql += " SELECT OPTIONNAME,CONVERT(VARCHAR,OPTIONID),2 RESULT FROM " & cnAdminDb & "..PRJPWDOPTION"
         strsql += " ORDER BY RESULT,OPTIONNAME"
         dtOptions = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtOptions)
         BrighttechPack.GlobalMethods.FillCombo(cmbOptions, dtOptions, "OPTIONNAME", )
         GridView.DataSource = Nothing
@@ -65,7 +65,7 @@ Public Class frmExemptionReport
         strsql += vbCrLf + ",@WITHDISC='" & IIf(ChkwithDisc.Checked, "Y", "N") & "'"
         Dim ds As New DataSet
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(ds)
         dt = ds.Tables(0)
         If ds.Tables(0).Rows.Count > 0 Then

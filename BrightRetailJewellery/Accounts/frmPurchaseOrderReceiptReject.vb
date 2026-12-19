@@ -124,7 +124,7 @@ Public Class frmPurchaseOrderReceiptReject
                 strsql += vbCrLf + "  CANCEL = 'Y'"
                 strsql += vbCrLf + " , CDATE = '" & Now & "'"
                 strsql += vbCrLf + "  WHERE SNO = '" & currentSno & "'"
-                cmd = New OleDbCommand(strsql, cn, _tran)
+                cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 _tran.Commit()
                 _tran = Nothing
@@ -227,7 +227,7 @@ GENPONO:
                     PurchaseOrderNo = Val(objGPack.GetSqlValue(strsql, , , _tran))
                     strsql = " UPDATE " & cnStockDb & "..TBILLCONTROL SET CTLTEXT = '" & PurchaseOrderNo + 1 & "' "
                     strsql += " WHERE CTLID = '" & ctlname & "' AND CTLTEXT = " & PurchaseOrderNo & ""
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If cmd.ExecuteNonQuery() = 0 Then
                         GoTo GENPONO
                     End If
@@ -293,7 +293,7 @@ GENPONO:
                     strsql += vbCrLf + " ,'" & Format(Now.Date, "yyyy-MM-dd") & "' "
                     strsql += vbCrLf + " , '" & Date.Now.ToLongTimeString & "' "
                     strsql += vbCrLf + " ) "
-                    cmd = New OleDbCommand(strsql, cn, _tran)
+                    cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     If rbtPurchaseReceipt.Checked = True Then
                         strsql = " UPDATE  " & cnStockDb & "..PURCHASEORDER "
@@ -302,7 +302,7 @@ GENPONO:
                         strsql += vbCrLf + " ,CNETWT = ISNULL(CNETWT,0) + " & Val(.Item("NETWT").ToString) & " "
                         strsql += vbCrLf + " ,CSNO = '" & NewSno & "' "
                         strsql += vbCrLf + " WHERE SNO = '" & .Item("CSNO").ToString & "' "
-                        cmd = New OleDbCommand(strsql, cn, _tran)
+                        cmd = New OleDbCommand(strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                     End If
                 End With
@@ -434,7 +434,7 @@ GENPONO:
         strsql += vbCrLf + " AND ISNULL(CANCEL,'') = '' "
         If tablename <> "PURCHASEREJECT" Then strsql += vbCrLf + " AND ISNULL(CSNO,'') = '' "
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridViewEdit

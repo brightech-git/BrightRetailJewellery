@@ -32,7 +32,7 @@ Public Class frmTrackingCustomer
         strsql = " IF OBJECT_ID('TEMPTABLEDB..TEMPISSUEBATCHNO" & systemId & "','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPISSUEBATCHNO" & systemId & " "
         strsql += " IF OBJECT_ID('TEMPTABLEDB..TEMPCUSTOMERINFO" & systemId & "','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPCUSTOMERINFO" & systemId & " "
         strsql += " IF OBJECT_ID('TEMPTABLEDB..TEMPTRACKINGCUSTOMER" & systemId & "','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPTRACKINGCUSTOMER" & systemId & " "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -64,13 +64,13 @@ Public Class frmTrackingCustomer
         If chkCostId <> "" And chkCostId <> "ALL" Then
             strsql += vbCrLf + " AND COSTID IN (" & chkCostId & ")"
         End If
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = " SELECT DISTINCT PSNO  FROM " & cnAdminDb & "..CUSTOMERINFO AS C WHERE BATCHNO IN " 'BATCHNO
         strsql += vbCrLf + " (SELECT DISTINCT BATCHNO FROM TEMPTABLEDB..TEMPISSUEBATCHNO" & systemId & ") "
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
 
         Dim PathDefalut As String = Application.StartupPath '"E:" 
@@ -115,7 +115,7 @@ Public Class frmTrackingCustomer
 
         strsql = " CREATE TABLE TEMPTABLEDB..TEMPCUSTOMERINFO" & systemId & "(PSNO VARCHAR(15),BATCHNO VARCHAR(15)"
         strsql += " , PREBATCHNO VARCHAR(15), PRECOUNT INT, TYPE VARCHAR(1))"
-        cmd = New OleDbCommand(strsql, cn, tran)
+        cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = vbCrLf + " BULK "
@@ -126,7 +126,7 @@ Public Class frmTrackingCustomer
         strsql += vbCrLf + "FIELDTERMINATOR = ',',"
         strsql += vbCrLf + "ROWTERMINATOR = '\n'"
         strsql += vbCrLf + ")"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = vbCrLf + " SELECT (SELECT TOP 1 TRANDATE FROM " & cnStockDb & "..ISSUE WHERE BATCHNO = I.PREBATCHNO) LASTTRANDATE "
@@ -156,12 +156,12 @@ Public Class frmTrackingCustomer
             End If
         ElseIf rbtLostCustomer.Checked = True Then
         End If
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = " SELECT * FROM TEMPTABLEDB..TEMPTRACKINGCUSTOMER" & systemId & ""
         Dim dtResult As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtResult)
         If dtResult.Rows.Count > 0 Then
             With gridView
@@ -227,7 +227,7 @@ Public Class frmTrackingCustomer
         strsql += " )X "
         strsql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -238,7 +238,7 @@ Public Class frmTrackingCustomer
         strsql += " )X "
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , cnCostId)
         If chkCmbCostCentre.Text = "" Then
@@ -250,7 +250,7 @@ Public Class frmTrackingCustomer
 
         strsql = " SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER WHERE DBNAME  IN (SELECT NAME FROM MASTER..SYSDATABASES)"
         dtdbName = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtdbName)
 
         check()
@@ -314,7 +314,7 @@ Public Class frmTrackingCustomer
         dt.Columns("SNO").AutoIncrement = True
         dt.Columns("SNO").AutoIncrementStep = 1
         dt.Columns("SNO").AutoIncrementSeed = 1
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridDetail
@@ -360,12 +360,12 @@ Public Class frmTrackingCustomer
                                 strsql += " where dbname not in ('" & cnStockDb & "')"
                             End If
                             strsql += " )"
-                            da = New OleDbDataAdapter(strsql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                             da.Fill(dtdbName)
                         End If
 
                         strsql = "SELECT DISTINCT BATCHNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE PSNO ='" & .CurrentRow.Cells("PSNO").Value.ToString & "'"
-                        da = New OleDbDataAdapter(strsql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                         dt = New DataTable
                         da.Fill(dt)
                         If dt.Rows.Count > 0 Then
@@ -380,7 +380,7 @@ Public Class frmTrackingCustomer
                                     strsql += vbCrLf + " FROM " & dtdbName.Rows(j).Item("DBNAME").ToString & "..RECEIPT "
                                     strsql += vbCrLf + " WHERE BATCHNO = '" & dt.Rows(i).Item("BATCHNO").ToString & "'"
 
-                                    da = New OleDbDataAdapter(strsql, cn)
+                                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                                     da.Fill(dt1)
                                     If dt1.Rows.Count > 0 Then
                                         Dim dr As DataRow = Nothing
@@ -582,7 +582,7 @@ Public Class frmTrackingCustomer
             strsql += vbCrLf + " HAVING (SELECT COUNT(MOBILE) FROM " & cnAdminDb & "..PERSONALINFO WHERE MOBILE = P.MOBILE) > 1"
         End If
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridView
@@ -605,10 +605,10 @@ Public Class frmTrackingCustomer
         Dim chkCostId As String = GetQryStringForSp(chkCmbCostCentre.Text, cnAdminDb & "..COSTCENTRE", "COSTID", "COSTNAME", True, ",")
 
         strsql = "IF OBJECT_ID('TEMPTABLEDB..TEMPBATCHNO','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPBATCHNO"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strsql = "CREATE TABLE TEMPTABLEDB..TEMPBATCHNO( BATCHNO VARCHAR(15))"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strsql = " SELECT NAME FROM MASTER.SYS.DATABASES WHERE NAME IN (SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER "
@@ -619,7 +619,7 @@ Public Class frmTrackingCustomer
         End If
         strsql += " )"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
 
         If dt.Rows.Count > 0 Then
@@ -627,7 +627,7 @@ Public Class frmTrackingCustomer
                 strsql = "INSERT INTO TEMPTABLEDB..TEMPBATCHNO(BATCHNO)"
                 strsql += " SELECT DISTINCT BATCHNO FROM " & dt.Rows(i).Item("name").ToString & "..ISSUE WHERE TRANTYPE IN ('SA','RD','OD') AND ISNULL(CANCEL,'')=''"
                 If chkCostId <> "ALL" Then strsql += " AND COSTID IN ('" & chkCostId & "')"
-                cmd = New OleDbCommand(strsql, cn)
+                cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
         End If
@@ -654,7 +654,7 @@ Public Class frmTrackingCustomer
             strsql += vbCrLf + " HAVING (SELECT COUNT(MOBILE) FROM " & cnAdminDb & "..PERSONALINFO WHERE MOBILE = P.MOBILE) > 1"
         End If
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridView
@@ -734,7 +734,7 @@ Public Class frmTrackingCustomer
             Dim MyConnection As System.Data.OleDb.OleDbConnection
             MyConnection = New OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source='" & _path & "';Extended Properties=""Excel 12.0 Xml;HDR=YES;IMEX=2;""")
             strsql = "SELECT * FROM [Mobile$]"
-            da = New OleDbDataAdapter(strsql, MyConnection)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, MyConnection))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then

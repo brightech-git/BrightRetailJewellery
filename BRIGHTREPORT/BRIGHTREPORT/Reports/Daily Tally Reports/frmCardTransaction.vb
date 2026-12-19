@@ -37,7 +37,7 @@ Public Class frmCardTransaction
         strsql += vbCrLf + ",@SERVICETAX ='" & Val(txtservicetax.Text.ToString) & "'"
         strsql += vbCrLf + ",@CARDNAME='" & GetQryString(chkCmbBankName.Text).Replace("'", "") & "'"
         Dim tes As New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         dscard = New DataSet
         da.Fill(dscard)
         tes = dscard.Tables(0)
@@ -147,7 +147,7 @@ Public Class frmCardTransaction
         strsql = "SELECT 'ALL' NAME" & vbCrLf
         strsql += "UNION ALL" & vbCrLf
         strsql += "SELECT NAME FROM " & cnAdminDb & "..CREDITCARD WHERE CARDTYPE='R' "
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtc)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbBankName, dtc, "NAME", , "ALL")
 

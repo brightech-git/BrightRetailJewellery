@@ -101,7 +101,7 @@ Public Class frmTcsReport
         strSql += vbCrLf + " AND ISNULL(T.COMPANYID,'')='" & strCompanyId & "'"
         strSql += vbCrLf + " ORDER BY TTRANDATE,TTRANNO,RESULT "
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If Not dtGrid.Rows.Count > 0 Then
             MsgBox("Record not found", MsgBoxStyle.Information)

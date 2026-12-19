@@ -40,7 +40,7 @@ Public Class frmrangewisestock
             strSql += vbCrLf + " AND SUBITEMID IN(" & subitemid & ")"
         End If
         strSql += vbCrLf + " ORDER BY RESULT,FROMWEIGHT"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
         strSql = " IF OBJECT_ID('TEMPTABLEDB..TEMPSELECTRANGE') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPSELECTRANGE"
@@ -57,7 +57,7 @@ Public Class frmrangewisestock
         If subitemid <> "ALL" And rbtDetailed.Checked Then
             strSql += vbCrLf + " AND SUBITEMID IN(" & subitemid & ")"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         ''newly added
         strSql = " "
@@ -111,7 +111,7 @@ Public Class frmrangewisestock
     Private Sub InsertRange(ByVal frwt As String, ByVal towt As String, ByVal Cap As String, ByVal itemid As String, ByVal subid As String, ByVal cost As String)
         strSql = "INSERT INTO TEMPTABLEDB..TEMPSELECTRANGE"
         strSql += " SELECT '" & frwt & "','" & towt & "','" & Cap & "','" & itemid & "','" & subid & "','" & cost & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
     End Sub
     Private Sub btnView_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnView_Search.Click
         If Trim(chkcmbcompany.Text.ToString) = "ALL" Or Trim(chkcmbcompany.Text.ToString) = "" Then companyid = "ALL" Else companyid = GetSelectedCompanyId(chkcmbcompany, True)
@@ -147,7 +147,7 @@ Public Class frmrangewisestock
         gridheader1.DataSource = Nothing
         strSql = "  IF OBJECT_ID('TEMPTABLEDB..TEMPRANGEWISE','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPRANGEWISE "
         strSql += vbCrLf + "  IF OBJECT_ID('TEMPTABLEDB..TEMPRANGEWISE_RES','U')IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPRANGEWISE_RES"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = " EXECUTE " & cnAdminDb & "..SP_RPT_RANGEWISESTOCK"
         strSql += vbCrLf + "@TEMPTABLE='TEMPTABLEDB..TEMPRANGEWISE'"
@@ -166,7 +166,7 @@ Public Class frmrangewisestock
         strSql += vbCrLf + ",@RPTTYPE='" & IIf(rbtDetailed.Checked, "D", "S") & "'"
         strSql += vbCrLf + ",@WITHOUTESTK='" & IIf(chkWithoutEmptyStock.Checked, "Y", "N") & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Dim da As New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -420,27 +420,27 @@ Public Class frmrangewisestock
         strSql = " SELECT 'ALL'COSTNAME, 'ALL' COSTID,1 RESULT UNION ALL SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
 
         strSql = " SELECT 'ALL'COMPANYNAME, 'ALL' COMPANYID,1 RESULT UNION ALL SELECT COMPANYNAME,CONVERT(vARCHAR,COMPANYID),2 RESULT FROM " & cnAdminDb & "..COMPANY"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtcompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcompany)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcompany, dtcompany, "COMPANYNAME", , "ALL")
 
         strSql = " SELECT 'ALL'METALNAME, 'ALL' METALID,1 RESULT UNION ALL SELECT METALNAME,CONVERT(vARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         strSql += " ORDER BY RESULT,METALNAME"
         dtmetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtmetal)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbmetal, dtmetal, "METALNAME", , "ALL")
         strSql = " SELECT 'ALL'DESIGNERNAME, 'ALL' DESIGNERID,1 RESULT UNION ALL SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += " ORDER BY RESULT,DESIGNERNAME"
         dtdesign = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtdesign)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbdesigner, dtdesign, "DESIGNERNAME", , "ALL")
 
@@ -465,7 +465,7 @@ Public Class frmrangewisestock
         strSql = " SELECT 'ALL'ITEMNAME, 'ALL' ITEMID,'' METALID,1 RESULT UNION ALL SELECT ITEMNAME,CONVERT(VARCHAR,ITEMID),METALID,2 RESULT FROM " & cnAdminDb & "..ITEMMAST"
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtitem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbitem, dtitem, "ITEMNAME", , defvalue.ToString)
     End Function
@@ -484,7 +484,7 @@ Public Class frmrangewisestock
         strSql = " SELECT 'ALL'SUBITEMNAME, 'ALL' SUBITEMID,'' ITEMID,1 RESULT UNION ALL SELECT SUBITEMNAME,CONVERT(vARCHAR,SUBITEMID),ITEMID,2 RESULT FROM " & cnAdminDb & "..SUBITEMMAST"
         strSql += " ORDER BY RESULT,SUBITEMNAME"
         dtsubitem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtsubitem)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbsutitem, dtsubitem, "SUBITEMNAME", , "ALL")
 
@@ -524,7 +524,7 @@ Public Class frmrangewisestock
         strSql += " SELECT ITEMCTRNAME,CONVERT(vARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         dtcounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtcounter, "ITEMCTRNAME", , "ALL")
 

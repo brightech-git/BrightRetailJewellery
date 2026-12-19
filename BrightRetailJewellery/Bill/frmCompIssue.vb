@@ -55,7 +55,7 @@ Public Class frmCompIssue
 
         Strsql = " SELECT CONVERT(VARCHAR(150),NULL) AS ITEM,CONVERT(VARCHAR(150),NULL) AS SUBITEM,CONVERT(INT,NULL) AS PCS FROM " & cnAdminDb & "..ITEMMAST WHERE 1<>1"
         'Dim dtitems As New DataTable
-        cmd = New OleDbCommand(Strsql, cn, _tran)
+        cmd = New OleDbCommand(Strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtitems)
 
@@ -79,7 +79,7 @@ Public Class frmCompIssue
         Strsql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..SUBITEMMAST PS ON P.PMSUBID=PS.SUBITEMID  AND P.PMID=PS.ITEMID"
         Strsql += vbCrLf + " WHERE ISNULL(I.CANCEL,'') = '' AND I.TRANNO=" & MBillno & " AND I.TRANTYPE='SA'"
         Dim Dtgrid As New DataTable
-        cmd = New OleDbCommand(Strsql, cn, _tran)
+        cmd = New OleDbCommand(Strsql, cn, _tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(Dtgrid)
         MBatchno = ""

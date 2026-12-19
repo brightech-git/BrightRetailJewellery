@@ -94,7 +94,7 @@ Public Class rptSendMail
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT  UNION ALL "
         strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..ACCTRAN )X "
         strSql += " ORDER BY SYSTEMID "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As DataTable
         dt = New DataTable
         da.Fill(dt)
@@ -105,7 +105,7 @@ Public Class rptSendMail
             Next
         End If
         strSql = "SELECT CASHID, CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER WHERE CASHNAME <> '' ORDER BY CASHNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtCashCounter As DataTable
         dtCashCounter = New DataTable
         da.Fill(dtCashCounter)
@@ -126,7 +126,7 @@ Public Class rptSendMail
         End If
 
         strSql = " SELECT DISTINCT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE  "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         strCostName = ""
@@ -144,11 +144,11 @@ Public Class rptSendMail
         strSql += vbCrLf + " ,@SYSTEMID = '" & strNodeId & "'"
         strSql += vbCrLf + " ,@CASHNAME = '" & strCashCounter & "'"
         strSql += vbCrLf + " ,@CASHOPENING = 'Y'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Dim sendTxt As String = ""

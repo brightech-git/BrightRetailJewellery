@@ -40,7 +40,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
         End If
         strSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -101,7 +101,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
             strSql += vbCrLf + " GROUP BY CA.CATNAME,CA.GS11,CA.GS12,ME.METALNAME,I.RECPAY"
         End If
         strSql += vbCrLf + " END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
     End Sub
     Private Sub InsGsIssRec(ByVal Tran As String, ByVal RecIss As String, ByVal OrderInfo As Boolean, Optional ByVal InsComments As String = "")
         Dim bothWeight As String()
@@ -160,11 +160,11 @@ Public Class frmMetalOrnamentDetailedStockView_New
             Else
                 strSql += vbCrLf + "    AND I.BATCHNO IN (SELECT BATCHNO FROM TEMP" & systemId & "ORDREP_DEL) AND I.TRANTYPE <> 'SA' AND I.GRSWT > 0"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Else 'O'
             strSql = " /** " & InsComments & "**/"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPDB..#OPETRAN" & IIf(RecIss = "I", "ISS", "REC") & "','U') IS NOT NULL DROP TABLE #OPETRAN" & IIf(RecIss = "I", "ISS", "REC") & ""
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT "
             strSql += vbCrLf + " CASE WHEN (I.SUBITEMID = 0 AND IM.BOOKSTOCK IN ('P','B')) OR (I.SUBITEMID <> 0 AND SM.BOOKSTOCK IN ('P','B')) THEN I.PCS ELSE 0 END AS PCS"
             If rdbBothwt.Checked Then
@@ -217,7 +217,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
             strSql += vbCrLf + " ,NULL TRANDATE,NULL AS ACNAME,NULL ITEMNAME"
             strSql += vbCrLf + " FROM #OPETRAN" & IIf(RecIss = "I", "ISS", "REC") & " AS I"
             strSql += vbCrLf + " GROUP BY CATNAME,GS,METAL"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
     End Sub
 
@@ -282,11 +282,11 @@ Public Class frmMetalOrnamentDetailedStockView_New
             If TranType <> "" Then strSql += vbCrLf + " AND S.TRANTYPE IN (" & TranType & ")"
             If chkCostName <> "" Then strSql += vbCrLf + " AND S.COSTID IN (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & "))"
             strSql += vbCrLf + " AND S.BATCHNO NOT IN (SELECT BATCHNO FROM " & cnStockDb & ".." & IIf(RecIss = "I", "ISSSTONE", "RECEIPTSTONE") & " WHERE TRANTYPE = 'RD')"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         Else 'O'
             strSql = " /** " & InsComments & "**/"
             strSql += vbCrLf + " IF OBJECT_ID('TEMPDB..#OPESTUD" & IIf(RecIss = "I", "ISS", "REC") & "') IS NOT NULL DROP TABLE #OPESTUD" & IIf(RecIss = "I", "ISS", "REC") & ""
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT "
             strSql += vbCrLf + " CASE WHEN I.ITEMID = 0 OR (I.SUBITEMID = 0 AND IIM.BOOKSTOCK IN ('P','B')) OR (I.SUBITEMID <> 0 AND ISM.BOOKSTOCK IN ('P','B')) THEN S.STNPCS ELSE 0 END PCS"
             strSql += vbCrLf + " ,CASE WHEN I.ITEMID = 0 OR (I.SUBITEMID = 0 AND IIM.BOOKSTOCK IN ('W','B')) OR (I.SUBITEMID <> 0 AND ISM.BOOKSTOCK IN ('W','B')) THEN S.STNWT ELSE 0 END " & Weight & ""
@@ -344,7 +344,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
             strSql += vbCrLf + " ,NULL TRANDATE,CONVERT(VARCHAR(100),NULL) AS ACNAME,CONVERT(VARCHAR(100),NULL) AS ITEMNAME"
             strSql += vbCrLf + " FROM #OPESTUD" & IIf(RecIss = "I", "ISS", "REC") & ""
             strSql += vbCrLf + " GROUP BY CATNAME,METAL,GS"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
     End Sub
 
@@ -399,7 +399,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
         strSql += vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "GSSTOCK_1' AND XTYPE = 'U')>0 DROP TABLE TEMP" & systemId & "GSSTOCK_1"
         strSql += vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ISS' AND XTYPE = 'V')>0 DROP VIEW TEMP" & systemId & "ISS"
         strSql += vbCrLf + " IF (SELECT TOP 1 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "REC' AND XTYPE = 'V')>0 DROP VIEW TEMP" & systemId & "REC"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " CREATE VIEW TEMP" & systemId & "ISS"
         strSql += vbCrLf + " AS"
@@ -440,7 +440,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
             If chkCategory <> "" Then strSql += vbCrLf + "  AND I.CATCODE IN (SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & chkCategory & "))"
             strSql += vbCrLf + " AND NOT EXISTS (SELECT 1 FROM " & cnStockDb & "..ISSUE WHERE BATCHNO = I.BATCHNO AND TRANTYPE IN('RD','RRE'))"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " CREATE VIEW TEMP" & systemId & "REC"
         strSql += vbCrLf + " AS"
@@ -463,12 +463,12 @@ Public Class frmMetalOrnamentDetailedStockView_New
         If chkCostName <> "" Then strSql += vbCrLf + "  AND I.COSTID IN (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & "))"
         If chkCategory <> "" Then strSql += vbCrLf + "  AND I.CATCODE IN (SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & chkCategory & "))"
         strSql += vbCrLf + " AND NOT EXISTS (SELECT 1 FROM " & cnStockDb & "..RECEIPT WHERE BATCHNO = I.BATCHNO AND TRANTYPE = 'RD')"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " SELECT DISTINCT BATCHNO INTO TEMP" & systemId & "ORDREP_DEL "
         strSql += vbCrLf + " FROM " & cnStockDb & "..ISSUE AS I"
         strSql += vbCrLf + " WHERE TRANTYPE IN ('OD') AND ISNULL(CANCEL,'') = ''"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " CREATE TABLE TEMP" & systemId & "GSSTOCK"
         strSql += " ("
@@ -520,7 +520,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
         strSql += vbCrLf + " ,ITEMNAME VARCHAR(80)"
         strSql += vbCrLf + " ,RESULT INT,COLHEAD VARCHAR(3)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " CREATE TABLE TEMP" & systemId & "GSSTOCK_1"
         strSql += vbCrLf + " ("
@@ -536,7 +536,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
         strSql += vbCrLf + " ,TRANDATE SMALLDATETIME,ACNAME VARCHAR(200)"
         strSql += vbCrLf + " ,ITEMNAME VARCHAR(80)"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " /** INSERTING OPENING FROM OPENWEIGHT **/"
         strSql += vbCrLf + " INSERT INTO TEMP" & systemId & "GSSTOCK_1"
@@ -574,7 +574,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
         If chkMetal <> "" Then strSql += vbCrLf + "  AND I.CATCODE IN (SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE METALID IN (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & chkMetal & ")))"
         If chkCategory <> "" Then strSql += vbCrLf + "  AND I.CATCODE IN (SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & chkCategory & "))"
         strSql += vbCrLf + "    GROUP BY I.TRANTYPE,CA.CATNAME,CA.GS11,CA.GS12,ME.METALNAME"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         'InsGsOutStDt("O", "INSERTING OPENING FROM OUTSTANDING")
         'InsGsOutStDt("T", "INSERTING TRANSACTION FROM OUTSTANDING")
         InsGsIssRec("O", "I", False, "INSERTING OPENING FROM ISSUE WITHOUT ORDREP INFO")
@@ -774,7 +774,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
             End If
 
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
         If chkCategorywise.Checked = False Then
@@ -1081,7 +1081,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
             strSql += vbCrLf + "   FROM TEMP" & systemId & "GSSTOCK WHERE RESULT = 1 AND TRANDATE IS NOT NULL GROUP BY METAL,GS,CATNAME"
             strSql += vbCrLf + "   END"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = "  IF (SELECT COUNT(*) FROM TEMP" & systemId & "GSSTOCK)>0"
         strSql += vbCrLf + "   BEGIN"
@@ -1142,7 +1142,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
         strSql += vbCrLf + " ,3,'S1'COLHEAD"
         strSql += vbCrLf + "   FROM TEMP" & systemId & "GSSTOCK WHERE RESULT = 1  GROUP BY METAL,GS"
         strSql += vbCrLf + "   END"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE TEMP" & systemId & "GSSTOCK SET PARTICULAR = '   '+'OPENING..' WHERE RESULT = 1 AND TRANDATE IS NULL"
@@ -1194,7 +1194,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
         strSql += vbCrLf + "  UPDATE TEMP" & systemId & "GSSTOCK SET [ISSUE PREWT] = NULL WHERE [ISSUE PREWT] = 0"
         strSql += vbCrLf + "  UPDATE TEMP" & systemId & "GSSTOCK SET [CLOSING PREWT] = NULL WHERE [CLOSING PREWT] = 0"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Prop_Sets()
 
@@ -1255,7 +1255,7 @@ Public Class frmMetalOrnamentDetailedStockView_New
             End If
             strSql += vbCrLf + " ,[RECEIPT PCS] DESC,TRANNO"
         End If
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtGrid.Rows.Clear()
         da.Fill(dtGrid)
 
@@ -1375,7 +1375,7 @@ PRINTCOLUMN:
         GridView.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         Dim TitleName As String = ""
         strSql = "SELECT COMPANYNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREACODE,PHONE,TINNO,PANNO FROM " & cnAdminDb & "..COMPANY WHERE COMPANYID='" & strCompanyId & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim dtCompany As New DataTable
         da.Fill(dtCompany)
@@ -1506,7 +1506,7 @@ PRINTCOLUMN:
             strSql += ",''[CLOSING PCS~CLOSING " & Weight & "~CLOSING STNPCS~CLOSING DIAPCS~CLOSING PREPCS~CLOSING STNWT~CLOSING DIAWT~CLOSING PREWT]"
         End If
         strSql += ",''SCROLL"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
         gridviewHead.Columns("T").Width = 0
@@ -1629,7 +1629,7 @@ PRINTCOLUMN:
         strSql += vbCrLf + " SELECT 'MISCISSUE' TRANS  UNION ALL"
         strSql += vbCrLf + " SELECT 'INTERNAL' TRANS"
         Dim dtTran = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTran)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbTransation, dtTran, "TRANS", , "ALL")
         LoadCategoryGroup()

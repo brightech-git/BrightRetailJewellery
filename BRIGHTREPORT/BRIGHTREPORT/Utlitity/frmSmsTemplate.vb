@@ -22,7 +22,7 @@ Public Class frmSmsTemplate
         strSql += " ,SMSTYPE='" & Mid(CmbType.Text, 1, 1) & "'"
         strSql += " WHERE "
         strSql += " TEMPLATE_CAPTION = '" & CmbTemplateName.Text & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         MsgBox("Successfully Updated", MsgBoxStyle.Information)
         funcClear()
@@ -44,14 +44,14 @@ Public Class frmSmsTemplate
     Private Sub funcLoadTemplateName()
         CmbTemplateName.Items.Clear()
         strSql = " SELECT TEMPLATE_CAPTION FROM " & cnAdminDb & "..SMSTEMPLATE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         BrighttechPack.FillCombo(CmbTemplateName, dt, "TEMPLATE_CAPTION")
     End Sub
     Private Sub funcLoadTempalteDesc()
         strSql = "SELECT * FROM " & cnAdminDb & "..SMSTEMPLATE WHERE TEMPLATE_CAPTION =  '" & CmbTemplateName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count > 0 Then

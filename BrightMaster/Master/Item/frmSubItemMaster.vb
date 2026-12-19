@@ -143,7 +143,7 @@ Public Class frmSubItemMaster
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         With gridView
@@ -187,7 +187,7 @@ Public Class frmSubItemMaster
         Dim dt As New DataTable
         dt.Clear()
         strSql = "select isnull(max(subitemid),0)+1 as subItemid from " & cnAdminDb & "..subitemMast"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtSubItemId_Num_Man.Text = dt.Rows(0).Item("SubItemid")
@@ -251,7 +251,7 @@ Public Class frmSubItemMaster
         dt1.Clear()
         dt.Clear()
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             itemId = dt.Rows(0).Item("ItemId")
@@ -263,7 +263,7 @@ Public Class frmSubItemMaster
         Else
             strSql = " SELECT SGROUPID FROM " & cnAdminDb & "..SUBITEMGROUP WHERE SGROUPNAME = '" & cmbGroup.Text & "'"
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 sgroupId = Val(dt.Rows(0).Item("SGROUPID").ToString)
@@ -277,7 +277,7 @@ Public Class frmSubItemMaster
             defaultCounter = ""
         Else
             strSql = " Select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbItemCounter.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt1)
             If dt1.Rows.Count > 0 Then
                 defaultCounter = dt1.Rows(0).Item("ItemCtrId")
@@ -399,7 +399,7 @@ Public Class frmSubItemMaster
         dt1.Clear()
         dt.Clear()
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             itemId = dt.Rows(0).Item("ItemId")
@@ -411,7 +411,7 @@ Public Class frmSubItemMaster
         Else
             strSql = " SELECT SGROUPID FROM " & cnAdminDb & "..SUBITEMGROUP WHERE SGROUPNAME = '" & cmbGroup.Text & "'"
             dt.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 sGroupId = Val(dt.Rows(0).Item("SGROUPID").ToString)
@@ -425,7 +425,7 @@ Public Class frmSubItemMaster
             defaultCounter = ""
         Else
             strSql = " Select ItemCtrId from " & cnAdminDb & "..ItemCounter where ItemCtrName = '" & cmbItemCounter.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt1)
             If dt1.Rows.Count > 0 Then
                 defaultCounter = dt1.Rows(0).Item("ItemCtrId")
@@ -525,7 +525,7 @@ Public Class frmSubItemMaster
         dt.Clear()
         cmbItemName_Man.Items.Clear()
         strSql = " select ItemName from " & cnAdminDb & "..ItemMast where SubItem = 'Y' Order by ItemName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -577,7 +577,7 @@ Public Class frmSubItemMaster
         strSql += " ,VIEW4C, CASE WHEN STUDDEDUCT= 'Y' THEN 'YES' WHEN STUDDEDUCT= 'N' THEN 'NO' ELSE '' END STUDDEDUCT,NOOFPIECE,PCTFILE,GPPER"
         strSql += " FROM " & cnAdminDb & "..SUBITEMMAST AS S"
         strSql += " WHERE SUBITEMID = '" & tempSubItemId & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -753,7 +753,7 @@ Public Class frmSubItemMaster
         strSql += " ,CASE WHEN STUDDEDUCT= 'Y' THEN 'YES' WHEN STUDDEDUCT= 'N' THEN 'NO' ELSE '' END AS STUDDEDUCT"
         strSql += " ,ISNULL(SETITEM,'N')SETITEM,ISNULL(HALLMARK,'Y')HALLMARK FROM " & cnAdminDb & "..ITEMMAST WHERE "
         strSql += " ITEMNAME = '" & cmbItemName_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub

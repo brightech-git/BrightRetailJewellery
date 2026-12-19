@@ -87,7 +87,7 @@ Public Class frmPend2Inttrf
         strSql = " SELECT ITEMCTRNAME FROM " & cnAdminDb & "..ITEMCOUNTER ORDER BY ITEMCTRNAME"
 
         Dim dtcounter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         listCounter.Clear()
         For Each dr As DataRow In dtcounter.Rows
@@ -97,7 +97,7 @@ Public Class frmPend2Inttrf
         strSql = " SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE STOCKTYPE ='N' ORDER BY ITEMNAME"
 
         Dim dtitem As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtitem)
         listItem.Clear()
         For Each dr As DataRow In dtitem.Rows
@@ -156,7 +156,7 @@ Public Class frmPend2Inttrf
         strSql += vbCrLf + " AND COMPANYID = '" & strCompanyId & "'"
         strSql += vbCrLf + " AND ISNULL(T.BAGNO,'')= ''"
         strSql += vbCrLf + " AND ISNULL(T.TRFNO,'')= ''"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "PENDTRANSSTUD_IS') > 0 DROP TABLE TEMPTABLEDB..TEMP" & systemId & "PENDTRANSSTUD_IS"
@@ -192,7 +192,7 @@ Public Class frmPend2Inttrf
         strSql += vbCrLf + " AND COMPANYID = '" & strCompanyId & "'"
 
 
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
 
@@ -238,22 +238,22 @@ Public Class frmPend2Inttrf
         If cmbCostCentre_MAN.Text <> "" Then strSql += vbCrLf + " AND COSTID = ISNULL((SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "'),'')"
         strSql += vbCrLf + " AND COMPANYID = '" & strCompanyId & "'"
         strSql += vbCrLf + " group by TRANDATE,ISSSNO ,STNITEMID,CATCODE"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " "
 
         strSql = " UPDATE A SET A.DIAPCS = B.DIAPCS,A.DIAWT = B.DIAWT,A.STNPCS=B.STNPCS,A.STNWT = B.STNWT FROM TEMPTABLEDB..TEMP" & systemId & "PENDTRANS A INNER JOIN TEMPTABLEDB..TEMP" & systemId & "PENDTRANSSTUD_IS B ON A.SNO = B.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = " UPDATE A SET A.DIAPCS = B.DIAPCS,A.DIAWT = B.DIAWT,A.STNPCS=B.STNPCS,A.STNWT = B.STNWT FROM TEMPTABLEDB..TEMP" & systemId & "PENDTRANS A INNER JOIN TEMPTABLEDB..TEMP" & systemId & "PENDTRANSSTUD_RE B ON A.SNO = B.SNO"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         If CTRITEMTRF = "Y" Then
             Dim dtitem As New DataTable
             strSql = "select DISTINCT METALID,CATCODE,TRANTYPE FROM TEMPTABLEDB..TEMP" & systemId & "PENDTRANS"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtitem)
             'strSql = " UPDATE TEMP" & systemId & "PENDTRANS SET NEWITEMID=(SELECT CTLTEXT FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID=(CASE WHEN T.TRANTYPE='PU' THEN 'PURCHASE-' WHEN T.TRANTYPE='SR' THEN 'RETURN-' ELSE 'PARTLY-' END + T.METALID))"
             'strSql += vbCrLf + " FROM TEMP" & systemId & "PENDTRANS AS T where METALID = '" & dtitem.Rows(ij).Item("METALID").ToString & "' AND TRANTYPE = '" & dtitem.Rows(ij).Item("TRANTYPE").ToString & "' AND ISNULL(NEWITEMID,0) = 0 "
@@ -275,7 +275,7 @@ Public Class frmPend2Inttrf
 
         Try
             Dim dtGrid As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
             dtCol.DefaultValue = True
@@ -400,7 +400,7 @@ GenerateNewBillNo:
             End If
             strSql = "UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & NEWBILLNO.ToString & "'"
             strSql += " WHERE CTLID ='" & billcontrolid & "' AND COMPANYID = '" & strCompanyId & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 GoTo GenerateNewBillNo
             End If

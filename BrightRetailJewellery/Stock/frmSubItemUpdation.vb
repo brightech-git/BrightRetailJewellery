@@ -125,14 +125,14 @@ Public Class frmSubItemUpdation
             objGPack.FillCombo(strSql, cmbSize, False, False)
         End If
         strSql = "Select (Select SubItemName from " & cnAdminDb & "..SubItemMast S where S.SubItemId=T.SubItemId) as SubItem from " & cnAdminDb & "..ITEMTAG T where TagNo='" & txtTagNo.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             If dt.Rows(0).Item("SUBITEM").ToString <> "" Then cmbSubItem.Text = dt.Rows(0).Item("SUBITEM")
         End If
 
         strSql = "Select (Select SizeName from " & cnAdminDb & "..ItemSize S where S.SizeId=T.SizeId AND S.ITEMID=T.ITEMID) as SizeName from " & cnAdminDb & "..ITEMTAG T where TagNo='" & txtTagNo.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt1)
         If dt1.Rows.Count > 0 Then
             If dt1.Rows(0).Item("SizeName").ToString <> "" Then
@@ -157,7 +157,7 @@ Public Class frmSubItemUpdation
             If gridView("TAGNO", i).Value.ToString <> "" Then
                 strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & gridView("SUBITEMNAME", i).Value & "'"
                 strSql += " AND ITEMID ='" & gridView("ITEMid", i).Value & " '"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dt1 = New DataTable
                 da.Fill(dt1)
                 If dt1.Rows.Count > 0 Then
@@ -166,7 +166,7 @@ Public Class frmSubItemUpdation
 
                 strSql = " Select SizeId from " & cnAdminDb & "..ItemSize where SizeName = '" & gridView("SIZENAME", i).Value & "'"
                 strSql += " AND ITEMID ='" & gridView("ITEMid", i).Value & " '"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dt2 = New DataTable
                 da.Fill(dt2)
                 If dt2.Rows.Count > 0 Then
@@ -216,7 +216,7 @@ Public Class frmSubItemUpdation
                     strSql = " Select PCS,GRSWT,NETWT"
                     strSql += " from " & cnAdminDb & "..ITEMTAG T"
                     strSql += " Where ItemId=" + txtItemId_NUM.Text + " and TagNo='" + txtTagNo.Text + "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtGridView)
                     If dtGridView.Rows.Count > 0 Then
                         dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -249,7 +249,7 @@ Public Class frmSubItemUpdation
                     strSql = " Select PCS,GRSWT,NETWT"
                     strSql += " from " & cnAdminDb & "..ITEMTAG T"
                     strSql += " Where ItemId=" + txtItemId_NUM.Text + " and TagNo='" + txtTagNo.Text + "'"
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dtGridView)
                     If dtGridView.Rows.Count > 0 Then
                         dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString
@@ -284,7 +284,7 @@ Public Class frmSubItemUpdation
                 strSql = " Select PCS,GRSWT,NETWT"
                 strSql += " from " & cnAdminDb & "..ITEMTAG T"
                 strSql += " Where ItemId=" + txtItemId_NUM.Text + " and TagNo='" + txtTagNo.Text + "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtGridView)
                 If dtGridView.Rows.Count > 0 Then
                     dRow("PCS") = dtGridView.Rows(0).Item("PCS").ToString

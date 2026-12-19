@@ -38,7 +38,7 @@ Public Class frmGSTR3B
             strSql += vbCrLf + " ,@FORMAT1 = '" & GST3B_F1.ToString & "'"
             strSql += vbCrLf + " ,@SALESTYPE = '" & cmbType.Text & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strSql = "SELECT * FROM TEMPTABLEDB..TEMPGSTRPT "
             If cmbFilter.Text = "ADVANCE ADJUSTED" Or cmbFilter.Text = "ORDER ADJUSTED" Or cmbFilter.Text = "ORDER & ADVANCE ADJUSTED" Then
@@ -55,7 +55,7 @@ Public Class frmGSTR3B
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -489,7 +489,7 @@ Public Class frmGSTR3B
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE "
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -530,7 +530,7 @@ Public Class frmGSTR3B
         strSql += " SELECT 'ORDER & ADVANCE RECEIVED' TITLE,'ORAR' ENTRYTYPE "
         strSql += " ORDER BY TITLE"
         Dim dtFilter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFilter)
         cmbFilter.DataSource = dtFilter
         cmbFilter.DisplayMember = "TITLE"
@@ -656,7 +656,7 @@ Public Class frmGSTR3B
         If objGPack.GetSqlValue("SELECT 1 CNT FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & btchNo & "'", "CNT", "") <> "" Then
             strSql = vbCrLf + " SELECT ISNULL(ACCODE,'') ACCODE,PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONERES,'')='' THEN ISNULL(MOBILE,'') ELSE PHONERES END)PHONERES,EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " + cnAdminDb + "..STATEMAST WHERE STATENAME=A.STATE),0))STATECODE "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..PERSONALINFO AS A WHERE SNO IN (SELECT PSNO FROM " & cnAdminDb & "..CUSTOMERINFO WHERE BATCHNO='" & btchNo & "') AND ISNULL(ACCODE,'')='' "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtBuyer = New DataTable
             da.Fill(dtBuyer)
             If dtBuyer.Rows.Count > 0 Then
@@ -677,7 +677,7 @@ Public Class frmGSTR3B
 ACCODECHK:
             strSql = vbCrLf + " SELECT ACNAME PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONENO,'')='' THEN ISNULL(MOBILE,'') ELSE PHONENO END)PHONERES,EMAILID EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME=A.STATE),0))STATECODE  "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD AS A WHERE ACCODE IN (SELECT ACCODE FROM " & cnStockDb & "..ISSUE WHERE BATCHNO='" & btchNo & "' UNION ALL SELECT ACCODE FROM " & cnStockDb & "..RECEIPT WHERE BATCHNO='" & btchNo & "')"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtBuyer = New DataTable
             da.Fill(dtBuyer)
             If dtBuyer.Rows.Count > 0 Then
@@ -696,7 +696,7 @@ ACCODECHK:
         Else
             strSql = vbCrLf + " SELECT ACNAME PNAME,ADDRESS1,ADDRESS2,ADDRESS3,AREA,(CASE WHEN ISNULL(PHONENO,'')='' THEN ISNULL(MOBILE,'') ELSE PHONENO END)PHONERES,EMAILID EMAIL,GSTNO,ISNULL(PINCODE,0)PINCODE,CONVERT(VARCHAR,ISNULL((SELECT STATECODE FROM " & cnAdminDb & "..STATEMAST WHERE STATENAME=A.STATE),0))STATECODE  "
             strSql += vbCrLf + " FROM " & cnAdminDb & "..ACHEAD AS A WHERE ACCODE ='" & gridView.Item("ACCODE", gridView.CurrentRow.Index).Value.ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dtBuyer = New DataTable
             da.Fill(dtBuyer)
             If dtBuyer.Rows.Count > 0 Then

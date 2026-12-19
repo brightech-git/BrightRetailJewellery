@@ -129,7 +129,7 @@ Public Class frmBillWiseCollectionDetails
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY COSTNAME"
             Dim dt As New DataTable()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 For i As Integer = 0 To dt.Rows.Count - 1
@@ -145,7 +145,7 @@ Public Class frmBillWiseCollectionDetails
         ElseIf chkCmbCostCentre.Text <> "" Then
             Dim sql As String = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(chkCmbCostCentre.Text) & ")"
             Dim dtCost As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtCost)
             If dtCost.Rows.Count > 0 Then
                 For j As Integer = 0 To dtCost.Rows.Count - 1
@@ -224,7 +224,7 @@ Public Class frmBillWiseCollectionDetails
         strSql += vbCrLf + " )AS B"
         strSql += vbCrLf + " ORDER BY BATCHNO1,RESULT,TRANNO,FLAG"
         dtGridView.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGridView)
         dtGridView.AcceptChanges()
         'gridView.DataSource = dtGridView
@@ -317,7 +317,7 @@ Public Class frmBillWiseCollectionDetails
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " WHERE  ISNULL(COMPANYID,'" & strCompanyId & "')LIKE'%" & strCompanyId & "%' ORDER BY RESULT,COSTNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtCost As New DataTable()
         da.Fill(dtCost)
         chkCmbCostCentre.Items.Clear()
@@ -334,7 +334,7 @@ Public Class frmBillWiseCollectionDetails
         strSql += vbCrLf + "  UNION ALL"
         strSql += vbCrLf + "  Select 'COSTCENTRE'Col1,''Col2,'COMPANY'Col3,''Col4,''Col5,''Col6"
         dtOtherDetails.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtOtherDetails)
         gridMiscDetails.DataSource = dtOtherDetails
         funcSetOtherDetailsStyle()
@@ -420,7 +420,7 @@ Public Class frmBillWiseCollectionDetails
                 strSql += vbCrLf + "  Select 'COSTCENTRE'Col1,'" & .Cells("COSTNAME").Value & "'Col2,'COMPANY'Col3,'" & .Cells("COMPANY").Value & "'Col4,''Col5,''Col6"
             End With
             dtOtherDetails.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtOtherDetails)
             gridMiscDetails.DataSource = dtOtherDetails
             funcSetOtherDetailsStyle()

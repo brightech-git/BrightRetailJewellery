@@ -178,7 +178,7 @@ Public Class frmRapaport
         strSql += " WHERE SLNO = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -280,7 +280,7 @@ Public Class frmRapaport
         If flagSave = True Then
             str += " AND SLNO <> '" & Sno & "'"
         End If
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True ''Already Exist
@@ -434,7 +434,7 @@ Public Class frmRapaport
                 strSql += " AND SUBITEMID=" & SubItemId & ""
                 strSql += " AND CUTID=" & CutId & " AND CLARITYID=" & ClarityId & " AND SHAPEID=" & ShapeId & ""
                 Dim dtitemtag As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtitemtag)
                 If dtitemtag.Rows.Count > 0 Then
                     For Each ro As DataRow In dtitemtag.Rows
@@ -445,7 +445,7 @@ Public Class frmRapaport
                             strSql = "UPDATE " & cnAdminDb & "..ITEMTAG SET "
                             strSql += vbCrLf + " USRATE=" & Val(txtUSRate_Amt.Text) & ""
                             strSql += vbCrLf + " WHERE SNO='" & ro.Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, cn)
+                            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Next
@@ -456,7 +456,7 @@ Public Class frmRapaport
                 strSql += " AND STNSUBITEMID=" & SubItemId & ""
                 strSql += " AND CUTID=" & CutId & " AND CLARITYID=" & ClarityId & " AND SHAPEID=" & ShapeId & ""
                 Dim dtitemtagstn As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtitemtagstn)
                 If dtitemtagstn.Rows.Count > 0 Then
                     For Each ro As DataRow In dtitemtagstn.Rows
@@ -467,7 +467,7 @@ Public Class frmRapaport
                             strSql = "UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET "
                             strSql += vbCrLf + " USRATE=" & Val(txtUSRate_Amt.Text) & ""
                             strSql += vbCrLf + " WHERE SNO='" & ro.Item("SNO").ToString & "'"
-                            cmd = New OleDbCommand(strSql, cn)
+                            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         End If
                     Next

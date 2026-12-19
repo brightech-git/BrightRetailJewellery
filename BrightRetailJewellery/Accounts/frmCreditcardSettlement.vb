@@ -118,7 +118,7 @@ Public Class frmCreditcardSettlement
             MyConnection = New OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source='" & txtPath.Text & "';Extended Properties=""Excel 12.0 Xml;HDR=YES;""")
             'MyConnection = New OleDbConnection("provider=Microsoft.Jet.OLEDB.4.0;Data Source='" & txtPath.Text & "';Extended Properties=Excel 8.0;")
             strSql = "SELECT * FROM [SHEET1$]"
-            da = New OleDbDataAdapter(strSql, MyConnection)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, MyConnection))
             Dt = New DataTable
             da.Fill(Dt)
             MyConnection.Close()
@@ -226,7 +226,7 @@ GenBillNo:
                 strSql += " WHERE CTLID = '" & billctrl_ctlid & "' AND COMPANYID = '" & strCompanyId & "'"
                 If Isfirst And strBCostid <> Nothing Then strSql += " AND COSTID ='" & strBCostid & "'"
                 strSql += " AND CONVERT(INT,CTLTEXT) = '" & TranNo & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Not cmd.ExecuteNonQuery() > 0 Then
                     If strBCostid <> Nothing Then MsgBox("Tran No. empty. Please check Bill control") : tran.Rollback() : tran.Dispose() : tran = Nothing : Exit Sub
                     Isfirst = False

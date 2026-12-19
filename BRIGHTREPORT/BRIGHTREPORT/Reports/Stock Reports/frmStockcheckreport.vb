@@ -62,17 +62,17 @@ Public Class frmStockcheckreport
         If rbtDiffonly.Checked Then strSql += vbCrLf + " HAVING SUM(STKPCS-CHKPCS)<> 0 "
         If rbttallyonly.Checked Then strSql += vbCrLf + " HAVING SUM(STKPCS-CHKPCS)= 0 "
         strSql += vbCrLf + " ORDER BY REPORTDATE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         strSql = "IF (SELECT COUNT(*) FROM " & TEMPTABLE & " WHERE RESULT=2)>0 BEGIN INSERT INTO  " & TEMPTABLE & "(COSTNAME,STKPCS,STKWT,CHKPCS,CHKWT,DIFFPCS,DIFFWT,RESULT)"
         strSql += vbCrLf + " SELECT 'TOTAL',SUM(STKPCS),SUM(STKWT),SUM(CHKPCS),SUM(CHKWT),SUM(DIFFPCS),SUM(DIFFWT),3 FROM " & TEMPTABLE & " WHERE RESULT=2 END "
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         strSql = " SELECT * FROM " & TEMPTABLE & " ORDER BY RESULT"
         Dim dtgrid As New DataTable
         dtgrid = GetSqlTable(strSql, cn)
 
         strSql = vbCrLf + "IF OBJECT_ID('" & TEMPTABLE & "')IS NOT NULL DROP TABLE " & TEMPTABLE
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
         If dtgrid.Rows.Count > 0 Then
             With gridviewR
@@ -161,7 +161,7 @@ Public Class frmStockcheckreport
                 If txt_grid.Text <> String.Empty Then
                     strSql = "UPDATE T SET T.REMARK='" & txt_grid.Text & "'"
                     strSql += vbCrLf + " FROM " & cnAdminDb & "..STOCK_CHKREPORT T WHERE SNO='" & gridviewR.CurrentRow.Cells("SNO").Value.ToString & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     strSql = "SELECT REMARK FROM " & cnAdminDb & "..STOCK_CHKREPORT T WHERE SNO='" & gridviewR.CurrentRow.Cells("SNO").Value.ToString & "'"
                     Dim dt As New DataTable : dt = GetSqlTable(strSql, cn)
                     If dt.Rows.Count > 0 Then

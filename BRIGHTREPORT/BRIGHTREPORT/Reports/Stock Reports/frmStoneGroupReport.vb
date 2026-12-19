@@ -153,7 +153,7 @@ Public Class frmStoneGroupReport
         strSql += vbCrLf + ", @SUBITEM = '" + chkCmbSubItem.Text.Trim + "'"
         strSql += vbCrLf + ", @STONEGROUP = '" + chkCmbStoneGroup.Text.Trim + "'"
         Dim dtGrid As DataTable = New DataTable
-        Dim cmd As New OleDbCommand(strSql, cn)
+        Dim cmd As New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         strSql = Nothing

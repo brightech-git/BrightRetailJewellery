@@ -34,7 +34,7 @@ Public Class frmTradingStock
         strsql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strsql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         strsql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -42,7 +42,7 @@ Public Class frmTradingStock
         strsql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -88,7 +88,7 @@ Public Class frmTradingStock
         strsql += vbCrLf + ",@CATCODE = '" & catcode & "'"
         strsql += vbCrLf + ",@TEMPTABLEDB = 'TEMPTABLEDB..TEMPTRANDINGSTOCK'"
         cmd = New OleDbCommand(strsql, cn)
-        cmd.CommandTimeout = 2000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         'cmd.ExecuteNonQuery()
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsGridView)

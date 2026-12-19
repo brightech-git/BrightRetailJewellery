@@ -135,7 +135,7 @@ Public Class frmRangeMaster
             For i As Integer = 0 To gridShow.Rows.Count - 1
 
                 strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName ='" & gridShow("ITEMNAME", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtItem = New DataTable
                 da.Fill(dtItem)
                 If dtItem.Rows.Count > 0 Then
@@ -148,7 +148,7 @@ Public Class frmRangeMaster
 
                 strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName ='" & gridShow("SUBITEMNAME", i).Value.ToString & "'"
                 strSql += "  AND ITEMID =" & ItemId
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtSubItem = New DataTable
                 da.Fill(dtSubItem)
                 If dtSubItem.Rows.Count > 0 Then
@@ -159,7 +159,7 @@ Public Class frmRangeMaster
 
                 ''Find COSTID
                 strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName ='" & gridShow("COSTCENTRE", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtCost = New DataTable
                 da.Fill(dtCost)
                 If dtCost.Rows.Count > 0 Then
@@ -217,7 +217,7 @@ Public Class frmRangeMaster
         For i As Integer = 0 To gridShow.Rows.Count - 1
 
             strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName ='" & gridShow("ITEMNAME", i).Value.ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItem)
             If dtItem.Rows.Count > 0 Then
                 ItemId = dtItem.Rows(i).Item("ItemId").ToString
@@ -228,7 +228,7 @@ Public Class frmRangeMaster
             ''Find SubItemId
 
             strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName ='" & gridShow("SUBITEMNAME", i).Value.ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtSubItem)
             If dtSubItem.Rows.Count > 0 Then
                 SubItemId = dtSubItem.Rows(i).Item("SubItemid").ToString
@@ -238,7 +238,7 @@ Public Class frmRangeMaster
 
             ''Find COSTID
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName ='" & gridShow("COSTCENTRE", i).Value.ToString & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCost)
             If dtCost.Rows.Count > 0 Then
                 COSTID = dtCost.Rows(i).Item("CostId")
@@ -281,7 +281,7 @@ Public Class frmRangeMaster
             For i As Integer = 0 To gridShow.Rows.Count - 1
 
                 strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName ='" & gridShow("ITEMNAME", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtItem = New DataTable
                 da.Fill(dtItem)
                 If dtItem.Rows.Count > 0 Then
@@ -293,7 +293,7 @@ Public Class frmRangeMaster
                 ''Find SubItemId
 
                 strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName ='" & gridShow("SUBITEMNAME", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtSubItem = New DataTable
                 da.Fill(dtSubItem)
 
@@ -305,7 +305,7 @@ Public Class frmRangeMaster
 
                 ''Find COSTID
                 strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName ='" & gridShow("COSTCENTRE", i).Value.ToString & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 dtCost = New DataTable
                 da.Fill(dtCost)
                 If dtCost.Rows.Count > 0 Then
@@ -329,7 +329,7 @@ Public Class frmRangeMaster
                 End If
                 Dim dt As New DataTable
                 dt.Clear()
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     Return True
@@ -370,7 +370,7 @@ Public Class frmRangeMaster
                                     strSql = "SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID IN("
                                     strSql += "SELECT TOP 1 ITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID IN"
                                     strSql += "(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & chkListItem.CheckedItems.Item(j).ToString & "'))"
-                                    da = New OleDbDataAdapter(strSql, cn)
+                                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                                     subItem = New DataTable
                                     da.Fill(subItem)
                                     If subItem.Rows.Count > 0 Then
@@ -394,7 +394,7 @@ Public Class frmRangeMaster
                                 strSql = "SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID IN("
                                 strSql += "SELECT TOP 1 ITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID IN"
                                 strSql += "(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME='" & chkListItem.CheckedItems.Item(j).ToString & "'))"
-                                da = New OleDbDataAdapter(strSql, cn)
+                                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                                 subItem = New DataTable
                                 da.Fill(subItem)
                                 If subItem.Rows.Count > 0 Then
@@ -464,7 +464,7 @@ Public Class frmRangeMaster
         strSql += " WHERE SNO = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0

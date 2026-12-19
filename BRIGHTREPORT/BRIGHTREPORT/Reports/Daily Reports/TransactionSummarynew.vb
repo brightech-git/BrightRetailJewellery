@@ -22,7 +22,7 @@ Public Class TransactionSummarynew
         strSql = " Select ctlText from " & cnStockDb & "..SoftControlTran"
         strSql += " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -90,7 +90,7 @@ Public Class TransactionSummarynew
             strSql += vbCrLf + " ,@CASHOPENING = '" & IIf(chkWithCashOpen.Checked = True, "Y", "N") & "'"
 
             dt = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 1 Then
                 btnView_Search.Enabled = True
@@ -379,7 +379,7 @@ Public Class TransactionSummarynew
     Private Sub ProcAddCashCounter()
         chkLstCashCounter.Items.Clear()
         strSql = "SELECT CASHID, CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER ORDER BY CASHNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtCashCounter = New DataTable
         da.Fill(dtCashCounter)
         If dtCashCounter.Rows.Count > 0 Then
@@ -399,7 +399,7 @@ Public Class TransactionSummarynew
             strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT  UNION ALL "
             strSql += " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..ACCTRAN )X "
             strSql += " ORDER BY SYSTEMID "
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             dt = New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then

@@ -32,7 +32,7 @@ Public Class frmRegenerateTagno
         StrSql += " WHERE ACTIVE = 'Y'"
         StrSql += " ORDER BY RESULT,ITEMNAME"
         Dim dtItem As New DataTable
-        Da = New OleDbDataAdapter(StrSql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         Da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", True, "ALL")
     End Function
@@ -58,7 +58,7 @@ Public Class frmRegenerateTagno
                 StrSql += " LEFT JOIN " & cnAdminDb & "..ITEMMAST I ON I.ITEMID=T.ITEMID "
                 StrSql += " WHERE T.ITEMID IN(" & GetSelecteditemid(chkCmbItem, False) & ") And T.ISSDATE Is NULL"
                 dttag = New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dttag)
             Else
                 StrSql = "SELECT SNO,RECDATE,T.ITEMID,I.ITEMNAME,TAGNO,LOTSNO,ISNULL(T.PCTFILE,'') PCTFILE "
@@ -67,7 +67,7 @@ Public Class frmRegenerateTagno
                 StrSql += " LEFT JOIN " & cnAdminDb & "..ITEMMAST I ON I.ITEMID=T.ITEMID And ISNULL(I.ACTIVE,'')<>'N' "
                 StrSql += " WHERE T.ISSDATE IS NULL"
                 dttag = New DataTable
-                Da = New OleDbDataAdapter(StrSql, cn)
+                Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
                 Da.Fill(dttag)
             End If
             tran = Nothing
@@ -122,7 +122,7 @@ Public Class frmRegenerateTagno
                 ''End added on 14-June-2022 for pctfile update
 
                 StrSql += " WHERE SNO='" & dttag.Rows(v).Item("SNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 ''StrSql = "UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET OLDTAGNO='" & Otagno & "'"
@@ -133,27 +133,27 @@ Public Class frmRegenerateTagno
                 StrSql = "UPDATE " & cnAdminDb & "..ITEMTAGSTONE SET TAGNO='" & Ntagno & "'"
                 StrSql += " ,OLDTAGNO='" & Otagno & "'"
                 StrSql += " WHERE TAGSNO='" & dttag.Rows(v).Item("SNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 StrSql = "UPDATE " & cnAdminDb & "..ITEMTAGMETAL SET TAGNO='" & Ntagno & "'"
                 StrSql += " WHERE TAGSNO='" & dttag.Rows(v).Item("SNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 StrSql = "UPDATE " & cnAdminDb & "..ITEMTAGMISCCHAR SET TAGNO='" & Ntagno & "'"
                 StrSql += " WHERE TAGSNO='" & dttag.Rows(v).Item("SNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 StrSql = "UPDATE " & cnAdminDb & "..PURITEMTAG SET TAGNO='" & Ntagno & "'"
                 StrSql += " WHERE TAGSNO='" & dttag.Rows(v).Item("SNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
                 StrSql = "UPDATE " & cnAdminDb & "..PURITEMTAGSTONE SET TAGNO='" & Ntagno & "'"
                 StrSql += " WHERE TAGSNO='" & dttag.Rows(v).Item("SNO").ToString & "'"
-                Cmd = New OleDbCommand(StrSql, cn, tran)
+                Cmd = New OleDbCommand(StrSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Cmd.ExecuteNonQuery()
 
             Next

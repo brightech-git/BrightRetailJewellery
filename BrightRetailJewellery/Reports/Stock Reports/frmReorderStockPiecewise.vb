@@ -40,7 +40,7 @@ Public Class frmReorderStockPiecewise
         strSql = vbCrLf + " SELECT 'ALL' SGROUPNAME,'ALL' SGROUPID,1 RESULT"
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT SGROUPNAME ,CONVERT(VARCHAR,SGROUPID),2 RESULT FROM " & cnAdminDb & "..SUBITEMGROUP WHERE ACTIVE='Y' ORDER BY RESULT,SGROUPNAME"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtSubGrp As New DataTable
         da.Fill(dtSubGrp)
         cmbSubItemGrp.Items.Clear()
@@ -124,7 +124,7 @@ Public Class frmReorderStockPiecewise
         End If
         If chkItemSelectAll.Checked = False And chkItemName <> "" Then
             strSql = "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & chkItemName & ")"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dt As New DataTable
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
@@ -142,7 +142,7 @@ Public Class frmReorderStockPiecewise
         End If
         If chkSubitemAll.Checked = False And chkSubItem <> "" Then
             strSql = "SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME IN (" & chkSubItem & ")"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtSub As New DataTable
             da.Fill(dtSub)
             If dtSub.Rows.Count > 0 Then
@@ -227,9 +227,9 @@ Public Class frmReorderStockPiecewise
             DtGrid.Columns("KEYNO").AutoIncrement = True
             DtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             DtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
 
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             da.Fill(DtGrid)
         DtGrid.Columns("SGROUPNAME").SetOrdinal(3)
@@ -550,14 +550,14 @@ Public Class frmReorderStockPiecewise
         If GridView.Rows.Count > 0 Then
             If GridView.Rows(GridView.CurrentCell.RowIndex).Cells("ITEMNAME").Value.ToString <> "" Then
                 strSql = "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME ='" & GridView.Rows(GridView.CurrentCell.RowIndex).Cells("ITEMNAME").Value & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dtItem As New DataTable
                 da.Fill(dtItem)
                 If dtItem.Rows.Count > 0 Then
                     selItemId += dtItem.Rows(0).Item("ITEMID").ToString
                 End If
                 strSql = "SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE SUBITEMNAME ='" & GridView.Rows(GridView.CurrentCell.RowIndex).Cells("SUBITEMNAME").Value & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dtSItem As New DataTable
                 da.Fill(dtSItem)
                 If dtSItem.Rows.Count > 0 Then
@@ -582,8 +582,8 @@ Public Class frmReorderStockPiecewise
         DtSales.Columns("KEYNO").AutoIncrement = True
         DtSales.Columns("KEYNO").AutoIncrementSeed = 0
         DtSales.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         DtSales.Clear()
         gridViewDetail.DataSource = Nothing

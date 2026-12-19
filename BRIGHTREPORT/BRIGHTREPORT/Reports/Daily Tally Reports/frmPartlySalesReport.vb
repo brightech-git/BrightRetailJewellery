@@ -75,7 +75,7 @@ Public Class frmPartlySalesReport
             strSql += vbcrlf + ",@cnStockDB='" & cnStockDb & "'"
             strSql += vbCrLf + ",@CompanyId='" & SelectedCompany & "'"
             strSql += vbCrLf + ",@CASHID='" & Replace(StrCashId, "'", "''") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "PARTLYREPORT "
@@ -87,14 +87,14 @@ Public Class frmPartlySalesReport
             If Val(RPT_PARTLYWT) > 0 Then strSql += vbcrlf + "  AND GRSWT > " & Val(RPT_PARTLYWT) & ""
             strSql += vbcrlf + " ORDER BY TRANNO,RESULT,BATCHNO"
             dtsales = New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsales)
 
             If dtsales.Rows.Count < 1 Then
                 MessageBox.Show("Records not found..", "Message", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Rempty = True
                 strSql = " INSERT INTO TEMPTABLEDB..TEMP" & systemId & "PARTLYREPORT (TRANNO,ITEMNAME,RESULT) VALUES(0,'NO TRANSACTION AVAILABLE',1) "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
 
                 strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "PARTLYREPORT "
@@ -133,11 +133,11 @@ Public Class frmPartlySalesReport
             strSql += vbcrlf + " RESULT INT,"
             strSql += vbcrlf + " COLHEAD VARCHAR(1),"
             strSql += vbcrlf + " SNO INT IDENTITY)"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "PARTLYREPORT ADD COLHEAD VARCHAR(1) "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             If ChkStnSep.Checked = False Then
                 strSql = " if (select count(*) from TEMPTABLEDB..temp" & systemId & "partlyreport)>0 "
@@ -153,7 +153,7 @@ Public Class frmPartlySalesReport
                 If Val(RPT_PARTLYWT) > 0 Then strSql += vbcrlf + "  AND GRSWT > " & Val(RPT_PARTLYWT) & ""
                 strSql += vbcrlf + " GROUP BY TRANTYPE,ITEMNAME "
                 strSql += vbcrlf + " END "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
             End If
 
@@ -170,7 +170,7 @@ Public Class frmPartlySalesReport
             If Val(RPT_PARTLYWT) > 0 Then strSql += vbcrlf + "  AND GRSWT > " & Val(RPT_PARTLYWT) & ""
             strSql += vbcrlf + " GROUP BY TRANTYPE"
             strSql += vbcrlf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             'calno 181212 
@@ -186,7 +186,7 @@ Public Class frmPartlySalesReport
             strSql += vbcrlf + " AND TRANTYPE IN (" & mtrantype & ")"
             If Val(RPT_PARTLYWT) > 0 Then strSql += vbcrlf + "  AND GRSWT > " & Val(RPT_PARTLYWT) & ""
             strSql += vbcrlf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
 
@@ -203,7 +203,7 @@ Public Class frmPartlySalesReport
             If Val(RPT_PARTLYWT) > 0 Then strSql += vbcrlf + "  AND GRSWT > " & Val(RPT_PARTLYWT) & ""
             strSql += vbcrlf + " ORDER BY ITEMID,TAGNO,RESULT"
             strSql += vbcrlf + " END "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT TRANDATE,TRANTYPE,ISSSNO,CONVERT(VARCHAR(50), TRANNO)TRANNO,ITEMID,ITEMNAME,"
@@ -222,7 +222,7 @@ Public Class frmPartlySalesReport
             dViewRow = dtGrid.NewRow()
             dtGrid.Rows.Add(dViewRow)
 FINALVIEW:
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             gridView.DataSource = dtGrid
             If dtGrid.Rows.Count > 0 Then
@@ -242,7 +242,7 @@ FINALVIEW:
                 strSql += vbcrlf + " TAGNO,ACTUALPCS,ACTUALGRSWT,ACTUALNETWT,SALESPCS,SALESGRSWT,SALESNETWT,PCS,"
                 strSql += vbCrLf + " GRSWT,NETWT,STNWT,DESIGNER,EMPNAME,TABLECODE,BATCHNO,RESULT,COLHEAD,TAGNO AS TAGSNO,0 AS SNO from TEMPTABLEDB..TEMP" & systemId & "PARTLYREPORT Where TranType='MI' order by ItemId,TagNo,Result,BatchNo"
                 Dim dtMis As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dViewMI As DataRow = Nothing
                 dViewMI = dtMis.NewRow()
                 dtMis.Rows.Add(dViewMI)
@@ -259,7 +259,7 @@ FINALVIEW:
                 strSql += vbcrlf + " TAGNO,ACTUALPCS,ACTUALGRSWT,ACTUALNETWT,SALESPCS,SALESGRSWT,SALESNETWT,PCS,"
                 strSql += vbCrLf + " GRSWT,NETWT,STNWT,DESIGNER,EMPNAME,TABLECODE,BATCHNO,RESULT,COLHEAD,TAGNO AS TAGSNO,0 AS SNO from TEMPTABLEDB..TEMP" & systemId & "PARTLYREPORT Where TranType='AI' order by ItemId,TagNo,Result,BatchNo"
                 Dim dtApp As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dViewApp As DataRow = Nothing
                 dViewApp = dtApp.NewRow()
                 dtApp.Rows.Add(dViewApp)
@@ -277,7 +277,7 @@ FINALVIEW:
                 strSql += vbcrlf + " TAGNO,ACTUALPCS,ACTUALGRSWT,ACTUALNETWT,SALESPCS,SALESGRSWT,SALESNETWT,PCS,"
                 strSql += vbCrLf + " GRSWT,NETWT,STNWT,DESIGNER,EMPNAME,TABLECODE,BATCHNO,RESULT,COLHEAD,TAGNO AS TAGSNO,0 AS SNO from TEMPTABLEDB..TEMP" & systemId & "PARTLYREPORT Where ITEMNAME='GRAND TOTAL' AND RESULT=3 "
                 Dim dtGt As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 Dim dViewGT As DataRow = Nothing
                 dViewGT = dtGt.NewRow()
                 dtGt.Rows.Add(dViewGT)
@@ -530,7 +530,7 @@ FINALVIEW:
         'strSql += vbcrlf + " UNION"
         'strSql += vbcrlf + " SELECT DISTINCT SYSTEMID FROM " & cnStockDb & "..RECEIPT "
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
 
@@ -546,7 +546,7 @@ FINALVIEW:
 
         strSql = "SELECT DISTINCT CASHNAME FROM  " & cnAdminDb & "..CASHCOUNTER "
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
 

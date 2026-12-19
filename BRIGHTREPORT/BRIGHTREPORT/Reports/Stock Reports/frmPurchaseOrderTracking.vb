@@ -188,7 +188,7 @@ Public Class frmPurchaseOrderTracking
         strSql = $"select 'ALL' METALID,'ALL' METALNAME, 0 DISPLAYORDER"
         strSql += vbCrLf + $"UNION"
         strSql += vbCrLf + $"select METALID,METALNAME,DISPLAYORDER from {cnAdminDb}..METALMAST where ACTIVE = 'Y' order by DISPLAYORDER"
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim dtMetal As New DataTable
         da.Fill(dtMetal)
@@ -201,7 +201,7 @@ Public Class frmPurchaseOrderTracking
         strSql = $"select 'ALL' COSTID,'ALL' COSTNAME"
         strSql += vbCrLf + $"UNION"
         strSql += vbCrLf + $"select COSTID,COSTNAME from {cnAdminDb}..COSTCENTRE where active = 'Y'"
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         Dim dtMetal As New DataTable
         da.Fill(dtMetal)
@@ -252,7 +252,7 @@ Public Class frmPurchaseOrderTracking
         strSql += vbCrLf + $"	left join cte4 b on a.ponumber = b.ponumber	WHERE 1=1"
         If cmbCostcentre.Text <> "ALL" Then strSql += vbCrLf + $"   AND substring(a.PONUMBER,1,2) = '{cmbCostcentre.SelectedValue}'	"
         If chkWithCompleted.Checked = False Then strSql += vbCrLf + " AND (isnull(a.PO_PIECES,0)-isnull(b.LOTPCS,0)) > 0"
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
 
         dtSource = New DataTable
@@ -382,7 +382,7 @@ Public Class frmPurchaseOrderTracking
                 strSql += vbCrLf + $"	join {cnAdminDb}..SUBITEMMAST d on d.SUBITEMID = a.SUBITEMID 	"
                 strSql += vbCrLf + $"	where b.PONUMBER = '{_poNo}'	"
                 lblText = $"PURCHASE ORDER TAG DETAILS { vbCrLf } PONUMBER : {_poNo}"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -416,7 +416,7 @@ Public Class frmPurchaseOrderTracking
                 strSql += vbCrLf + $"	JOIN {cnAdminDb}..SUBITEMMAST ON CTE1.ITEMID = SUBITEMMAST.ITEMID AND CTE1.SUBITEMID = SUBITEMMAST.SUBITEMID"
                 strSql += vbCrLf + $"	WHERE (CTE1.PO_PIECES - ISNULL(CTE2.PCS,0)) > 0"
                 lblText = $"PURCHASE ORDER PENDING TAG DETAILS { vbCrLf } PONUMBER : {_poNo}"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
@@ -433,7 +433,7 @@ Public Class frmPurchaseOrderTracking
             ElseIf e.KeyCode = Keys.C Then
                 If (MessageBox.Show("Confirm to Cacel ?", "Cancel", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) = DialogResult.Yes) Then
                     strSql = $"UPDATE {cnAdminDb}..PURCHASEORDER SET CANCEL = 'Y' WHERE PONUMBER = '{_poNo}'"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     btnView_Search_Click(sender, e)
                 End If

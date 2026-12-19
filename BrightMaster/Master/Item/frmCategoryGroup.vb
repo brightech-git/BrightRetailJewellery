@@ -28,7 +28,7 @@ Public Class frmCategoryGroup
         strSql += " FROM " & cnAdminDb & "..CATEGORYGROUP"
         strSql += " WHERE CGROUPID = " & sgroupId & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtGroupId.Text = dt.Rows(0).Item("CGROUPID").ToString
@@ -49,7 +49,7 @@ Public Class frmCategoryGroup
     Function funcCallGrid() As Integer
         strSql = " SELECT CGROUPID,CGROUPNAME,case ACTIVE WHEN 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE FROM " & cnAdminDb & "..CATEGORYGROUP ORDER BY CGROUPNAME"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("CGROUPID").Visible = False

@@ -103,6 +103,9 @@
     <Import Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Shared\DatabaseCommandTimeout.vb">
+      <Link>DatabaseCommandTimeout.vb</Link>
+    </Compile>
     <Compile Include="CLS_PROPERTY.vb" />
     <Compile Include="GVariables.vb" />
     <Compile Include="Settings.vb" />

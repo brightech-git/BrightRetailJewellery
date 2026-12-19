@@ -146,7 +146,7 @@ Public Class frmSmithBalanceSummaryFormat3
         strSql += vbCrLf + ",@PUREWTPER=" & PurewtPer & ""
         strSql += vbCrLf + ",@ACCODE='" & Accode & "'"
         strSql += vbCrLf + ",@WITHWAST='" & IIf(ChkwithWast.Checked, "Y", "N") & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim ds1 As New DataSet()
         da.Fill(ds1)
         dtGrid = ds1.Tables(0)
@@ -242,7 +242,7 @@ Public Class frmSmithBalanceSummaryFormat3
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -279,7 +279,7 @@ Public Class frmSmithBalanceSummaryFormat3
         strSql += " SELECT 'MISC ISSUE',11 RESULT"
         strSql += " ORDER BY result"
         DtTrantype = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTrantype)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbTranType, DtTrantype, "TTYPE", , "ALL")
         'FillAcname()
@@ -325,7 +325,7 @@ Public Class frmSmithBalanceSummaryFormat3
         strSql += "  AND ACTYPE IN (" & Actype & ")"
         strSql += " ORDER BY RESULT,ACNAME"
         Dim DtAcname As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtAcname)
         CmbAcname.Items.Clear()
         BrighttechPack.FillCombo(CmbAcname, DtAcname, "ACNAME", True)

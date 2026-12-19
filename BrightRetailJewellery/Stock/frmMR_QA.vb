@@ -37,7 +37,7 @@ Public Class frmMR_QA
         Dim dt As New DataTable
         ''CostCentre Checking..
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             cmbCostCentre.Items.Clear()
@@ -94,7 +94,7 @@ Public Class frmMR_QA
 
         strSql = "select EMPID,EMPNAME from " & cnAdminDb & "..EMPMASTER WHERE ACTIVE = 'Y' ORDER BY EMPNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         cmbEmployee.DataSource = Nothing
         cmbEmployee.DataSource = dt
@@ -104,7 +104,7 @@ Public Class frmMR_QA
 
         strSql = "select HALLMARKID,HALLMARKNAME from " & cnAdminDb & "..HALLMARK WHERE ACTIVE = 'Y' ORDER BY HALLMARKNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         cmbHM.DataSource = Nothing
         cmbHM.DataSource = dt
@@ -532,7 +532,7 @@ Public Class frmMR_QA
             strSql = " SELECT PIECERATE,PIECERATE_PUR FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID = " & itemId & ""
         End If
         Dim dtGetRate As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGetRate)
         If pieceRate = 0 Then
             If dtGetRate.Rows.Count > 0 Then
@@ -609,10 +609,10 @@ Public Class frmMR_QA
                 dtTagPrint.Rows.Add(rowTag)
                 strSql = funcGenItemTagStrSql(TagSno, COSTID, itemId, subitemId, sizeId, itemCtrId, designerId, TagNo,
                 pcs, tagVal, saleMode, itemTypeId, tranInvNo, supBillno)
-                cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 If purFineRate <> 0 Then
                     strSql = funcGenPurItemTagStrSql(TagSno, itemId, TagNo, purFineRate, pcs, COSTID)
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 End If
                 UpdateTagNo(TagNo, COSTID)
             Else
@@ -624,11 +624,11 @@ Public Class frmMR_QA
                     bulkPcs = cnt
                     strSql = funcGenItemTagStrSql(TagSno, COSTID, itemId, subitemId, sizeId, itemCtrId, designerId, TagNo,
                     1, tagVal, saleMode, itemTypeId, tranInvNo, supBillno)
-                    cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     'ExecQuery(SyncMode.Stock, strSql, cn, tran, COSTID)
                     If purFineRate <> 0 Then
                         strSql = funcGenPurItemTagStrSql(TagSno, itemId, TagNo, purFineRate, 1, COSTID)
-                        cmd = New OleDbCommand(strSql, cn, tran) : cmd.ExecuteNonQuery()
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                     End If
                     UpdateTagNo(TagNo, COSTID)
                     If cnt <> pcs Then
@@ -826,7 +826,7 @@ Public Class frmMR_QA
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -916,7 +916,7 @@ Public Class frmMR_QA
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -999,7 +999,7 @@ Public Class frmMR_QA
         'strSql += " AND I.TRANTYPE = '" & tranType & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -1079,7 +1079,7 @@ Public Class frmMR_QA
         strSql += " AND I.TRANTYPE = '" & tranType & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -1165,7 +1165,7 @@ Public Class frmMR_QA
         If txtTranNo.Text <> "" Then strSql += vbCrLf + " AND CTE1.TRANNO = " & txtTranNo.Text
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -1243,7 +1243,7 @@ Public Class frmMR_QA
         If txtTranNo.Text <> "" Then strSql += vbCrLf + " AND CTE1.TRANNO = " & txtTranNo.Text
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Sub
@@ -1415,7 +1415,7 @@ Public Class frmMR_QA
                     strSql += vbCrLf + "  ORDER BY ITEM"
                 End If
                 Dim dt As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     'If dt.Rows.Count = 1 Then
@@ -1465,7 +1465,7 @@ Public Class frmMR_QA
                 strSql += " AND I.GRSWT > ISNULL(R.GRSWT,0)"
                 strSql += " AND I.TRANTYPE = '" & tranType & "' AND ISNULL(I.CANCEL,'')=''"
                 Dim dt As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     'If dt.Rows.Count = 1 Then
@@ -1577,7 +1577,7 @@ Public Class frmMR_QA
     Private Function SaveIssue(tranNo As String, ByRef trandate As Date, ByRef batchNo As String) As String
         strSql = "SELECT ISNULL(MAX(TRANNO),0)+1 TRANNO FROM " & cnStockDb & "..QCISSUE"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Dim maxTranNo As Long = dt.Rows(0)(0).ToString()
         trandate = Now.Date.ToString("yyyy-MM-dd")
@@ -1608,7 +1608,7 @@ Public Class frmMR_QA
             strSql += vbCrLf + "WHERE R.TRANNO = " & tranNo & " AND R.TRANTYPE = 'RPU'"
             strSql += vbCrLf + "AND ISNULL(QC.SNO,'')=''"
         End If
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return maxTranNo
     End Function
@@ -1616,7 +1616,7 @@ Public Class frmMR_QA
         Dim tranType As String = IIf(optHM.Checked, "H", "Q")
         strSql = "SELECT ISNULL(MAX(TRANNO),0)+1 TRANNO FROM " & cnStockDb & "..QCRECEIPT"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Dim maxTranNo As Long = dt.Rows(0)("TRANNO").ToString()
         trandate = Now.Date.ToString("yyyy-MM-dd")
@@ -1624,7 +1624,7 @@ Public Class frmMR_QA
 
         strSql = "SELECT * FROM " & cnStockDb & "..QCISSUE WHERE TRANNO = " & tranNo
         dt = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
 
         If optHM.Checked Then
@@ -1638,7 +1638,7 @@ Public Class frmMR_QA
             strSql += vbCrLf + $"SELECT '{dt.Rows(0)("BATCHNO").ToString()}',{maxTranNo},'{trandate}','{tranType}',{txtPieces.Text},{txtGrsWt.Text},{txtNetWt.Text},{dt.Rows(0)("LESSWT")},{dt.Rows(0)("PUREWT")},{dt.Rows(0)("ITEMID")},{dt.Rows(0)("SUBITEMID")},{txtGrsWt.Text}*{dt.Rows(0)("RATE")},{dt.Rows(0)("RATE")},{dt.Rows(0)("BOARDRATE")},'{returnStatus}','{cnCostId}','{cnCompanyId}',"
             strSql += vbCrLf + $"'{dt.Rows(0)("FLAG")}',{dt.Rows(0)("EMPID")},{dt.Rows(0)("PURITY")},'{dt.Rows(0)("CATCODE")}','{dt.Rows(0)("OCATCODE")}','{dt.Rows(0)("ACCODE")}','{batchNo}','{dt.Rows(0)("REMARK1")}','{dt.Rows(0)("REMARK2")}','{userId}','{tranDate}','{DateTime.Now}','','','','{dt.Rows(0)("METALID")}',{cmbEmployee.SelectedValue}"
         End If
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Return maxTranNo
     End Function
@@ -1685,7 +1685,7 @@ Public Class frmMR_QA
                 End If
             End If
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             dgView.DataSource = Nothing
             If dt.Rows.Count > 0 Then
@@ -1711,7 +1711,7 @@ Public Class frmMR_QA
                     strSql = "SELECT BATCHNO FROM " & cnStockDb & "..QCRECEIPT"
                     strSql += vbCrLf + "WHERE SNO = '" & batchNo & "'"
                     Dim dt As New DataTable
-                    da = New OleDbDataAdapter(strSql, cn)
+                    da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                     da.Fill(dt)
                     If dt.Rows.Count > 0 Then
                         MsgBox("This transaction cannot be canceled.", MsgBoxStyle.Information)
@@ -1719,7 +1719,7 @@ Public Class frmMR_QA
                     Else
                         strSql = "UPDATE " & cnStockDb & "..QCISSUE SET CANCEL = 'Y', UPDATED = '" & upDate & "', UPTIME = '" & DateTime.Now & "'"
                         strSql += vbCrLf + "WHERE BATCHNO = '" & batchNo & "'"
-                        cmd = New OleDbCommand(strSql, cn, tran)
+                        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         MsgBox("Transaction canceled successfully.", MsgBoxStyle.Information)
                         Fn_View()
@@ -1727,7 +1727,7 @@ Public Class frmMR_QA
                 ElseIf (cmbViewTran.Text = "Receipt" Or cmbViewTran.Text = "Return") Then
                     strSql = "UPDATE " & cnStockDb & "..QCRECEIPT SET CANCEL = 'Y', UPDATED = '" & upDate & "', UPTIME = '" & DateTime.Now & "'"
                     strSql += vbCrLf + "WHERE BATCHNO = '" & batchNo & "'"
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     MsgBox("Transaction canceled successfully.", MsgBoxStyle.Information)
                     Fn_View()

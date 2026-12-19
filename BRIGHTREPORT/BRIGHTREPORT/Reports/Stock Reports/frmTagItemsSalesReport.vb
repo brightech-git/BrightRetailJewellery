@@ -39,7 +39,7 @@ Public Class frmTagItemsSalesReport
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -91,7 +91,7 @@ Public Class frmTagItemsSalesReport
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPTAGSALETITLE')> 0" + vbCrLf
         strSql += vbCrLf + "     DROP TABLE TEMPTAGSALETITLE" + vbCrLf
         strSql += vbCrLf + " SELECT 'TAG ITEM SALES REPORT FROM " & dtpFrom.Text & " TO " & dtpTo.Text & "'  AS TITLE INTO TEMPTAGSALETITLE " + vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPTAGSALE')> 0" + vbCrLf
@@ -124,11 +124,11 @@ Public Class frmTagItemsSalesReport
         If chkItemName <> "" Then strSql += vbCrLf + " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & chkItemName & "))"
         If chkMetalName <> "" Then strSql += vbCrLf + " AND ITEMID IN (SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE METALID IN (SELECT METALID FROM " & cnAdminDb & "..METALMAST WHERE METALNAME IN (" & chkMetalName & ")))"
         strSql += vbCrLf + ")X ORDER BY RESULT" + vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " ALTER TABLE TEMPTAGSALE ADD TAGIMAGE IMAGE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = 'TEMPTAGSTONESALE')> 0" + vbCrLf
@@ -141,12 +141,12 @@ Public Class frmTagItemsSalesReport
         strSql += vbCrLf + " INTO TEMPTAGSTONESALE" + vbCrLf
         strSql += vbCrLf + " FROM " & cnStockDb & "..ISSSTONE AS T" + vbCrLf
         strSql += vbCrLf + " WHERE ISSSNO IN (SELECT SNO FROM TEMPTAGSALE)" + vbCrLf
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtImage As New DataTable
         strSql = " SELECT SNO,PCTFILE FROM TEMPTAGSALE"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtImage)
         If Not dtImage.Rows.Count > 0 Then
             MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -169,7 +169,7 @@ Public Class frmTagItemsSalesReport
                         fileStr.Close()
 
                         strSql = " UPDATE TEMPTAGSALE SET TAGIMAGE = ? WHERE SNO = '" & ro!SNO.ToString & "'"
-                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                         cmd.Parameters.AddWithValue("@image", result)
                         cmd.ExecuteNonQuery()
                     End If

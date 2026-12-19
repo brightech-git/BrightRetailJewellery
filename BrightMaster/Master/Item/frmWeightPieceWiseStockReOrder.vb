@@ -125,7 +125,7 @@ Public Class frmWeightPieceWiseStockReOrder
         ds.Clear()
         ''Find ItemId
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemId")
         If ds.Tables("ItemId").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -134,7 +134,7 @@ Public Class frmWeightPieceWiseStockReOrder
         End If
         ''Find DesignerID
         strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "Designid")
         If ds.Tables("Designid").Rows.Count > 0 Then
             DesignId = Val(ds.Tables("Designid").Rows(0).Item("DESIGNERID").ToString)
@@ -144,7 +144,7 @@ Public Class frmWeightPieceWiseStockReOrder
 
         ''Find SubItemId
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItem_Man.Text & "' AND ITEMID = " & ItemId & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "SubItemId")
         If ds.Tables("SubItemId").Rows.Count > 0 Then
             SubItemId = Val(ds.Tables("SubItemId").Rows(0).Item("SubItemid").ToString)
@@ -155,7 +155,7 @@ Public Class frmWeightPieceWiseStockReOrder
         ''Find COSTID
         If cmbCostCentre.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -262,7 +262,7 @@ Public Class frmWeightPieceWiseStockReOrder
         ds.Clear()
         ''Find ItemId
         strSql = " Select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItem_Man.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "ItemId")
         If ds.Tables("ItemId").Rows.Count > 0 Then
             ItemId = Val(ds.Tables("Itemid").Rows(0).Item("ItemId").ToString)
@@ -272,7 +272,7 @@ Public Class frmWeightPieceWiseStockReOrder
 
         ''Find SubItemId
         strSql = " Select SubItemId from " & cnAdminDb & "..SubItemMast where SubItemName = '" & cmbSubItem_Man.Text & "' AND ITEMID = " & ItemId & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "SubItemId")
         If ds.Tables("SubItemId").Rows.Count > 0 Then
             SubItemId = Val(ds.Tables("SubItemId").Rows(0).Item("SubItemid").ToString)
@@ -280,7 +280,7 @@ Public Class frmWeightPieceWiseStockReOrder
             SubItemId = 0
         End If
         strSql = " Select DESIGNERID from " & cnAdminDb & "..DESIGNER where DESIGNERNAME = '" & cmbDesignerName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(ds, "DESIGNERID")
         If ds.Tables("DESIGNERID").Rows.Count > 0 Then
             Designid = Val(ds.Tables("DESIGNERID").Rows(0).Item("DESIGNERID").ToString)
@@ -291,7 +291,7 @@ Public Class frmWeightPieceWiseStockReOrder
         ''Find COSTID
         If cmbCostCentre.Text <> "" Then
             strSql = " Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(ds, "CostId")
             If ds.Tables("CostId").Rows.Count > 0 Then
                 COSTID = ds.Tables("CostId").Rows(0).Item("CostId")
@@ -349,7 +349,7 @@ Public Class frmWeightPieceWiseStockReOrder
         strSql += " Where Sno = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -405,7 +405,7 @@ Public Class frmWeightPieceWiseStockReOrder
         End If
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True
@@ -498,7 +498,7 @@ Public Class frmWeightPieceWiseStockReOrder
                 Dim result = MessageBox.Show("Do you want to Delete...", "Message", MessageBoxButtons.YesNo)
                 If result = Windows.Forms.DialogResult.Yes Then
                     strSql = " Delete from " & cnAdminDb & "..STKREORDER where Sno='" & gridView("SNo", gridView.CurrentRow.Index).Value & "'"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If Not tran Is Nothing Then cmd.Transaction = tran
                     cmd.ExecuteNonQuery()
                     funcCallGrid()
@@ -521,7 +521,7 @@ Public Class frmWeightPieceWiseStockReOrder
         Dim delKey As String = gridView.Rows(gridView.CurrentRow.Index).Cells("SNO").Value.ToString
         strSql = " SELECT * FROM " & cnAdminDb & "..STKREORDER WHERE SNO = '" & delKey & "'"
         Dim dtReorder As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtReorder)
         strSql = vbCrLf + " SELECT COUNT(*) FROM " & cnAdminDb & "..ITEMTAG WHERE ISSDATE IS NULL AND ITEMID=" & Val(dtReorder.Rows(0).Item("ITEMID").ToString) & " "
         strSql += vbCrLf + " AND SUBITEMID= " & Val(dtReorder.Rows(0).Item("SUBITEMID").ToString) & " AND COSTID='" & dtReorder.Rows(0).Item("COSTID").ToString & "' "
@@ -558,7 +558,7 @@ Public Class frmWeightPieceWiseStockReOrder
         strSql = " Select RangeMode from " & cnAdminDb & "..STKREORDER Where ItemId=(Select ItemId from " & cnAdminDb & "..ItemMast Where ItemName='" & cmbItemSearch_OWN.Text & "')"
         Dim dta As New DataTable
         dta.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dta)
         If dta.Rows.Count > 0 Then
             If dta.Rows(0).Item("RangeMode").ToString = "R" Then
@@ -570,7 +570,7 @@ Public Class frmWeightPieceWiseStockReOrder
                 sSql += " and ItemId = (select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemSearch_OWN.Text & "')"
                 Dim dts As New DataTable
                 dts.Clear()
-                da = New OleDbDataAdapter(sSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sSql, cn))
                 da.Fill(dts)
                 If dts.Rows.Count > 0 Then
                     rangeMode = True
@@ -580,7 +580,7 @@ Public Class frmWeightPieceWiseStockReOrder
                 sSql1 += " and ItemId = (select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & cmbItemSearch_OWN.Text & "')"
                 Dim dts1 As New DataTable
                 dts1.Clear()
-                da = New OleDbDataAdapter(sSql1, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sSql1, cn))
                 da.Fill(dts1)
                 If dts1.Rows.Count > 0 Then
                     rangeMode = False
@@ -696,7 +696,7 @@ Public Class frmWeightPieceWiseStockReOrder
     End Function
     Private Function SearchItem(ByVal combo As ComboBox) As Integer
         strSql = " Select ItemName from " & cnAdminDb & "..ItemMast order by ItemName"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dt As New DataTable()
         da.Fill(dt)
         cmbItemSearch_OWN.DataSource = dt

@@ -29,13 +29,13 @@ Public Class FrmTagDetailSaleModeUpdate
         strSql += " SELECT ITEMCTRNAME,ITEMCTRID,2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER "
         strSql += " ORDER BY RESULT,ITEMCTRNAME"
         Dim dtcounter As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtcounter)
         BrighttechPack.GlobalMethods.FillCombo(chkcmbcounter, dtcounter, "ITEMCTRNAME", , "ALL")
 
         strSql = " SELECT DESIGNERNAME FROM " & cnAdminDb & "..DESIGNER WHERE ACTIVE = 'Y'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLstDesigner.Items.Add(ro(0).ToString)
@@ -102,7 +102,7 @@ Public Class FrmTagDetailSaleModeUpdate
         dtCol.DefaultValue = True
         dtGrid.Columns.Add(dtCol)
 
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         dtGrid.AcceptChanges()
         If Not dtGrid.Rows.Count > 0 Then
@@ -166,7 +166,7 @@ Public Class FrmTagDetailSaleModeUpdate
             tran = cn.BeginTransaction
             For Each ro As DataRow In dr
                 strSql = GenUpdateQry(ro)
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
             tran.Commit()

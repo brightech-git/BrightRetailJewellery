@@ -19,7 +19,7 @@ Public Class frmAcheadApproval
         End If
         strsql += vbCrLf + " ORDER BY ACNAME "
         dtView = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtView)
         With gridViewAppAchead_Own
             .DataSource = Nothing
@@ -56,7 +56,7 @@ Public Class frmAcheadApproval
                         tran = Nothing
                         tran = cn.BeginTransaction
                         strsql = " UPDATE " & cnAdminDb & "..ACHEAD SET ACTIVE = 'Y' WHERE ACCODE = '" & .Rows(i).Cells("ACCODE").Value.ToString & "'"
-                        cmd = New OleDbCommand(strsql, cn, tran)
+                        cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
                         tran.Commit()
                         tran = Nothing

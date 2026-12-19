@@ -28,7 +28,7 @@ Public Class FRM_STOCKCHECK_REPORT
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
         'strSql = " SELECT 'ALL' ITEMNAME,'ALL' ITEMID,1 RESULT"
@@ -46,7 +46,7 @@ Public Class FRM_STOCKCHECK_REPORT
         strSql += vbCrLf + " SELECT DESIGNERNAME,CONVERT(vARCHAR,DESIGNERID),2 RESULT FROM " & cnAdminDb & "..DESIGNER"
         strSql += vbCrLf + " ORDER BY RESULT,DESIGNERNAME"
         dtDesigner = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesigner)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbDesigner, dtDesigner, "DESIGNERNAME", , "ALL")
         strSql = " SELECT 'ALL' COSTNAME,'ALL' COSTID,1 RESULT"
@@ -54,7 +54,7 @@ Public Class FRM_STOCKCHECK_REPORT
         strSql += vbCrLf + " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , cnCostName)
         If strUserCentrailsed <> "Y" Then chkCmbCostCentre.Enabled = False
@@ -63,7 +63,7 @@ Public Class FRM_STOCKCHECK_REPORT
         strSql += vbCrLf + " SELECT ITEMCTRNAME AS COUNTER,2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         strSql += vbCrLf + " ORDER BY RESULT,COUNTER"
         dtCounter = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCounter)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCounter, dtCounter, "COUNTER", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCounter.Enabled = False
@@ -78,7 +78,7 @@ Public Class FRM_STOCKCHECK_REPORT
         strSql += vbCrLf + " WHERE ACTIVE = 'Y' AND STOCKTYPE = 'T'"
         strSql += vbCrLf + " ORDER BY RESULT,ITEMNAME"
         dtItemName = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemName)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItemName, dtItemName, "ITEMNAME", , defvalue.ToString)
     End Function
@@ -125,26 +125,26 @@ Public Class FRM_STOCKCHECK_REPORT
             strSql += vbCrLf + " AND ISNULL(T.CHKTRAY,'') = '' "
         End If
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         If chkTranNo = "" Then
             strSql = " INSERT INTO #CHKTRAY_DET(ITEM,RESULT,COLHEAD,CHKTRAY)"
             strSql += " SELECT CHKTRAY,-1 RESULT,'T'COLHEAD,CHKTRAY"
             strSql += vbCrLf + " FROM #CHKTRAY_DET WHERE RESULT = 0 GROUP BY CHKTRAY"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             strSql = " INSERT INTO #CHKTRAY_DET(ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT,CHKWT,DIFFWT,RESULT,COLHEAD,CHKTRAY)"
             strSql += " SELECT CHKTRAY + ' TOT',SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(DIAPCS),SUM(DIAWT),SUM(CHKWT),SUM(DIFFWT),2 RESULT,'S'COLHEAD,CHKTRAY"
             strSql += vbCrLf + " FROM #CHKTRAY_DET WHERE RESULT = 0 GROUP BY CHKTRAY"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
         strSql = " INSERT INTO #CHKTRAY_DET(ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT,CHKWT,DIFFWT,RESULT,COLHEAD,CHKTRAY)"
         strSql += " SELECT 'GRAND TOTAL',SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(DIAPCS),SUM(DIAWT),SUM(CHKWT),SUM(DIFFWT),3 RESULT,'G'COLHEAD,'ZZZZZZZZZ' AS CHKTRAYNO"
         strSql += vbCrLf + " FROM #CHKTRAY_DET WHERE RESULT = 0"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
         strSql = " UPDATE #CHKTRAY_DET SET CHKWT= NULL WHERE CHKWT=0 "
         strSql += " UPDATE #CHKTRAY_DET SET DIFFWT= NULL WHERE DIFFWT=0 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
         strSql = " SELECT * FROM #CHKTRAY_DET ORDER BY CHKTRAY,RESULT,ITEM,TAGVAL"
@@ -154,7 +154,7 @@ Public Class FRM_STOCKCHECK_REPORT
         dtCol.AutoIncrementSeed = 0
         dtCol.AutoIncrementStep = 1
         dtGrid.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         If dtGrid.Rows.Count > 0 Then
             dtGrid.Rows(dtGrid.Rows.Count - 1).Item("CHKTRAY") = DBNull.Value
@@ -241,14 +241,14 @@ Public Class FRM_STOCKCHECK_REPORT
                 strSql += vbCrLf + " AND ISNULL(CHKTRAY,'') = '' "
             End If
 
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             If chkItem.Checked = False Then
                 strSql = " UPDATE #CHKTRAY_INFO SET ITEM = NULL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             If ChkSubItem.Checked = False Then
                 strSql = " UPDATE #CHKTRAY_INFO SET SUBITEM = NULL"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
 
             strSql = " IF OBJECT_ID('TEMPDB..#CHKTRAY_SUM','U') IS NOT NULL DROP TABLE #CHKTRAY_SUM"
@@ -258,33 +258,33 @@ Public Class FRM_STOCKCHECK_REPORT
             strSql += vbCrLf + " INTO #CHKTRAY_SUM"
             strSql += vbCrLf + " FROM #CHKTRAY_INFO AS X"
             strSql += vbCrLf + " GROUP BY RESULT,COLHEAD,CHKTRAY,TABLENAME,ITEM,SUBITEM,PARTICULAR,CHKORD"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             If chkItem.Checked Then
                 strSql = " INSERT INTO #CHKTRAY_SUM(PARTICULAR,ITEM,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT DISTINCT ITEM,ITEM,0 RESULT,'T' COLHEAD"
                 strSql += vbCrLf + " FROM #CHKTRAY_INFO WHERE RESULT = 2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 If ChkSubItem.Checked = False Then
                     strSql = " INSERT INTO #CHKTRAY_SUM(PARTICULAR,ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT,RESULT,COLHEAD)"
                     strSql += vbCrLf + " SELECT ITEM'-> TOT',ITEM,SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(DIAPCS),SUM(DIAWT),4 RESULT,'S' COLHEAD"
                     strSql += vbCrLf + " FROM #CHKTRAY_INFO WHERE RESULT = 2 GROUP BY ITEM"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 End If
             End If
             If ChkSubItem.Checked Then
                 strSql = " INSERT INTO #CHKTRAY_SUM(PARTICULAR,SUBITEM,ITEM,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT DISTINCT SUBITEM,SUBITEM,ITEM,1 RESULT,'T' COLHEAD"
                 strSql += vbCrLf + " FROM #CHKTRAY_INFO WHERE RESULT = 2"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
                 strSql = " INSERT INTO #CHKTRAY_SUM(PARTICULAR,SUBITEM,ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT,RESULT,COLHEAD)"
                 strSql += vbCrLf + " SELECT SUBITEM'-> TOT',SUBITEM,ITEM,SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(DIAPCS),SUM(DIAWT),3 RESULT,'S' COLHEAD"
                 strSql += vbCrLf + " FROM #CHKTRAY_INFO WHERE RESULT = 2 GROUP BY ITEM,SUBITEM"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
             End If
             strSql = " INSERT INTO #CHKTRAY_SUM(PARTICULAR,ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT,RESULT,COLHEAD)"
             strSql += vbCrLf + " SELECT 'GRAND TOTAL','ZZZZZZZZ'ITEM,SUM(PCS),SUM(GRSWT),SUM(NETWT),SUM(DIAPCS),SUM(DIAWT),5 RESULT,'G' COLHEAD"
             strSql += vbCrLf + " FROM #CHKTRAY_INFO WHERE RESULT = 2"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM #CHKTRAY_SUM"
             strSql += vbCrLf + " ORDER BY ITEM,SUBITEM,RESULT,CHKORD,CHKTRAY"
@@ -292,7 +292,7 @@ Public Class FRM_STOCKCHECK_REPORT
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             dtGrid.Columns("KEYNO").SetOrdinal(dtGrid.Columns.Count - 1)
         Else
@@ -482,7 +482,7 @@ Public Class FRM_STOCKCHECK_REPORT
             strSql += vbCrLf + "  FROM " & cnAdminDb & "..ITEMTAG AS T"
             strSql += vbCrLf + "  WHERE T.ISSDATE IS NULL AND ISNULL(CHKTRAY,'') <> '' " + Filter()
             strSql += vbCrLf + "  GROUP BY ITEMID)X GROUP BY ITEMID,MAXDATE,MINDATE,DATA"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
 
             strSql = "  SELECT ITEMID,SUM(STKPCS)STKPCS,SUM(STKWT)STKWT,SUM(CHKPCS)CHKPCS,SUM(CHKWT)CHKWT"

@@ -87,7 +87,7 @@ Public Class frmTagStuddedStoneDetails
 
         If MODE = "M" Then
             StrSql = " IF (SELECT TOP  1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPMETALDETTOTAL') > 0 DROP TABLE TEMPMETALDETTOTAL"
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             StrSql = " IF (SELECT TOP  1 1 FROM SYSOBJECTS WHERE NAME = 'TEMPMETALDET') > 0 DROP TABLE TEMPMETALDET"
             StrSql += " SELECT CATNAME AS  PARTICULAR,ITEMNAME,"
@@ -135,7 +135,7 @@ Public Class frmTagStuddedStoneDetails
             StrSql += " )S" + vbCrLf
             StrSql += " GROUP BY STNTYPE,STNITEMID,STNSUBITEMID,STONEUNIT" + vbCrLf
         End If
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'adding approval
@@ -165,7 +165,7 @@ Public Class frmTagStuddedStoneDetails
             StrSql += QRY1 + vbCrLf
             StrSql += " S" + vbCrLf
             StrSql += " GROUP BY STNTYPE,STNITEMID,STNSUBITEMID,STONEUNIT" + vbCrLf
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         End If
         If MODE = "M" Then
@@ -201,7 +201,7 @@ Public Class frmTagStuddedStoneDetails
             StrSql += " FROM TEMPSTUDDET WHERE RESULT = 2"
             StrSql += " END"
         End If
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
@@ -268,7 +268,7 @@ Public Class frmTagStuddedStoneDetails
             StrSql += " UPDATE TEMPSTUDDET SET TAMOUNT = NULL WHERE TAMOUNT = 0"
         End If
 
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim dt As New DataTable
         dt.Clear()
@@ -278,7 +278,7 @@ Public Class frmTagStuddedStoneDetails
             StrSql = " SELECT * FROM TEMPSTUDDET ORDER BY STNTYPE,RESULT"
         End If
 
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Exit Function

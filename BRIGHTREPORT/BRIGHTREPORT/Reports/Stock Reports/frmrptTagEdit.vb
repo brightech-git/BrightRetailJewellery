@@ -3,14 +3,14 @@ Public Class frmrptTagEdit
     Dim strSql As String
     Dim da As OleDbDataAdapter
     Dim dtGridView As New DataTable
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Public Sub New()
 
         ' This call is required by the Windows Form Designer.
         InitializeComponent()
         Dim dt As New DataTable
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             cmbCostCentre_MAN.Text = ""
@@ -117,7 +117,7 @@ Public Class frmrptTagEdit
                 strSql += " AND ISNULL(E.COSTID,'') IN ( SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
             End If
             Dim dts As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dts)
             If dts.Rows.Count > 0 Then
                 gridView.DataSource = Nothing
@@ -174,7 +174,7 @@ Public Class frmrptTagEdit
             dtGridView = New DataTable
             Dim condition As String = Nothing
             strSql = vbCrLf + " IF OBJECT_ID('TEMPTABLEDB..TEMPEDITTAGS') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPEDITTAGS"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = vbCrLf + " SELECT *,0 AS RESULT2"
             strSql += vbCrLf + " INTO TEMPTABLEDB..TEMPEDITTAGS"
@@ -217,10 +217,10 @@ Public Class frmrptTagEdit
                 strSql += " AND ISNULL(T.COSTID,'') in ( select costid from " & cnAdminDb & "..costcentre where costname = '" & cmbCostCentre_MAN.Text & "')"
             End If
             strSql += vbCrLf + " )X ORDER BY TAGNO,SNO,RESULT"
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             strSql = " SELECT * FROM TEMPTABLEDB..TEMPEDITTAGS"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             If Not dtGridView.Rows.Count > 0 Then
                 gridETag.DataSource = Nothing
@@ -313,7 +313,7 @@ Public Class frmrptTagEdit
                             strSql += " AND ISNULL(T.COSTID,'') in ( select costid from " & cnAdminDb & "..costcentre where costname = '" & cmbCostCentre_MAN.Text & "')"
                         End If
                         strSql += vbCrLf + " )X ORDER BY TAGNO,SNO,RESULT"
-                        da = New OleDbDataAdapter(strSql, cn)
+                        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                         da.Fill(dtGridView)
                         If Not dtGridView.Rows.Count > 0 Then
                             MsgBox("Record Not Found", MsgBoxStyle.Information)

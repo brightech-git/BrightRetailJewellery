@@ -10,7 +10,7 @@ Public Class frmAlertGrpMaster
         strSql += " GROUPID,GROUPNAME,GROUPMOBILES,GROUPMAILS,CASE WHEN ACTIVE = 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE"
         strSql += " FROM " & cnAdminDb & "..ALERTGROUP"
         Dim _dt As New DataTable
-        _da = New OleDbDataAdapter(strSql, cn)
+        _da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         _da.Fill(_dt)
         gridView.DataSource = _dt
         gridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
@@ -29,7 +29,7 @@ Public Class frmAlertGrpMaster
         strSql = "Select CostId from " & cnAdminDb & "..CostCentre where CostName = '" & cmbCostCentre.Text & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             CostId = dt.Rows(0).Item("CostId")

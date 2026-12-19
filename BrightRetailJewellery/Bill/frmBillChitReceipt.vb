@@ -69,7 +69,7 @@ Public Class frmBillChitReceipt
         strSql += " P.SNAME,P.DOORNO,P.ADDRESS1,P.ADDRESS2,P.AREA,P.CITY,P.PINCODE,P.PHONERES,P.PHONERES2,P.MOBILE,P.MOBILE2"
         strSql += " FROM " & chitDb & "SAVINGS..SCHEMEMAST AS M INNER JOIN " & chitDb & "SAVINGS..PERSONALINFO AS P ON P.PERSONALID = M.SNO"
         strSql += " WHERE M.GROUPCODE = '" & txtGrpCode.Text & "' AND M.REGNO = " & Val(txtRegNo_NUM.Text) & ""
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCustomerInfo)
         If Not dtCustomerInfo.Rows.Count > 0 Then
             MsgBox("Invalid Customer Info", MsgBoxStyle.Information)
@@ -100,7 +100,7 @@ Public Class frmBillChitReceipt
         strSql += " WHERE GROUPCODE = '" & txtGrpCode.Text & "' AND REGNO = " & Val(txtRegNo_NUM.Text) & ""
         strSql += " AND ISNULL(DOCLOSE,'') <> ''"
         Dim dtCloseInfo As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCloseInfo)
         If dtCloseInfo.Rows.Count > 0 Then
             With dtCloseInfo.Rows(0)
@@ -118,7 +118,7 @@ Public Class frmBillChitReceipt
         strSql += " AND ISNULL(CANCEL,'') = ''  AND ISNULL(CHEQUERETDATE,'')= '' "
         strSql += " ORDER BY RDATE DESC ,INSTALLMENT DESC"
         dtCustomerInfo = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCustomerInfo)
         If dtCustomerInfo.Rows.Count > 0 Then
             With dtCustomerInfo.Rows(0)
@@ -315,7 +315,7 @@ Public Class frmBillChitReceipt
                 _ReceiptNo = Val(objGPack.GetSqlValue(strSql, , , _Tran))
                 strSql = "UPDATE " & chitDb & "SAVINGS..SCHEME SET STARTRECEIPTNO = '" & _ReceiptNo + 1 & "' WHERE "
                 strSql += " CONTRECEIPTNO= 'Y' AND COMPANYID = '" & _CompId & "' AND SCHEMEID = '" & _SchemeId & "'"
-                cmd = New OleDbCommand(strSql, cn, _Tran)
+                cmd = New OleDbCommand(strSql, cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Else
                 strSql = "SELECT CONTRECEIPTNO FROM " & chitDb & "SAVINGS..COMPANY WHERE COMPANYID = '" & _CompId & "'"
@@ -326,7 +326,7 @@ Public Class frmBillChitReceipt
                     _ReceiptNo = Val(objGPack.GetSqlValue(strSql, , , _Tran))
                     strSql = "UPDATE " & chitDb & "SAVINGS..COMPANY SET STARTRECEIPTNO = '" & _ReceiptNo + 1 & "' WHERE "
                     strSql += " CONTRECEIPTNO= 'Y' AND COMPANYID = '" & _CompId & "'"
-                    cmd = New OleDbCommand(strSql, cn, _Tran)
+                    cmd = New OleDbCommand(strSql, cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Else
                     strSql = " SELECT ISNULL(RNO,0) AS RNO FROM " & chitDb & "SAVINGS..INSAMOUNT WHERE "
@@ -337,7 +337,7 @@ Public Class frmBillChitReceipt
                     strSql += "  WHERE COMPANYID = '" & _CompId & "' AND"
                     strSql += " SCHEMEID = " & _SchemeId & " AND"
                     strSql += " AMOUNT = " & _InsAmount & ""
-                    cmd = New OleDbCommand(strSql, cn, _Tran)
+                    cmd = New OleDbCommand(strSql, cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 End If
             End If
@@ -397,7 +397,7 @@ Public Class frmBillChitReceipt
         strSql += ",''" 'BOOKNO
         strSql += ",'" & _EntRefNo & _ST_ID & "'" 'PK 
         strSql += " )"
-        cmd = New OleDbCommand(strSql, _Cn, _Tran)
+        cmd = New OleDbCommand(strSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -444,7 +444,7 @@ Public Class frmBillChitReceipt
         strSql += ",''" 'BOOKNO
         strSql += ",'" & _EntRefNo & _ST_ID & "'" 'PK 
         strSql += " )"
-        cmd = New OleDbCommand(strSql, _Cn, _Tran)
+        cmd = New OleDbCommand(strSql, _Cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -457,7 +457,7 @@ GetEntRegNo:
         _EntRefNon = Val(objGPack.GetSqlValue(strSql, , , _Tran))
         strSql = " UPDATE " & chitDb & "SAVINGS..SOFTCONTROL SET CTLTEXT = '" & _EntRefNon + 1 & "'"
         strSql += " WHERE CTLID = 'ENTREFNO' AND CTLTEXT = '" & _EntRefNon & "'"
-        cmd = New OleDbCommand(strSql, cn, _Tran)
+        cmd = New OleDbCommand(strSql, cn, _Tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         _Entrefno = GetCostId(cnCostId) + Mid(_RDate, 3, 2) & _EntRefNon.ToString
 

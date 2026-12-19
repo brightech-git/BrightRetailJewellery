@@ -25,7 +25,7 @@ Public Class frmGiftReport
             strSql += " SELECT COSTNAME,CONVERT(VARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
             strSql += " ORDER BY RESULT,COSTNAME"
             Dim dtCostCentre As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtCostCentre)
             BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
         Else
@@ -79,7 +79,7 @@ Public Class frmGiftReport
             strSql += vbCrLf + " AND COMPANYID IN('" & SelectedCompanyId.Replace(",", "','") & "')"
         End If
         strSql += vbCrLf + " ORDER BY TRANDATE,REFNO,AMOUNT "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim ds As New DataSet
         Dim dtGrid As New DataTable
         da.Fill(ds)

@@ -26,7 +26,7 @@ Public Class frmCounterWiseSalesReport
         strsql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strsql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentre.Enabled = False
@@ -80,7 +80,7 @@ Public Class frmCounterWiseSalesReport
         strsql += vbCrLf + " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N'"
         strsql += vbCrLf + " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , "ALL")
 
@@ -89,7 +89,7 @@ Public Class frmCounterWiseSalesReport
         strsql += " SELECT ITEMCTRNAME,2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER  WHERE ISNULL(ACTIVE,'')<>'N'"
         strsql += " ORDER BY RESULT,ITEMCTRNAME"
         dtOptions = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtOptions)
         BrighttechPack.GlobalMethods.FillCombo(cmbCounterName, dtOptions, "ITEMCTRNAME", True)
         cmbCounterName.Text = "ALL"
@@ -158,7 +158,7 @@ Public Class frmCounterWiseSalesReport
         If chkCmbCompany.Text <> "ALL" And chkCmbCompany.Text <> "" Then strsql += vbCrLf + " AND I.COMPANYID IN ('" & CompanyId.Replace(",", "','") & "')"
         strsql += vbCrLf + " ORDER BY IT.ITEMCTRNAME,RESULT,TRANDATE"
         Dim ds As New DataSet
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(ds)
         If ds.Tables(0).Rows.Count > 0 Then
             dGrid.DataSource = ds.Tables(0)

@@ -37,7 +37,7 @@ Public Class frmItemHallmarkDetalisUpdate
         strSql = " SELECT GRSWT,HM_BILLNO,1 PCS "
         strSql += " FROM " & cnAdminDb & "..ITEMTAGHALLMARK AS T"
         strSql += " WHERE TAGSNO = '" & updIssSno & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtgridHallmarkDetails)
         StylegridHallmarkDetails(gridHallmarkDetails)
         dtgridHallmarkDetails.AcceptChanges()
@@ -50,7 +50,7 @@ Public Class frmItemHallmarkDetalisUpdate
         strSql += " WHERE SNO = '" & updIssSno & "'"
         Dim dtttag As DataTable
         dtttag = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtttag)
         If dtttag.Rows.Count > 0 Then
             tagpcs = Val(dtttag.Rows(0).Item("PCS").ToString)
@@ -93,7 +93,7 @@ Public Class frmItemHallmarkDetalisUpdate
             strSql = "  SELECT TAGNO,COSTID"
             strSql += "  FROM " & cnAdminDb & "..ITEMTAG "
             strSql += " WHERE SNO = '" & updIssSno & "'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then Exit Sub
             COSTID = dt.Rows(0).Item("COSTID").ToString()

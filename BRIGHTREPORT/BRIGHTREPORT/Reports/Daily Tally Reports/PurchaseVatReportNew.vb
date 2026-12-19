@@ -27,7 +27,7 @@ Public Class PurchaseVatReportNew
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY where ISNULL(ACTIVE,'')<>'N'"
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -36,7 +36,7 @@ Public Class PurchaseVatReportNew
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -129,8 +129,8 @@ Public Class PurchaseVatReportNew
 
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPPURVATRPT','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPURVATRPT "
         strSql += "IF OBJECT_ID('TEMPTABLEDB..TEMPPURVATRESULT','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPURVATRESULT "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         If chkED.Checked = False Then
@@ -166,8 +166,8 @@ Public Class PurchaseVatReportNew
             strSql += ",@invat='" & InclVat & "'"
             strSql += ",@GRADNTOT='" & IIf(ChkGrndtot.Checked, "Y", "N") & "'"
         End If
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim DtGrid As New DataTable
         DtGrid.TableName = rptType
@@ -178,8 +178,8 @@ Public Class PurchaseVatReportNew
         da.Fill(DtGrid)
         strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPPURVATRPT','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPURVATRPT "
         strSql += "IF OBJECT_ID('TEMPTABLEDB..TEMPPURVATRESULT','U') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPPURVATRESULT "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Return DtGrid
 

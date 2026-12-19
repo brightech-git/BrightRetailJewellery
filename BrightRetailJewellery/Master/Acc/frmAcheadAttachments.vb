@@ -94,7 +94,7 @@ Public Class frmAcheadAttachments
 
     Private Function funcSave(ByVal Accode As String, ByVal type As String, ByVal Path As String)
         strSql = " DELETE FROM " & cnAdminDb & "..ACHEADDOC WHERE ACCODE = '" & Accode & "' AND TYPE='" & type & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         strSql = " INSERT INTO " & cnAdminDb & "..ACHEADDOC(ACCODE,TYPE,FILEPATH,USERID,UPDATED,UPTIME) "
         strSql += vbCrLf + " SELECT '" & Accode & "' ACCODE"
@@ -103,7 +103,7 @@ Public Class frmAcheadAttachments
         strSql += vbCrLf + " ," & userId & " USERID"
         strSql += vbCrLf + " ,'" & Today.Date.ToString("yyyy-MM-dd") & "' UPDATED"
         strSql += vbCrLf + " ,'" & Date.Now.ToLongTimeString & "' UPTIME"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 
@@ -153,7 +153,7 @@ Public Class frmAcheadAttachments
         strSql += " FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = '" & txtAccode.Text & "'"
         strSql += GetAcNameQryFilteration()
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtAcName.Text = dt.Rows(0)("ACNAME").ToString
@@ -162,7 +162,7 @@ Public Class frmAcheadAttachments
             strSql += " (SELECT NAME FROM " & cnAdminDb & "..IDPROOF WHERE CONVERT(VARCHAR,ID)=A.TYPE )TYPE,FILEPATH "
             strSql += " FROM " & cnAdminDb & "..ACHEADDOC AS A WHERE ACCODE='" & txtAccode.Text & "' ORDER BY TYPE"
             Dim dtPath As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtPath)
             If dtPath.Rows.Count > 0 Then
                 gridView.DataSource = dtPath
@@ -222,7 +222,7 @@ Public Class frmAcheadAttachments
             strSql += " FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = '" & txtAccode.Text & "'"
             strSql += GetAcNameQryFilteration()
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 txtAcName.Text = dt.Rows(0)("ACNAME").ToString
@@ -231,7 +231,7 @@ Public Class frmAcheadAttachments
                 strSql += " (SELECT NAME FROM " & cnAdminDb & "..IDPROOF WHERE CONVERT(VARCHAR,ID)=A.TYPE )TYPE,FILEPATH "
                 strSql += " FROM " & cnAdminDb & "..ACHEADDOC AS A WHERE ACCODE='" & txtAccode.Text & "'  ORDER BY TYPE"
                 Dim dtPath As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtPath)
                 If dtPath.Rows.Count > 0 Then
                     gridView.DataSource = dtPath

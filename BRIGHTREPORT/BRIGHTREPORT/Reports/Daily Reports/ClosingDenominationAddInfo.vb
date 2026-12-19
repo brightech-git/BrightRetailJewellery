@@ -1,7 +1,7 @@
 Imports System.Data.OleDb
 Public Class ClosingDenominationAddInfo
     Dim strsql As String
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim dt As New DataTable
     Dim fdt As New DataTable
     Dim StrFilter As String
@@ -19,10 +19,10 @@ Public Class ClosingDenominationAddInfo
         tempdt = New DataTable
         strsql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMPADD') DROP TABLE TEMPADD"
         strsql += " CREATE TABLE TEMPADD( MODE VARCHAR(25),TYPE VARCHAR(2),CATEGORY VARCHAR(75),CATCODE VARCHAR(15),PCS INT,GRSWT NUMERIC(15,3),NETWT NUMERIC(15,3)) "
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strsql += " select * from TEMPADD "
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(tempdt)
     End Sub
 #Region "TextBox Events"
@@ -91,10 +91,10 @@ Public Class ClosingDenominationAddInfo
             tempdt = New DataTable
             strsql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMPADD') DROP TABLE TEMPADD"
             strsql += " CREATE TABLE TEMPADD( MODE VARCHAR(25),TYPE VARCHAR(2),CATEGORY VARCHAR(75),CATCODE VARCHAR(15),PCS INT,GRSWT NUMERIC(15,3),NETWT NUMERIC(15,3)) "
-            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             strsql += " select * from TEMPADD "
-            da = New OleDbDataAdapter(strsql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
             da.Fill(tempdt)
         End If
     End Sub
@@ -148,7 +148,7 @@ Public Class ClosingDenominationAddInfo
     Function CmbLoad()
         strsql = "SELECT CASHID,CASHNAME FROM " & cnAdminDb & "..CASHCOUNTER"
         DT = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             cmbCntId_OWN.DataSource = Nothing
@@ -158,7 +158,7 @@ Public Class ClosingDenominationAddInfo
         End If
         strsql = "SELECT CATCODE,CATNAME FROM " & cnAdminDb & "..CATEGORY ORDER BY CATNAME"
         dt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             cmbcategory_OWN.DataSource = Nothing
@@ -184,7 +184,7 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + ",(SELECT SUM(AMOUNT) FROM " & cnStockDb & "..ACCTRAN WHERE TRANDATE='" & Format(gdate, "yyyy-MM-dd") & "' AND CASHID ='" & cntid & "' AND TRANMODE='D' AND PAYMODE='GV')AS GVDR"
         strsql += vbCrLf + ",(SELECT SUM(AMOUNT) FROM " & cnStockDb & "..ACCTRAN WHERE TRANDATE='" & Format(gdate, "yyyy-MM-dd") & "' AND CASHID ='" & cntid & "' AND TRANMODE='D' AND PAYMODE='DU')AS CREDIT "
         gdt = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(gdt)
         If gdt.Rows.Count > 0 Then
             Return gdt
@@ -266,7 +266,7 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + " AND SYSTEMID ='" & CASID & "' AND TRANDATE ='" & Format(TRANDATE, "yyyy-MM-dd") & "' "
         strsql += vbCrLf + " AND DEN_ID <>'0' "
         dtk = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(dtk)
         If dtk.Rows.Count > 0 Then
             For i As Integer = 0 To dtk.Rows.Count - 1
@@ -354,7 +354,7 @@ Public Class ClosingDenominationAddInfo
         strsql += " COLHEAD VARCHAR(1),"
         strsql += " RESULT1 INT,"
         strsql += " SNO INT IDENTITY(1,1))"
-        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Function
 
@@ -410,7 +410,7 @@ Public Class ClosingDenominationAddInfo
         strSql += vbcrlf + " ) GROUP BY CATNAME"
         strSql += vbcrlf + " HAVING SUM(TAGPCS)-SUM(ISSPCS) <> 0 OR SUM(TAGGRSWT)-SUM(ISSGRSWT) <> 0"
         'End If
-        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -438,7 +438,7 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + " 1 RESULT1,'S'COLHEAD  "
         strsql += vbCrLf + " FROM TEMP" & systemId & "ABSPARTLYSALE ORDER BY RESULT1 "
         strsql += vbCrLf + " END "
-        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -513,7 +513,7 @@ Public Class ClosingDenominationAddInfo
         strSql += vbcrlf + " GROUP BY S.CATCODE,S.BATCHNO  "
         strSql += vbcrlf + " ) Y GROUP BY CATCODE, CATNAME, AVERAGE, RATE, COLHEAD, RESULT"
         strSql += vbcrlf + " ) X "
-        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -525,7 +525,7 @@ Public Class ClosingDenominationAddInfo
         strSql += vbcrlf + " SELECT 'PURCHASE'CATNAME, 0 ISSPCS, 0 ISSGRSWT, 0 ISSNETWT, "
         strSql += vbcrlf + " 0 RECPCS, 0 RECGRSWT, 0 RECNETWT, 0 RECEIPT, 0 PAYMENT, 0 RESULT, 0 AS RESULT1, 'T' COLHEAD "
         strSql += vbcrlf + " END "
-        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -538,7 +538,7 @@ Public Class ClosingDenominationAddInfo
         strSql += vbcrlf + " SUM(PAYMENT),4 RESULT, 2 AS RESULT1, 'S' COLHEAD "
         strSql += vbcrlf + " FROM TEMP" & systemId & "ABSPURCHASE WHERE RESULT = 1 "
         strSql += vbcrlf + " END "
-        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
 
 
@@ -560,7 +560,7 @@ Public Class ClosingDenominationAddInfo
         strSql += vbcrlf + " FROM TEMP" & systemId & "ABSPURCHASE "
         strsql += vbCrLf + " ORDER BY CATCODE, RESULT"
         strsql += vbCrLf + " END "
-        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = 1000
+        Cmd = New OleDbCommand(strsql, cn) : Cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Cmd.ExecuteNonQuery()
     End Sub
 
@@ -686,28 +686,28 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + ")Z GROUP BY PARTICULAR ,COUNTER,TYPE,CATEGORY ,SYSTEMID  "
 
 
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strsql = " alter table TEMP" & systemId & "TEMPCOUNTER alter column COLHEAD varchar(1) "
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strsql = "  INSERT INTO TEMP" & systemId & "TEMPCOUNTER (PARTICULAR ,TYPE,RESULT,COLHEAD )"
         strsql += vbCrLf + "SELECT DISTINCT TYPE,TYPE,0,'T' FROM  TEMP" & systemId & "TEMPCOUNTER WHERE RESULT='1'"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strsql = " INSERT INTO TEMP" & systemId & "TEMPCOUNTER(PARTICULAR,TYPE,PCS,GRSWT,NETWT,RESULT,COLHEAD)"
         strsql += vbCrLf + "SELECT TYPE+'--TOTAL',TYPE,SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,2,'S' FROM TEMP" & systemId & "TEMPCOUNTER WHERE RESULT='1'"
         strsql += vbCrLf + "GROUP BY TYPE "
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strsql = "ALTER TABLE TEMP" & systemId & "TEMPCOUNTER ALTER COLUMN PCS  VARCHAR(15)"
         strsql += vbCrLf + "ALTER TABLE TEMP" & systemId & "TEMPCOUNTER ALTER COLUMN GRSWT VARCHAR(15)"
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strsql = " alter table TEMP" & systemId & "TEMPCOUNTER add STATUS varchar(15) "
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -766,7 +766,7 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + " ) GROUP BY CATNAME"
         strsql += vbCrLf + " HAVING SUM(TAGPCS)-SUM(ISSPCS) <> 0 OR SUM(TAGGRSWT)-SUM(ISSGRSWT) <> 0"
         'End If
-        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         ''PURCHASE
@@ -774,7 +774,7 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + "SELECT SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,(SELECT CATNAME FROM " & cnAdminDb & " ..CATEGORY WHERE CATCODE =R.CATCODE )CATEGORY"
         strsql += vbCrLf + "  INTO TEMPPURCHASE FROM " & cnStockDb & " ..RECEIPT R WHERE TRANDATE ='" & DatePicker1.Value.ToString("yyyy-MM-dd") & "' AND TRANTYPE ='PU' AND SYSTEMID ='" & cmbnodeid_OWN.Text & "' AND ISNULL(CANCEL,'') <>'Y'"
         strsql += vbCrLf + "GROUP BY CATCODE "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         ''SALESRETURN
 
@@ -782,7 +782,7 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + "SELECT SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,(SELECT CATNAME FROM " & cnAdminDb & " ..CATEGORY WHERE CATCODE =R.CATCODE )CATEGORY"
         strsql += vbCrLf + "  INTO TEMPSALESRETURN FROM " & cnStockDb & " ..RECEIPT R WHERE TRANDATE ='" & DatePicker1.Value.ToString("yyyy-MM-dd") & "' AND TRANTYPE ='SR' AND SYSTEMID ='" & cmbnodeid_OWN.Text & "' AND ISNULL(CANCEL,'') <>'Y'"
         strsql += vbCrLf + "GROUP BY CATCODE "
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         ''CASH DETAILS
         strsql = "IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMPCASH') DROP TABLE TEMPCASH"
@@ -790,7 +790,7 @@ Public Class ClosingDenominationAddInfo
         strsql += vbCrLf + " INTO TEMPCASH  from " & cnStockDb & " ..ACCTRAN a where TRANDATE ='" & DatePicker1.Value.ToString("yyyy-MM-dd") & "'AND SYSTEMID ='" & cmbnodeid_OWN.Text & "'"
         strsql += vbCrLf + "and PAYMODE='CA'  AND ACCODE IN (SELECT ACCODE FROM " & cnAdminDb & "..ACHEAD WHERE ACGRPCODE = '1')"
         strsql += vbCrLf + "and isnull(CANCEL,'')<>'Y'AND FROMFLAG NOT IN ('','S','O','A')"
-        cmd = New OleDbCommand(strsql, cn)
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -830,8 +830,8 @@ Public Class ClosingDenominationAddInfo
         If Val(txtTotNetAmt_OWN.Text) <> 0 Then
             strsql = "DELETE FROM " & cnStockDb & "..DENOMTRAN WHERE 1=1 " 'CASHID='" & cmbCntId_OWN.SelectedValue.ToString & "'"
             strsql += vbCrLf + " AND TRANDATE='" & Format(DatePicker1.Value, "yyyy-MM-dd") & "' AND SYSTEMID='" & cmbnodeid_OWN.Text & "'  "
-            Dim cmd As New OleDbCommand
-            cmd = New OleDbCommand(strsql, cn)
+            Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             If Val(txtDen2thous.Text) <> 0 Then
                 DENID = GetDenid("2000")
@@ -909,7 +909,7 @@ Public Class ClosingDenominationAddInfo
             strsql += vbCrLf + " DESCRIPTION,RECPCS,RECGRSWT,RECNETWT,RECEIPT,PAYMENT,AVERAGE,COLHEAD"
             strsql += vbCrLf + " FROM TEMP" & systemId & "SASRPU"
             strsql += vbCrLf + " ORDER BY SNO"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dt = New DataTable
             da.Fill(dttt)
@@ -918,7 +918,7 @@ Public Class ClosingDenominationAddInfo
             strsql += vbCrLf + " GRSWT AS RECGRSWT,NETWT AS RECNETWT,TYPE,CATEGORY,COLHEAD,STATUS,DIFF "
             strsql += vbCrLf + " FROM TEMP" & systemId & "TEMPCOUNTER"
             strsql += vbCrLf + " ORDER BY TYPE,RESULT"
-            cmd = New OleDbCommand(strsql, cn)
+            cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             dt = New DataTable
             da.Fill(dt)
@@ -1128,7 +1128,7 @@ Public Class ClosingDenominationAddInfo
     Function GetDenid(ByVal denval As String) As String
         strsql = "SELECT DEN_ID FROM " & cnAdminDb & "..DENOMMAST WHERE DEN_VALUE='" & denval & "'"
         DT = New DataTable
-        da = New OleDbDataAdapter(strsql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         da.Fill(DT)
         If DT.Rows.Count > 0 Then
             Return DT.Rows(0).Item("DEN_ID").ToString
@@ -1140,16 +1140,16 @@ Public Class ClosingDenominationAddInfo
         strsql = "INSERT INTO " & cnStockDb & "..DENOMTRAN (BATCHNO,TRANDATE,CASHID,DEN_ID,DEN_QTY,DEN_AMOUNT,SYSTEMID,PRINTCOUNT)"
         strsql += vbCrLf + " VALUES ('" & batchno & "' ,'" & Format(gdate, "yyyy-MM-dd") & "' , '" & cashid & "' , " & DEN_ID & ""
         strsql += vbCrLf + "," & denqty & "," & denamt & ",'" & systemid & "','" & printcount & "')"
-        Dim cmd As New OleDbCommand
-        cmd = New OleDbCommand(strsql, cn)
+        Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
     Function InsertdenomWT(ByVal batchno As String, ByVal DEN_ID As String, ByVal gdate As DateTime, ByVal cashid As String, ByVal denqty As Double, ByVal denamt As Double, ByVal type As String, ByVal catcode As String, ByVal systemid As String, ByVal pcs As Integer, ByVal grswt As Decimal, ByVal NETwt As Decimal, ByVal printcount As Integer) As Boolean
         strsql = "INSERT INTO " & cnStockDb & "..DENOMTRAN (BATCHNO,TRANDATE,CASHID,DEN_ID,DEN_QTY,DEN_AMOUNT,TYPE,CATCODE,SYSTEMID,PCS,GRSWT,NETWT,PRINTCOUNT)"
         strsql += vbCrLf + " VALUES ( '" & batchno & "','" & Format(gdate, "yyyy-MM-dd") & "' , '" & cashid & "' , " & DEN_ID & ""
         strsql += vbCrLf + "," & denqty & "," & denamt & ",'" & type & "','" & catcode & "','" & systemid & "'," & pcs & "," & grswt & "," & NETwt & ",'" & printcount & "')"
-        Dim cmd As New OleDbCommand
-        cmd = New OleDbCommand(strsql, cn)
+        Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
+        cmd = New OleDbCommand(strsql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Function
 #End Region

@@ -20,7 +20,7 @@ Public Class frmPurchaseOrder
             tran = cn.BeginTransaction
             strsql = " IF (SELECT COUNT(*) FROM " & cnAdminDb & "..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BILLNO')> 0"
             strsql += " DROP TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO"
-            Cmd = New OleDbCommand(strsql, cn, tran)
+            Cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             TranNo = GetBillNoValue("GEN-SM-PONO", tran)
             Sno = GetNewSno(TranSnoType.MR_ORDERCODE, tran)
@@ -34,7 +34,7 @@ Public Class frmPurchaseOrder
             strsql += vbCrLf + " '" & txtOPcs_NUM.Text & "', '" & txtOGrsWt_WET.Text & "', '" & Val(txtOGrsWt_WET.Text) - Val(txtOLessWt_WET.Text) & "', '" & txtOLessWt_WET.Text & "', "
             strsql += vbCrLf + " '" & cnCostId & "','" & strCompanyId & "','" & BatchNo & "', '" & txtORemark1.Text & "' , '" & txtORemark2.Text & "' ,"
             strsql += vbCrLf + " '" & userId & "','" & Today.Date.ToString("yyyy-MM-dd") & "','" & Date.Now.ToLongTimeString & "','" & VERSION & "', '" & _Accode & "' )"
-            Cmd = New OleDbCommand(strsql, cn, tran)
+            Cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
             funcInsertStoneDetails(TranNo, Sno)
             tran.Commit()
@@ -62,7 +62,7 @@ Public Class frmPurchaseOrder
         strsql += GetAcNameQryFilteration()
         strsql += " ORDER BY ACNAME"
         Dim dtAcName As New DataTable
-        Da = New OleDbDataAdapter(strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Da.Fill(dtAcName)
         cmbAcName.DataSource = dtAcName
         cmbAcName.ValueMember = "ACCODE"
@@ -84,7 +84,7 @@ Public Class frmPurchaseOrder
             strsql += vbCrLf + " '" & StnItemId & "','" & StnsubItemId & "',"
             strsql += vbCrLf + " '" & Val(stRow.Item("PCS").ToString) & "','" & Val(stRow.Item("WEIGHT").ToString) & "' ,"
             strsql += vbCrLf + " '" & cnCostId & "' ,'" & strCompanyId & "','" & BatchNo & "','" & VERSION & "' )"
-            Cmd = New OleDbCommand(strsql, cn, tran)
+            Cmd = New OleDbCommand(strsql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             Cmd.ExecuteNonQuery()
         Next
     End Sub
@@ -121,7 +121,7 @@ Public Class frmPurchaseOrder
     Private Sub funcLoadItem()
         strsql = vbCrLf + "SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ISNULL(ACTIVE,'Y')<>'N'"
         dt = New DataTable()
-        Da = New OleDbDataAdapter(strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Da.Fill(dt)
         cmbOItem_OWN.DataSource = dt
         cmbOItem_OWN.DisplayMember = "ITEMNAME"
@@ -132,7 +132,7 @@ Public Class frmPurchaseOrder
         Dim Itemid As Integer = Val(objGPack.GetSqlValue("SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbOItem_OWN.Text & "'", , , tran))
         strsql = vbCrLf + "SELECT SUBITEMNAME FROM " & cnAdminDb & "..SUBITEMMAST WHERE ITEMID = '" & Itemid & "' AND ISNULL(ACTIVE,'Y')<>'N'"
         dt = New DataTable()
-        Da = New OleDbDataAdapter(strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
         Da.Fill(dt)
         cmbOSubItem_OWN.DataSource = dt
         cmbOSubItem_OWN.DisplayMember = "SUBITEMNAME"

@@ -71,14 +71,14 @@ Public Class frmTagUpdator
         strSql += " WHERE ACTIVE = 'Y' ORDER BY RESULT,ITEMNAME"
         Dim dtItem As New DataTable
         da = New OleDbDataAdapter
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbItem, dtItem, "ITEMNAME", , "ALL")
 
         strSql = " SELECT 'ALL' AS NAME,0 AS RESULT UNION ALL SELECT NAME,1 AS RESULT FROM " & cnAdminDb & "..ITEMTYPE ORDER BY RESULT,NAME"
         Dim dtItemTYPE As New DataTable
         da = New OleDbDataAdapter
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItemTYPE)
         BrighttechPack.GlobalMethods.FillCombo(cmbtagtype, dtItemTYPE, "NAME", , "ALL")
     End Sub
@@ -88,7 +88,7 @@ Public Class frmTagUpdator
         strSql += " WHERE ACTIVE = 'Y' ORDER BY RESULT,ITEMNAME "
         Dim dtItem As New DataTable
         da = New OleDbDataAdapter
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbItemDes, dtItem, "ITEMNAME", , "ALL")
     End Sub
@@ -103,7 +103,7 @@ Public Class frmTagUpdator
             strSql += vbCrLf + " ORDER BY RESULT,SUBITEMNAME "
             Dim dt As New DataTable
             da = New OleDbDataAdapter
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             BrighttechPack.GlobalMethods.FillCombo(ChkCmbSubItem, dt, "SUBITEMNAME", , "ALL")
         End If
@@ -118,7 +118,7 @@ Public Class frmTagUpdator
             strSql += vbCrLf + " AND ITEMID IN(SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN(" & SubItemName & ")) ORDER BY RESULT,SUBITEMNAME"
             Dim dt As New DataTable
             da = New OleDbDataAdapter
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             BrighttechPack.GlobalMethods.FillCombo(ChkCmbSubItemDes, dt, "SUBITEMNAME", , "ALL")
         End If
@@ -128,7 +128,7 @@ Public Class frmTagUpdator
         strSql = " SELECT 'ALL' AS DESIGNERNAME,0 AS RESULT  UNION ALL SELECT DESIGNERNAME,1 AS RESULT  FROM " & cnAdminDb & "..DESIGNER "
         strSql += " WHERE ACTIVE = 'Y' ORDER BY RESULT,DESIGNERNAME "
         Dim dtDesign As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtDesign)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbDesigner, dtDesign, "DESIGNERNAME", , "ALL")
     End Sub
@@ -192,7 +192,7 @@ Public Class frmTagUpdator
         End If
         If costcentre = True And maincostid <> cnCostId Then strSql += " AND T.COSTID='" & cnCostId & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             If Val(dt.Rows(0).Item("FROMWEIGHT").ToString) = 0 And Val(dt.Rows(0).Item("TOWEIGHT").ToString) = 0 Then
@@ -448,7 +448,7 @@ Public Class frmTagUpdator
         Dim dtCol As New DataColumn("CHECK", GetType(Boolean))
         dtCol.DefaultValue = True
         dt.Columns.Add(dtCol)
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         ProgressBarStep("Fill into Data", 10)
         da.Fill(dt)
         dt.AcceptChanges()
@@ -518,7 +518,7 @@ Public Class frmTagUpdator
             tran = cn.BeginTransaction
             For Each ro As DataRow In dr
                 strSql = GenUpdateQry(ro)
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             Next
             tran.Commit()

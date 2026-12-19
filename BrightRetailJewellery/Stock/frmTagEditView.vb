@@ -10,7 +10,7 @@ Public Class frmTagEditView
         InitializeComponent()
         Dim dt As New DataTable
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             cmbCostCentre_MAN.Text = ""
@@ -106,7 +106,7 @@ Public Class frmTagEditView
             'If condition = Nothing Then condition += " WHERE COMPANYID = '" & GetStockCompId() & "'" Else 
             If Not cnCentStock Then condition += " AND COMPANYID = '" & GetStockCompId() & "'"
             strSql += condition
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGridView)
             dtGridView.AcceptChanges()
             If Not dtGridView.Rows.Count > 0 Then

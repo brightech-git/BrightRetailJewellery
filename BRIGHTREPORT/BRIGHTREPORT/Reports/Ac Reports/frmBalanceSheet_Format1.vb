@@ -29,7 +29,7 @@ Public Class frmBalanceSheet_Format1
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -37,7 +37,7 @@ Public Class frmBalanceSheet_Format1
         strSql = " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(cmbCompany, dtCompany, "COMPANYNAME", True)
         btnView.Focus()
@@ -68,18 +68,18 @@ Public Class frmBalanceSheet_Format1
             strSql += vbCrLf + "  ,SUM(VALUE) AS AMOUNT"
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & "BALSHEET10"
             strSql += vbCrLf + "  FROM " & cnStockDb & "..CLOSINGVAL WHERE COMPANYID = '" & strCompId & "'" & strCostId & " "
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
         Else
             Dim SYSID As String = systemId
             strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BALSHEET10')"
             strSql += vbCrLf + "   DROP TABLE TEMPTABLEDB..TEMP" & systemId & "BALSHEET10"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCSTKVALUE4" & SYSID & "')"
             strSql += vbCrLf + "   DROP TABLE TEMPTABLEDB..TEMPCSTKVALUE4" & SYSID & ""
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             Dim Qry As String = ""
@@ -102,7 +102,7 @@ Public Class frmBalanceSheet_Format1
             Qry += vbCrLf + " ,@COMPANYID = '" & strCompId & "'"
             Qry += vbCrLf + " ,@RPTTYPE = 'S'"
             Qry += vbCrLf + " ,@SYSTEMID = '" & SYSID & "'"
-            cmd = New OleDbCommand(Qry, cn) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(Qry, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
 
             strSql = "  IF EXISTS (SELECT 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "BALSHEET10')"
             strSql += vbCrLf + "   DROP TABLE TEMPTABLEDB..TEMP" & systemId & "BALSHEET10"
@@ -112,7 +112,7 @@ Public Class frmBalanceSheet_Format1
             strSql += vbCrLf + "  INTO TEMPTABLEDB..TEMP" & systemId & "BALSHEET10"
             strSql += vbCrLf + "  FROM TEMPTABLEDB..TEMPCSTKVALUE4" & SYSID & " A "
             strSql += " WHERE A.RESULT=3 AND COLHEAD='G'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 2000 : cmd.ExecuteNonQuery()
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited : cmd.ExecuteNonQuery()
         End If
 
         strSql = vbCrLf + " EXEC " & cnAdminDb & "..PROC_BALANCESHEET_F1"
@@ -130,12 +130,12 @@ Public Class frmBalanceSheet_Format1
         strSql += vbCrLf + ",@FORMAT = '" & IIf(rbtAccount.Checked, "A", "R") & "'"
         strSql += vbCrLf + ",@EXPENSE = '" & IIf(BALSHEET_EXPENSEINCOME, "Y", "N") & "'"
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         strSql = vbCrLf + "SELECT * FROM TEMPTABLEDB..TEMPBALANCESHEET_FINAL "
         Dim DT As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DT)
         gridView.DataSource = DT
 

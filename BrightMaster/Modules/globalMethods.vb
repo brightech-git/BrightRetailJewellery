@@ -97,7 +97,7 @@ Module globalMethods
             strSql += vbCrLf + " INNER JOIN  " & cnAdminDb & "..ACHEAD AS AH ON AC.ACCODE=AH.ACCODE AND AH.ACTYPE='I' "
             strSql += vbCrLf + " WHERE AC.TRANDATE='" & trandate & "' AND AC.BATCHNO='" & BatchNo & "' AND ISNULL(AH.EMAILID,'')<>''"
             Dim dtsms As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtsms)
             If dtsms.Rows.Count > 0 Then
                 For Each ro As DataRow In dtsms.Rows
@@ -259,7 +259,7 @@ Module globalMethods
         strSql += vbCrLf + " WHERE REFNO = '" & RefNo & "' AND REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
 
         Dim DtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             UserName = DtTemp.Rows(0).Item("USERNAME").ToString
@@ -341,7 +341,7 @@ Module globalMethods
             strSql += vbCrLf + "  INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = T.ITEMID"
             strSql += vbCrLf + "  WHERE T.RECISS = 'I' AND T.REFNO = '" & RefNo & "' AND T.REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(vDtTranInfo1)
             vDtTranInfo1.Columns("ITEM").Caption = 150
             vDtTranInfo1.Columns("TAGNO").Caption = 70
@@ -393,7 +393,7 @@ Module globalMethods
             strSql += vbCrLf + "  WHERE T.REFNO = '" & RefNo & "' AND T.REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
             strSql += vbCrLf + "  )X "
             strSql += vbCrLf + "  GROUP BY ITEM"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(vDtTranInfo1)
             vDtTranInfo1.Columns("ITEM").Caption = 200
             vDtTranInfo1.Columns("PCS").Caption = 60
@@ -492,7 +492,7 @@ Module globalMethods
         strSql += vbCrLf + " WHERE REFNO = '" & RefNo & "' AND REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
 
         Dim DtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             UserName = DtTemp.Rows(0).Item("USERNAME").ToString
@@ -510,7 +510,7 @@ Module globalMethods
         strSql += vbCrLf + " UNION ALL"
         strSql += vbCrLf + " SELECT DISTINCT ITEMCTRID FROM " & cnAdminDb & "..TITEMTAG WHERE REFNO = '" & RefNo & "' AND REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
         strSql += vbCrLf + " )X INNER JOIN " & cnAdminDb & "..ITEMCOUNTER AS C ON X.ITEMCTRID = C.ITEMCTRID "
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         DtTemp1 = New DataTable
         da.Fill(DtTemp1)
         If DtTemp1.Rows.Count > 0 Then
@@ -574,7 +574,7 @@ Module globalMethods
         Dim TempFile As String = "TEMP" & systemId & "TRFPRINT"
         strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = '" & TempFile & "')> 0"
         strSql += " DROP TABLE " & TempFile
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim vDtTranInfo1 As New BrightPosting.GDatatable
@@ -629,10 +629,10 @@ Module globalMethods
                 strSql += vbCrLf + "  INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = T.ITEMID"
                 strSql += vbCrLf + "  INNER JOIN " & cnAdminDb & "..SUBITEMMAST AS SIM ON SIM.ITEMID = T.ITEMID AND SIM.SUBITEMID = T.SUBITEMID"
                 strSql += vbCrLf + "  WHERE T.RECISS = 'I' AND T.REFNO = '" & RefNo & "' AND T.REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO " & TempFile & "(ITEMCTRNAME,ITEM,DISPORDER) SELECT DISTINCT A.ITEMCTRNAME,A.ITEMCTRNAME AS ITEM,0 AS DISPORDER FROM " & TempFile & " A ORDER BY A.ITEMCTRNAME"
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 strSql = "INSERT INTO " & TempFile & "(ITEMCTRNAME,ITEM,TAGNO, DISPORDER,NOTAG,PCS,GRSWT"
                 strSql += vbCrLf + "  ,STNWT_G,STNWT_C,DIAWT,NETWT,SALVALUE) SELECT A.ITEMCTRNAME"
                 strSql += vbCrLf + "  ,A.ITEMCTRNAME AS ITEM,'' TAGNO,3 AS DISPORDER"
@@ -640,7 +640,7 @@ Module globalMethods
                 strSql += vbCrLf + "  ,SUM(DIAWT),SUM(NETWT),SUM(SALVALUE) "
                 strSql += vbCrLf + "  FROM " & TempFile & " A WHERE A.DISPORDER = 1 "
                 strSql += vbCrLf + "  GROUP BY A.ITEMCTRNAME"
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
                 'strSql = vbCrLf + "    INSERT INTO " & TempFile & "(ITEMCTRNAME,ITEM,DISPORDER,NOTAG,PCS,GRSWT"
@@ -651,7 +651,7 @@ Module globalMethods
                 'cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
 
                 strSql = " ALTER TABLE " & TempFile & " ADD SNO INT "
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                 strSql = "  DECLARE CUR CURSOR FOR "
                 strSql += vbCrLf + "  SELECT TAGNO FROM " & TempFile & " WHERE ISNULL(TAGNO,'')<>'' AND ISNULL(TAGNO,'')<>' TOTAL' ORDER BY ITEMCTRNAME,DISPORDER"
@@ -670,14 +670,14 @@ Module globalMethods
                 strSql += vbCrLf + "  END"
                 strSql += vbCrLf + "  CLOSE CUR"
                 strSql += vbCrLf + "  DEALLOCATE CUR"
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                 strSql = "SELECT SNO,ITEM,TAGNO TAGNO,NOTAG TAG,PCS PCS"
                 strSql += vbCrLf + "  ,GRSWT ,STNWT_G AS STN_G"
                 strSql += vbCrLf + "  ,STNWT_C AS STN_C,DIAWT,NETWT "
                 strSql += vbCrLf + "  ,RATE,SALVALUE AS SALVAL,DISPORDER "
                 strSql += vbCrLf + "  FROM " & TempFile & " ORDER BY ITEMCTRNAME,DISPORDER"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(vDtTranInfo1)
                 vDtTranInfo1.Columns("SNO").Caption = 60
                 vDtTranInfo1.Columns("ITEM").Caption = 200
@@ -722,7 +722,7 @@ Module globalMethods
                 strSql = vbCrLf + "    SELECT A.ITEMNAME AS ITEM,count(*) AS TAG,SUM(PCS) AS PCS,SUM(GRSWT) AS GRSWT,SUM(STNWT_G) AS STN_G,SUM(STNWT_C) AS STN_C"
                 strSql += vbCrLf + "    ,SUM(DIAWT) AS DIAWT,SUM(NETWT) AS NETWT,SUM(SALVALUE) AS SALVALUE "
                 strSql += vbCrLf + "    FROM " & TempFile & " A WHERE A.DISPORDER = 1 GROUP BY A.ITEMNAME ORDER BY A.ITEMNAME "
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(vDtTranFoot3)
                 'vDtTranFoot3 = vDtTranInfo1.Clone
                 If vDtTranFoot3.Rows.Count > 0 Then
@@ -822,7 +822,7 @@ Module globalMethods
                 strSql += vbCrLf + "  FROM " & cnAdminDb & "..ITEMNONTAG AS T"
                 strSql += vbCrLf + "  INNER JOIN " & cnAdminDb & "..ITEMMAST AS IM ON IM.ITEMID = T.ITEMID"
                 strSql += vbCrLf + "  WHERE T.RECISS = 'I' AND T.REFNO = '" & RefNo & "' AND T.REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(vDtTranInfo1)
                 vDtTranInfo1.Columns("ITEM").Caption = 150
                 vDtTranInfo1.Columns("TAGNO").Caption = 70
@@ -860,7 +860,7 @@ Module globalMethods
             If countergroup Then
                 strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = '" & TempFile & "')> 0"
                 strSql += " DROP TABLE " & TempFile
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = vbCrLf + "  SELECT ITEMCTRNAME,ITEM,SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(DIAPCS)DIAPCS,SUM(DIAWT)DIAWT,1 AS RESULT "
                 strSql += vbCrLf + "  INTO " & TempFile & " FROM"
@@ -882,18 +882,18 @@ Module globalMethods
                 strSql += vbCrLf + "  WHERE T.REFNO = '" & RefNo & "' AND T.REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
                 strSql += vbCrLf + "  )X "
                 strSql += vbCrLf + "  GROUP BY ITEMCTRNAME,ITEM"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = "INSERT INTO " & TempFile & "(ITEMCTRNAME,ITEM,RESULT) SELECT DISTINCT ITEMCTRNAME,ITEMCTRNAME,0 FROM " & TempFile & " A "
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 strSql = "INSERT INTO " & TempFile & "(ITEMCTRNAME,ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT,RESULT)"
                 strSql += vbCrLf + "  SELECT ITEMCTRNAME,ITEMCTRNAME,SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(DIAPCS)DIAPCS,SUM(DIAWT)DIAWT,2 "
                 strSql += vbCrLf + "  FROM " & TempFile & " A WHERE RESULT=1 GROUP BY ITEMCTRNAME  "
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                 strSql = " ALTER TABLE " & TempFile & " ADD SNO INT "
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
                 strSql = "  DECLARE CUR CURSOR FOR "
                 strSql += vbCrLf + "  SELECT ITEMCTRNAME,ITEM FROM " & TempFile & " WHERE RESULT=1 ORDER BY ITEMCTRNAME,ITEM"
@@ -913,16 +913,16 @@ Module globalMethods
                 strSql += vbCrLf + "  END"
                 strSql += vbCrLf + "  CLOSE CUR"
                 strSql += vbCrLf + "  DEALLOCATE CUR"
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
 
 
                 strSql = "  SELECT SNO,ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT FROM " & TempFile & " ORDER BY ITEMCTRNAME,RESULT "
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(vDtTranInfo1)
             Else
                 strSql = " IF (SELECT COUNT(*) FROM SYSOBJECTS WHERE NAME = '" & TempFile & "')> 0"
                 strSql += " DROP TABLE " & TempFile
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = vbCrLf + "  SELECT ITEM,SUM(PCS)PCS,SUM(GRSWT)GRSWT,SUM(NETWT)NETWT,SUM(DIAPCS)DIAPCS,SUM(DIAWT)DIAWT"
                 strSql += vbCrLf + "  INTO " & TempFile & " FROM"
@@ -942,12 +942,12 @@ Module globalMethods
                 strSql += vbCrLf + "  WHERE T.REFNO = '" & RefNo & "' AND T.REFDATE = '" & RefDate.ToString("yyyy-MM-dd") & "'"
                 strSql += vbCrLf + "  )X "
                 strSql += vbCrLf + "  GROUP BY ITEM"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 strSql = " ALTER TABLE " & TempFile & " ADD SNO INT IDENTITY NOT NULL "
-                cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
                 strSql = "  SELECT SNO,ITEM,PCS,GRSWT,NETWT,DIAPCS,DIAWT FROM " & TempFile
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(vDtTranInfo1)
             End If
             vDtTranInfo1.Columns("SNO").Caption = 60
@@ -1025,7 +1025,7 @@ Module globalMethods
         strSql += "SELECT  BUDVALUE,TRANMODE,BUDMONTH,ISNULL(BUDCALMODE,'Y') AS BUDCAL ,BUDEFFFROM,BUDEFFTO FROM " & cnStockDb & "..BUDGETCONTROL WHERE ACCODE='" & accode & "'"
         If Costid <> Nothing Then strSql += vbCrLf + " AND COSTID = '" & Costid & "'"
         strSql += vbCrLf + " AND @GIVENDATE>=BUDEFFFROM AND @GIVENDATE<=BUDEFFTO"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
 
@@ -1514,7 +1514,7 @@ nextiter:
         Dim dt As New DataTable
         strSql = " SELECT 1 FROM " & cnAdminDb & "..SOFTCONTROL WHERE CTLID = 'COSTCENTRE' AND CTLTEXT = 'Y'"
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return True
@@ -1544,7 +1544,7 @@ nextiter:
         Dim da As New OleDbDataAdapter
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         grid.DataSource = dt
     End Function
@@ -1605,7 +1605,7 @@ nextiter:
         strSql += " )"
         strSql += " )T"
         Dim _DtTableColl As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(_DtTableColl)
         Dim _chkQry As String = Nothing
         For cnt As Integer = 0 To _DtTableColl.Rows.Count - 1
@@ -1792,7 +1792,7 @@ GenerateNewBillNo:
             strSql += " WHERE CTLID ='" & BillControlId & "' AND COMPANYID = '" & _MainCompId & "'"
             If strbCostid <> Nothing Then strSql += " AND ISNULL(COSTID,'') = '" & strbCostid & "'"
             strSql += " AND CONVERT(INT,CTLTEXT) = '" & NewBillNo & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 If strBCostid <> Nothing Then Return 0
                 GoTo GetNewBillNo
@@ -1806,7 +1806,7 @@ GenerateNewBillNo:
             strSql += " 	CREATE TABLE TEMP" & systemId & "ESTNO(SNO INT IDENTITY(1,1),CTLID VARCHAR(50),CTLTEXT VARCHAR(200))"
             strSql += " 	INSERT INTO TEMP" & systemId & "ESTNO(CTLID,CTLTEXT)SELECT '" & BillControlId & "' CTLID,'" & NewBillNo + 1 & "'CTLTEXT"
             strSql += " 	END"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
         End If
         Return NewBillNo + 1
@@ -1822,7 +1822,7 @@ GenerateNewBillNo:
         strSql += " 	CREATE TABLE " & cnAdminDb & "..TEMP" & systemId & "BILLNO(SNO INT IDENTITY(1,1),CTLID VARCHAR(50),CTLTEXT VARCHAR(200))"
         strSql += " 	INSERT INTO " & cnAdminDb & "..TEMP" & systemId & "BILLNO(CTLID,CTLTEXT)SELECT '" & BillControlId & "' CTLID,'" & BillNo & "'CTLTEXT"
         strSql += " 	END"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
     End Sub
 
@@ -1855,7 +1855,7 @@ GenerateNewBillNo:
             strSql += " WHERE CTLID ='" & BillControlId & "' AND COMPANYID = '" & strCompanyId & "'"
             strSql += " AND CONVERT(INT,CTLTEXT) = '" & NewBillNo & "'"
             If strBCostid <> Nothing And isfirst Then strSql += " AND ISNULL(COSTID,'') = '" & strBCostid & "'"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
                 If strBCostid <> Nothing Then Return 0
                 isfirst = False
@@ -1952,9 +1952,9 @@ GenerateNewBillNo:
         strSql = " SELECT 1 FROM " & cnStockDb & "..TBILLCONTROL WHERE CTLID = '" & ctlId & "' AND COMPANYID = '" & strCompanyId & "'"
         If strBCostid <> Nothing Then strSql += " AND ISNULL(COSTID,'') = '" & strBCostid & "'"
         If TRAN Is Nothing Then
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Else
-            cmd = New OleDbCommand(strSql, cn, TRAN)
+            cmd = New OleDbCommand(strSql, cn, TRAN) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         End If
         da = New OleDbDataAdapter(cmd)
         da.Fill(dt)
@@ -1970,7 +1970,7 @@ GenerateNewBillNo:
         strSql += " ,'" & strCompanyId & "'"
         If strBCostid <> Nothing Then strSql += " ,'" & strBCostid.ToString & "'" Else strSql += " ,''"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If TRAN IsNot Nothing Then cmd.Transaction = TRAN
         cmd.ExecuteNonQuery()
     End Sub
@@ -2310,7 +2310,7 @@ GETCTLVALUE:
             strSql = "UPDATE " & cnStockDb & "..SOFTCONTROLTRAN SET CTLTEXT = " & ctlValue + 1 & " "
             strSql += " WHERE CTLID = '" & ctlId & "' AND CONVERT(INT,CTLTEXT) = " & ctlValue & ""
             If strBCostid <> Nothing Then strSql += " AND ISNULL(COSTID,'') = '" & strBCostid & "'"
-            cmd = New OleDbCommand(strSql, cn, trn)
+            cmd = New OleDbCommand(strSql, cn, trn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If cmd.ExecuteNonQuery() = 0 Then
 
                 GoTo GETCTLVALUE
@@ -2361,7 +2361,7 @@ NextIteration:
         If Not ctrlstring Is Nothing Then ctrlstring = """" & ctrlstring & """" Else ctrlstring = "''"
         Dim strsql As String
         strsql = " EXEC " & cnAdminDb & "..SP_GETCONTROLS @DBNAME='" & cnAdminDb & "',@IDS=" & ctrlstring
-        Dim cmd As OleDbCommand = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = 1000
+        Dim cmd As OleDbCommand = New OleDbCommand(strsql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         Dim da As OleDbDataAdapter = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -2418,7 +2418,7 @@ NextIteration:
         strSql += vbCrLf + " )X"
         Dim EntryDAte As Date = GetEntryDate(GetServerDate)
         Dim Dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(Dt)
         If Dt.Rows.Count > 0 Then
             If Dt.Rows(0).Item(0).ToString <> "" Then
@@ -2495,9 +2495,9 @@ NextIteration:
         ds.Clear()
         strSql = " select name from master..sysdatabases where name = '" & dbname & "'"
         If withTran Then
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Else
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         End If
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds, "sysDatabases")
@@ -2510,7 +2510,7 @@ NextIteration:
         Dim ds As New Data.DataSet
         ds.Clear()
         strSql = " select name from master..sysdatabases where name = '" & dbname & "'"
-        cmd = New OleDbCommand(strSql, CCn, tran)
+        cmd = New OleDbCommand(strSql, CCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         da = New OleDbDataAdapter(cmd)
         da.Fill(ds, "sysDatabases")
         If ds.Tables("sysDatabases").Rows.Count > 0 Then
@@ -2540,7 +2540,7 @@ NextIteration:
         strSql += " VALUES"
         strSql += " ('" & cnCostId & "','" & toId & "','" & qry & "'"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         If imagePath <> Nothing Then
             If IO.File.Exists(imagePath) Then
@@ -2549,7 +2549,7 @@ NextIteration:
                 strSql += " )"
                 strSql += " VALUES"
                 strSql += " ('" & cnCostId & "','" & toId & "',?,?,'" & imagePathCtrlId & "')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 Dim fileStr As New IO.FileStream(imagePath, IO.FileMode.Open, IO.FileAccess.Read)
                 Dim reader As New IO.BinaryReader(fileStr)
                 Dim result As Byte() = reader.ReadBytes(CType(fileStr.Length, Integer))
@@ -2568,7 +2568,7 @@ NextIteration:
                 strSql += " )"
                 strSql += " VALUES"
                 strSql += " ('" & cnCostId & "','" & toId & "',?,?,'" & imagePathCtrlId & "')"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.Parameters.AddWithValue("@TAGIMAGE", ImgByte)
                 cmd.Parameters.AddWithValue("@TAGIMAGENAME", "")
                 cmd.ExecuteNonQuery()
@@ -2628,7 +2628,7 @@ NextIteration:
         sqlstr += " order by dbname"
 
         Dim dbdt As New DataTable
-        da = New OleDbDataAdapter(sqlstr, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sqlstr, cn))
         da.Fill(dbdt)
         Return dbdt
     End Function
@@ -2637,13 +2637,13 @@ NextIteration:
         Dim sqlstr As String = " select name from " & dbname & "..sysobjects where xtype = 'u'"
         If tblmatch <> Nothing Then sqlstr += " and name like '" & tblmatch & "%'"
         Dim dropdt As New DataTable
-        da = New OleDbDataAdapter(sqlstr, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sqlstr, cn))
         da.Fill(dropdt)
         If dropdt.Rows.Count > 0 Then
             For ii As Integer = 0 To dropdt.Rows.Count - 1
                 sqlstr = "drop table " & dbname & ".." & dropdt.Rows(ii).Item(0)
                 Try
-                    cmd = New OleDbCommand(sqlstr, cn)
+                    cmd = New OleDbCommand(sqlstr, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     If tran IsNot Nothing Then cmd.Transaction = tran
                     cmd.ExecuteNonQuery()
                 Catch ex As Exception
@@ -2670,7 +2670,7 @@ NextIteration:
         strSql += " (?,?,?"
         If imagePath <> Nothing Then strSql += ",?,?"
         strSql += " )"
-        cmd = New OleDbCommand(strSql, cn, tran)
+        cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.Parameters.AddWithValue("@FROMID", cnCostId)
         cmd.Parameters.AddWithValue("@TOID", toId)
         cmd.Parameters.AddWithValue("@SQLTEXT", qry)
@@ -2726,7 +2726,7 @@ NextIteration:
         Dim OriginalQry As String = qry
         Dim cmd As OleDbCommand
         If LocalExecution Then
-            cmd = New OleDbCommand(qry, cn)
+            cmd = New OleDbCommand(qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Not tran Is Nothing Then cmd.Transaction = tran
             cmd.ExecuteNonQuery()
         End If
@@ -2741,7 +2741,7 @@ NextIteration:
         If mode = SyncMode.Master Then
             Dim dtCostId As New DataTable
             strSql = "SELECT COSTID,STATEID FROM " & cnAdminDb & "..SYNCCOSTCENTRE WHERE COSTID <> '" & cnCostId & "' AND ISNULL(ACTIVE,'Y')<>'N'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             If Not tran Is Nothing Then cmd.Transaction = tran
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtCostId)
@@ -2754,7 +2754,7 @@ NextIteration:
                 Dim dtCostId As New DataTable
                 strSql = "SELECT COSTID FROM " & cnAdminDb & "..SYNCCOSTCENTRE "
                 strSql += " WHERE COSTID <> '" & cnCostId & "'  AND ISNULL(ACTIVE,'Y')<>'N'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 If Not tran Is Nothing Then cmd.Transaction = tran
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtCostId)
@@ -2809,7 +2809,7 @@ NextIteration:
         Dim OriginalQry As String = qry
         Dim cmd As OleDbCommand
         If LocalExecution Then
-            cmd = New OleDbCommand(qry, cn)
+            cmd = New OleDbCommand(qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Not tran Is Nothing Then cmd.Transaction = tran
             cmd.ExecuteNonQuery()
         End If
@@ -2821,7 +2821,7 @@ NextIteration:
         If mode = SyncMode.Master Then
             Dim dtCostId As New DataTable
             strSql = "SELECT COSTID,STATEID FROM " & cnAdminDb & "..SYNCCOSTCENTRE WHERE COSTID <> '" & cnCostId & "'  AND ISNULL(ACTIVE,'Y')<>'N'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             If Not tran Is Nothing Then cmd.Transaction = tran
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtCostId)
@@ -2834,7 +2834,7 @@ NextIteration:
                 Dim dtCostId As New DataTable
                 strSql = "SELECT COSTID FROM " & cnAdminDb & "..SYNCCOSTCENTRE "
                 strSql += " WHERE COSTID <> '" & cnCostId & "'  AND ISNULL(ACTIVE,'Y')<>'N' "
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 If Not tran Is Nothing Then cmd.Transaction = tran
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtCostId)
@@ -2891,7 +2891,7 @@ NextIteration:
         Dim OriginalQry As String = qry
         Dim cmd As OleDbCommand
         If LocalExecution Then
-            cmd = New OleDbCommand(qry, cn)
+            cmd = New OleDbCommand(qry, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             If Not tran Is Nothing Then cmd.Transaction = tran
             cmd.ExecuteNonQuery()
         End If
@@ -2904,7 +2904,7 @@ NextIteration:
         If mode = SyncMode.Master Then
             Dim dtCostId As New DataTable
             strSql = "SELECT COSTID,STATEID FROM " & cnAdminDb & "..SYNCCOSTCENTRE where COSTID <> '" & cnCostId & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             If Not tran Is Nothing Then cmd.Transaction = tran
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtCostId)
@@ -2918,7 +2918,7 @@ NextIteration:
                 Dim dtCostId As New DataTable
                 strSql = "SELECT COSTID FROM " & cnAdminDb & "..SYNCCOSTCENTRE "
                 strSql += " WHERE COSTID <> '" & cnCostId & "'"
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 If Not tran Is Nothing Then cmd.Transaction = tran
                 da = New OleDbDataAdapter(cmd)
                 da.Fill(dtCostId)
@@ -2949,7 +2949,7 @@ NextIteration:
     Public Sub FillCheckedListBox(ByVal qry As String, ByVal chkLst As CheckedListBox, Optional ByVal clear As Boolean = True, Optional ByVal Check As Boolean = False)
         chkLst.Items.Clear()
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(qry, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(qry, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLst.Items.Add(ro(0).ToString)
@@ -3253,7 +3253,7 @@ NextIteration:
         strSql = " SELECT NAME FROM " & dbName & "..SYSCOLUMNS WHERE ID = "
         strSql += " (SELECT ID FROM " & dbName & "..SYSOBJECTS WHERE NAME = '" & tblName & "')"
         Dim dtTEmp As New DataTable
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         If Not ttran Is Nothing Then cmd.Transaction = ttran
         da = New OleDbDataAdapter(cmd)
         da.Fill(dtTEmp)
@@ -3271,7 +3271,7 @@ NextIteration:
         chkLstBox.Items.Clear()
         strSql = " SELECT COMPANYNAME FROM " & cnAdminDb & "..COMPANY WHERE ISNULL(ACTIVE,'')<>'N' ORDER BY DISPLAYORDER,COMPANYNAME"
         Dim dtCompany As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         For Each ro As DataRow In dtCompany.Rows
             chkLstBox.Items.Add(ro("COMPANYNAME").ToString)
@@ -3406,7 +3406,7 @@ NextIteration:
 
                 Dim dt As New DataTable()
                 strSql = "SELECT SUBITEMID FROM " & cnAdminDb & "..SUBITEMMAST WHERE  ITEMID='" & itemid & "' AND ACTIVE='Y'"
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dt)
                 If dt.Rows.Count > 0 Then
                     For i As Integer = 0 To dt.Rows.Count - 1
@@ -3431,7 +3431,7 @@ NextIteration:
         If objGPack.GetSqlValue(strSql, , "N") = "Y" Then
             strSql = "SELECT DISTINCT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 chkLstCostCentre.Enabled = True
@@ -3457,7 +3457,7 @@ NextIteration:
             strSql = "SELECT DISTINCT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             If strBCostid <> Nothing Then strSql += " AND ISNULL(COSTID,'') = '" & strBCostid & "'"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 chkLstCostCentre.Enabled = True
@@ -3698,7 +3698,7 @@ NextIteration:
         strSql += vbCrLf + " FROM " & cnAdminDb & "..ITEMTAG AS T"
         strSql += vbCrLf + " LEFT JOIN " & cnAdminDb & "..PURITEMTAG AS P ON P.TAGSNO = T.SNO"
         strSql += vbCrLf + " WHERE T.ITEMID =  " & ItemId & "  AND T.TAGNO = '" & TagNo & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTagInfo)
         If Not dtTagInfo.Rows.Count > 0 Then Return 0
         Dim RoPur As DataRow = dtTagInfo.Rows(0)
@@ -3842,7 +3842,7 @@ NextIteration:
         strSql += vbCrLf + " ,'GEN-ADVANCEBILLNO'"
         strSql += vbCrLf + " ,'ORDERNO','REPAIRNO'"
         strSql += vbCrLf + " )"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         'Alter By vasanth On -17/10/2013 
@@ -3862,7 +3862,7 @@ NextIteration:
 
     Public Sub SetGlobalVariables()
         strSql = " EXEC " & cnAdminDb & "..SP_GETCONTROLS @DBNAME='" & cnAdminDb & "',@IDS=''"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)
@@ -3897,7 +3897,7 @@ NextIteration:
         Dim Obj As Object = Nothing
         Dim Da As OleDb.OleDbDataAdapter
         Dim DtTemp As New DataTable
-        Da = New OleDb.OleDbDataAdapter(Qry, Cn)
+        Da = New OleDb.OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Qry, Cn))
         Da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
             Obj = DtTemp.Rows(0).Item(0)
@@ -3920,7 +3920,7 @@ NextIteration:
 
         strSql = " DELETE FROM " & cnAdminDb & "..APPDATA WHERE FILENAMES = 'RPT_" & frmName & ".xml'"
         strSql += " AND USERID = " & userId & ""
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim fiINfo As New IO.FileInfo(SettingsFileName)
@@ -3930,7 +3930,7 @@ NextIteration:
         strSql += vbCrLf + "  )"
         strSql += vbCrLf + "  VALUES"
         strSql += vbCrLf + "  (?,?,?)"
-        cmd = New OleDb.OleDbCommand(strSql, cn)
+        cmd = New OleDb.OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.Parameters.AddWithValue("@FILENAMES", fiINfo.Name)
         cmd.Parameters.AddWithValue("@CONTENT", result)
         cmd.Parameters.AddWithValue("@USERID", userId)
@@ -4050,7 +4050,7 @@ NextIteration:
         Return False
     End Function
     Public Function GetSqlTable(ByVal StrSql As String, ByVal lCn As OleDbConnection, Optional ByVal Tran As OleDbTransaction = Nothing) As DataTable
-        Dim Cmd As New OleDbCommand(StrSql, lCn)
+        Dim Cmd As New OleDbCommand(StrSql, lCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If Tran IsNot Nothing Then Cmd.Transaction = Tran
         Dim Da As New OleDbDataAdapter(Cmd)
         Dim DtTemp As New DataTable
@@ -4059,7 +4059,7 @@ NextIteration:
     End Function
     Public Function GetSqlRow(ByVal StrSql As String, ByVal lCn As OleDbConnection, Optional ByVal Tran As OleDbTransaction = Nothing) As DataRow
         Dim Dr As DataRow = Nothing
-        Dim Cmd As New OleDbCommand(StrSql, lCn)
+        Dim Cmd As New OleDbCommand(StrSql, lCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         If Tran IsNot Nothing Then Cmd.Transaction = Tran
         Dim Da As New OleDbDataAdapter(Cmd)
         Dim DtTemp As New DataTable
@@ -4176,7 +4176,7 @@ NextIteration:
                 strSql += " '" & Mobile.Trim & "','" & Msg & "','N'"
                 strSql += " ,'" & Today.Date.ToString("yyyy-MM-dd") & "','" & Today.Date.ToString("yyyy-MM-dd") & "'"
                 strSql += " ) "
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 Return True
             Else

@@ -112,7 +112,7 @@ Public Class TransferFile
                 strSql += " (?,?,?"
                 If ro!TAGIMAGE.ToString <> "" Then strSql += ",?,?"
                 strSql += " ,?)"
-                cmd = New OleDbCommand(strSql, lCn, tran)
+                cmd = New OleDbCommand(strSql, lCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.Parameters.AddWithValue("@FROMID", ro!FROMID.ToString)
                 cmd.Parameters.AddWithValue("@TOID", ro!TOID.ToString)
                 cmd.Parameters.AddWithValue("@SQLTEXT", qry)
@@ -155,7 +155,7 @@ Public Class TransferFile
             qry += " ,'" & ret.Replace("'", "''") & "'"
             qry += " ,'" & Finfo.Name & "'"
             qry += " )"
-            cmd = New OleDbCommand(qry, lCn, tran)
+            cmd = New OleDbCommand(qry, lCn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             tran.Commit()
             Return True
@@ -190,7 +190,7 @@ Public Class TransferFile
             Next
             strSql += ")"
             Dim dtToId As New DataTable
-            _Da = New OleDbDataAdapter(strSql, _lCn)
+            _Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, _lCn))
             _Da.Fill(dtToId)
             If Not IO.Directory.Exists(_RootDir) Then IO.Directory.CreateDirectory(_RootDir)
             If Not dtToId.Rows.Count > 0 Then Exit Sub
@@ -209,7 +209,7 @@ Public Class TransferFile
                 strSql += " AND TOID = '" & ro.Item("TOID").ToString & "'"
                 strSql += " ORDER BY UID"
                 Dim ds As New DataSet
-                _Da = New OleDbDataAdapter(strSql, _lCn)
+                _Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, _lCn))
                 _Da.Fill(ds, _tblName)
                 If ds.Tables(0).Rows.Count > 0 Then
                     ''Encrypting Qry
@@ -241,7 +241,7 @@ Public Class TransferFile
                     strSql = " UPDATE " & Syncdb & "..SENDSYNC SET STATUS = 'M',UPDFILE = '" & fInfo.Name & "'"
                     strSql += " WHERE FROMID = '" & _frmCostId & "' AND STATUS = 'N'"
                     strSql += " AND TOID = '" & ro.Item("TOID").ToString & "'"
-                    _Cmd = New OleDbCommand(strSql, _lCn)
+                    _Cmd = New OleDbCommand(strSql, _lCn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     _Cmd.ExecuteNonQuery()
                 End If
             Next

@@ -31,7 +31,7 @@ Public Class WTransactionReport
 
 
         dt = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If dt.Rows.Count < 1 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -79,7 +79,7 @@ Public Class WTransactionReport
                 StrSql += " ,@METALSTOCK ='N'"
             End If
             dt = New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If dt.Rows.Count < 1 Then
                 MsgBox("Record not found", MsgBoxStyle.Information)
@@ -192,7 +192,7 @@ Public Class WTransactionReport
         StrSql += vbCrLf + " TRANTYPE='AR' and isnull(cancel,'')='' "
         StrSql += vbCrLf + " ) as xx GROUP BY Partyname Order by Partyname "
         dt = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If dt.Rows.Count < 1 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -211,7 +211,7 @@ Public Class WTransactionReport
         StrSql += vbCrLf + "Amount from " & cnStockDb & "..ISSUE AS T WHERE TRANDATE BETWEEN '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "' AND "
         StrSql += vbCrLf + "'" + dtpTo.Value.ToString("yyyy-MM-dd") & "'  and isnull(cancel,'')='Y' "
         dt = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If dt.Rows.Count < 1 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -225,7 +225,7 @@ Public Class WTransactionReport
     Private Sub LOAD_CATNAME()
         Strsql = " SELECT CATNAME FROM " & cnAdminDb & "..CATEGORY  CATNAME"
         Dim dt As New DataTable
-        Da = New OleDbDataAdapter(Strsql, cn)
+        Da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Strsql, cn))
         Da.Fill(dt)
         CatName = ""
         For Each ro As DataRow In dt.Rows
@@ -241,7 +241,7 @@ Public Class WTransactionReport
         StrSql += vbCrLf + ",'" + CatName + "'"
         StrSql += vbCrLf + ",'G'"
         dt = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dt)
         If dt.Rows.Count < 1 Then
             MsgBox("Record not found", MsgBoxStyle.Information)
@@ -440,7 +440,7 @@ Public Class WTransactionReport
         Dim dtHead As New DataTable
         gridviewHead.Visible = True
         StrSql = "SELECT ''[LPARTICULAR~LGRSWT~LPUREWT~LMTSAL~LCUTWEIGHT~LAMOUNT],''[RPARTICULAR~RGRSWT~RPUREWT~RMTPUR~RCUTWEIGHT~RAMOUNT],''SCROLL"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtHead)
         gridviewHead.DataSource = dtHead
 

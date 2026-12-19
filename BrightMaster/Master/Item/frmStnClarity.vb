@@ -30,7 +30,7 @@ Public Class frmStnClarity
         strSql += " FROM " & cnAdminDb & "..STNCLARITY"
         strSql += " WHERE CLARITYID = " & sgroupId & ""
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             txtGroupId.Text = dt.Rows(0).Item("CLARITYID").ToString
@@ -53,7 +53,7 @@ Public Class frmStnClarity
     Function funcCallGrid() As Integer
         strSql = " SELECT CLARITYID,CLARITYNAME,DISPORDER,case ACTIVE WHEN 'Y' THEN 'YES' ELSE 'NO' END AS ACTIVE FROM " & cnAdminDb & "..STNCLARITY ORDER BY DISPORDER"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridView.DataSource = dt
         gridView.Columns("CLARITYID").Visible = False

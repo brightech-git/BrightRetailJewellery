@@ -23,7 +23,7 @@ Public Class frmStickerPrint
         Dim systemName As String = My.Computer.Name
 
         strSql = "IF OBJECT_ID('TEMP" & systemName & "STICKERPRINT') IS NOT NULL DROP TABLE TEMP" & systemName & "STICKERPRINT"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         Dim ItemId As String = ""
         Dim SubItemId As String = ""
@@ -45,7 +45,7 @@ Public Class frmStickerPrint
         strSql += vbCrLf + " ," & Format(Val(txtMaxMcPerGrm_Amt.Text.ToString), "0.00").ToString & " MAXMCGRM," & Format(Val(txtMaxMkCharge_Amt.Text.ToString), "0.00").ToString & " MAXMC"
         strSql += vbCrLf + " ,'" & txtNarration.Text.ToString & "' NARR"
         strSql += vbCrLf + " INTO TEMP" & systemName & "STICKERPRINT"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
 
         Dim objBar As New clsBarcodePrint

@@ -74,7 +74,7 @@ Public Class frmMIMREstDetail
                 'strsql += vbCrLf + " AND A.COMPANYID='" & cnCompanyId & "'"
                 strsql += vbCrLf + " AND A.TRANTYPE ='SA' "
                 strsql += vbCrLf + " AND B.ACCODE = '" & MIMRAccode & "'"
-                da = New OleDbDataAdapter(strsql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                 dt = New DataTable
                 da.Fill(dt)
                 gridViewMissing.DataSource = Nothing
@@ -123,7 +123,7 @@ Public Class frmMIMREstDetail
                             strsql += vbCrLf + " AND ISNULL(A.CANCEL,'')='' "
                             strsql += vbCrLf + " AND ISNULL(A.BATCHNO,'')='' "
                             strsql += vbCrLf + " AND A.SNO NOT IN (" & missSno & ")"
-                            da = New OleDbDataAdapter(strsql, cn)
+                            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strsql, cn))
                             dtEstIs = New DataTable
                             da.Fill(dtEstIs)
                             If dtEstIs.Rows.Count > 0 Then

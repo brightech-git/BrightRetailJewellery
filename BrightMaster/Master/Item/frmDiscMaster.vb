@@ -112,7 +112,7 @@ Public Class frmDiscMaster
         End If
         chkLstCostcentre.Items.Clear()
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         For Each ro As DataRow In dt.Rows
             chkLstCostcentre.Items.Add(ro.Item(0))
@@ -295,7 +295,7 @@ Public Class frmDiscMaster
         strSql += " Where DiscId = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return False
@@ -493,7 +493,7 @@ Public Class frmDiscMaster
         funcLoadSubItemName()
         strSql = " SELECT STUDDED,DIASTONE FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME = '" & cmbItemName_Man.Text & "'"
         Dim dtTemp As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtTemp)
         If Not dtTemp.Rows.Count > 0 Then Exit Sub
         txtOnFinalAmt_Per.Enabled = False

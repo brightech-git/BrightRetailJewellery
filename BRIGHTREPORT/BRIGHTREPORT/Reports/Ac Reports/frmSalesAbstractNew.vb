@@ -27,7 +27,7 @@ Public Class frmSalesAbstractNew
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl"
         strSql += vbCrLf + " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -43,7 +43,7 @@ Public Class frmSalesAbstractNew
             ElseIf cmbMetal.Text <> "" Then
                 Dim sql As String = "SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & GetQryString(cmbCategory.Text) & ")"
                 Dim dtCat As New DataTable()
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da.Fill(dtCat)
                 If dtCat.Rows.Count > 0 Then
                     For i As Integer = 0 To dtCat.Rows.Count - 1
@@ -82,7 +82,7 @@ Public Class frmSalesAbstractNew
             End If
             strSql += vbCrLf + " ,@BILLSUM = '" & IIf(chkBillWise.Checked, "Y", "N") & "'"
             cmd = New OleDbCommand(strSql, cn)
-            cmd.CommandTimeout = 1000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             Dim ds As New DataSet
             Dim dtGrid As New DataTable
@@ -96,10 +96,10 @@ Public Class frmSalesAbstractNew
                 If VOUTYPE = True Then
                     ''BMJ 
                     strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL ADD VT VARCHAR(25)"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL SET VT=VOUCHERTYPE"
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     For I As Integer = 0 To dtGrid.Rows.Count - 1
                         Dim INV As String = dtGrid.Rows(I).Item("INVOICENO").ToString
@@ -117,7 +117,7 @@ Public Class frmSalesAbstractNew
                         strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL "
                         strSql += vbCrLf + " SET VT =(SELECT METALNAME FROM " & cnAdminDb & "..METALMAST WHERE METALID IN "
                         strSql += vbCrLf + " (SELECT METALID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID='" & XITEM & "')) WHERE PRODUCTNAME <>'ORDER ITEM' AND BATCHNO='" & dtGrid.Rows(I).Item("BATCHNO").ToString & "' AND SNO='" & dtGrid.Rows(I).Item("SNO").ToString & "'  "
-                        cmd = New OleDbCommand(strSql, cn)
+                        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                         cmd.ExecuteNonQuery()
 
                         'strSql = "  DECLARE @ITEM INT"
@@ -173,7 +173,7 @@ Public Class frmSalesAbstractNew
                     strSql += vbCrLf + " ORDER BY INVOICEDATE,CASE WHEN VOUCHERTYPE='SALES RETURN' THEN 'RETURN' ELSE VOUCHERTYPE END DESC,INVOICENO,REMARKS  "
                 End If
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 da = New OleDbDataAdapter(cmd)
                 ds = New DataSet
                 dtGrid = New DataTable
@@ -182,19 +182,19 @@ Public Class frmSalesAbstractNew
             ElseIf chkSepDia.Checked = True And COSTVOUTYPE = True Then
                 ''BMJ 
                 strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL ADD VT VARCHAR(50)"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL ADD COSTNAME VARCHAR(50)"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " ALTER TABLE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL ADD INVNO VARCHAR(50)"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL SET VT=VOUCHERTYPE"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 For I As Integer = 0 To dtGrid.Rows.Count - 1
                     Dim INV As String = dtGrid.Rows(I).Item("INVOICENO").ToString
@@ -204,14 +204,14 @@ Public Class frmSalesAbstractNew
                     strSql += vbCrLf + " ,INVNO = COSTID +'-'+ LTRIM(INVOICENO) "
                     strSql += vbCrLf + " ,COSTNAME =(SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID ='" & dtGrid.Rows(I).Item("COSTID").ToString & "') "
                     strSql += vbCrLf + "  WHERE PRODUCTNAME <>'ORDER ITEM' AND BATCHNO='" & dtGrid.Rows(I).Item("BATCHNO").ToString & "' AND SNO='" & dtGrid.Rows(I).Item("SNO").ToString & "'  "
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                     strSql = vbCrLf + " UPDATE TEMPTABLEDB..TEMP" & systemId & "TEMPSALESABSFINAL "
                     strSql += vbCrLf + " SET "
                     strSql += vbCrLf + " INVNO = COSTID +'-'+ LTRIM(INVOICENO) "
                     strSql += vbCrLf + " ,COSTNAME =(SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTID ='" & dtGrid.Rows(I).Item("COSTID").ToString & "') "
                     strSql += vbCrLf + "  WHERE PRODUCTNAME ='ORDER ITEM' AND BATCHNO='" & dtGrid.Rows(I).Item("BATCHNO").ToString & "' AND SNO='" & dtGrid.Rows(I).Item("SNO").ToString & "'  "
-                    cmd = New OleDbCommand(strSql, cn)
+                    cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
                 strSql = "SELECT  INVOICEDATE,INVNO INVOICENO"
@@ -235,7 +235,7 @@ Public Class frmSalesAbstractNew
                 If cmbTrantype.Text <> "ALL" Then strSql += vbCrLf + " AND VOUCHERTYPE='" & cmbTrantype.Text & "'  "
                 strSql += vbCrLf + " ORDER BY INVOICEDATE,CASE WHEN VOUCHERTYPE='SALES RETURN' THEN 'RETURN' ELSE VOUCHERTYPE END DESC,INVOICENO,REMARKS  "
                 cmd = New OleDbCommand(strSql, cn)
-                cmd.CommandTimeout = 1000
+                cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 da = New OleDbDataAdapter(cmd)
                 ds = New DataSet
                 dtGrid = New DataTable
@@ -334,7 +334,7 @@ Public Class frmSalesAbstractNew
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -432,7 +432,7 @@ Public Class frmSalesAbstractNew
             strSql += vbCrLf + " UNION ALL"
             strSql += vbCrLf + " SELECT CATNAME,CONVERT(VARCHAR,CATCODE),2 RESULT FROM " & cnAdminDb & "..CATEGORY"
             strSql += vbCrLf + " ORDER BY RESULT,CATNAME"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtCat As New DataTable()
             da.Fill(dtCat)
             cmbCategory.Items.Clear()

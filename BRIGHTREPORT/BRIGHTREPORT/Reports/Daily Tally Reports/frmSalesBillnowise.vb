@@ -22,7 +22,7 @@ Public Class frmSalesBillnowise
         strSql = " Select ctlText from " & cnAdminDb & "..SoftControl"
         strSql += vbCrLf + " where ctlId = '" & field & "'"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return dt.Rows(0).Item("ctlText").ToString
@@ -314,8 +314,8 @@ Public Class frmSalesBillnowise
         End If
         strSql += funcSepStnAc()
         strSql += vbCrLf + " ORDER BY TRANNO"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 600
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql = " IF (SELECT 1 FROM SYSOBJECTS WHERE NAME = 'TEMP" & systemId & "ABS')>0"
         strSql += vbCrLf + " DROP TABLE TEMP" & systemId & "ABS"
@@ -336,7 +336,7 @@ Public Class frmSalesBillnowise
         'strsql += vbcrlf + " AS Z"
         strSql += vbCrLf + " GROUP BY SALETYPE,CATCODE,CATNAME,TRANNO,CUSTOMER,ADDRESS,PHONENO,TRANTYPE,UUPDATED,TRANDATE"
         strSql += vbCrLf + " ORDER BY CONVERT(INT,TRANNO)"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -363,7 +363,7 @@ Public Class frmSalesBillnowise
         strSql += vbCrLf + " SELECT * FROM TEMP" & systemId & "ABS"
         strSql += vbCrLf + " )AS Z"
         strSql += vbCrLf + " GROUP BY CATCODE"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -389,7 +389,7 @@ Public Class frmSalesBillnowise
         strSql += vbCrLf + " ("
         strSql += vbCrLf + " SELECT * FROM TEMP" & systemId & "ABSSUB"
         strSql += vbCrLf + " )AS Z"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Function
 
@@ -522,7 +522,7 @@ Public Class frmSalesBillnowise
             ElseIf cmbMetal.Text <> "" Then
                 Dim sql As String = "SELECT CATCODE FROM " & cnAdminDb & "..CATEGORY WHERE CATNAME IN (" & GetQryString(cmbCategory.Text) & ")"
                 Dim dtCat As New DataTable()
-                da = New OleDbDataAdapter(sql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
                 da.Fill(dtCat)
                 If dtCat.Rows.Count > 0 Then
                     'selCatCode = "'"
@@ -541,7 +541,7 @@ Public Class frmSalesBillnowise
             gridView.DataSource = Nothing
             Me.Refresh()
             strSql = "IF OBJECT_ID('TEMPTABLEDB..TEMPABSSSUMMARY_SA') IS NOT NULL DROP TABLE TEMPTABLEDB..TEMPABSSSUMMARY_SA          "
-            cmd = New OleDbCommand(strSql, cn)
+            cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
             '28-09-2012 CHANGE ON ALL SP ,SALES RETURN WITH STONE DETAIL , SELECT PCS,GRSWT,AMOUNT FROM ISSSTONE TABLE
 
@@ -564,8 +564,8 @@ Public Class frmSalesBillnowise
             strSql += vbCrLf + " ,@WITSTN = '" & IIf(chkwithstustone.Checked, "Y", "N") & "'"
             strSql += vbCrLf + " ,@PUREMC = '" & IIf(ChkSepPureMc.Checked, "Y", "N") & "'"
             strSql += vbCrLf + " ,@CUSTOMER = '" & CmbCustomer.Text & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
-            cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = "UPDATE TEMPTABLEDB..TEMP" & systemId & "ABSSUMMARY_SA SET PCS = NULL WHERE PCS = 0"
@@ -582,7 +582,7 @@ Public Class frmSalesBillnowise
                 strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMP" & systemId & "ABSSUMMARY_SA SET CREDIT = NULL WHERE CREDIT = 0"
                 ''strSql += vbCrLf + "UPDATE TEMPTABLEDB..TEMP" & systemId & "ABSSUMMARY_SA SET TRANNO = CONVERT(DECIMAL(10,0),TRANNO) WHERE TRANNO <> 0"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             strSql = " SELECT * FROM TEMPTABLEDB..TEMP" & systemId & "ABSSUMMARY_SA ORDER BY SNO"
@@ -592,7 +592,7 @@ Public Class frmSalesBillnowise
             dtGrid.Columns("KEYNO").AutoIncrement = True
             dtGrid.Columns("KEYNO").AutoIncrementSeed = 0
             dtGrid.Columns("KEYNO").AutoIncrementStep = 1
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtGrid)
             If Not dtGrid.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Information)
@@ -736,7 +736,7 @@ Public Class frmSalesBillnowise
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , IIf(cnDefaultCostId, "ALL", cnCostName))
         If strUserCentrailsed <> "Y" And cnDefaultCostId = False Then chkCmbCostCentre.Enabled = False
@@ -831,7 +831,7 @@ Public Class frmSalesBillnowise
             strSql += vbCrLf + " UNION ALL"
             strSql += vbCrLf + " SELECT CATNAME,CONVERT(VARCHAR,CATCODE),2 RESULT FROM " & cnAdminDb & "..CATEGORY"
             strSql += vbCrLf + " ORDER BY RESULT,CATNAME"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             Dim dtCat As New DataTable()
             da.Fill(dtCat)
             cmbCategory.Items.Clear()
@@ -897,7 +897,7 @@ Public Class frmSalesBillnowise
         dtprint = gridView.DataSource
 
         strSql = "SELECT COMPANYNAME,ADDRESS1,ADDRESS2,ADDRESS3,ADDRESS4 FROM " & cnAdminDb & "..COMPANY where ISNULL(ACTIVE,'')<>'N'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
 
         CompanyName = dt.Rows(0).Item("COMPANYNAME").ToString

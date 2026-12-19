@@ -6,7 +6,7 @@ Public Class frmAccountsTransfer
     Dim strSql As String
     Dim dtAccDetails As New DataTable
     Dim dvAccDetails As New DataView
-    Dim cmd As New OleDbCommand
+    Dim cmd As New OleDbCommand With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
     Dim da As New OleDbDataAdapter
     Dim tran As OleDbTransaction
 
@@ -24,7 +24,7 @@ Public Class frmAccountsTransfer
         strSql += " SELECT COMPANYNAME,COMPANYID,2 RESULT FROM " & cnAdminDb & "..COMPANY "
         strSql += " ORDER BY RESULT,COMPANYNAME"
         dtCompany = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCompany)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCompany, dtCompany, "COMPANYNAME", , strCompanyName)
 
@@ -33,7 +33,7 @@ Public Class frmAccountsTransfer
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , "ALL")
 
@@ -44,7 +44,7 @@ Public Class frmAccountsTransfer
         dtAccDetails = New DataTable
         dvAccDetails = New DataView
         dvAccDetails = dtAccDetails.DefaultView
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAccDetails)
         gridDisplay.BackgroundColor = Color.White
         gridDisplay.Visible = False
@@ -126,7 +126,7 @@ Public Class frmAccountsTransfer
            
             strSql = " IF OBJECT_ID('TEMPACCODECHK') IS NOT NULL DROP TABLE TEMPACCODECHK"
             strSql += " CREATE TABLE TEMPACCODECHK(ACCODE VARCHAR(100))"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             cmd.ExecuteNonQuery()
 
             strSql = vbCrLf + "  SELECT S.NAME FROM " & cnAdminDb & "..SYSOBJECTS AS S INNER JOIN " & cnAdminDb & "..SYSCOLUMNS AS C"
@@ -135,7 +135,7 @@ Public Class frmAccountsTransfer
             strSql += vbCrLf + "  AND S.NAME NOT IN ('ACHEAD')"
             strSql += vbCrLf + "  ORDER BY S.NAME"
             Dim dtTables As New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTables)
             If dtTables.Rows.Count > 0 Then
@@ -149,7 +149,7 @@ Public Class frmAccountsTransfer
                     strSql = " UPDATE " & cnAdminDb & "..[" & dtTables.Rows(cnt).Item("NAME").ToString & "] SET ACCODE ='" & ToAcCode & "'"
                     strSql += " WHERE ACCODE = '" & FromAcCode & "'"
                     'strSql += CompanyFilt
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
             End If
@@ -160,7 +160,7 @@ Public Class frmAccountsTransfer
             strSql += vbCrLf + "  AND S.NAME NOT IN ('ACHEAD')"
             strSql += vbCrLf + "  ORDER BY S.NAME"
             dtTables = New DataTable
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtTables)
             If dtTables.Rows.Count > 0 Then
@@ -169,13 +169,13 @@ Public Class frmAccountsTransfer
                     strSql = " UPDATE " & cnAdminDb & "..[" & dtTables.Rows(cnt).Item("NAME").ToString & "] SET DEFAULTAC ='" & ToAcCode & "'"
                     strSql += " WHERE DEFAULTAC = '" & FromAcCode & "'"
                     'strSql += CompanyFilt
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
                 Next
             End If
             Dim dtdbs As New DataTable
             strSql = vbCrLf + "  SELECT DBNAME FROM " & cnAdminDb & "..DBMASTER  ORDER BY DBNAME"
-            cmd = New OleDbCommand(strSql, cn, tran)
+            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
             da = New OleDbDataAdapter(cmd)
             da.Fill(dtdbs)
             If dtdbs.Rows.Count > 0 Then
@@ -188,7 +188,7 @@ Public Class frmAccountsTransfer
                     strSql += vbCrLf + "  FROM " & dttrandb & "..LBDETAIL AS L INNER JOIN " & cnAdminDb & "..OUTSTANDING AS O"
                     strSql += vbCrLf + "  ON L.BATCHNO = O.BATCHNO AND L.TRANNO = O.TRANNO AND L.ACCODE = O.ACCODE"
                     strSql += vbCrLf + "  WHERE L.ACCODE = '" & FromAcCode & "'" & CompanyFilt & CostcentreFilt
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     cmd.ExecuteNonQuery()
 
                     strSql = vbCrLf + "  SELECT S.NAME FROM " & dttrandb & "..SYSOBJECTS AS S "
@@ -197,7 +197,7 @@ Public Class frmAccountsTransfer
                     strSql += vbCrLf + "  WHERE S.XTYPE = 'U' AND S.NAME NOT LIKE 'TEMP%' AND C.NAME = 'ACCODE' AND CC.NAME='COMPANYID' AND S.NAME <> 'LBDETAIL'"
                     strSql += vbCrLf + "  ORDER BY S.NAME"
                     dtTables = New DataTable
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtTables)
                     If dtTables.Rows.Count > 0 Then
@@ -211,7 +211,7 @@ Public Class frmAccountsTransfer
                                 strSql = " INSERT INTO TEMPACCODECHK(ACCODE)"
                                 strSql += " SELECT ACCODE FROM " & dttrandb & "..[" & dtTables.Rows(cnt).Item("NAME").ToString & "] WHERE ACCODE ='" & FromAcCode & "'" & CompanyFiltNot
                                 If costid = True Then strSql += CostcentreFiltNot
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
 
@@ -219,7 +219,7 @@ Public Class frmAccountsTransfer
                             strSql += " WHERE ACCODE = '" & FromAcCode & "'"
                             strSql += CompanyFilt
                             If costid = True Then strSql += CostcentreFilt
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                     End If
@@ -231,7 +231,7 @@ Public Class frmAccountsTransfer
                     strSql += vbCrLf + "  HAVING COUNT(*) > 1"
                     strSql += vbCrLf + "  ORDER BY S.NAME"
                     dtTables = New DataTable
-                    cmd = New OleDbCommand(strSql, cn, tran)
+                    cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                     da = New OleDbDataAdapter(cmd)
                     da.Fill(dtTables)
                     If dtTables.Rows.Count > 0 Then
@@ -245,14 +245,14 @@ Public Class frmAccountsTransfer
                                 strSql = " INSERT INTO TEMPACCODECHK(ACCODE)"
                                 strSql += " SELECT ACCODE FROM " & dttrandb & "..[" & dtTables.Rows(cnt).Item("NAME").ToString & "] WHERE CONTRA ='" & FromAcCode & "'" & CompanyFiltNot
                                 If costid = True Then strSql += CostcentreFiltNot
-                                cmd = New OleDbCommand(strSql, cn, tran)
+                                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                                 cmd.ExecuteNonQuery()
                             End If
                             strSql = " UPDATE " & dttrandb & "..[" & dtTables.Rows(cnt).Item("NAME").ToString & "] SET CONTRA ='" & ToAcCode & "'"
                             strSql += " WHERE CONTRA = '" & FromAcCode & "'"
                             strSql += CompanyFilt
                             If costid = True Then strSql += CostcentreFilt
-                            cmd = New OleDbCommand(strSql, cn, tran)
+                            cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                             cmd.ExecuteNonQuery()
                         Next
                     End If
@@ -269,7 +269,7 @@ Public Class frmAccountsTransfer
                 End If
 
                 strSql = " DELETE FROM " & cnAdminDb & "..ACHEAD WHERE ACCODE = '" & FromAcCode & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 For Each dr As DataRow In dtAccDetails.Select("ACNAME = '" & txtFromAcName.Text & "'")

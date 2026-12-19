@@ -28,7 +28,7 @@ Public Class frmSizeWiseReorderStock
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT COSTNAME,COSTID,2 RESULT FROM " & CNADMINDB & "..COSTCENTRE"
         StrSql += vbCrLf + " ORDER BY RESULT,COSTNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCostCentre)
         cmbCostCentre.Items.Clear()
         For Each Row As DataRow In dtCostCentre.Rows
@@ -48,7 +48,7 @@ Public Class frmSizeWiseReorderStock
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT METALNAME,CONVERT(VARCHAR,METALID),2 RESULT FROM " & cnAdminDb & "..METALMAST"
         StrSql += vbCrLf + " ORDER BY RESULT,METALNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtMetal)
         cmbMetal.Items.Clear()
         For Each Row As DataRow In dtMetal.Rows
@@ -59,7 +59,7 @@ Public Class frmSizeWiseReorderStock
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT ITEMCTRNAME,CONVERT(VARCHAR,ITEMCTRID),2 RESULT FROM " & cnAdminDb & "..ITEMCOUNTER"
         StrSql += vbCrLf + " ORDER BY RESULT,ITEMCTRNAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtCounter)
         cmbCounter.Items.Clear()
         For Each Row As DataRow In dtCounter.Rows
@@ -71,7 +71,7 @@ Public Class frmSizeWiseReorderStock
         StrSql += vbCrLf + " UNION ALL"
         StrSql += vbCrLf + " SELECT SIZENAME,CONVERT(VARCHAR,SIZEID),2 RESULT FROM " & cnAdminDb & "..ITEMSIZE"
         StrSql += vbCrLf + " ORDER BY RESULT,SIZENAME"
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtSize)
         cmbSize.Items.Clear()
         For Each Row As DataRow In dtSize.Rows
@@ -128,7 +128,7 @@ Public Class frmSizeWiseReorderStock
         ElseIf chkCmbItem.Text <> "" Then
             Dim sql As String = "SELECT ITEMID FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMNAME IN (" & GetQryString(chkCmbItem.Text) & ")"
             Dim dtItem As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtItem)
             If dtItem.Rows.Count > 0 Then
                 'selItemId = "'"
@@ -148,7 +148,7 @@ Public Class frmSizeWiseReorderStock
         ElseIf cmbCounter.Text <> "" Then
             Dim sql As String = "SELECT ITEMCTRID FROM " & cnAdminDb & "..ITEMCOUNTER WHERE ITEMCTRNAME IN (" & GetQryString(cmbCounter.Text) & ")"
             Dim dtctr As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtctr)
             If dtctr.Rows.Count > 0 Then
                 'selItemId = "'"
@@ -167,7 +167,7 @@ Public Class frmSizeWiseReorderStock
         ElseIf cmbCostCentre.Text <> "" Then
             Dim sql As String = "SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & GetQryString(cmbCostCentre.Text) & ")"
             Dim dtItem As New DataTable()
-            da = New OleDbDataAdapter(sql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(sql, cn))
             da.Fill(dtItem)
             If dtItem.Rows.Count > 0 Then
 
@@ -204,7 +204,7 @@ Public Class frmSizeWiseReorderStock
             rType = "B"
         End If            
         StrSql = vbCrLf + "IF OBJECT_ID('TEMPTABLEDB..TBLRSTK02', 'U') IS NOT NULL DROP TABLE TEMPTABLEDB..TBLRSTK02"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + "SELECT  CONVERT(VARCHAR(50),'')ITEMNAMES,(SELECT ITEMNAME FROM " & cnAdminDb & "..ITEMMAST WHERE ITEMID= RE.ITEMID)ITEMNAME"
@@ -227,44 +227,44 @@ Public Class frmSizeWiseReorderStock
         End If
 
         StrSql += vbCrLf + " GROUP BY RE.ITEMID,RE.SUBITEMID,RE.PIECE,RE.WEIGHT,RE.SIZEID ORDER BY RE.ITEMID "
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " INSERT INTO  TEMPTABLEDB..TBLRSTK02(ITEMNAMES,ITEMNAME,RESULT,COLHEAD)"
         StrSql += vbCrLf + " SELECT DISTINCT ITEMNAME,ITEMNAME,0 RESULT,'T' COLHEAD FROM TEMPTABLEDB..TBLRSTK02"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + " INSERT INTO  TEMPTABLEDB..TBLRSTK02(ITEMNAMES,ITEMNAME,SUBITEMNAME,RESULT,COLHEAD)"
         StrSql += vbCrLf + " SELECT DISTINCT ITEMNAME,ITEMNAME,SUBITEMNAME,1 RESULT,'T1' COLHEAD FROM TEMPTABLEDB..TBLRSTK02 WHERE ISNULL(SUBITEMNAME,'')=SUBITEMNAME "
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + "  INSERT INTO  TEMPTABLEDB..TBLRSTK02(ITEMNAMES,SUBITEMNAME, ITEMNAME,STKPCS,"
         StrSql += vbCrLf + " STKWT,RESULT,COLHEAD)"
         StrSql += vbCrLf + " SELECT  'SUB TOTAL','ZZZZZZ',ITEMNAME,SUM(STKPCS),SUM(STKWT),3 RESULT,'S' "
         StrSql += vbCrLf + " COLHEAD FROM TEMPTABLEDB..TBLRSTK02 GROUP BY ITEMNAME"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = vbCrLf + "  UPDATE UPTB SET UPTB.ITEMNAMES=UPTB.SIZENAME  FROM TEMPTABLEDB..TBLRSTK02 "
         StrSql += vbCrLf + " UPTB,TEMPTABLEDB..TBLRSTK02 FTTB "
         StrSql += vbCrLf + " WHERE UPTB.ITEMNAME+UPTB.SIZENAME=FTTB.ITEMNAME+FTTB.SIZENAME"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
         StrSql = vbCrLf + "  UPDATE UPTB SET UPTB.ITEMNAMES=UPTB.SUBITEMNAME  FROM"
         StrSql += vbCrLf + " TEMPTABLEDB..TBLRSTK02 UPTB,TEMPTABLEDB..TBLRSTK02 FTTB "
         StrSql += vbCrLf + " WHERE UPTB.ITEMNAME+UPTB.SUBITEMNAME=FTTB.ITEMNAME+FTTB.SUBITEMNAME AND UPTB.RESULT=1"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
 
         StrSql = vbCrLf + " INSERT INTO  TEMPTABLEDB..TBLRSTK02(ITEMNAMES,ITEMNAME,STKPCS,STKWT,RESULT,COLHEAD)"
         StrSql += vbCrLf + " SELECT  'GRAND TOTAL','ZZZZZ',SUM(STKPCS),SUM(STKWT),"
         StrSql += vbCrLf + " 4 RESULT,'G' COLHEAD FROM TEMPTABLEDB..TBLRSTK02 WHERE RESULT=2"
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         StrSql = " SELECT * FROM TEMPTABLEDB..TBLRSTK02 ORDER BY ITEMNAME,SUBITEMNAME,RESULT,SIZENAME"
@@ -312,8 +312,8 @@ Public Class frmSizeWiseReorderStock
         DtGrid.Columns("KEYNO").AutoIncrement = True
         DtGrid.Columns("KEYNO").AutoIncrementSeed = 0
         DtGrid.Columns("KEYNO").AutoIncrementStep = 1
-        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
-        cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(DtGrid)
         If Not DtGrid.Rows.Count > 0 Then
@@ -506,10 +506,10 @@ Public Class frmSizeWiseReorderStock
 
         Dim dt As New DataTable()
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Dim dtGrid As New DataTable("DETAILED")
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Return dtGrid
     End Function
@@ -549,10 +549,10 @@ Public Class frmSizeWiseReorderStock
 
         Dim dt As New DataTable()
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         Dim dtGrid As New DataTable("DETAILED")
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
         Return dtGrid
     End Function
@@ -611,7 +611,7 @@ Public Class frmSizeWiseReorderStock
             'Me.Cursor = Cursors.WaitCursor
             StrSql = " IF EXISTS(SELECT 1 FROM SYSOBJECTS WHERE XTYPE = 'U' AND NAME = 'TEMP" & systemId & "REORDERREP')"
             StrSql += vbCrLf + "  DROP TABLE TEMP" & systemId & "REORDERREP"
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             StrSql = vbCrLf + "  CREATE TABLE TEMP" & systemId & "REORDERREP("
             StrSql += vbCrLf + "  PARTICULAR VARCHAR(500), "
@@ -628,7 +628,7 @@ Public Class frmSizeWiseReorderStock
             StrSql += vbCrLf + "  RESULT INT,"
             StrSql += vbCrLf + "  COLHEAD VARCHAR(1),"
             StrSql += vbCrLf + "  SNO INT IDENTITY)"
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             Dim ftrSql As String = funcFiltration()
@@ -707,7 +707,7 @@ Public Class frmSizeWiseReorderStock
             End If
             StrSql += vbCrLf + "  )as X "
             StrSql += vbCrLf + "  order by Result,Particular"
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             StrSql = "IF (SELECT COUNT(*) FROM TEMP" & systemId & "REORD)>0 "
@@ -726,13 +726,13 @@ Public Class frmSizeWiseReorderStock
             StrSql += vbCrLf + "  STKPCS, STKWEIGHT, DIFFPCS, DIFFWEIGHT, COLHEAD "
             StrSql += vbCrLf + "  FROM TEMP" & systemId & "REORD ORDER BY RESULT,PARTICULAR"
             StrSql += vbCrLf + "  END "
-            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(StrSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 
             StrSql = " SELECT * FROM TEMP" & systemId & "REORDERREP ORDER BY SNO "
 
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(StrSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
             da.Fill(dt)
             If Not dt.Rows.Count > 0 Then
                 MsgBox("Record Not Found", MsgBoxStyle.Exclamation)
@@ -960,7 +960,7 @@ Public Class frmSizeWiseReorderStock
         End If
         StrSql += " ORDER BY RESULT,ITEMNAME"
         dtItem = New DataTable
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         da.Fill(dtItem)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbItem, dtItem, "ITEMNAME", , "ALL")
     End Function
@@ -977,7 +977,7 @@ Public Class frmSizeWiseReorderStock
             StrSql += vbCrLf + " ORDER BY RESULT,DISPLAYORDER,SUBITEMNAME"
         End If
 
-        da = New OleDbDataAdapter(StrSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(StrSql, cn))
         dtSubItem = New DataTable
         da.Fill(dtSubItem)
         For Each ro As DataRow In dtSubItem.Rows
@@ -994,7 +994,7 @@ Public Class frmSizeWiseReorderStock
         Sql += " Where ItemId = (select ItemId from " & cnAdminDb & "..ItemMast where ItemName = '" & chkCmbItem.Text & "')"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(Sql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(Sql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             For i As Integer = 0 To dt.Rows.Count - 1

@@ -8,7 +8,7 @@ Public Class frmSubItemGrp
     Public dsGrid As New DataSet
     Private Sub frmSubItemGrp_Load(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles MyBase.Load
         strSql = "SELECT SGROUPNAME FROM " & cnAdminDb & "..SUBITEMGROUP"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtSubGrp As New DataTable
         da.Fill(dtSubGrp)
         'cmbSGrpName.Items.Clear()
@@ -23,7 +23,7 @@ Public Class frmSubItemGrp
     Private Sub btnSave_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnSave.Click
         Dim sGrpID As Integer
         strSql = "SELECT SGROUPID FROM " & cnAdminDb & "..SUBITEMGROUP WHERE SGROUPNAME='" & cmbSGrpName.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         Dim dtSGrpId As New DataTable
         da.Fill(dtSGrpId)
         If dtSGrpId.Rows.Count > 0 Then

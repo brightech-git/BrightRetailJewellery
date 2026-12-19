@@ -277,7 +277,7 @@ NEXTT:
             strSql += vbCrLf + " having SUM(CASE WHEN SEP = 'R' THEN GRSWT ELSE -1*GRSWT END) > 0 /*or SUM(CASE WHEN SEP = 'R' THEN NETWT ELSE -1*NETWT END) > 0*/ "
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 2000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         dtPendingBagNoCat = New DataTable
         da.Fill(dtPendingBagNoCat)
@@ -421,7 +421,7 @@ NEXTT1:
             strSql += vbCrLf + " having SUM(CASE WHEN SEP = 'R' THEN GRSWT ELSE -1*GRSWT END) > 0 /*or SUM(CASE WHEN SEP = 'R' THEN NETWT ELSE -1*NETWT END) > 0*/ "
         End If
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 2000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         dtPendingBagNo = New DataTable
         da.Fill(dtPendingBagNo)
@@ -705,7 +705,7 @@ GenBillNo:
                 strSql += vbCrLf + " AND ISNULL(BAGNO,'') <> '' "
                 strSql += vbCrLf + " AND BATCHNO = '" & flagupdateBatchno & "'"
                 strSql += vbCrLf + " AND TRANNO = '" & flagupdateTranno & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = vbCrLf + " DELETE FROM " & cnStockDb & "..RECEIPT WHERE "
@@ -715,21 +715,21 @@ GenBillNo:
                 strSql += vbCrLf + " AND ISNULL(BAGNO,'') <> '' "
                 strSql += vbCrLf + " AND BATCHNO = '" & flagupdateBatchno & "'"
                 strSql += vbCrLf + " AND TRANNO = '" & flagupdateTranno & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnStockDb & "..MELTINGDETAIL "
                 strSql += " WHERE BATCHNO = '" & flagupdateBatchno & "' "
                 strSql += " AND TRANNO = '" & flagupdateTranno & "'"
                 strSql += " AND RECISS = 'I' AND TRANTYPE = 'MI'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 strSql = " DELETE FROM " & cnStockDb & "..MELTINGDETAIL "
                 strSql += " WHERE BATCHNO = '" & flagupdateBatchno & "' "
                 strSql += " AND TRANNO = '" & flagupdateTranno & "'"
                 strSql += " AND RECISS = 'R' AND TRANTYPE = 'MR'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
 
                 tranNo = flagupdateTranno
@@ -738,7 +738,7 @@ GenBillNo:
                 tranNo = Val(objGPack.GetSqlValue("SELECT CTLTEXT FROM " & cnStockDb & "..BILLCONTROL WHERE CTLID = 'GEN-SM-ISS'  AND COMPANYID = '" & strCompanyId & "'", , , tran))
                 strSql = " UPDATE " & cnStockDb & "..BILLCONTROL SET CTLTEXT = '" & tranNo + 1 & "' WHERE CTLID = 'GEN-SM-ISS'  AND COMPANYID = '" & strCompanyId & "'"
                 strSql += " and CONVERT(INT,CTLTEXT) = " & tranNo & ""
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 If Not cmd.ExecuteNonQuery() > 0 Then
                     GoTo GenBillNo
                 End If
@@ -1155,7 +1155,7 @@ GenBillNo:
         strSql += " FROM " & cnStockDb & "..ISSUE AS I"
         strSql += " WHERE ISNULL(BAGNO,'') <> '' AND TRANTYPE = 'IIS' AND ISNULL(CANCEL,'') = ''"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         gridViewOpen.DataSource = dt
         If gridViewOpen.RowCount > 0 Then
@@ -1320,7 +1320,7 @@ GenBillNo:
             strSql += vbCrLf + " ,I.REMARK1,I.REMARK2,I.COMPANYID,ISNULL(M.DIFF_WT,0),I.METALID "
             strSql += vbCrLf + " ORDER BY I.GRSWT DESC,I.NETWT DESC,I.LESSWT DESC"
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             If dt.Rows.Count > 0 Then
                 'Val(dt.Rows(0).Item("CNT").ToString)

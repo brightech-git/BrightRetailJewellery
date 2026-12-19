@@ -20,7 +20,7 @@ Public Class DayBookWithJournalfrm
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -38,7 +38,7 @@ Public Class DayBookWithJournalfrm
         chkLstUserWise.Items.Clear()
         strSql = " SELECT USERNAME FROM " & cnAdminDb & "..USERMASTER ORDER BY USERNAME"
         Dim dtUsr As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtUsr)
         For i As Integer = 0 To dtUsr.Rows.Count - 1
             chkLstUserWise.Items.Add(dtUsr.Rows(i).Item("USERNAME").ToString, False)
@@ -71,7 +71,7 @@ Public Class DayBookWithJournalfrm
         If chkCostName <> "" Then
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & ")"
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             For cnt As Integer = 0 To dtTemp.Rows.Count - 1
                 costId += "" & dtTemp.Rows(cnt).Item("COSTID").ToString & ""
@@ -96,7 +96,7 @@ Public Class DayBookWithJournalfrm
             If chkUserName <> "" Then
                 strSql = " SELECT USERID FROM " & cnAdminDb & "..USERMASTER WHERE USERNAME IN (" & chkUserName & ")"
                 Dim dtUserTemp As New DataTable
-                da = New OleDbDataAdapter(strSql, cn)
+                da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
                 da.Fill(dtUserTemp)
                 For cnt As Integer = 0 To dtUserTemp.Rows.Count - 1
                     userIds += "" & dtUserTemp.Rows(cnt).Item("USERID").ToString & ""
@@ -118,7 +118,7 @@ Public Class DayBookWithJournalfrm
         strSql += vbCrLf + " , @DETAILED = 'N'"
         strSql += vbCrLf + " , @USERID = '" & userIds & "'"
 
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         Dim dss As New DataSet
         da.Fill(dss)

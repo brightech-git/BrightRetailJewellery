@@ -21,7 +21,7 @@ Public Class frmCashBook
             strSql = " SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             'FillCheckedListBox(strSql, chkLstCostCentre)
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For i As Integer = 0 To dt.Rows.Count - 1
                 If cnCostName = dt.Rows(i).Item("COSTNAME").ToString And cnDefaultCostId = False Then
@@ -66,7 +66,7 @@ Public Class frmCashBook
         If chkCostName <> "" Then
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME IN (" & chkCostName & ")"
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             For cnt As Integer = 0 To dtTemp.Rows.Count - 1
                 costId += "" & dtTemp.Rows(cnt).Item("COSTID").ToString & ""
@@ -77,7 +77,7 @@ Public Class frmCashBook
         Else
             strSql = " SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE"
             Dim dtTemp As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp)
             For cnt As Integer = 0 To dtTemp.Rows.Count - 1
                 costId += "" & dtTemp.Rows(cnt).Item("COSTID").ToString & ""
@@ -95,7 +95,7 @@ Public Class frmCashBook
         If chkComp <> "" Then
             strSql = " SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY WHERE COMPANYNAME IN (" & chkComp & ")"
             Dim dtTemp1 As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp1)
             For cnt As Integer = 0 To dtTemp1.Rows.Count - 1
                 companyId += "" & dtTemp1.Rows(cnt).Item("COMPANYID").ToString & ""
@@ -106,7 +106,7 @@ Public Class frmCashBook
         Else
             strSql = " SELECT COMPANYID FROM " & cnAdminDb & "..COMPANY "
             Dim dtTemp1 As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtTemp1)
             For cnt As Integer = 0 To dtTemp1.Rows.Count - 1
                 companyId += "" & dtTemp1.Rows(cnt).Item("COMPANYID").ToString & ""
@@ -127,7 +127,7 @@ Public Class frmCashBook
         strSql += vbCrLf + " , @DETAILED = '" & IIf(chkDetailed.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " , @SUMMARY = '" & IIf(ChkSummary.Checked, "Y", "N") & "'"
         strSql += vbCrLf + " , @ORDERBY = '" & IIf(rbtGeneral.Checked, "G", "N") & "'"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
 
         Dim dtGrid As New DataTable
@@ -172,7 +172,7 @@ Public Class frmCashBook
             strSql += " ,CHQCARDNO,CONVERT(VARCHAR,CHQDATE,103) CHQDATE,REFNO,CONVERT(VARCHAR,REFDATE,103) REFDATE,COLHEAD,RESULT,ACCODE,PAGEBREAK,TRANDATE,SNO,BATCHNO,ENTRYORDER FROM TEMPTABLEDB..TEMPCASHBOOK ORDER BY TRANDATE,TDATE DESC,RESULT,TRANNO,CREDIT"
         End If
         Prop_Sets()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtGrid)
 
         If Not dtGrid.Rows.Count > 0 Then
@@ -204,7 +204,7 @@ Public Class frmCashBook
         FillGridGroupStyle_KeyNoWise(objGridShower.gridView)
         objGridShower.gridView_ColumnWidthChanged(Me, New DataGridViewColumnEventArgs(objGridShower.gridView.Columns("TDATE")))
         strSql = " IF (SELECT TOP 1 1 FROM TEMPTABLEDB..SYSOBJECTS WHERE NAME = 'TEMPCASHBOOK')>0 DROP TABLE TEMPTABLEDB..TEMPCASHBOOK "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
     End Sub
     Private Sub DataGridView_SummaryFormatting(ByVal dgv As DataGridView)

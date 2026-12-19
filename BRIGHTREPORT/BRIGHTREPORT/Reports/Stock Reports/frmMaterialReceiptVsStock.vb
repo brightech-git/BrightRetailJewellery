@@ -32,7 +32,7 @@ Public Class frmMaterialReceiptVsStock
         If chkCostId = "" Then chkCostId = "ALL"
         Dim TEMPTABLE As String = "TEMPTABLEDB..TEMP" & Trim(Guid.NewGuid.ToString.Substring(0, 8)) & "RECLOTTAG"
         strSql = "IF OBJECT_ID('" & TEMPTABLE & "') IS NOT NULL DROP TABLE " & TEMPTABLE
-        cmd = New OleDbCommand(strSql, cn) : cmd.ExecuteNonQuery()
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited} : cmd.ExecuteNonQuery()
         strSql = "EXEC " & cnAdminDb & "..SP_RPT_MATERIALRECEIPTVSSTOCK01"
         strSql += vbCrLf + "   @DBNAME='" & cnStockDb & "'"
         strSql += vbCrLf + "  ,@TEMPTABLE='" & TEMPTABLE & "'"
@@ -46,7 +46,7 @@ Public Class frmMaterialReceiptVsStock
         strSql += vbCrLf + "  ,@ACCODE='" & IIf(cmbAcname.SelectedValue = "ALL", "", cmbAcname.SelectedValue) & "'"
         dsGridView = New DataSet
         cmd = New OleDbCommand(strSql, cn)
-        cmd.CommandTimeout = 1000
+        cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         da = New OleDbDataAdapter(cmd)
         da.Fill(dsGridView)
         If dsGridView.Tables(0).Rows.Count > 0 Then
@@ -76,7 +76,7 @@ Public Class frmMaterialReceiptVsStock
         strSql = " Select 1 from " & cnAdminDb & "..SoftControl where ctlId = 'CostCentre' and ctlText = 'Y'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             chkCmbCostCentre.Enabled = True
@@ -88,7 +88,7 @@ Public Class frmMaterialReceiptVsStock
         strSql += " SELECT COSTNAME,CONVERT(vARCHAR,COSTID),2 RESULT FROM " & cnAdminDb & "..COSTCENTRE"
         strSql += " ORDER BY RESULT,COSTNAME"
         dtCostCentre = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtCostCentre)
         BrighttechPack.GlobalMethods.FillCombo(chkCmbCostCentre, dtCostCentre, "COSTNAME", , cnCostName)
         If strUserCentrailsed <> "Y" And cnDefaultCostId Then chkCmbCostCentre.Enabled = False
@@ -97,7 +97,7 @@ Public Class frmMaterialReceiptVsStock
         strSql += " UNION ALL"
         strSql += " SELECT METALNAME FROM " & cnAdminDb & "..METALMAST ORDER BY METALNAME"
         dtMetal = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtMetal)
         BrighttechPack.GlobalMethods.FillCombo(ChkCmbMetal, dtMetal, "METALNAME")
 
@@ -105,7 +105,7 @@ Public Class frmMaterialReceiptVsStock
         strSql += " UNION ALL"
         strSql += $" SELECT ACCODE, ACNAME FROM {cnAdminDb}..ACHEAD where ACTIVE = 'Y'"
         Dim dtAc As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtAc)
         cmbAcname.DataSource = Nothing
         cmbAcname.DataSource = dtAc

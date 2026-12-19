@@ -30,7 +30,7 @@ Public Class ChitAccountPost
                 Exit Sub
             End If
             strSql = " EXEC " & cnAdminDb & "..SP_ACCODE_CHK @FRMDATE = '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "',@TODATE = '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             da = New OleDbDataAdapter(cmd)
             Dim dtAccode As New DataTable
             Dim dss As New DataSet
@@ -63,7 +63,7 @@ Public Class ChitAccountPost
             tran = cn.BeginTransaction
             strSql = " EXEC " & cnStockDb & "..SP_CHIT_ACC_POST @FRMDATE = '" & dtpFrom.Value.ToString("yyyy-MM-dd") & "',@TODATE = '" & dtpTo.Value.ToString("yyyy-MM-dd") & "'"
             cmd = New OleDbCommand(strSql, cn, tran)
-            cmd.CommandTimeout = 2000
+            cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
             tran.Commit()
             tran = Nothing

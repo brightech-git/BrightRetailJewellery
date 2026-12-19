@@ -127,11 +127,11 @@ Public Class frmGiftVoucherCheckLoading
             Dim ScanStr As String = txtRunno.Text
             strSql = " SELECT TRANDATE, RUNNO, QTY, AMOUNT, BATCHNO, COSTID, CHECKED FROM " & cnStockDb & "..GVTRAN WHERE RUNNO= '" + txtRunno.Text + "'"
             dtItemDet.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemDet)
             If dtItemDet.Rows.Count > 0 Then
                 strSql = "UPDATE " & cnStockDb & "..GVTRAN SET CHECKED = 'Y' WHERE RUNNO= '" + txtRunno.Text + "'"
-                cmd = New OleDbCommand(strSql, cn)
+                cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
             End If
 
@@ -141,7 +141,7 @@ Public Class frmGiftVoucherCheckLoading
             Dim ScanStr As String = txtRunno.Text
             strSql = " SELECT TRANDATE, RUNNO, QTY, AMOUNT, BATCHNO, COSTID, CHECKED FROM " & cnStockDb & "..GVTRAN WHERE CHECKED = 'Y'"
             dtItemDet.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemDet)
             If dtItemDet.Rows.Count > 0 Then
                 gridFullView.DataSource = dtItemDet
@@ -159,7 +159,7 @@ Public Class frmGiftVoucherCheckLoading
         ElseIf chkUnMarked.Checked = True Then
             Dim ScanStr As String = txtRunno.Text
             strSql = " SELECT TRANDATE, RUNNO, QTY, AMOUNT, BATCHNO, COSTID, CHECKED FROM " & cnStockDb & "..GVTRAN WHERE CHECKED = 'N'"
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemDet)
             If dtItemDet.Rows.Count > 0 Then
                 gridFullView.DataSource = dtItemDet
@@ -171,7 +171,7 @@ Public Class frmGiftVoucherCheckLoading
             Dim ScanStr As String = txtRunno.Text
             strSql = " SELECT TRANDATE, RUNNO, QTY, AMOUNT, BATCHNO, COSTID, CHECKED FROM " & cnStockDb & "..GVTRAN WHERE CHECKED in ('Y','N')"
 
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemDet)
             If dtItemDet.Rows.Count > 0 Then
                 gridFullView.DataSource = dtItemDet
@@ -193,7 +193,7 @@ Public Class frmGiftVoucherCheckLoading
             Dim ScanStr As String = txtRunno.Text
             strSql = " SELECT TRANDATE, RUNNO, QTY, AMOUNT, BATCHNO, COSTID, CHECKED FROM " & cnStockDb & "..GVTRAN WHERE CHECKED in ('Y','N')"
             dtItemDet.Clear()
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemDet)
 
             'strSql = " IF OBJECT_ID('TEMP" & systemId & "STOCKCHECK') IS NOT NULL DROP TABLE TEMP" & systemId & "STOCKCHECK"
@@ -295,7 +295,7 @@ Public Class frmGiftVoucherCheckLoading
                     strSql += " and TagNo = '" & gridFullView.Item("tagNo", gridFullView.CurrentRow.Index).Value & "'"
                     'strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
                     gridFullView.Item("chkTray", gridFullView.CurrentRow.Index).Value = ""
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
 
                     Dim rwIndex As Integer = gridFullView.CurrentRow.Index
@@ -495,13 +495,13 @@ Public Class frmGiftVoucherCheckLoading
         'gridStone.DataSource = dtEmpty
         gridFullView.DataSource = dtEmpty
         strSql = " IF OBJECT_ID('TEMP" & systemId & "STOCKCHECK') IS NOT NULL DROP TABLE TEMP" & systemId & "STOCKCHECK"
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         strSql += " select  itemId,TagNo,Pcs,GrsWt,NetWt,CONVERT(VARCHAR(50),'') as itemName,CONVERT(VARCHAR(50),'') as subItemName,CONVERT(VARCHAR(50),'') as CounterName"
         strSql += " ,Approval,chkTray,CONVERT(VARCHAR(50),'') AS picFileName,0 RESULT"
         strSql += " INTO TEMP" & systemId & "STOCKCHECK"
         strSql += " from " & cnAdminDb & "..ITEMTAG as t where 1 =2 "
-        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+        cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
         cmd.ExecuteNonQuery()
         Dim startat As Integer = chkimportdataarry(2)
         Dim seperatorcol As String = chkimportdataarry(3)
@@ -554,7 +554,7 @@ Public Class frmGiftVoucherCheckLoading
             If cmbCostCentre_MAN.Enabled Then
                 strSql += " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
             End If
-            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+            cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
             cmd.ExecuteNonQuery()
 nextloop:
         Loop
@@ -563,7 +563,7 @@ nextloop:
         strSql += vbCrLf + " ORDER BY RESULT ASC,CHKTRAY DESC,itemName ASC"
         dtFullView.Clear()
         dtFullView = New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dtFullView)
         gridFullView.DataSource = dtFullView
         If Not dtFullView.Rows.Count > 0 Then
@@ -589,7 +589,7 @@ nextloop:
                 If cmbCostCentre_MAN.Enabled Then
                     strSql += " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
                 End If
-                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                 cmd.ExecuteNonQuery()
                 'dtFullView.Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
                 'CType(gridFullView.DataSource, DataTable).Rows(rwIndex).Item("CHKTRAY") = IIf(txtTrayNo.Text <> "", txtTrayNo.Text, 1)
@@ -629,7 +629,7 @@ nextloop:
             Dim ScanStr As String = txtRunno.Text
             strSql = " SELECT TRANDATE, RUNNO, QTY, AMOUNT, BATCHNO, COSTID, CHECKED FROM " & cnStockDb & "..GVTRAN WHERE RUNNO = '" & Trim(ScanStr).Replace(PRODTAGSEP, "") & "'"
             Dim dtItemDet As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dtItemDet)
             If dtItemDet.Rows.Count > 0 Then
                 gridFullView.DataSource = dtItemDet
@@ -650,7 +650,7 @@ nextloop:
                         strSql += " AND COSTID = (SELECT COSTID FROM " & cnAdminDb & "..COSTCENTRE WHERE COSTNAME = '" & cmbCostCentre_MAN.Text & "')"
                     End If
                     'strSql += " AND COMPANYID = '" & GetStockCompId() & "'"
-                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = 1000
+                    cmd = New OleDbCommand(strSql, cn) : cmd.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited
                     cmd.ExecuteNonQuery()
                     'dtFullView.Rows(rwIndex).Item("CHKTRAY") = txtTrayNo.Text
                     CType(gridFullView.DataSource, DataTable).Rows(rwIndex).Item("CHKRUNNO") = txtRunno.Text

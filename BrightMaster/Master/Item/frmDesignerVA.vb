@@ -117,7 +117,7 @@ Public Class frmDesignerVA
         strSql += " ,WASTPER,WASTAGE,MCGRM,MC"
         strSql += " FROM  " & cnAdminDb & "..DESIGNERVA "
         strSql += " )A"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dt = New DataTable
         da.Fill(dt)
         If dt.Rows.Count < 0 Then
@@ -230,7 +230,7 @@ Public Class frmDesignerVA
         Dim chkQry As String = Nothing
         Dim delKey As String = gridView.Rows(gridView.CurrentRow.Index).Cells("ID").Value.ToString
         strSql = "DELETE FROM " & cnAdminDb & "..DESIGNERVA WHERE ID= '" & delKey & "'"
-        cmd = New OleDbCommand(strSql, cn)
+        cmd = New OleDbCommand(strSql, cn) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         cmd.ExecuteNonQuery()
         btnOpen_Click(Me, New EventArgs)
     End Sub

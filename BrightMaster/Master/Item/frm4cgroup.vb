@@ -30,7 +30,7 @@ Public Class frm4cgroup
         strSql += vbCrLf + " ORDER BY "
         strSql += vbCrLf + " GROUPNAME"
         Dim dt As New DataTable
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             With gridView
@@ -203,7 +203,7 @@ Public Class frm4cgroup
         strSql += vbCrLf + " WHERE GROUPID = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -234,7 +234,7 @@ Public Class frm4cgroup
         Dim Obj As Object = Nothing
         Dim Da As OleDb.OleDbDataAdapter
         Dim DtTemp As New DataTable
-        cmd = New OleDbCommand(Qry, Cn, tran)
+        cmd = New OleDbCommand(Qry, Cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
         Da = New OleDb.OleDbDataAdapter(cmd)
         Da.Fill(DtTemp)
         If DtTemp.Rows.Count > 0 Then
@@ -338,7 +338,7 @@ Public Class frm4cgroup
                 tran = Nothing
                 tran = cn.BeginTransaction
                 strSql = " DELETE " & cnAdminDb & "..STONEGROUP  WHERE GROUPID = '" & .CurrentRow.Cells("GROUPID").Value & "'"
-                cmd = New OleDbCommand(strSql, cn, tran)
+                cmd = New OleDbCommand(strSql, cn, tran) With {.CommandTimeout = Global.RetailData.DatabaseCommandTimeout.Unlimited}
                 cmd.ExecuteNonQuery()
                 tran.Commit()
                 tran = Nothing

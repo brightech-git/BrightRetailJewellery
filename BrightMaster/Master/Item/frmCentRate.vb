@@ -258,7 +258,7 @@ Public Class frmCentRate
         strSql += " Where Slno = '" & temp & "'"
         Dim dt As New DataTable
         dt.Clear()
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         da.Fill(dt)
         If Not dt.Rows.Count > 0 Then
             Return 0
@@ -366,7 +366,7 @@ Public Class frmCentRate
             strSql = "SELECT COSTNAME FROM " & cnAdminDb & "..COSTCENTRE ORDER BY COSTNAME"
             chkLstCostcentre.Items.Clear()
             Dim dt As New DataTable
-            da = New OleDbDataAdapter(strSql, cn)
+            da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
             da.Fill(dt)
             For Each ro As DataRow In dt.Rows
                 chkLstCostcentre.Items.Add(ro.Item(0))
@@ -446,7 +446,7 @@ Public Class frmCentRate
         If flagSave = True Then
             str += " and slno <> '" & Sno & "'"
         End If
-        da = New OleDbDataAdapter(str, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(str, cn))
         da.Fill(dt)
         If dt.Rows.Count > 0 Then
             Return True ''Already Exist
@@ -600,7 +600,7 @@ Public Class frmCentRate
         strSql += vbCrLf + ",(SELECT CLARITYNAME FROM " & cnAdminDb & "..STNCLARITY  WHERE CLARITYID = S.CLARITYID) CLARITYNAME"
         strSql += vbCrLf + ",(SELECT SHAPENAME FROM " & cnAdminDb & "..STNSHAPE  WHERE SHAPEID = S.SHAPEID) SHAPENAME"
         strSql += vbCrLf + ",* from " & cnAdminDb & "..STONEGROUP S  WHERE GROUPNAME = '" & cmbStnGroup_MAN.Text & "'"
-        da = New OleDbDataAdapter(strSql, cn)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, cn))
         dtStnGrp = New DataTable
         da.Fill(dtStnGrp)
         If dtStnGrp.Rows.Count > 0 Then
@@ -657,7 +657,7 @@ Public Class frmCentRate
         ''MyConnection = New OleDbConnection("provider=Microsoft.Jet.OLEDB.4.0;Data Source='" & strpath & "';Extended Properties=Excel 8.0;")
         MyConnection = New OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source='" & strpath & "';Extended Properties=""Excel 12.0 Xml;HDR=YES;IMEX=1;""")
         strSql = "SELECT * FROM [SHEET1$] "
-        da = New OleDbDataAdapter(strSql, MyConnection)
+        da = New OleDbDataAdapter(Global.RetailData.DatabaseCommandTimeout.CreateOleDbSelectCommand(strSql, MyConnection))
         Dt = New DataTable
         da.Fill(Dt)
 
